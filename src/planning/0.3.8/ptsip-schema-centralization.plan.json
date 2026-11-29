@@ -4043,6 +4043,50 @@
           ],
           "migration": "DECISION_ONLY; APPROVED_CUTOVER_REQUIRED; NO_LEGACY_DOCUMENT_REWRITE_NOW"
         },
+        "implementation_authorization_scope_legacy_field_decision_20261130": {
+          "state": "USER_CONFIRMED_RESPONSIBILITY_SEPARATION_DIRECTION",
+          "source": "USER_EXPLICIT_CHAT",
+          "legacy_field": "implementation_authorization_scope",
+          "known_occurrence": {
+            "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+            "pointer": "/release_scope/implementation_authorization_scope",
+            "value": "WU_01_THROUGH_WU_14;ALL_IN_SCOPE_POLICY_COMPLIANT_IMPLEMENTATION_APPROVED;PRESERVE_ACTION_SPECIFIC_GATES"
+          },
+          "status_component": "Approval.Scheduled_implementation",
+          "scope_component": {
+            "field_name": "scope",
+            "classification": "PLAN_INSTANCE_ATTRIBUTE_NOT_PERMISSION_OR_STATUS",
+            "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+            "policy_revision": "8dfecd0931c5fbbc8275f858428a65a4e13e0246",
+            "policy_rule": "plan_state_permission_binding_20261128.plan_scope_attribute_20261130",
+            "identified_related_states": [
+              "Approval.Scheduled_implementation",
+              "Approval.In_progress"
+            ],
+            "identified_related_permissions": [
+              "Implementation.Execute",
+              "Implementation.Modify",
+              "Implementation.Delete",
+              "Plan.Authoring",
+              "Plan.Modify",
+              "Plan.Review"
+            ]
+          },
+          "permission_changes": "NONE",
+          "preserve": [
+            "APPROVED_WORK_UNIT_AND_PVR_SCOPE",
+            "EXCLUDED_PATHS",
+            "HIGHER_POLICY",
+            "ACTION_SPECIFIC_GATES"
+          ],
+          "unresolved": [
+            "SCOPE_SEMANTIC_MODEL",
+            "EXACT_APPLICABILITY",
+            "SCOPE_RESOLUTION_AND_AUTHORITY",
+            "SCHEMA_STRUCTURE"
+          ],
+          "migration": "DECISION_ONLY; SCOPE_POLICY_COMPLETION_AND_APPROVED_CUTOVER_REQUIRED; NO_LEGACY_DOCUMENT_REWRITE_NOW"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
