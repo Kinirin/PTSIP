@@ -3997,6 +3997,52 @@
             }
           ]
         },
+        "verification_required_legacy_field_mapping_decision_20261130": {
+          "state": "USER_CONFIRMED_OCCURRENCE_SPECIFIC_LEGACY_FIELD_MAPPING",
+          "source": "USER_EXPLICIT_CHAT",
+          "legacy_field": "verification_required",
+          "mapping_kind": "INDIVIDUAL_CONTEXT_DECISIONS_ONLY; NO_GENERALIZED_FIELD_TO_STATUS_EQUIVALENCE",
+          "occurrence_mappings": [
+            {
+              "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+              "pointer": "/release_scope/implementation_approval_20261124/verification_required",
+              "value": true,
+              "context_role": "IMPLEMENTATION_APPROVAL_SCOPE",
+              "target_status": "Approval.Scheduled_implementation"
+            },
+            {
+              "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+              "pointer": "/current_user_decisions/Director_Decision/decisions_0013/decision/verification_required",
+              "value": true,
+              "context_role": "USER_APPROVAL_DECISION_RECORD",
+              "target_status": "Approval.Scheduled_implementation"
+            },
+            {
+              "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+              "pointer": "/authority/latest_implementation_approval/verification_required",
+              "value": true,
+              "context_role": "IMPLEMENTATION_APPROVAL_AUTHORITY",
+              "target_status": "Approval.Scheduled_implementation"
+            },
+            {
+              "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+              "pointer": "/execution_gate/owner_approval_intent_record/verification_required",
+              "value": true,
+              "context_role": "EXECUTION_GATE_APPROVAL_INTENT_RECORD",
+              "target_status": "Approval.Scheduled_implementation"
+            }
+          ],
+          "other_occurrences": "ANALYZE_INDIVIDUAL_DOCUMENT_CONTEXT; NO_AUTOMATIC_MAPPING_FROM_FIELD_NAME_OR_BOOLEAN",
+          "permission_changes": "NONE",
+          "preserve": [
+            "EXISTING_VERIFICATION_REQUIREMENTS_AND_OBLIGATIONS",
+            "ACTION_SPECIFIC_EXECUTION_AND_CUTOVER_GATES",
+            "HISTORICAL_APPROVAL_EVIDENCE",
+            "APPROVED_WORK_SCOPE",
+            "HIGHER_POLICY_AND_SEPARATE_PUBLICATION_AUTHORITY"
+          ],
+          "migration": "DECISION_ONLY; APPROVED_CUTOVER_REQUIRED; NO_LEGACY_DOCUMENT_REWRITE_NOW"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
