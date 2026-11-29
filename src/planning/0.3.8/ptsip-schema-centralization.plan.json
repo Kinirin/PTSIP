@@ -4568,6 +4568,77 @@
           ],
           "write_boundary": "ASSESSMENT_RECORD_ONLY; NO_PLAN_INSTANCE_STATUS_OR_AUTHORITY_CHANGE; NO_SCHEMA_OR_POLICY_CHANGE"
         },
+        "status_migration_user_resolution_20261130": {
+          "state": "USER_CONFIRMED_FIVE_PENDING_DOCUMENT_STATUS_MAPPINGS_AND_DISTRIBUTION_FIELD_REMOVAL",
+          "source": "USER_EXPLICIT_CHAT_2026_11_30",
+          "base_assessment": "status_migration_assessment_20261130",
+          "supersedes_assessment_unresolved_for_five_documents": true,
+          "confirmed_mappings": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/distribution.plan.json",
+              "pointer": "/state",
+              "target": "Draft.Proposed",
+              "remove_fields": [
+                "/implementation_authorized",
+                "/code_implementation_started",
+                "/scope_lock"
+              ],
+              "preserve": [
+                "PROPOSED_SCOPE",
+                "DEPENDENCY_GATES",
+                "INDEPENDENT_USER_IMPLEMENTATION_APPROVAL",
+                "RELEASE_AUTHORITY"
+              ]
+            },
+            {
+              "path": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
+              "pointer": "/identity/status",
+              "target": "Approval.In_progress",
+              "preserve": [
+                "PARTIAL_IMPLEMENTATION_EVIDENCE",
+                "OPEN_POLICY_GATES",
+                "EXISTING_APPROVED_SCOPE"
+              ]
+            },
+            {
+              "path": "src/planning/0.4.0.md",
+              "target": "Draft.Proposed"
+            },
+            {
+              "path": "src/planning/0.4.0-op/OP-01-experimental-and-deferred-directions.md",
+              "target": "Draft.Proposed"
+            },
+            {
+              "path": "src/planning/0.4.0-op/OP-02-ptsip-backed-test-mode-productization.md",
+              "target": "Draft.Proposed"
+            }
+          ],
+          "mirror": {
+            "path": "src/planning/0.3.8/contract-first-migration/index.json",
+            "work_unit_id": "WU-12",
+            "target": "Draft.Proposed",
+            "disposition": "RECONCILE_AT_CUTOVER"
+          },
+          "draft_preserve": "NO_IMPLEMENTATION_APPROVAL; OPTIONAL_DEFERRED_AND_RELEASE_BOUNDARIES",
+          "historical_documents_review": {
+            "user_question": "SHOULD_EXCLUDED_DOCUMENTS_USE_HALT_DISCONTINUED",
+            "prior_decision": "completed_not_reactivatable_legacy_mapping_decision_20261130",
+            "candidate_if_plan_representation_retained": "Halt.Discontinued",
+            "do_not_reactivate_historical_documents": true,
+            "non_plan_records_not_status_targets": [
+              "src/planning/common-contract/SFP-CNTR-0009-go-migration.impact.json",
+              "src/planning/0.4.0-op/README.md"
+            ],
+            "remaining": "DISTINGUISH_RETAINED_PLAN_FROM_HISTORY_POINTER_OR_OWNERSHIP_RECORD"
+          },
+          "consumer_boundary": {
+            "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+            "policy_revision": "39512b831ada4914c4b0e3143a36c210f83a3dc4",
+            "policy_key": "consumer_implementation_boundary_20261130"
+          },
+          "permission_values": "UNCHANGED",
+          "cutover": "APPLY_AT_SEPARATELY_APPROVED_ATOMIC_CONTRACT_AND_CONSUMER_CUTOVER; NO_INSTANCE_REWRITE_BY_THIS_DECISION"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
