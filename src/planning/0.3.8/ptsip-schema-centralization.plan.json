@@ -3817,6 +3817,85 @@
             }
           ]
         },
+        "draft_proposed_direct_permission_decision_20261130": {
+          "state": "USER_CONFIRMED_PARTIAL_STATE_PERMISSION_VALUES",
+          "source": "USER_EXPLICIT_CHAT",
+          "status": "Draft.Proposed",
+          "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "mapping_mode": "DIRECT_INDEPENDENT_STATUS_PERMISSION_ASSIGNMENT",
+          "confirmed_values": {
+            "Plan.Read": true,
+            "Policy.Read": true,
+            "Plan.Authoring": true,
+            "Plan.Replace": true,
+            "Plan.Modify": true,
+            "Plan.Review": true,
+            "Plan.Verification": true,
+            "Verification.Run": true,
+            "Plan.Create": false,
+            "Implementation.Execute": false,
+            "Implementation.Prepare": false,
+            "Implementation.Create": false,
+            "Implementation.Modify": false,
+            "Implementation.Delete": false,
+            "Implementation.Correct": false,
+            "Repository.BranchCreate": false,
+            "Release.Deploy": false,
+            "Plan.Delete": true,
+            "Plan.Move": true,
+            "Plan.ProgressUpdate": true
+          },
+          "decision_provenance": {
+            "explicit_current_true": [
+              "Plan.Read",
+              "Policy.Read",
+              "Plan.Authoring",
+              "Plan.Replace",
+              "Plan.Modify",
+              "Plan.Review",
+              "Plan.Verification",
+              "Verification.Run"
+            ],
+            "explicit_current_false": [
+              "Plan.Create",
+              "Implementation.Execute",
+              "Implementation.Prepare",
+              "Implementation.Create",
+              "Implementation.Modify",
+              "Implementation.Delete",
+              "Implementation.Correct",
+              "Repository.BranchCreate",
+              "Release.Deploy"
+            ],
+            "preserved_prior_true": [
+              "Plan.Delete",
+              "Plan.Move",
+              "Plan.ProgressUpdate"
+            ],
+            "prior_record": "draft_partial_permission_decision_20261129",
+            "explicit_supersession": {
+              "Verification.Run": {
+                "previous": false,
+                "current": true
+              }
+            },
+            "preserved_target_constraints": {
+              "Plan.Delete": "DESIGNATED_PLAN_ONLY",
+              "Plan.Move": "DESIGNATED_PLAN_ONLY"
+            }
+          },
+          "unresolved_values": [
+            "Policy.Modify"
+          ],
+          "unresolved_candidate": {
+            "Policy.Modify": false
+          },
+          "candidate_basis": "SEPARATE_POLICY_MUTATION_AUTHORITY_PRESERVED; EXACT_CELL_NOT_EXPLICITLY_CONFIRMED",
+          "permission_merge": "NOT_APPLIED",
+          "preserve_other_statuses": "ALL_OTHER_STATUSES",
+          "higher_policy_and_work_scope": "PRESERVED",
+          "admission": "DECISION_RECORD_ONLY; MISSING_CELL_CONFIRMATION_AND_COMPLETE_CATALOG_AND_ALL_STATE_BINDINGS_REQUIRE_SP05; SEPARATE_CUTOVER_REQUIRED"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
