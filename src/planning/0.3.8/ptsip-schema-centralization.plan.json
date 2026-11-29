@@ -3962,6 +3962,41 @@
             }
           ]
         },
+        "implementation_permitted_now_legacy_field_mapping_decision_20261130": {
+          "state": "USER_CONFIRMED_LEGACY_FIELD_MAPPING_RULE",
+          "source": "USER_EXPLICIT_CHAT",
+          "legacy_field": "implementation_permitted_now",
+          "scope": "PLAN_LEVEL_LEGACY_PERMISSION_DECLARATION",
+          "value_mapping": {
+            "true": {
+              "target_status": "Approval.Scheduled_implementation",
+              "kind": "USER_CONFIRMED_LEGACY_REPLACEMENT",
+              "preserve_existing_valid_official_status_and_scope": true
+            },
+            "false": {
+              "kind": "NOT_EXPLICITLY_DECIDED; NO_UNCONDITIONAL_STATUS_MAPPING",
+              "selection": "ANALYZE_ACTUAL_DOCUMENT_RESPONSIBILITY_AND_ESCALATE_UNRESOLVED_DECISION"
+            }
+          },
+          "related_decision": "implementation_authorized_legacy_field_mapping_decision_20261130",
+          "permission_source": "REGISTERED_STATUS_DIRECT_BINDING",
+          "preserve": [
+            "APPROVED_WORK_UNIT_AND_FILE_SCOPE",
+            "INDEPENDENT_POLICY_AND_ACTION_SPECIFIC_GATES",
+            "HISTORICAL_EVIDENCE",
+            "HIGHER_POLICY_AUTHORITY"
+          ],
+          "permission_changes": "NONE",
+          "migration": "DECISION_ONLY; PER_OCCURRENCE_ANALYSIS_AND_APPROVED_CUTOVER_REQUIRED; NO_LEGACY_DOCUMENT_REWRITE_NOW",
+          "known_plan_level_occurrences": [
+            {
+              "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+              "pointer": "/execution_gate/implementation_permitted_now",
+              "value": true,
+              "status": "Approval.Scheduled_implementation"
+            }
+          ]
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
