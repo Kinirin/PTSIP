@@ -3896,6 +3896,72 @@
           "higher_policy_and_work_scope": "PRESERVED",
           "admission": "DECISION_RECORD_ONLY; MISSING_CELL_CONFIRMATION_AND_COMPLETE_CATALOG_AND_ALL_STATE_BINDINGS_REQUIRE_SP05; SEPARATE_CUTOVER_REQUIRED"
         },
+        "implementation_authorized_legacy_field_mapping_decision_20261130": {
+          "state": "USER_CONFIRMED_LEGACY_FIELD_MAPPING_RULE",
+          "source": "USER_EXPLICIT_CHAT",
+          "legacy_field": "implementation_authorized",
+          "semantic_role": "IMPLEMENTATION_APPROVAL_NOT_GENERAL_EXECUTION_PERMISSION",
+          "scope": "PLAN_LEVEL_IMPLEMENTATION_APPROVAL; NESTED_DECISION_AND_WORK_SCOPE_OCCURRENCES_REQUIRE_RESPONSIBILITY_ANALYSIS",
+          "value_mapping": {
+            "true": {
+              "target_status": "Approval.Scheduled_implementation",
+              "kind": "USER_CONFIRMED_DEFAULT_LEGACY_REPLACEMENT",
+              "preserve_existing_valid_official_status_and_scope": true
+            },
+            "false": {
+              "kind": "CONTEXT_DEPENDENT_NO_SINGLE_STATUS_EQUIVALENCE",
+              "candidate_states": [
+                "Approval.Implementation_complete",
+                "Draft.Proposed",
+                "Draft.Policy_Request",
+                "Draft.Plan-Improvement"
+              ],
+              "candidate_list_role": "USER_IDENTIFIED_IMPLEMENTATION_APPROVAL_CANDIDATES; NOT_GENERAL_EXECUTION_DENIAL_CANDIDATES",
+              "selection": "READ_ACTUAL_PLAN_PURPOSE_LIFECYCLE_AND_PERMISSION_RESPONSIBILITIES; COMPARE_COMPLETE_BINDINGS; NO_BOOLEAN_ONLY_SELECTION",
+              "proposed_state_admission": "REQUIRED_BEFORE_USE",
+              "unresolved": "ESCALATE_FOR_USER_DECISION"
+            }
+          },
+          "permission_source": "REGISTERED_STATUS_DIRECT_BINDING",
+          "reverse_mapping": "NOT_BIJECTIVE; DO_NOT_RECONSTRUCT_LEGACY_BOOLEAN_AS_INDEPENDENT_AUTHORITY",
+          "preserve": [
+            "APPROVED_WORK_UNIT_AND_FILE_SCOPE",
+            "ACTION_SPECIFIC_GATES",
+            "HISTORICAL_EVIDENCE",
+            "NESTED_DECISION_SCOPE_AND_INDEPENDENT_AUTHORITIES",
+            "HIGHER_POLICY_AUTHORITY"
+          ],
+          "permission_changes": "NONE",
+          "migration": "DECISION_ONLY; PER_OCCURRENCE_ANALYSIS_AND_APPROVED_CUTOVER_REQUIRED; NO_LEGACY_DOCUMENT_REWRITE_NOW",
+          "known_plan_level_occurrences": [
+            {
+              "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+              "pointer": "/release_scope/implementation_authorized",
+              "value": true
+            },
+            {
+              "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+              "pointer": "/authority/implementation_authorized",
+              "value": true
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+              "pointer": "/lifecycle/implementation_authorized",
+              "value": true
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/distribution.plan.json",
+              "pointer": "/implementation_authorized",
+              "value": false
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/retired-planning-engine.plan.json",
+              "pointer": "/implementation_authorized",
+              "value": false,
+              "disposition": "HISTORY_ONLY_NO_SOURCE_REEXECUTION; DO_NOT_ASSIGN_STATUS_WITHOUT_RECORD_ROLE_ANALYSIS"
+            }
+          ]
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
