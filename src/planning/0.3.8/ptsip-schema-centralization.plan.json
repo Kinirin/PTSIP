@@ -3250,10 +3250,10 @@
           "authority": "NON_NORMATIVE_ANALYSIS_EVIDENCE_ONLY; NO_NEW_PERMISSION_GRANT",
           "progress": {
             "SP-01": "INITIAL_DIRECT_SOURCE_AND_CONSUMER_REVIEW_RECORDED; NOT_EXHAUSTIVE",
-            "SP-02": "CANDIDATE_SEMANTIC_PARTITION_IDENTIFIED; CATALOG_NOT_FINAL",
-            "SP-03": "COMPLETE_MAPPING_PENDING",
-            "SP-04": "EXISTING_SCHEDULED_IMPLEMENTATION_PERMISSION_LOSS_RISK_IDENTIFIED; NEW_STATE_NOT_DECIDED",
-            "SP-05": "PENDING_COMPLETE_CONTRACT_CONFIRMATION",
+            "SP-02": "CONSOLIDATED_EIGHT_PERMISSION_CANDIDATE_RECORDED_PENDING_REVIEW",
+            "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
+            "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
+            "SP-05": "PENDING_USER_CONFIRMATION_OF_FULL_CANDIDATE_AND_REMAINING_ANALYSIS",
             "SP-06": "BLOCKED_BY_SP_05",
             "SP-07": "FOLLOW_ON_ANALYSIS_PENDING"
           },
@@ -3401,6 +3401,228 @@
             }
           ],
           "write_boundary": "NO_OFFICIAL_DATA_CONTRACT_CREATION_OR_ACTIVATION; NO_POLICY_SCHEMA_OR_CONSUMER_CHANGES"
+        },
+        "permission_mapping_candidate": {
+          "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
+          "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
+          "confirmed_design_direction": {
+            "implementation_permission_partition": "FIRST_PLAN_IMPLEMENTATION_START_VS_CONTINUE_ALREADY_STARTED_PLAN",
+            "authority": "USER_EXPLICIT_CHAT",
+            "scope": "PARTITION_ONLY; EXACT_FULL_BINDINGS_AND_NEW_STATES_PENDING_SP05",
+            "reason": "In_progress communicates work already started, including AI session handover after credit exhaustion; continuation is not restricted to previously started individual work units."
+          },
+          "enums": {
+            "INTERACTION_TARGET": [
+              "NONE",
+              "AI_AGENT",
+              "USER"
+            ]
+          },
+          "permissions": {
+            "Plan.Read": {
+              "type": "boolean",
+              "category": "PLAN_ACCESS",
+              "responsibility": "Read target plan and related records; includes passive historical inspection; no execution grant."
+            },
+            "Plan.Authoring": {
+              "type": "boolean",
+              "category": "PLAN_AUTHORING",
+              "responsibility": "Create or revise the target plan within separately authorized scope; initial creation requires applicable independent assignment/creation authority; no self-approval, scope expansion or policy mutation.",
+              "consolidates": [
+                "PLAN_CREATION",
+                "DRAFT_MODIFICATION",
+                "POLICY_COMPLIANT_APPROVED_SCOPE_MODIFICATION"
+              ]
+            },
+            "Plan.Review": {
+              "type": "boolean",
+              "category": "PLAN_REVIEW",
+              "responsibility": "Active review of plan, policy conformity, completeness, impact, implementation results and problems; passive historical reading is Plan.Read; review is not approval.",
+              "consolidates": [
+                "POLICY_REVIEW",
+                "COMPLETENESS_REVIEW",
+                "IMPACT_REVIEW",
+                "RESULT_REVIEW",
+                "RECOVERY_DIAGNOSIS"
+              ]
+            },
+            "Plan.Coordination": {
+              "type": "enum",
+              "enum_ref": "INTERACTION_TARGET",
+              "category": "PLAN_COORDINATION",
+              "responsibility": "Coordinate unresolved requirements, scope and decisions with the specified target; no automatic permission to revise or approve scope.",
+              "consolidates": [
+                "REQUIREMENTS_COORDINATION",
+                "SCOPE_COORDINATION",
+                "RESOLUTION_COORDINATION"
+              ]
+            },
+            "Plan.ReviewRequest": {
+              "type": "enum",
+              "enum_ref": "INTERACTION_TARGET",
+              "category": "PLAN_REVIEW",
+              "responsibility": "Request review of a prepared plan from the specified target; does not grant target approval authority or permit unapproved revision."
+            },
+            "Implementation.Start": {
+              "type": "boolean",
+              "category": "IMPLEMENTATION",
+              "responsibility": "Initiate first implementation of the approved plan, including in-scope preparation, source creation/modification/deletion/correction; no destructive restart of already completed work."
+            },
+            "Implementation.Continue": {
+              "type": "boolean",
+              "category": "IMPLEMENTATION",
+              "responsibility": "Continue implementation already started, inspect previous session results and handover, recover unfinished work, begin remaining not-yet-started units inside same plan, perform in-scope preparation/source creation/modification/deletion/correction; no destructive restart."
+            },
+            "Plan.Verification": {
+              "type": "boolean",
+              "category": "PLAN_VERIFICATION",
+              "responsibility": "Execute or reproduce applicable plan verification, not independent source correction or implementation authority.",
+              "consolidates": [
+                "VERIFICATION_EXECUTION",
+                "VERIFICATION_REPRODUCTION"
+              ]
+            }
+          },
+          "hierarchy": {
+            "candidate_edges": [],
+            "reason": "No unconditional downward grant established across these coarse permissions; category is non-authorizing; do not invent common implementation parent that grants both start and continue. Evaluate any required meaningful hierarchy before SP05."
+          },
+          "states": {
+            "Draft.Proposed": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": true,
+                "Plan.Review": true,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": false
+              }
+            },
+            "Draft.Under_coordination": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": true,
+                "Plan.Review": true,
+                "Plan.Coordination": "AI_AGENT",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": false
+              }
+            },
+            "Approval.Scheduled_implementation": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": true,
+                "Plan.Review": true,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": true,
+                "Implementation.Continue": false,
+                "Plan.Verification": true
+              }
+            },
+            "Approval.In_progress": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": true,
+                "Plan.Review": true,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": true,
+                "Plan.Verification": true
+              }
+            },
+            "Approval.Implementation_complete": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": false,
+                "Plan.Review": true,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": true
+              }
+            },
+            "Halt.Paused": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": false,
+                "Plan.Review": true,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": false
+              }
+            },
+            "Halt.Discontinued": {
+              "registration": "EXISTING",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": false,
+                "Plan.Review": false,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": false
+              }
+            },
+            "Draft.User_interaction": {
+              "registration": "PROPOSED_UNREGISTERED",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": true,
+                "Plan.Review": true,
+                "Plan.Coordination": "USER",
+                "Plan.ReviewRequest": "NONE",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": false
+              }
+            },
+            "Draft.User_review": {
+              "registration": "PROPOSED_UNREGISTERED",
+              "permissions": {
+                "Plan.Read": true,
+                "Plan.Authoring": true,
+                "Plan.Review": true,
+                "Plan.Coordination": "NONE",
+                "Plan.ReviewRequest": "USER",
+                "Implementation.Start": false,
+                "Implementation.Continue": false,
+                "Plan.Verification": false
+              }
+            }
+          },
+          "checks": {
+            "existing_states": 7,
+            "proposed_unregistered_states": 2,
+            "permissions": 8,
+            "boolean_permissions": 6,
+            "enum_permissions": 2,
+            "all_candidate_cells_assigned": true,
+            "duplicate_vectors": 0,
+            "check_scope": "CANDIDATE_MATRIX_ONLY; NOT_SEMANTIC_CONFORMANCE_OR_ALL_USAGE_IMPACT_PROOF"
+          },
+          "open_review": [
+            "Confirm all existing-state permission values, especially authoring after approval, verification after completion, paused verification restrictions and discontinued active review restrictions. Historical passive reading remains allowed.",
+            "Confirm AI_AGENT target for existing Under_coordination; not inferred as approved semantics. Assess whether new User_interaction and User_review states are actually necessary without silently narrowing existing usages; both remain unregistered.",
+            "Confirm Plan.ReviewRequest and Plan.Coordination are distinct actual actions rather than artificial uniqueness. If unnecessary, merge or omit and recompute all state bindings.",
+            "Check complete usage impact and exact hierarchy semantics before admission; preserve existing authorized work, no legacy migration by name alone."
+          ],
+          "activation": "FORBIDDEN_BEFORE_SP05_AND_SEPARATE_CUTOVER"
         }
       }
     },
