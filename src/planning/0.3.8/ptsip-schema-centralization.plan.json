@@ -3244,6 +3244,163 @@
           "source": "USER_EXPLICIT_CHAT_2026_11_29",
           "execution": "ANALYSIS_AND_CONTRACT_PREPARATION_ONLY_SUBJECT_TO_SP_05_AND_ACTIVATION_GATE",
           "prior_approval_scope": "UNCHANGED"
+        },
+        "analysis_checkpoint": {
+          "revision": "a29419c40f35b9c159203090d082bc01185fe2fa",
+          "authority": "NON_NORMATIVE_ANALYSIS_EVIDENCE_ONLY; NO_NEW_PERMISSION_GRANT",
+          "progress": {
+            "SP-01": "INITIAL_DIRECT_SOURCE_AND_CONSUMER_REVIEW_RECORDED; NOT_EXHAUSTIVE",
+            "SP-02": "CANDIDATE_SEMANTIC_PARTITION_IDENTIFIED; CATALOG_NOT_FINAL",
+            "SP-03": "COMPLETE_MAPPING_PENDING",
+            "SP-04": "EXISTING_SCHEDULED_IMPLEMENTATION_PERMISSION_LOSS_RISK_IDENTIFIED; NEW_STATE_NOT_DECIDED",
+            "SP-05": "PENDING_COMPLETE_CONTRACT_CONFIRMATION",
+            "SP-06": "BLOCKED_BY_SP_05",
+            "SP-07": "FOLLOW_ON_ANALYSIS_PENDING"
+          },
+          "sources": {
+            "current_status_enum": "src/ptsip/schemas/plan/plan-lifecycle.schema.json#/properties/status/enum",
+            "scheduled_implementation": [
+              {
+                "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+                "locators": [
+                  "/status",
+                  "/execution_authorized",
+                  "/release_scope/implementation_authorized",
+                  "/release_scope/implementation_authorization_scope"
+                ],
+                "observed": "Approval.Scheduled_implementation with actual approved implementation scope, not merely preparation"
+              },
+              {
+                "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+                "locators": [
+                  "/status",
+                  "/authority/implementation_authorized",
+                  "/execution_gate/implementation_permitted_now"
+                ],
+                "observed": "Approval.Scheduled_implementation with implementation_permitted_now=true"
+              }
+            ],
+            "responsibility_plan_inventory": {
+              "root": "src/planning/0.3.8/contract-first-migration/responsibilities/",
+              "ready_authorized_not_started": [
+                "common-contract-cli",
+                "context",
+                "contracts",
+                "developer-engine-verification-and-python-removal",
+                "discovery",
+                "execution",
+                "go-cli",
+                "projection",
+                "registry",
+                "storage",
+                "validation"
+              ],
+              "proposed_not_authorized": [
+                "distribution"
+              ],
+              "retired_source_removal_already_applied": [
+                "retired-planning-engine"
+              ],
+              "rule": "READINESS_AND_OBSERVED_EXECUTION_FACTS_DISTINCT_FROM_AUTHORIZATION; DO_NOT_MIGRATE_BY_STATE_NAME"
+            },
+            "other_evidence": [
+              {
+                "path": "src/planning/0.3.8/contract-first-migration/index.json",
+                "observed": "IMPLEMENTATION_STARTED and execution_authorized=true; code_implementation_started_by_this_plan_commit=false; separate per-responsibility execution gates"
+              },
+              {
+                "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+                "observed": "IMPLEMENTATION_STARTED legacy state"
+              },
+              {
+                "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+                "observed": "COMPLETED_NOT_REACTIVATABLE; authority=false; executable=false; preserve retired record"
+              }
+            ],
+            "consumers": [
+              {
+                "path": "src/ptsip/common_contract/validator/validator.go",
+                "role": "STRUCTURE_AND_WORK_UNIT_PREFIX_CHECK; NO_STATE_PERMISSION_RESOLVER_FOUND_IN_THIS_FILE"
+              },
+              {
+                "path": "src/tests/ptsip/project_profile_schema_test.go",
+                "role": "ASSERTS_LEGACY_PLAN_RELEASE_SCOPE_APPROVAL_FIELDS"
+              },
+              {
+                "path": "developer/tests/engines/contracts_test.go",
+                "role": "ASSERTS_RESPONSIBILITY_APPROVAL_FLAGS_MATCH_RUNBOOK; ENGINE_RESULT_AUTHORIZATION_IS_SEPARATE"
+              },
+              {
+                "path": "developer/tests/policy/verification/ProductContracts_test.go",
+                "role": "ASSERTS_EXISTING_SEVEN_STATUS_ENUM; FOLLOW_ON_UPDATE_REQUIRED"
+              },
+              {
+                "path": ".ptsip/engine/developer/policy/contract/update/DirectUser.go",
+                "role": "DEVELOPER_POLICY_MUTATION_APPROVAL_AND_EXACT_REQUEST_BOUNDARY; OUTSIDE_PRODUCT_PLAN_STATE_PERMISSION_SCOPE"
+              },
+              {
+                "path": ".ptsip/engine/developer/policy/verification/lifecycle/Plan_status/Verifier.go",
+                "role": "SEPARATE_LEGACY_DEVELOPER_LIFECYCLE_CHECK; NOT_OFFICIAL_PRODUCT_PERMISSION_AUTHORITY"
+              }
+            ]
+          },
+          "semantic_partition": {
+            "permission_candidates": [
+              "PLAN_READ",
+              "PLAN_CREATION",
+              "PLAN_MODIFICATION",
+              "PLAN_REVIEW",
+              "REQUIREMENT_COORDINATION",
+              "IMPLEMENTATION_PREPARATION",
+              "SOURCE_CREATION",
+              "SOURCE_MODIFICATION",
+              "SOURCE_DELETION",
+              "VERIFICATION_EXECUTION",
+              "VERIFICATION_RESULT_REVIEW",
+              "RECOVERY_ANALYSIS"
+            ],
+            "candidate_only": true,
+            "approval_flags": "ANALYZE_ACTUAL_ACTIONS_AND_EFFECTIVE_SCOPE; REPLACE_ONLY_WITH_VERIFIED_EQUIVALENT_STATE",
+            "obligations_not_permissions": [
+              "verification_required"
+            ],
+            "scope_not_permissions": [
+              "implementation_authorization_scope",
+              "exact_owned_file_paths",
+              "action_specific_gates"
+            ],
+            "observed_facts_not_permissions": [
+              "code_implementation_started",
+              "source_removal_applied_previously",
+              "implementation_started"
+            ],
+            "independent_authorities": [
+              "POLICY_MUTATION",
+              "RELEASE_PUBLICATION",
+              "BRANCH_CREATION",
+              "STATUS_ASSIGNMENT"
+            ],
+            "enum": "INTERACTION_TARGET_REUSE; EXACT_ACTIONS_AND_ASSIGNMENTS_NOT_CONFIRMED"
+          },
+          "open_findings": [
+            {
+              "id": "SP-F01",
+              "issue": "Prior illustrative matrix denied implementation to Approval.Scheduled_implementation, but existing two product plans explicitly permit immediate in-scope implementation. Preserve current authority until equivalence proven; compare revised binding versus new distinct state and explicit migration, do not silently narrow or expand."
+            },
+            {
+              "id": "SP-F02",
+              "issue": "Scheduled and In_progress must differ in real effective rights if both retained; observation or label alone is insufficient. Exact distinct rights remain unresolved."
+            },
+            {
+              "id": "SP-F03",
+              "issue": "Earlier chat comparisons are not canonical data. Some prior discussion is available only via conversation context; exact historical comparison inventory not fully recovered from attached sources. Distinguish actual user-approved semantics from provisional cells."
+            },
+            {
+              "id": "SP-F04",
+              "issue": "Full consumer search and all exact permission definitions, compatible hierarchy, user review/interaction distinctions and pairwise mapping still require closure before SP-05."
+            }
+          ],
+          "write_boundary": "NO_OFFICIAL_DATA_CONTRACT_CREATION_OR_ACTIVATION; NO_POLICY_SCHEMA_OR_CONSUMER_CHANGES"
         }
       }
     },
