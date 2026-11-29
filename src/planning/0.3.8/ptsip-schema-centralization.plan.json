@@ -4087,6 +4087,35 @@
           ],
           "migration": "DECISION_ONLY; SCOPE_POLICY_COMPLETION_AND_APPROVED_CUTOVER_REQUIRED; NO_LEGACY_DOCUMENT_REWRITE_NOW"
         },
+        "code_implementation_started_by_this_plan_commit_exclusion_decision_20261130": {
+          "state": "USER_CONFIRMED_EXCLUSION_FROM_STATUS_MAPPING_CANDIDATES",
+          "source": "USER_EXPLICIT_CHAT",
+          "legacy_field": "code_implementation_started_by_this_plan_commit",
+          "classification": "COMMIT_SPECIFIC_HISTORICAL_IMPLEMENTATION_OBSERVATION",
+          "status_or_permission_responsibility": false,
+          "grants_permission": false,
+          "status_mapping_candidate": false,
+          "status_replacement": "NOT_APPLICABLE",
+          "permission_changes": "NONE",
+          "preserve": "HISTORICAL_FACT; NO_FIELD_REMOVAL_OR_REWRITE_AUTHORIZED_BY_THIS_DECISION",
+          "known_occurrences": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/index.json",
+              "pointer": "/code_implementation_started_by_this_plan_commit",
+              "value": false
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+              "pointer": "/lifecycle/code_implementation_started_by_this_plan_commit",
+              "value": false
+            }
+          ],
+          "separate_field": {
+            "name": "code_implementation_started",
+            "disposition": "UNRESOLVED; ANALYZE_INDEPENDENTLY"
+          },
+          "migration": "DECISION_ONLY; EXCLUDE_THIS_FIELD_FROM_STATUS_CONSTANT_REPLACEMENT_SCOPE"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
