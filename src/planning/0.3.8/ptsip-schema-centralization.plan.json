@@ -3502,6 +3502,45 @@
           "authority": "USER_REVIEW_AND_POLICY_APPROVAL_AUTHORITY_PRESERVED",
           "activation": "NOT_AUTHORIZED_BY_THIS_RECORD; SP05_AND_SEPARATE_CUTOVER_REQUIRED"
         },
+        "in_progress_direct_permission_decision_20261129": {
+          "state": "USER_CONFIRMED_STATE_PERMISSION_VALUES",
+          "source": "USER_EXPLICIT_CHAT_2026_11_29",
+          "status": "Approval.In_progress",
+          "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "policy_revision": "2f5127c5d0c4465b737dfcf920e90decbfef002d",
+          "mapping_mode": "DIRECT_INDEPENDENT_STATUS_PERMISSION_ASSIGNMENT",
+          "confirmed_values": {
+            "Plan.Read": true,
+            "Policy.Read": true,
+            "Policy.Modify": false,
+            "Plan.Authoring": true,
+            "Plan.Create": false,
+            "Plan.Replace": true,
+            "Plan.Modify": true,
+            "Plan.Delete": true,
+            "Plan.Move": true,
+            "Plan.Review": true,
+            "Plan.ProgressUpdate": true,
+            "Implementation.Execute": true,
+            "Implementation.Prepare": true,
+            "Implementation.Create": true,
+            "Implementation.Modify": true,
+            "Implementation.Delete": true,
+            "Implementation.Correct": true,
+            "Plan.Verification": true,
+            "Verification.Run": true,
+            "Repository.BranchCreate": false,
+            "Release.Deploy": false
+          },
+          "unresolved_values": [],
+          "permission_merge": "NOT_APPLIED",
+          "preserve_other_statuses": [
+            "Approval.Scheduled_implementation",
+            "ALL_OTHER_STATUSES"
+          ],
+          "higher_policy_and_work_scope": "PRESERVED",
+          "admission": "DECISION_RECORD_ONLY; COMPLETE_CATALOG_AND_ALL_STATE_BINDINGS_REQUIRE_SP05; SEPARATE_CUTOVER_REQUIRED"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
