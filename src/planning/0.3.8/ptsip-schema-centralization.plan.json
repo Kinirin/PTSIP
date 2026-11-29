@@ -3740,6 +3740,32 @@
           "migration": "PENDING_APPROVED_CUTOVER_AND_PRODUCER_CONSUMER_VALIDATION; NO_DOCUMENT_REWRITE_BY_THIS_DECISION",
           "no_new_status_required_for_this_mapping": true
         },
+        "completed_not_reactivatable_legacy_mapping_decision_20261130": {
+          "state": "USER_CONFIRMED_LEGACY_MAPPING_DIRECTION",
+          "source": "USER_EXPLICIT_CHAT",
+          "legacy_status": "COMPLETED_NOT_REACTIVATABLE",
+          "target_status": "Halt.Discontinued",
+          "mapping_kind": "CONDITIONAL_OFFICIAL_STATUS_REPRESENTATION_ONLY",
+          "semantic_equivalence": "NOT_ASSERTED; LEGACY_RESPONSIBILITY_CLOSE_TO_PERMISSION_OR_POST_DISCONTINUATION_RETIREMENT",
+          "lifecycle_relationship": "CONCEPTUALLY_AFTER_HALT_DISCONTINUED; NOT_A_REQUIRED_TRANSITION",
+          "reason": "DELETED_PLAN_CANNOT_CARRY_A_PLAN_STATUS; DO_NOT_CREATE_A_NEW_STATUS_FOR_IT",
+          "no_new_status_required_for_this_mapping": true,
+          "permission_changes": "NONE; PRESERVE_ALL_CONFIRMED_HALT_DISCONTINUED_AND_OTHER_STATUS_BINDINGS",
+          "known_occurrences": [
+            {
+              "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+              "pointer": "/lifecycle",
+              "record_role": "COMPLETED_HISTORICAL_PLAN_RECORD"
+            }
+          ],
+          "preserve": [
+            "HISTORICAL_REFERENCE_ONLY",
+            "NO_EXECUTION_OR_CURRENT_AUTHORITY_FROM_RETIRED_RECORD",
+            "NO_REUSE_AS_NEW_PLAN",
+            "NEW_PLAN_REQUIRES_NEW_ID_AND_FILE_FROM_CURRENT_EFFECTIVE_POLICY"
+          ],
+          "migration": "NO_REWRITE_OR_NEW_STATUS_ASSIGNMENT_TO_DELETED_PLAN_BY_THIS_DECISION; IF_OFFICIAL_PLAN_STATUS_REPRESENTATION_IS_REQUIRED_USE_HALT_DISCONTINUED; SEPARATE_CUTOVER_GATE_PRESERVED"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
