@@ -3250,7 +3250,7 @@
           "authority": "NON_NORMATIVE_ANALYSIS_EVIDENCE_ONLY; NO_NEW_PERMISSION_GRANT",
           "progress": {
             "SP-01": "INITIAL_DIRECT_SOURCE_AND_CONSUMER_REVIEW_RECORDED; NOT_EXHAUSTIVE",
-            "SP-02": "CONSOLIDATED_EIGHT_PERMISSION_CANDIDATE_RECORDED_PENDING_REVIEW",
+            "SP-02": "SIX_CATEGORY_EIGHT_PERMISSION_COMPOSITION_USER_APPROVED; EXACT_BINDINGS_AND_SEMANTIC_CLOSURE_PENDING",
             "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
             "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
             "SP-05": "PENDING_USER_CONFIRMATION_OF_FULL_CANDIDATE_AND_REMAINING_ANALYSIS",
@@ -3622,7 +3622,38 @@
             "Confirm Plan.ReviewRequest and Plan.Coordination are distinct actual actions rather than artificial uniqueness. If unnecessary, merge or omit and recompute all state bindings.",
             "Check complete usage impact and exact hierarchy semantics before admission; preserve existing authorized work, no legacy migration by name alone."
           ],
-          "activation": "FORBIDDEN_BEFORE_SP05_AND_SEPARATE_CUTOVER"
+          "activation": "FORBIDDEN_BEFORE_SP05_AND_SEPARATE_CUTOVER",
+          "catalog_approval": {
+            "state": "USER_APPROVED",
+            "source": "USER_EXPLICIT_CHAT",
+            "audited_revision": "e478118cea36176090f0888e039c90920f02a582",
+            "scope": "SIX_CATEGORY_EIGHT_PERMISSION_CATALOG_COMPOSITION_ONLY",
+            "permission_ids": [
+              "Plan.Read",
+              "Plan.Authoring",
+              "Plan.Review",
+              "Plan.Coordination",
+              "Plan.ReviewRequest",
+              "Implementation.Start",
+              "Implementation.Continue",
+              "Plan.Verification"
+            ],
+            "categories": [
+              "PLAN_ACCESS",
+              "PLAN_AUTHORING",
+              "PLAN_REVIEW",
+              "PLAN_COORDINATION",
+              "IMPLEMENTATION",
+              "PLAN_VERIFICATION"
+            ],
+            "excludes": [
+              "EXACT_STATUS_PERMISSION_BINDINGS",
+              "NEW_STATUS_REGISTRATION",
+              "HIERARCHY_EDGES",
+              "OFFICIAL_CONTRACT_ACTIVATION"
+            ],
+            "complete_binding_gate": "SP05_REMAINS_REQUIRED"
+          }
         }
       }
     },
