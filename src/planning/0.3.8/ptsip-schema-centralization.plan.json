@@ -4639,6 +4639,69 @@
           "permission_values": "UNCHANGED",
           "cutover": "APPLY_AT_SEPARATELY_APPROVED_ATOMIC_CONTRACT_AND_CONSUMER_CUTOVER; NO_INSTANCE_REWRITE_BY_THIS_DECISION"
         },
+        "historical_plan_status_migration_user_resolution_20261130": {
+          "state": "USER_CONFIRMED_THREE_HISTORICAL_DOCUMENT_STATUS_MAPPINGS",
+          "source": "USER_EXPLICIT_CHAT_2026_11_30",
+          "base_revision": "ece269a9dd155a9efea62b9467825c938175552f",
+          "prior_decision_refs": [
+            "status_migration_assessment_20261130",
+            "status_migration_user_resolution_20261130",
+            "completed_not_reactivatable_legacy_mapping_decision_20261130"
+          ],
+          "supersedes_historical_documents_review_remaining": true,
+          "confirmed_mappings": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
+              "pointer": "/lifecycle/state",
+              "legacy": "RETIRED_LEGACY_FILE_OWNERSHIP_NON_EXECUTABLE",
+              "target": "Halt.Discontinued",
+              "record_role": "RETIRED_NON_EXECUTABLE_FILE_OWNERSHIP_RECORD",
+              "preserve": [
+                "HISTORICAL_OWNERSHIP_EVIDENCE",
+                "NO_ACTIVE_WRITE_AUTHORITY",
+                "NO_REACTIVATION"
+              ]
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/retired-planning-engine.plan.json",
+              "pointer": "/state",
+              "legacy": "SOURCE_REMOVAL_ALREADY_APPLIED",
+              "target": "Halt.Discontinued",
+              "record_role": "HISTORICAL_WORK_UNIT_PLAN",
+              "preserve": [
+                "SOURCE_REMOVAL_ALREADY_APPLIED_EVIDENCE",
+                "NO_SOURCE_RECREATION_OR_REEXECUTION",
+                "INDEPENDENT_WU13_HISTORICAL_OWNERSHIP"
+              ]
+            },
+            {
+              "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+              "pointer": "/lifecycle",
+              "legacy": "COMPLETED_NOT_REACTIVATABLE",
+              "target": "Halt.Discontinued",
+              "record_role": "COMPLETED_HISTORICAL_PLAN_RECORD",
+              "preserve": [
+                "HISTORY_POINTER_ONLY",
+                "NO_EXECUTION_OR_CURRENT_AUTHORITY",
+                "NO_REUSE_AS_NEW_PLAN",
+                "NEW_PLAN_REQUIRES_NEW_ID_AND_FILE_FROM_CURRENT_EFFECTIVE_POLICY"
+              ]
+            }
+          ],
+          "related_mirror_review": {
+            "path": "src/planning/0.3.8/contract-first-migration/index.json",
+            "work_unit_id": "WU-13",
+            "disposition": "RECONCILE_PLAN_STATUS_MIRROR_AT_CUTOVER; PRESERVE_DISTINCT_HISTORICAL_EXECUTION_EVIDENCE; NO_UNANALYZED_WORK_UNIT_PROGRESS_REWRITE"
+          },
+          "non_plan_records_not_status_targets": [
+            "src/planning/common-contract/SFP-CNTR-0009-go-migration.impact.json",
+            "src/planning/0.4.0-op/README.md"
+          ],
+          "permission_values": "UNCHANGED",
+          "historical_completion_evidence": "PRESERVED; STATUS_MAPPING_DOES_NOT_ASSERT_LEGACY_SEMANTIC_EQUIVALENCE_OR_REACTIVATE_RECORD",
+          "cutover": "APPLY_AT_SEPARATELY_APPROVED_ATOMIC_CONTRACT_AND_CONSUMER_CUTOVER; NO_INSTANCE_REWRITE_BY_THIS_DECISION",
+          "write_boundary": "DECISION_RECORD_ONLY; NO_INSTANCE_REWRITE; NO_SCHEMA_OR_POLICY_OR_CONSUMER_CODE_CHANGE"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
