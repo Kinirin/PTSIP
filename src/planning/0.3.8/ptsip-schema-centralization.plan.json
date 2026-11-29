@@ -3660,6 +3660,86 @@
           "higher_policy_and_work_scope": "PRESERVED",
           "admission": "DECISION_RECORD_ONLY; COMPLETE_CATALOG_AND_ALL_STATE_BINDINGS_REQUIRE_SP05; SEPARATE_CUTOVER_REQUIRED"
         },
+        "scheduled_implementation_direct_permission_decision_20261129": {
+          "state": "USER_CONFIRMED_STATE_PERMISSION_VALUES",
+          "source": "USER_EXPLICIT_CHAT_2026_11_29",
+          "status": "Approval.Scheduled_implementation",
+          "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "policy_revision": "2f5127c5d0c4465b737dfcf920e90decbfef002d",
+          "mapping_mode": "DIRECT_INDEPENDENT_STATUS_PERMISSION_ASSIGNMENT",
+          "confirmed_values": {
+            "Plan.Read": true,
+            "Policy.Read": true,
+            "Policy.Modify": false,
+            "Plan.Authoring": true,
+            "Plan.Create": false,
+            "Plan.Replace": false,
+            "Plan.Modify": false,
+            "Plan.Delete": true,
+            "Plan.Move": true,
+            "Plan.Review": true,
+            "Plan.ProgressUpdate": true,
+            "Implementation.Execute": true,
+            "Implementation.Prepare": true,
+            "Implementation.Create": true,
+            "Implementation.Modify": true,
+            "Implementation.Delete": true,
+            "Implementation.Correct": true,
+            "Plan.Verification": true,
+            "Verification.Run": true,
+            "Repository.BranchCreate": false,
+            "Release.Deploy": false
+          },
+          "decision_provenance": {
+            "explicit_new_values": [
+              "Plan.Create",
+              "Plan.Replace",
+              "Plan.Modify",
+              "Plan.Delete",
+              "Plan.Move",
+              "Implementation.Prepare"
+            ],
+            "other_values": "PRESERVE_PREVIOUSLY_PRESENTED_SCHEDULED_IMPLEMENTATION_COMPARISON_BASELINE; USER_CONFIRMED_REMAINING_VALUES_BY_CLOSING_UNRESOLVED_CELLS"
+          },
+          "unresolved_values": [],
+          "permission_merge": "NOT_APPLIED",
+          "preserve_other_statuses": "ALL_OTHER_STATUSES",
+          "higher_policy_and_work_scope": "PRESERVED",
+          "admission": "DECISION_RECORD_ONLY; COMPLETE_CATALOG_AND_ALL_STATE_BINDINGS_REQUIRE_SP05; SEPARATE_CUTOVER_REQUIRED"
+        },
+        "implementation_started_legacy_mapping_decision_20261129": {
+          "state": "USER_CONFIRMED_LEGACY_MAPPING_DIRECTION",
+          "source": "USER_EXPLICIT_CHAT_2026_11_29",
+          "legacy_status": "IMPLEMENTATION_STARTED",
+          "target_status": "Approval.Scheduled_implementation",
+          "semantic_equivalence": "USER_CONFIRMED_PERMISSION_EQUIVALENCE_WITH_TARGET",
+          "explicit_normalization": {
+            "Implementation.Prepare": true
+          },
+          "permission_source": "TARGET_OFFICIAL_STATUS_DIRECT_BINDING; NO_LEGACY_OVERRIDE",
+          "known_occurrences": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/index.json",
+              "pointer": "/status"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+              "pointer": "/lifecycle/state"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+              "pointer": "/state"
+            }
+          ],
+          "preserve": [
+            "APPROVED_WORK_UNIT_AND_FILE_SCOPE",
+            "ACTION_SPECIFIC_GATES",
+            "IMPLEMENTATION_OBSERVATION_AND_HISTORICAL_EVIDENCE",
+            "INDEPENDENT_POLICY_RELEASE_AND_BRANCH_AUTHORITY"
+          ],
+          "migration": "PENDING_APPROVED_CUTOVER_AND_PRODUCER_CONSUMER_VALIDATION; NO_DOCUMENT_REWRITE_BY_THIS_DECISION",
+          "no_new_status_required_for_this_mapping": true
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
