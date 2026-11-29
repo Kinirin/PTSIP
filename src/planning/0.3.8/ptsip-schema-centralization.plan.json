@@ -3440,7 +3440,7 @@
               "Plan.Move": true,
               "Plan.ProgressUpdate": true,
               "Plan.Verification": true,
-              "Verification.Run": true
+              "Verification.Run": false
             },
             "Draft.Policy_Request": {
               "Verification.Run": true
@@ -3473,6 +3473,10 @@
             {
               "id": "PLAN_AUTHORING_CREATE",
               "detail": "Prior catalog includes plan creation in Authoring; draft independent new-plan creation prohibition requires compatible responsibility boundary, not a child override."
+            },
+            {
+              "id": "DRAFT_PROPOSED_VERIFICATION_RUN",
+              "detail": "Latest explicit user decision sets Verification.Run false while Plan.Verification true. Prior candidate compound Verification includes execution and reproduction; resolve hierarchy/semantics before effective binding. No inherited grant override or silent value change."
             }
           ],
           "remaining": "RESOLVE_STATE_REGISTRATION_AND_POLICY_AUTHORITY_CONFLICTS; DETERMINE_ENUM_BINDINGS_AND_COMPLETE_ALL_STATE_MAPPINGS_BEFORE_SP05; NO_PERMISSION_MERGE_OR_REMOVAL_BEFORE_COMPLETE_STATE_MAPPING"
