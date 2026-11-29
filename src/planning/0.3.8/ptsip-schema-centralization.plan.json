@@ -2933,9 +2933,9 @@
         "Checklist maintains approved default four columns and task_id association; index task status is separate from Plan_lifecycle.status. User chose four Task status labels (대기/활성/일시정지/완료); exact object serialization and transitions, completion author, linked-task activation and Checklist synchronization remain undecided.",
         "Scope Task status-object transitions, completion writer, dependent-task synchronization, leaf $ref binding and timestamp parser as separate Task-index slice decisions; do not convert them into cross-WU blockers or infer execution authorization from Task filename.",
         "Task ID references remain direct work_unit[].task_id[] strings, with the approved hyphen-delimited Task identifier direction; YAML flow sequence is presentation, not additional JSON Schema authority. Do not change Task filename/ID authority without mapping verification. Preserve the accepted nonblocking prefix-only filename collision risk and unresolved Task-specific authority/reference/timestamp/synchronization decisions.",
-        "Prepare the state-permission contract under state_permission_contract_work_20261128; do not execute the newly added scope until the revised plan is user-audited and approved. Hold actual contract materialization until the complete candidate mapping is explicitly confirmed; hold official activation until separate schema/registry/consumer migration is approved and verified."
+        "Prepare the state-permission contract under state_permission_contract_work_20261128 as user-approved SP-01~07. Hold actual contract materialization until complete candidate mapping is explicitly confirmed; hold official activation until separate schema/registry/consumer migration is approved and verified."
       ],
-      "gate": "EXISTING_REGISTERED_PLAN_FIELDS_AND_VERSION_BINDINGS_PRESERVED; NEW_STATE_PERMISSION_PREPARATION_REQUIRES_USER_AUDIT_AND_APPROVAL; CONTRACT_DEFINITION_CONFIRMATION_BEFORE_CANDIDATE_WRITE; SEPARATE_VERIFIED_CUTOVER; HOLD_AFFECTED_ACTION_ONLY; TASK_AND_CUSTOM_CONTRACT_UNRESOLVED_SCOPE_PRESERVED",
+      "gate": "EXISTING_REGISTERED_PLAN_FIELDS_AND_VERSION_BINDINGS_PRESERVED; NEW_STATE_PERMISSION_PREPARATION_USER_AUDITED_AND_APPROVED; CONTRACT_DEFINITION_CONFIRMATION_BEFORE_CANDIDATE_WRITE; SEPARATE_VERIFIED_CUTOVER; HOLD_AFFECTED_ACTION_ONLY; TASK_AND_CUSTOM_CONTRACT_UNRESOLVED_SCOPE_PRESERVED",
       "execution_status": "REGISTERED_PLAN_FINAL_FIELDS_IMPLEMENTED_AND_LOCALLY_VERIFIED",
       "current_result": "The registered Plan now takes work_unit[].id, exact Policy_ID#Rule_ID references, and RFC3339 timezone date-times. Existing requiredness, shared Work Unit prefix, Task IDs, free-form values, user Revision and explicit null completion are preserved. The Go validator verifies exact Rule ownership against its Policy catalog and fails closed on missing or ambiguous references. Rust Validation tests passed for registered Plan dates and the installed Common Contract regression is part of the Wheel verifier.",
       "observed_progress_task_index_contract_ref": "wu04_observed_execution_and_task_index_contract",
@@ -3131,7 +3131,7 @@
         "policy_baseline": "255c163b4bfbc11c5167b1dd60db4600dd13a864",
         "target": "src/ptsip/schemas/plan/plan-state-permission.json",
         "resource_kind": "JSON_DATA_NOT_SCHEMA",
-        "plan_review_gate": "NEW_SCOPE_REQUIRES_USER_AUDIT_AND_APPROVAL_BEFORE_EXECUTION; PRIOR_WU04_APPROVAL_REMAINS_ONLY_FOR_PREVIOUSLY_APPROVED_UNCHANGED_SCOPE",
+        "plan_review_gate": "USER_AUDITED_AND_APPROVED_SP_01_THROUGH_SP_07; EXECUTE_ANALYSIS_NOW; SP_05_EXACT_CONTRACT_DEFINITION_CONFIRMATION_REQUIRED_BEFORE_SP_06; SEPARATE_CUTOVER_GATE_PRESERVED",
         "existing_implementation_evidence": "PRESERVE_WU04_REGISTERED_PLAN_FINAL_FIELDS_IMPLEMENTED_AND_LOCALLY_VERIFIED",
         "initial_status_inventory_ref": "wu04_observed_execution_and_task_index_contract/plan_lifecycle/initial_status_inventory",
         "design": {
@@ -3228,7 +3228,23 @@
           "follow_on": "EXISTING_REGISTERED_GO_RUST_AND_INSTALLED_WHEEL_CONFORMANCE; USE_STABLE_TOOLING_TEST_EXECUTOR_AND_CONFIG_WHERE_APPLICABLE",
           "logs": "UNTRACKED_TEMP_LOGS; REMOVE_AFTER_DELIVERY"
         },
-        "authority": "PLAN_ONLY; EFFECTIVE_POLICY_PREVAILS"
+        "authority": "PLAN_ONLY; EFFECTIVE_POLICY_PREVAILS",
+        "plan_review": {
+          "state": "USER_APPROVED",
+          "audited_revision": "8c1f6e16fa71fac7df9a24354247393a7675eb36",
+          "scope": [
+            "SP-01",
+            "SP-02",
+            "SP-03",
+            "SP-04",
+            "SP-05",
+            "SP-06",
+            "SP-07"
+          ],
+          "source": "USER_EXPLICIT_CHAT_2026_11_29",
+          "execution": "ANALYSIS_AND_CONTRACT_PREPARATION_ONLY_SUBJECT_TO_SP_05_AND_ACTIVATION_GATE",
+          "prior_approval_scope": "UNCHANGED"
+        }
       }
     },
     {
