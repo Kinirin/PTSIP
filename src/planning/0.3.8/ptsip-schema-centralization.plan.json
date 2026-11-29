@@ -3402,6 +3402,32 @@
           ],
           "write_boundary": "NO_OFFICIAL_DATA_CONTRACT_CREATION_OR_ACTIVATION; NO_POLICY_SCHEMA_OR_CONSUMER_CHANGES"
         },
+        "verification_permission_decision_20261129": {
+          "state": "USER_CONFIRMED_PARTIAL_PERMISSION_RESPONSIBILITIES",
+          "source": "USER_EXPLICIT_CHAT_2026_11_29",
+          "permission": "Plan.Verification",
+          "current_policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "policy_revision": "d6cc5c854111e1a6404cb85d2a9a77572bc8f44e",
+          "confirmed_boolean_dispositions": {
+            "Implementation.Prepare": false,
+            "Implementation.Modify": true,
+            "Plan.ProgressUpdate": true,
+            "Plan.Authoring": true,
+            "Implementation.Delete": false,
+            "Repository.BranchCreate": false,
+            "Release.Deploy": false
+          },
+          "confirmed_interaction_targets": {
+            "Plan.Coordination": "AI_AGENT",
+            "Plan.ReviewRequest": "USER"
+          },
+          "interaction_target_binding": "INDEPENDENT_REGISTERED_STATE_BINDINGS; NO_BOOLEAN_TO_ENUM_INHERITANCE; EXACT_STATE_BINDINGS_PENDING_SP05",
+          "false_semantics": "NOT_GRANTED_BY_PLAN_VERIFICATION; NO_OVERRIDE_OF_OTHER_VALID_AUTHORITIES",
+          "scope": "PARTIAL_RESPONSIBILITY_DECISION_ONLY; HIGHER_POLICY_AND_APPROVED_WORK_SCOPE_PRESERVED",
+          "approval_boundary": "NO_SELF_APPROVAL_OR_STATUS_ASSIGNMENT_AUTHORITY_GRANTED; NO_POLICY_MUTATION_OR_RELEASE_OR_BRANCH_CREATION_GRANT",
+          "remaining": "COMPLETE_CATALOG_HIERARCHY_STATE_IMPACT_AND_EXACT_BINDINGS_REQUIRE_SP05; NO_ACTIVATION",
+          "prior_candidate": "PRESERVED_AS_HISTORICAL_BASELINE; RECOMPUTE_ALL_STATES_BEFORE_ADMISSION"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
