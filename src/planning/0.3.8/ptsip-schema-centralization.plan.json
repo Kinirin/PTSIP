@@ -4379,6 +4379,195 @@
           ],
           "admission": "DECISION_RECORD_ONLY; NO_SCHEMA_OR_ACTIVE_CONTRACT_CHANGE; SEPARATE_CUTOVER_REQUIRED"
         },
+        "status_migration_assessment_20261130": {
+          "state": "DELEGATED_MIGRATION_ASSESSMENT_ONLY_NOT_APPLIED",
+          "source": "USER_EXPLICIT_CHAT_2026_11_30",
+          "source_revision": "b7fc65a13ff897a8725b790a2f06d64b2011af78",
+          "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "binding_ref": "draft_remaining_direct_permission_decision_20261130",
+          "domain": "PTSIP_PRODUCT_PLANS_SRC_PLANNING_ONLY; DEVELOPER_AND_CONSUMER_CONTRACTS_SEPARATE",
+          "already_official": [
+            {
+              "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+              "pointer": "/status",
+              "value": "Approval.Scheduled_implementation"
+            },
+            {
+              "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+              "pointer": "/status",
+              "value": "Approval.Scheduled_implementation"
+            }
+          ],
+          "delegated_mapping_results": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/index.json",
+              "pointer": "/status",
+              "legacy": "IMPLEMENTATION_STARTED",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_IMPLEMENTATION_STARTED_MAPPING"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+              "pointer": "/lifecycle/state",
+              "legacy": "IMPLEMENTATION_STARTED",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_IMPLEMENTATION_STARTED_MAPPING"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+              "pointer": "/state",
+              "legacy": "IMPLEMENTATION_STARTED",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_IMPLEMENTATION_STARTED_MAPPING"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/contracts.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/discovery.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/validation.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/context.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/storage.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/execution.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/projection.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/registry.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/common-contract-cli.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/developer-engine-verification-and-python-removal.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/go-cli.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          ],
+          "mirrors": {
+            "path": "src/planning/0.3.8/contract-first-migration/index.json",
+            "pointer": "/responsibility_partitions",
+            "rule": "WU_01_THROUGH_WU_11_READY_FOR_IMPLEMENTATION_MIRRORS_FOLLOW_THEIR_PLAN_MAPPING; DO_NOT_ASSIGN_PLAN_STATUS_TO_PLAIN_WORK_UNIT_PROGRESS_FIELDS_WITHOUT_ROLE_ANALYSIS"
+          },
+          "unresolved": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/distribution.plan.json",
+              "pointer": "/state",
+              "reason": "UNAPPROVED_IMPLEMENTATION; PRESENT_PLAN_VERIFICATION_AND_VERIFICATION_RUN_AUTHORITY_NOT_DETERMINATE",
+              "candidate": "Draft.Plan-Improvement",
+              "alternative": "Draft.Policy_Request",
+              "question": "VERIFY_IF_VERIFICATION_RUN_IS_CURRENTLY_ALLOWED; FUTURE_APPROVED_TASKS_NOT_PRESENT_GRANT"
+            },
+            {
+              "path": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
+              "pointer": "/identity/status",
+              "reason": "APPROVED_AND_PARTIALLY_IMPLEMENTED_WITH_OPEN_POLICY_GATES; CURRENT_PLAN_REPLACE_AND_MODIFY_AUTHORITY_NOT_DETERMINATE; PRESERVE_PARTIAL_PROGRESS",
+              "candidates": [
+                "Approval.Scheduled_implementation",
+                "Approval.In_progress"
+              ]
+            },
+            {
+              "paths": [
+                "src/planning/0.4.0.md",
+                "src/planning/0.4.0-op/OP-01-experimental-and-deferred-directions.md",
+                "src/planning/0.4.0-op/OP-02-ptsip-backed-test-mode-productization.md"
+              ],
+              "reason": "UNAPPROVED_DRAFT_OR_DEFERRED_DESIGN; CURRENT_USE_AND_FULL_PERMISSION_EQUIVALENCE_NOT_ESTABLISHED"
+            }
+          ],
+          "excluded_from_active_migration": [
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
+              "reason": "RETIRED_NON_EXECUTABLE_HISTORICAL_RECORD"
+            },
+            {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/retired-planning-engine.plan.json",
+              "reason": "HISTORY_ONLY_NO_SOURCE_REEXECUTION"
+            },
+            {
+              "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+              "reason": "COMPLETED_HISTORY_POINTER; PRIOR_CONDITIONAL_HALT_DISCONTINUED_MAPPING_NOT_ACTIVE_CONVERSION"
+            },
+            {
+              "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.impact.json",
+              "reason": "IMPACT_EVIDENCE_NOT_PLAN"
+            },
+            {
+              "path": "src/planning/0.4.0-op/README.md",
+              "reason": "INDEX_NOT_EXECUTABLE_PLAN"
+            }
+          ],
+          "cutover_blockers": [
+            "SEPARATE_APPROVED_ATOMIC_CUTOVER_REQUIRED_BY_EXISTING_PLAN",
+            "OFFICIAL_DATA_CONTRACT_NOT_MATERIALIZED",
+            "THREE_DRAFT_STATES_UNREGISTERED_AND_DRAFT_UNDER_COORDINATION_STILL_REGISTERED",
+            "USER_INTERACTION_POLICY_RETIREMENT_RECONCILIATION_PENDING",
+            "LEGACY_AUTHORITY_CONSUMERS_AND_TESTS_REQUIRE_VERIFIED_REPLACEMENT",
+            "SCOPE_STRUCTURE_AND_RESOLUTION_IMPLEMENTATION_PENDING"
+          ],
+          "observed_consumers": [
+            "developer/tests/engines/contracts_test.go",
+            "src/tests/ptsip/project_profile_schema_test.go",
+            "developer/tests/policy/verification/ProductContracts_test.go",
+            "src/ptsip/common_contract/registry/registry.go"
+          ],
+          "write_boundary": "ASSESSMENT_RECORD_ONLY; NO_PLAN_INSTANCE_STATUS_OR_AUTHORITY_CHANGE; NO_SCHEMA_OR_POLICY_CHANGE"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
