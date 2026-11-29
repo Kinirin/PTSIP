@@ -3428,6 +3428,54 @@
           "remaining": "COMPLETE_CATALOG_HIERARCHY_STATE_IMPACT_AND_EXACT_BINDINGS_REQUIRE_SP05; NO_ACTIVATION",
           "prior_candidate": "PRESERVED_AS_HISTORICAL_BASELINE; RECOMPUTE_ALL_STATES_BEFORE_ADMISSION"
         },
+        "draft_partial_permission_decision_20261129": {
+          "state": "USER_CONFIRMED_PARTIAL_PERMISSION_DISPOSITIONS_PENDING_CONFLICT_RESOLUTION",
+          "source": "USER_EXPLICIT_CHAT_2026_11_29",
+          "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "policy_revision": "2e376648c647adef39eebb0f7df0d36a6e1acd1e",
+          "confirmed_values": {
+            "Draft.Proposed": {
+              "Plan.Delete": true,
+              "Plan.Replace": true,
+              "Plan.Move": true,
+              "Plan.ProgressUpdate": true,
+              "Plan.Verification": true
+            },
+            "Draft.Policy_Request": {
+              "Verification.Run": true
+            },
+            "Draft.Plan-based": {
+              "Implementation.Prepare": false,
+              "Implementation.Create": false,
+              "Plan.Verification": true
+            },
+            "Draft.Plan-Improvement": {
+              "Verification.Run": false
+            }
+          },
+          "explicit_target_constraints": {
+            "Draft.Proposed": {
+              "Plan.Delete": "DESIGNATED_PLAN_ONLY",
+              "Plan.Move": "DESIGNATED_PLAN_ONLY"
+            }
+          },
+          "admission": "DECISION_RECORD_ONLY; NOT_EFFECTIVE_BINDINGS; NO_NEW_STATE_REGISTRATION_OR_CONTRACT_ACTIVATION",
+          "unresolved_conflicts": [
+            {
+              "id": "DRAFT_PROPOSED_VERIFICATION",
+              "detail": "Plan.Verification true and previously proposed no source implementation; prior confirmed Verification grants Implementation.Modify; full downward inheritance cannot suppress an inherited grant."
+            },
+            {
+              "id": "DRAFT_PLAN_BASED_VERIFICATION",
+              "detail": "Verification's general source modification and plan authoring must not exceed user-authorized policy-change scope; no policy mutation authority inferred."
+            },
+            {
+              "id": "PLAN_AUTHORING_CREATE",
+              "detail": "Prior catalog includes plan creation in Authoring; draft independent new-plan creation prohibition requires compatible responsibility boundary, not a child override."
+            }
+          ],
+          "remaining": "RESOLVE_STATE_REGISTRATION_AND_POLICY_AUTHORITY_CONFLICTS; DETERMINE_ENUM_BINDINGS_AND_COMPLETE_ALL_STATE_MAPPINGS_BEFORE_SP05; NO_PERMISSION_MERGE_OR_REMOVAL_BEFORE_COMPLETE_STATE_MAPPING"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
