@@ -4116,6 +4116,57 @@
           },
           "migration": "DECISION_ONLY; EXCLUDE_THIS_FIELD_FROM_STATUS_CONSTANT_REPLACEMENT_SCOPE"
         },
+        "draft_conditional_permission_boolean_decision_20261130": {
+          "state": "USER_CONFIRMED_CONDITIONAL_CANDIDATES_AS_BOOLEAN_TRUE",
+          "source": "USER_EXPLICIT_CHAT_2026_11_30",
+          "prior_comparison_source": {
+            "commit": "cdcf12bc5bb2dcf6a8101d9802c955164a29daf9",
+            "artifact": "chat-tables.json",
+            "table_id": 2
+          },
+          "policy_ref": "SFP-CNTR-0009#SFP-CNTR-0009/R-01",
+          "policy_revision": "bbf5cdc6d97352544c5bfeddea9c4347f8151f81",
+          "confirmed_values": {
+            "Draft.Plan-based": {
+              "Policy.Modify": true,
+              "Implementation.Modify": true,
+              "Implementation.Delete": true,
+              "Implementation.Correct": true
+            }
+          },
+          "preserved_values": {
+            "Draft.Proposed": {
+              "Plan.Delete": true,
+              "Plan.Replace": true,
+              "Plan.Move": true
+            }
+          },
+          "preserved_target_constraints": {
+            "Draft.Proposed": {
+              "Plan.Delete": "DESIGNATED_PLAN_ONLY",
+              "Plan.Move": "DESIGNATED_PLAN_ONLY"
+            }
+          },
+          "target_constraint_representation": "PLAN_SCOPE_ATTRIBUTE_FOR_SCOPE_SUPPORTED_PERMISSIONS; NOT_CONDITIONAL_PERMISSION_VALUE",
+          "scope_supported": [
+            "Plan.Delete",
+            "Plan.Replace",
+            "Plan.Move",
+            "Implementation.Modify",
+            "Implementation.Delete",
+            "Implementation.Correct"
+          ],
+          "policy_modify_boundary": {
+            "scope_supported": false,
+            "boolean_decision": true,
+            "independent_policy_mutation_authority": "PRESERVED; NOT_GRANTED_BY_STATUS_ALONE",
+            "developer_policy_change_approval": "OUTSIDE_PRODUCT_STATUS_PERMISSION_BINDING",
+            "scope_support_change": "NOT_AUTHORIZED",
+            "if_plan_scope_intended_for_policy_modify": "REQUIRES_SEPARATE_USER_POLICY_CONFLICT_RESOLUTION_BEFORE_ADMISSION"
+          },
+          "remaining_boolean_candidates": "NOT_APPROVED_BY_THIS_DECISION",
+          "admission": "DECISION_RECORD_ONLY; NO_ACTIVATION; VERIFY_INDEPENDENT_AUTHORITY_AND_COMPLETE_STATE_BINDINGS_AT_SP05"
+        },
         "permission_mapping_candidate": {
           "record_role": "NON_NORMATIVE_SP02_SP03_REVIEW_CANDIDATE; NOT_OFFICIAL_DATA_CONTRACT",
           "baseline": "d37787ef02d9fbea0981684dfb03421e98469dbe",
