@@ -136,6 +136,51 @@
         "field_set": "FIXED_EIGHT_EXISTING_PROPOSED_COMMON_FIELDS; NO_ADDITIONAL_COMMON_FIELD_BY_THIS_DECISION",
         "remaining": "EXACT_SERIALIZATION_TYPES_AND_SUBJECT_SPECIFIC_FIELD_NORMALIZATION_NOT_CHANGED",
         "implementation": "NOT_AUTHORIZED_BY_THIS_FIELD_RESPONSIBILITY_DECISION"
+      },
+      "ownership_structure": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_01",
+        "base_revision": "c3c8db5bdbf422cf716fd2b9ae596494f556367d",
+        "state": "APPROVED_DIRECTION",
+        "scope": "THIS_TEMPORARY_WORK_PLAN_ONLY",
+        "identity": {
+          "disposition": "REUSE_EXISTING_STRUCTURE_UNCHANGED"
+        },
+        "hierarchy": {
+          "Work": {
+            "role": "PARENT_OF_DECISION",
+            "children": {
+              "Decision": {
+                "role": "SUBJECT_NORMALIZED_DECISION_OWNER",
+                "children": {
+                  "Analysis": {
+                    "role": "OBSERVATIONS_FINDINGS_AND_FACTUAL_BASIS",
+                    "decision_authority": false
+                  },
+                  "Approval": {
+                    "role": "APPROVAL_EVIDENCE_AND_EXACT_APPROVAL_SCOPE",
+                    "implicit_execution_grant": false
+                  },
+                  "Verification": {
+                    "role": "DECISION_CHECKS_AND_ACTUAL_RESULTS",
+                    "implicit_approval": false
+                  },
+                  "Lookup": {
+                    "role": "DERIVED_DECISION_QUERY_AND_REFERENCE_VIEW",
+                    "independent_value_authority": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "common_field_responsibilities": "PRESERVE_FIXED_EIGHT_FIELD_BOUNDARIES",
+        "authority_preservation": {
+          "existing_work_plan_review": "PRESERVE_ORIGINAL_APPROVAL_SUBJECT_SCOPE_REVISION_AND_EXECUTION_GATES; NESTING_DOES_NOT_CHANGE_AUTHORITY",
+          "shared_analysis_approval_and_verification": "REUSE_EXACT_SUBJECT_REFERENCES_WITHOUT_DUPLICATING_OR_NARROWING_ORIGINAL_SCOPE",
+          "official_contract_creation": "PROHIBITED_IN_CURRENT_SCOPE"
+        },
+        "exact_serialization": "PLAN_DERIVED_PENDING_NORMALIZATION",
+        "implementation": "NOT_AUTHORIZED_BY_THIS_DIRECTION_ALONE"
       }
     },
     "temporary_contract_boundary": {
