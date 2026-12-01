@@ -326,15 +326,15 @@
       "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
       "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
       "SP-05": "USER_APPROVED_FINAL_0_3_8_CATALOG_AND_171_DIRECT_BINDINGS; REMAINING_SEMANTIC_DEFINITIONS_AND_EFFECTIVE_SCOPE_VERIFICATION_NOT_CLOSED",
-      "SP-06": "USER_APPROVAL_GATE_SATISFIED_FOR_TEMPORARY_PREPARATION; COMPLETE_POLICY_DERIVED_DEFINITIONS_AND_VALIDATE; ESCALATE_GENUINE_UNRESOLVED_SEMANTICS; NO_OFFICIAL_CREATION",
+      "SP-06": "USER_APPROVED_PURPOSE_RESPONSIBILITY_NORMALIZATION_MATERIALIZED_IN_TEMPORARY_WORK_PLAN; REMAINING_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION_PENDING; NO_OFFICIAL_CREATION",
       "SP-07": "FOLLOW_ON_ANALYSIS_PENDING",
       "normalization": "COMPLETED_STRUCTURAL_AND_VALUE_PRESERVATION_CHECK_ONLY; SP05_AND_CUTOVER_NOT_APPROVED"
     },
     "decisions": {
       "plan_status_constants": {
         "Draft.Proposed": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_PLAN_SUITABILITY",
+          "responsibility": "REVIEW_AND_REFINE_EXISTING_PROPOSED_PLAN",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [
@@ -412,6 +412,40 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Draft.Proposed"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Draft.Proposed/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -443,7 +477,11 @@
                 "pointer": "/work/draft_responsibility_boundary_revision_20261130/permission_changes"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -455,8 +493,8 @@
           }
         },
         "Draft.Policy_Request": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_POLICY_CONFORMING_PLAN",
+          "responsibility": "AUTHOR_AND_REFINE_PLAN_AGAINST_POLICY_REQUIREMENTS",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -481,10 +519,6 @@
             {
               "subject": "Plan.Modify",
               "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            },
-            {
-              "issue": "ACTION_BOUNDARY_REVIEW_PENDING",
-              "finding_ref": "#/work/decisions/plan_status_constants/Draft.Policy_Request/analysis/findings/0"
             }
           ],
           "definition": {
@@ -577,6 +611,89 @@
               "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
               "role": "INDEPENDENT_SPECIALIZED_DRAFT_RESPONSIBILITY_REPLACES_SEPARATE_INTERACTION_DISTINCTION_OBLIGATION",
               "no_new_grants": true
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Draft.Policy_Request"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Draft.Policy_Request/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING",
+              "prior_action_boundary_review": {
+                "previous_unresolved": [
+                  {
+                    "issue": "ACTION_BOUNDARY_REVIEW_PENDING",
+                    "finding_ref": "#/work/decisions/plan_status_constants/Draft.Policy_Request/analysis/findings/0"
+                  }
+                ],
+                "disposition": "NO_INTRINSIC_BOOLEAN_BINDING_CONFLICT_UNDER_CURRENT_POLICY; NOT_FULL_EFFECTIVE_SCOPE_OR_CONSUMER_VALIDATION",
+                "policy_basis": [
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_modify_correct_conformance_evidence_boundary_20261130"
+                    }
+                  },
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_correction_independent_action_requirements_20261130"
+                    }
+                  },
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_verification_run_target_boundary_20261130"
+                    }
+                  },
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_correction_verification_evidence_separation_20261130"
+                    }
+                  }
+                ],
+                "remaining": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING",
+                "grants_permission": false
+              }
             }
           },
           "approval": {
@@ -613,7 +730,11 @@
                 "pointer": "/work/specialized_draft_registration_and_permission_revision_20261130/registration_direction"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -625,8 +746,8 @@
           }
         },
         "Draft.Plan-based": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_PLAN_POLICY_IMPLEMENTATION_ALIGNMENT",
+          "responsibility": "COORDINATE_POLICY_AND_IMPLEMENTATION_CHANGES_AGAINST_EXISTING_PLAN",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -692,6 +813,40 @@
               "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
               "role": "INDEPENDENT_SPECIALIZED_DRAFT_RESPONSIBILITY_REPLACES_SEPARATE_INTERACTION_DISTINCTION_OBLIGATION",
               "no_new_grants": true
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Draft.Plan-based"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Draft.Plan-based/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -723,7 +878,11 @@
                 "pointer": "/work/specialized_draft_registration_and_permission_revision_20261130/registration_direction"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -736,7 +895,7 @@
         },
         "Draft.Plan-Improvement": {
           "purpose": "DELETE_EXISTING_PLAN_AND_CREATE_NEW_PLAN",
-          "responsibility": null,
+          "responsibility": "IMPROVE_PLAN_THROUGH_REAUTHORING",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -753,12 +912,7 @@
               }
             }
           ],
-          "unresolved": [
-            {
-              "issue": "ACTION_BOUNDARY_REVIEW_PENDING",
-              "finding_ref": "#/work/decisions/plan_status_constants/Draft.Plan-Improvement/analysis/findings/0"
-            }
-          ],
+          "unresolved": [],
           "definition": {
             "permissions": {
               "Plan.Read": true,
@@ -864,6 +1018,89 @@
               "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
               "role": "INDEPENDENT_SPECIALIZED_DRAFT_RESPONSIBILITY_REPLACES_SEPARATE_INTERACTION_DISTINCTION_OBLIGATION",
               "no_new_grants": true
+            },
+            "semantic_normalization": {
+              "basis_level": "DIRECT_AND_DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Draft.Plan-Improvement"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Draft.Plan-Improvement/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING",
+              "direct_purpose_basis": {
+                "role": "USER_DECLARED_PURPOSE",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                  "blob_sha": "d8efc411e49c4f7ece3c7e9d84289514362665d2",
+                  "pointer": "/work/draft_responsibility_boundary_revision_20261130/user_declared_plan_improvement_direction"
+                }
+              },
+              "prior_action_boundary_review": {
+                "previous_unresolved": [
+                  {
+                    "issue": "ACTION_BOUNDARY_REVIEW_PENDING",
+                    "finding_ref": "#/work/decisions/plan_status_constants/Draft.Plan-Improvement/analysis/findings/0"
+                  }
+                ],
+                "disposition": "NO_INTRINSIC_BOOLEAN_BINDING_CONFLICT_UNDER_CURRENT_POLICY; NOT_FULL_EFFECTIVE_SCOPE_OR_CONSUMER_VALIDATION",
+                "policy_basis": [
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_preparation_succession_separation_20261130"
+                    }
+                  },
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_modify_progress_semantic_effect_boundary_20261130"
+                    }
+                  },
+                  {
+                    "role": "APPLICABLE_POLICY_CONTEXT",
+                    "ref": {
+                      "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                      "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                      "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                      "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_authoring_classification_20261130"
+                    }
+                  }
+                ],
+                "remaining": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING",
+                "grants_permission": false
+              }
             }
           },
           "approval": {
@@ -900,7 +1137,11 @@
                 "pointer": "/work/specialized_draft_registration_and_permission_revision_20261130/registration_direction"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -912,8 +1153,8 @@
           }
         },
         "Approval.In_progress": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "CONTINUE_APPROVED_WORK",
+          "responsibility": "EXECUTE_IMPLEMENTATION_AND_AUTHORIZED_PLAN_ADJUSTMENT",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -973,6 +1214,40 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Approval.In_progress"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Approval.In_progress/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -984,7 +1259,11 @@
                 "pointer": "/work/in_progress_direct_permission_decision_20261129"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -996,8 +1275,8 @@
           }
         },
         "Approval.Implementation_complete": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "PRESERVE_COMPLETED_IMPLEMENTATION_OUTCOME",
+          "responsibility": "MANAGE_COMPLETED_WORK_AND_EVIDENCED_CORRECTION",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1057,6 +1336,40 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Approval.Implementation_complete"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Approval.Implementation_complete/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -1068,7 +1381,11 @@
                 "pointer": "/work/implementation_complete_direct_permission_decision_20261129"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -1080,8 +1397,8 @@
           }
         },
         "Halt.Paused": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "PRESERVE_SUSPENDED_WORK_MANAGEABILITY",
+          "responsibility": "MANAGE_TEMPORARILY_SUSPENDED_WORK",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1141,6 +1458,40 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Halt.Paused"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Halt.Paused/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -1152,7 +1503,11 @@
                 "pointer": "/work/paused_direct_permission_decision_20261129"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -1164,8 +1519,8 @@
           }
         },
         "Halt.Discontinued": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "RESOLVE_DISCONTINUED_WORK_RESPONSIBILITIES",
+          "responsibility": "MANAGE_RETIREMENT_AND_CLEANUP_OF_DISCONTINUED_WORK",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1225,6 +1580,40 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Halt.Discontinued"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Halt.Discontinued/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -1236,7 +1625,11 @@
                 "pointer": "/work/discontinued_direct_permission_decision_20261129"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -1248,8 +1641,8 @@
           }
         },
         "Approval.Scheduled_implementation": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "EXECUTE_APPROVED_WORK",
+          "responsibility": "IMPLEMENT_AGAINST_APPROVED_WORK_SPECIFICATION",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1309,6 +1702,40 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_LIFECYCLE_MEANING_PROPOSAL; DOES_NOT_GRANT_OR_RESTRICT_ACTION_PERMISSIONS",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_permission_uniqueness"
+                  }
+                },
+                {
+                  "role": "DELETE_ONLY_CONTEXT_NOT_FULL_LIFECYCLE_DEFINITION",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130/status_purpose_baseline/Approval.Scheduled_implementation"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/plan_status_constants/Approval.Scheduled_implementation/definition/permissions"
+                }
+              },
+              "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
             }
           },
           "approval": {
@@ -1320,7 +1747,11 @@
                 "pointer": "/work/scheduled_implementation_direct_permission_decision_20261129"
               }
             ],
-            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED"
+            "scope": "EXACT_RECORDED_BINDING_AND_REGISTRATION_DIRECTION_ONLY; SP05_AND_SEPARATE_CUTOVER_PRESERVED",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {
             "result": "PASS",
@@ -1334,8 +1765,8 @@
       },
       "permission_constants": {
         "Plan.Read": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ENABLE_PLAN_INFORMATION_ACCESS",
+          "responsibility": "READ_PLAN_AND_RELATED_RECORDS",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1364,18 +1795,58 @@
               "path": "src/planning/0.3.8/plan-state-permission.work.json",
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/permission_mapping_candidate/permissions/Plan.Read"
+            },
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_verification_run_target_boundary_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [
+                {
+                  "role": "HISTORICAL_NON_NORMATIVE_MEANING_EVIDENCE",
+                  "ref": {
+                    "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                    "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                    "blob_sha": "d8efc411e49c4f7ece3c7e9d84289514362665d2",
+                    "pointer": "/work/permission_mapping_candidate/permissions/Plan.Read"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Read"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
             }
           },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Policy.Read": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ENABLE_POLICY_INFORMATION_ACCESS",
+          "responsibility": "READ_AND_REFERENCE_POLICY",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1399,17 +1870,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/scope"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/permission_scope_domains"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Policy.Read"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Policy.Modify": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ENABLE_AUTHORIZED_POLICY_EVOLUTION",
+          "responsibility": "MODIFY_POLICY_UNDER_INDEPENDENT_AUTHORITY",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1433,17 +1944,66 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT_AND_DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/policy_mutation_and_release_authority"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/independent_authority_domains"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/developer_policy_change_approval"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Policy.Modify"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Create": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_NEW_WORK_PLAN",
+          "responsibility": "CREATE_NEW_INDEPENDENT_PLAN",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1467,17 +2027,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_preparation_succession_separation_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_mutation_action_boundary_model_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Create"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Replace": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "PRESERVE_WORK_RESPONSIBILITY_CONTINUITY",
+          "responsibility": "TRANSFER_LOGICAL_WORK_RESPONSIBILITY_BETWEEN_DISTINCT_PLANS",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1486,7 +2086,9 @@
           ],
           "evidence_refs": [],
           "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION",
+            "REFERENCE_LIFETIME_AND_DELETION_EFFECTS",
+            "DUPLICATE_SUCCESSION_RULES"
           ],
           "definition": {
             "type": "boolean",
@@ -1501,17 +2103,84 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_independent_succession_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_work_responsibility_succession_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_preparation_succession_separation_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_independent_relationship_ownership_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_replace_record_ownership_evidence_reuse_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Replace"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Modify": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "IMPROVE_EXISTING_WORK_SPECIFICATION",
+          "responsibility": "CHANGE_EXISTING_PLAN_WORK_SPECIFICATION",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1535,17 +2204,48 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_modify_progress_semantic_effect_boundary_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Modify"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Delete": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "REMOVE_UNNECESSARY_PLANS",
+          "responsibility": "REMOVE_AUTHORIZED_PLAN_AND_PROHIBIT_REACTIVATION",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1554,7 +2254,8 @@
           ],
           "evidence_refs": [],
           "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION",
+            "REFERENCE_LIFETIME_AND_DELETION_EFFECTS"
           ],
           "definition": {
             "type": "boolean",
@@ -1569,17 +2270,66 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_status_target_scope_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_obligation_specific_fulfillment_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_delete_nonreactivation_responsibility_20261201"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Delete"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Move": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "REORGANIZE_PLAN_LOCATION",
+          "responsibility": "RELOCATE_EXISTING_PLAN",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1603,17 +2353,48 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_mutation_action_boundary_model_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Move"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Review": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ASSESS_PLAN_SUITABILITY",
+          "responsibility": "REVIEW_PLAN_SEMANTIC_CONTENT_AND_IMPACT",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1642,18 +2423,67 @@
               "path": "src/planning/0.3.8/plan-state-permission.work.json",
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/permission_mapping_candidate/permissions/Plan.Review"
+            },
+            "semantic_normalization": {
+              "basis_level": "DIRECT_AND_DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_verification_run_target_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_authoring_classification_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [
+                {
+                  "role": "HISTORICAL_NON_NORMATIVE_MEANING_EVIDENCE",
+                  "ref": {
+                    "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                    "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                    "blob_sha": "d8efc411e49c4f7ece3c7e9d84289514362665d2",
+                    "pointer": "/work/permission_mapping_candidate/permissions/Plan.Review"
+                  }
+                }
+              ],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Review"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
             }
           },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.ProgressUpdate": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "PRESERVE_ACCURATE_WORK_PROGRESS",
+          "responsibility": "RECORD_ACTUAL_PROGRESS_RESULTS_AND_EVIDENCE",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1677,17 +2507,48 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_modify_progress_semantic_effect_boundary_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.ProgressUpdate"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Implementation.Prepare": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_IMPLEMENTATION_READINESS",
+          "responsibility": "PREPARE_REQUIRED_WORK_ENVIRONMENT",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1696,7 +2557,8 @@
           ],
           "evidence_refs": [],
           "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION",
+            "EXACT_ENVIRONMENT_TARGET_BOUNDARY_AND_CLASSIFICATION"
           ],
           "definition": {
             "type": "boolean",
@@ -1711,17 +2573,48 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_prepare_environment_responsibility_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Implementation.Prepare"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Implementation.Create": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_REQUIRED_IMPLEMENTATION",
+          "responsibility": "CREATE_PHYSICAL_ARTIFACT_OR_LOGICAL_IMPLEMENTATION_RESPONSIBILITY",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1745,17 +2638,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT_AND_DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_mutation_physical_logical_effect_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_logical_responsibility_evidence_resolution_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Implementation.Create"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Implementation.Modify": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "IMPROVE_EXISTING_IMPLEMENTATION",
+          "responsibility": "PERFORM_GENERAL_IMPLEMENTATION_CHANGE",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1779,17 +2712,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_modify_correct_conformance_evidence_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_mutation_physical_logical_effect_boundary_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Implementation.Modify"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Implementation.Delete": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "REMOVE_UNNECESSARY_IMPLEMENTATION",
+          "responsibility": "REMOVE_PHYSICAL_ARTIFACT_OR_LOGICAL_IMPLEMENTATION_RESPONSIBILITY",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1813,17 +2786,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT_AND_DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_mutation_physical_logical_effect_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_logical_responsibility_evidence_resolution_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Implementation.Delete"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Implementation.Correct": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "RESTORE_REQUIREMENT_CONFORMANCE",
+          "responsibility": "CORRECT_EVIDENCED_IMPLEMENTATION_NONCONFORMANCE",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1847,17 +2860,66 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_modify_correct_conformance_evidence_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_correction_independent_action_requirements_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_correction_verification_evidence_separation_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Implementation.Correct"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Plan.Verification": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_PLAN_CONTRACT_CONFORMANCE",
+          "responsibility": "VERIFY_PLAN_DOCUMENT_AND_APPLICABLE_CONTRACT",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1891,18 +2953,48 @@
               "path": "src/planning/0.3.8/plan-state-permission.work.json",
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/verification_permission_decision_20261129"
+            },
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_verification_run_target_boundary_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Plan.Verification"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
             }
           },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Verification.Run": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_IMPLEMENTATION_VERIFICATION_EVIDENCE",
+          "responsibility": "EXECUTE_IMPLEMENTATION_ARTIFACT_VERIFICATION",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1926,17 +3018,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/plan_verification_run_target_boundary_20261130"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/implementation_correction_verification_evidence_separation_20261130"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Verification.Run"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Repository.BranchCreate": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "ESTABLISH_INDEPENDENT_DEVELOPMENT_PATH",
+          "responsibility": "CREATE_EXPLICITLY_AUTHORIZED_REPOSITORY_BRANCH",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1960,17 +3092,57 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DIRECT_AND_DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/independent_authority_domains"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/status_assignment_authority"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Repository.BranchCreate"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
         },
         "Release.Deploy": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "DELIVER_AUTHORIZED_RELEASE",
+          "responsibility": "PERFORM_INDEPENDENTLY_AUTHORIZED_DEPLOYMENT",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -1994,10 +3166,50 @@
               }
             }
           },
-          "analysis": {},
+          "analysis": {
+            "semantic_normalization": {
+              "basis_level": "DERIVED",
+              "meaning_source": "USER_APPROVED_NORMALIZED_PROPOSAL; NOT_VERBATIM_POLICY_OR_NEW_NORMATIVE_AUTHORITY",
+              "policy_basis": [
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/policy_mutation_and_release_authority"
+                  }
+                },
+                {
+                  "role": "APPLICABLE_POLICY_CONTEXT",
+                  "ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                    "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+                    "pointer": "/Policy_Content/items/4/value/plan_state_permission_binding_20261128/independent_authority_domains"
+                  }
+                }
+              ],
+              "prior_candidate_basis": [],
+              "binding_context": {
+                "role": "RECORDED_APPROVED_BINDING_CONTEXT",
+                "ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+                  "blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+                  "pointer": "/work/decisions/permission_constants/Release.Deploy"
+                }
+              },
+              "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            }
+          },
           "approval": {
             "refs": [],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "NO_OFFICIAL_CATALOG_ADMISSION",
+            "purpose_responsibility": {
+              "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            }
           },
           "verification": {},
           "lookup": {}
@@ -3884,7 +5096,8 @@
             }
           },
           "status_catalog_decision_ref": "#/work/decisions/approval/status_catalog_0_3_8",
-          "complete_catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8"
+          "complete_catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+          "purpose_responsibility_normalization_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8"
         },
         "previous_design_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -4096,6 +5309,62 @@
           "activation_authorized": false,
           "permanent_status_count_limit": false,
           "independent_data_contract_version_created": false
+        },
+        "purpose_responsibility_normalization_0_3_8": {
+          "state": "USER_APPROVED",
+          "source": "USER_EXPLICIT_CHAT_2026_12_01",
+          "product_version": "0.3.8",
+          "audited_revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+          "reviewed_work_blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+          "scope": "EXACT_19_PERMISSION_AND_9_STATUS_PURPOSE_RESPONSIBILITY_PROPOSALS; EXISTING_DECISION_OBJECT_STRUCTURE; TEMPORARY_WORK_PLAN_ONLY",
+          "permission_subjects": [
+            "Plan.Read",
+            "Policy.Read",
+            "Policy.Modify",
+            "Plan.Create",
+            "Plan.Replace",
+            "Plan.Modify",
+            "Plan.Delete",
+            "Plan.Move",
+            "Plan.Review",
+            "Plan.ProgressUpdate",
+            "Implementation.Prepare",
+            "Implementation.Create",
+            "Implementation.Modify",
+            "Implementation.Delete",
+            "Implementation.Correct",
+            "Plan.Verification",
+            "Verification.Run",
+            "Repository.BranchCreate",
+            "Release.Deploy"
+          ],
+          "status_subjects": [
+            "Draft.Proposed",
+            "Draft.Policy_Request",
+            "Draft.Plan-based",
+            "Draft.Plan-Improvement",
+            "Approval.Scheduled_implementation",
+            "Approval.In_progress",
+            "Approval.Implementation_complete",
+            "Halt.Paused",
+            "Halt.Discontinued"
+          ],
+          "preserved_classification_refs": [
+            "#/work/decisions/classifications/Plan.Authoring",
+            "#/work/decisions/classifications/Implementation.Execute"
+          ],
+          "policy_ref": {
+            "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+            "revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+            "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+            "rule": "SFP-CNTR-0009/R-01"
+          },
+          "complete_catalog_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+          "meaning_approval": "USER_APPROVAL_OF_EXACT_NORMALIZED_STRINGS; NOT_NEW_POLICY_OR_AUTOMATIC_CLOSURE_OF_UNRESOLVED_SUBJECTS",
+          "existing_policy_and_bindings": "UNCHANGED",
+          "official_contract_creation_authorized": false,
+          "cutover_authorized": false,
+          "activation_authorized": false
         }
       },
       "verification": {
@@ -4173,6 +5442,23 @@
             "scope_support_values_compared": 19,
             "differences": 0
           }
+        },
+        "purpose_responsibility_normalization_0_3_8": {
+          "result": "PASS",
+          "scope": "EXACT_USER_APPROVED_STRINGS_AND_TEMPORARY_RECORD_VALUE_PRESERVATION_ONLY",
+          "baseline_revision": "0acb73ce4b11853b87aaab4b6f7a44cd969a5871",
+          "baseline_blob_sha": "f57018770d7a502c2c5ff132e3d63aad9f361ca6",
+          "checks": {
+            "permission_subjects": 19,
+            "status_subjects": 9,
+            "exact_strings": 56,
+            "existing_binding_values": 171,
+            "existing_scope_support_values": 19,
+            "missing_purpose_or_responsibility": 0,
+            "classification_change": false,
+            "decision_object_field_set_change": false
+          },
+          "semantic_consumer_and_official_admission_verification": "NOT_RUN"
         }
       },
       "lookup": {
