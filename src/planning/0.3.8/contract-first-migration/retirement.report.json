@@ -1247,8 +1247,27 @@
           "followup_candidate": "NO_ACTION_REQUIRED"
         }
       ],
-      "implemented_tasks": [],
-      "remaining_tasks": [],
+      "implemented_tasks": [
+        {
+          "responsibility": "Validation 소유 validation.planning.impact 및 validation.planning.prepare",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 main.rs dispatch와 역사적 구현 커밋·테스트 기록 확인; 원격 필수 검증 완료 미확인",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
+          "responsibility": "소유 엔진의 독립 Rust CLI",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 cli.rs 및 main.rs 연결 존재; 원 계획 권한 철회와 구현 사실은 독립",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        }
+      ],
+      "remaining_tasks": [
+        {
+          "responsibility": "현행 기능 및 검증 책임의 유효 범위와 신규 실행 권한 별도 결정",
+          "classification": "UNRESOLVED",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        }
+      ],
       "retired_or_withdrawn_tasks": [
         {
           "task_id": "WU-03-TASK-01",
@@ -1459,6 +1478,26 @@
       "unconfirmed": [
         "현재 HEAD에서 모든 원본 acceptance 및 positive smoke를 재실행하지 않았음",
         "현재 전체 consumer closure 및 별도 유효 실행 권위는 원본 approval Boolean으로 판정하지 않음"
+      ],
+      "observed_implementation_items": [
+        {
+          "responsibility": "Validation 소유 validation.planning.impact 및 validation.planning.prepare",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 main.rs dispatch와 역사적 구현 커밋·테스트 기록 확인; 원격 필수 검증 완료 미확인",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
+          "responsibility": "소유 엔진의 독립 Rust CLI",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 cli.rs 및 main.rs 연결 존재; 원 계획 권한 철회와 구현 사실은 독립",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
+          "responsibility": "버전 범위 내 소유권 및 버전 동기화",
+          "classification": "SUPERSEDED",
+          "basis": "기존 소유권 기록의 11/22 사용자 지시 및 버전 변경 계획 VC-01/VC-04",
+          "followup_candidate": "NO_ACTION_REQUIRED"
+        }
       ]
     },
     {
@@ -1793,8 +1832,27 @@
           "followup_candidate": "NO_ACTION_REQUIRED"
         }
       ],
-      "implemented_tasks": [],
-      "remaining_tasks": [],
+      "implemented_tasks": [
+        {
+          "responsibility": "Context 소유 context.order-dependencies",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 main.rs dispatch와 역사적 구현 커밋·테스트 기록 확인; 원격 필수 검증 완료 미확인",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
+          "responsibility": "소유 엔진의 독립 Rust CLI",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 cli.rs 및 main.rs 연결 존재; 원 계획 권한 철회와 구현 사실은 독립",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        }
+      ],
+      "remaining_tasks": [
+        {
+          "responsibility": "현행 기능 및 검증 책임의 유효 범위와 신규 실행 권한 별도 결정",
+          "classification": "UNRESOLVED",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        }
+      ],
       "retired_or_withdrawn_tasks": [
         {
           "task_id": "WU-04-TASK-01",
@@ -2010,6 +2068,26 @@
       "unconfirmed": [
         "현재 HEAD에서 모든 원본 acceptance 및 positive smoke를 재실행하지 않았음",
         "현재 전체 consumer closure 및 별도 유효 실행 권위는 원본 approval Boolean으로 판정하지 않음"
+      ],
+      "observed_implementation_items": [
+        {
+          "responsibility": "Context 소유 context.order-dependencies",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 main.rs dispatch와 역사적 구현 커밋·테스트 기록 확인; 원격 필수 검증 완료 미확인",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
+          "responsibility": "소유 엔진의 독립 Rust CLI",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현재 cli.rs 및 main.rs 연결 존재; 원 계획 권한 철회와 구현 사실은 독립",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
+          "responsibility": "버전 범위 내 소유권 및 버전 동기화",
+          "classification": "SUPERSEDED",
+          "basis": "기존 소유권 기록의 11/22 사용자 지시 및 버전 변경 계획 VC-01/VC-04",
+          "followup_candidate": "NO_ACTION_REQUIRED"
+        }
       ]
     },
     {
@@ -5188,6 +5266,20 @@
         "NO_EXACT_WHEEL_RECEIPTS",
         "PROFILE_REFERENCES_REMOVED_PYTHON_MODULE",
         "DEV_RELEASE_GO_MODULE_DEPENDENCY_CLOSURE"
+      ],
+      "observed_implementation_items": [
+        {
+          "responsibility": "engine_installation.py 물리적 삭제",
+          "classification": "COMPLETED",
+          "basis": "4f62e1ddd06bac6522b4ea2907a80a7bb74c0e86 삭제 diff 및 현재 HEAD 부재",
+          "followup_candidate": "NO_ACTION_REQUIRED"
+        },
+        {
+          "responsibility": "모든 현재 소비자 폐쇄 및 실제 설치 검증",
+          "classification": "PARTIALLY_IMPLEMENTED",
+          "basis": "현행 Go 테스트와 역사적 targeted pass, 전체 원격 검증 미완료",
+          "followup_candidate": "CREATE_NEW_PLAN"
+        }
       ]
     },
     {
@@ -5788,16 +5880,16 @@
           "task_id": "WU-12-TASK-02",
           "source_pointer": "/work_steps/1",
           "original_instruction": "배포 소스 원천을 src/ptsip/ 내부로 한정하고 .ptsip/을 배포 소스로 참조·복사·내장하지 않는다.",
-          "classification": "SUPERSEDED",
-          "basis": "현행 빌드 책임 src/build 및 버전 변경 계획 VC-03, VC-06, VC-08, VC-13에 부분 반영; 기존 src/ptsip 내부 빌드 진입점 한정은 그대로 실행 불가.",
-          "followup_candidate": "NO_ACTION_REQUIRED"
+          "classification": "VALID",
+          "basis": "배포 자산의 승인된 source ownership과 .ptsip 개발자 전용 자산 혼입 금지 책임은 유지할 필요. src/build의 빌드 실행 진입점은 배포 자산의 원천 디렉터리와 별개이며 이 사실만으로 원천 제한을 폐기하지 않음. 정확한 현행 배포 경계와 WU-12 미승인 잔여 책임은 VC-03/06/08/13 및 유효 정책에서 별도 판정.",
+          "followup_candidate": "USER_DECISION_REQUIRED"
         },
         {
           "task_id": "WU-12-TASK-03",
           "source_pointer": "/work_steps/2",
           "original_instruction": "새 빌드 진입 파일은 사용자 승인이 필요한 이 WU 범위에서 선정한다. 기존 루트 pyproject.toml, setup.py, MANIFEST.in, 구형 backend를 새로운 빌드의 암묵적 출처로 재사용하지 않는다.",
           "classification": "SUPERSEDED",
-          "basis": "src/build/wheel.go 및 wheel_native.go로 빌드 경로 구체화; legacy root metadata/asset의 허용 및 폐기는 VC-06의 현행 범위에 따라야 함.",
+          "basis": "정확한 build entry 선정의 일부는 src/build/wheel.go 및 wheel_native.go와 버전 변경 계획 VC-03에 구체화됨. 기존 root packaging metadata 또는 asset의 실제 허용/폐기는 VC-06 범위로 제한; 전체 WU-12의 승인 또는 이전으로 간주하지 않음.",
           "followup_candidate": "NO_ACTION_REQUIRED"
         },
         {
@@ -5845,6 +5937,14 @@
           "followup_candidate": "USER_DECISION_REQUIRED"
         },
         {
+          "task_id": "WU-12-TASK-02",
+          "source_pointer": "/work_steps/1",
+          "original_instruction": "배포 소스 원천을 src/ptsip/ 내부로 한정하고 .ptsip/을 배포 소스로 참조·복사·내장하지 않는다.",
+          "classification": "VALID",
+          "basis": "배포 자산의 승인된 source ownership과 .ptsip 개발자 전용 자산 혼입 금지 책임은 유지할 필요. src/build의 빌드 실행 진입점은 배포 자산의 원천 디렉터리와 별개이며 이 사실만으로 원천 제한을 폐기하지 않음. 정확한 현행 배포 경계와 WU-12 미승인 잔여 책임은 VC-03/06/08/13 및 유효 정책에서 별도 판정.",
+          "followup_candidate": "USER_DECISION_REQUIRED"
+        },
+        {
           "task_id": "WU-12-TASK-04",
           "source_pointer": "/work_steps/3",
           "original_instruction": "선택된 빌드 타깃으로 산출물을 만들고 설치 후 실제 CLI·엔진 동작을 검증한다.",
@@ -5863,19 +5963,11 @@
       ],
       "retired_or_withdrawn_tasks": [
         {
-          "task_id": "WU-12-TASK-02",
-          "source_pointer": "/work_steps/1",
-          "original_instruction": "배포 소스 원천을 src/ptsip/ 내부로 한정하고 .ptsip/을 배포 소스로 참조·복사·내장하지 않는다.",
-          "classification": "SUPERSEDED",
-          "basis": "현행 빌드 책임 src/build 및 버전 변경 계획 VC-03, VC-06, VC-08, VC-13에 부분 반영; 기존 src/ptsip 내부 빌드 진입점 한정은 그대로 실행 불가.",
-          "followup_candidate": "NO_ACTION_REQUIRED"
-        },
-        {
           "task_id": "WU-12-TASK-03",
           "source_pointer": "/work_steps/2",
           "original_instruction": "새 빌드 진입 파일은 사용자 승인이 필요한 이 WU 범위에서 선정한다. 기존 루트 pyproject.toml, setup.py, MANIFEST.in, 구형 backend를 새로운 빌드의 암묵적 출처로 재사용하지 않는다.",
           "classification": "SUPERSEDED",
-          "basis": "src/build/wheel.go 및 wheel_native.go로 빌드 경로 구체화; legacy root metadata/asset의 허용 및 폐기는 VC-06의 현행 범위에 따라야 함.",
+          "basis": "정확한 build entry 선정의 일부는 src/build/wheel.go 및 wheel_native.go와 버전 변경 계획 VC-03에 구체화됨. 기존 root packaging metadata 또는 asset의 실제 허용/폐기는 VC-06 범위로 제한; 전체 WU-12의 승인 또는 이전으로 간주하지 않음.",
           "followup_candidate": "NO_ACTION_REQUIRED"
         },
         {
@@ -6755,7 +6847,743 @@
         }
       }
     ],
-    "role": "HISTORICAL_ONLY; NO_STATUS_ASSIGNMENT_OR_OFFICIAL_CONTRACT_CHANGE"
+    "role": "HISTORICAL_ONLY; NO_STATUS_ASSIGNMENT_OR_OFFICIAL_CONTRACT_CHANGE",
+    "archived_all_contract_first_migration_targets": [
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/index.json#/status",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/0"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/index.json",
+            "pointer": "/status"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/index.json",
+              "pointer": "/status",
+              "legacy": "IMPLEMENTATION_STARTED",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_IMPLEMENTATION_STARTED_MAPPING"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json#/lifecycle/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/1"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+            "pointer": "/lifecycle/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+              "pointer": "/lifecycle/state",
+              "legacy": "IMPLEMENTATION_STARTED",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_IMPLEMENTATION_STARTED_MAPPING"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/2"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+              "pointer": "/state",
+              "legacy": "IMPLEMENTATION_STARTED",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_IMPLEMENTATION_STARTED_MAPPING"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/discovery.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/4"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/discovery.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/discovery.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/validation.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/5"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/validation.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/validation.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/context.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/6"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/context.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/context.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/storage.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/7"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/storage.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/storage.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/execution.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/8"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/execution.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/execution.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/projection.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/9"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/projection.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/projection.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/registry.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/10"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/registry.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/registry.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/common-contract-cli.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/11"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/common-contract-cli.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/common-contract-cli.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/developer-engine-verification-and-python-removal.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/12"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/developer-engine-verification-and-python-removal.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/developer-engine-verification-and-python-removal.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/go-cli.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "UNRESOLVED",
+          "rationale": null,
+          "constraints": [],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "DELEGATED_ASSESSMENT",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_assessment_20261130/delegated_mapping_results/13"
+              }
+            }
+          ],
+          "unresolved": [
+            "INDIVIDUAL_MAPPING_NOT_EXPLICITLY_CONFIRMED_IN_THIS_ASSESSMENT"
+          ],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/go-cli.plan.json",
+            "pointer": "/state"
+          },
+          "analysis": {
+            "proposed_mapping": {
+              "path": "src/planning/0.3.8/contract-first-migration/responsibilities/go-cli.plan.json",
+              "pointer": "/state",
+              "legacy": "READY_FOR_IMPLEMENTATION",
+              "target": "Approval.Scheduled_implementation",
+              "basis": "USER_CONFIRMED_TRUE_IMPLEMENTATION_AUTHORIZED_MAPPING; EXACT_OWNER_SCOPE_AND_DEPENDENCY_GATES_PRESERVED"
+            }
+          },
+          "approval": {
+            "refs": [],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/distribution.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "PARTIAL",
+          "rationale": null,
+          "constraints": [
+            "PROPOSED_SCOPE",
+            "DEPENDENCY_GATES",
+            "INDEPENDENT_USER_IMPLEMENTATION_APPROVAL",
+            "RELEASE_AUTHORITY"
+          ],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "RECORDED_USER_DECISION",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/0"
+              }
+            }
+          ],
+          "unresolved": [],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/distribution.plan.json",
+            "pointer": "/state",
+            "target": "Draft.Proposed",
+            "remove_fields": [
+              "/implementation_authorized",
+              "/code_implementation_started",
+              "/scope_lock"
+            ]
+          },
+          "analysis": {},
+          "approval": {
+            "refs": [
+              {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/0"
+              }
+            ],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json#/lifecycle/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "PARTIAL",
+          "rationale": null,
+          "constraints": [
+            "HISTORICAL_OWNERSHIP_EVIDENCE",
+            "NO_ACTIVE_WRITE_AUTHORITY",
+            "NO_REACTIVATION"
+          ],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "RECORDED_USER_DECISION",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/historical_plan_status_migration_user_resolution_20261130/confirmed_mappings/0"
+              }
+            }
+          ],
+          "unresolved": [],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
+            "pointer": "/lifecycle/state",
+            "legacy": "RETIRED_LEGACY_FILE_OWNERSHIP_NON_EXECUTABLE",
+            "target": "Halt.Discontinued",
+            "record_role": "RETIRED_NON_EXECUTABLE_FILE_OWNERSHIP_RECORD"
+          },
+          "analysis": {},
+          "approval": {
+            "refs": [
+              {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/historical_plan_status_migration_user_resolution_20261130/confirmed_mappings/0"
+              }
+            ],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      },
+      {
+        "key": "src/planning/0.3.8/contract-first-migration/responsibilities/retired-planning-engine.plan.json#/state",
+        "record": {
+          "purpose": null,
+          "responsibility": null,
+          "resolution": "PARTIAL",
+          "rationale": null,
+          "constraints": [
+            "SOURCE_REMOVAL_ALREADY_APPLIED_EVIDENCE",
+            "NO_SOURCE_RECREATION_OR_REEXECUTION",
+            "INDEPENDENT_WU13_HISTORICAL_OWNERSHIP"
+          ],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "RECORDED_USER_DECISION",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/historical_plan_status_migration_user_resolution_20261130/confirmed_mappings/1"
+              }
+            }
+          ],
+          "unresolved": [],
+          "definition": {
+            "path": "src/planning/0.3.8/contract-first-migration/responsibilities/retired-planning-engine.plan.json",
+            "pointer": "/state",
+            "legacy": "SOURCE_REMOVAL_ALREADY_APPLIED",
+            "target": "Halt.Discontinued",
+            "record_role": "HISTORICAL_WORK_UNIT_PLAN"
+          },
+          "analysis": {},
+          "approval": {
+            "refs": [
+              {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/historical_plan_status_migration_user_resolution_20261130/confirmed_mappings/1"
+              }
+            ],
+            "scope": "SEPARATE_CUTOVER_REQUIRED"
+          },
+          "verification": {},
+          "lookup": {}
+        }
+      }
+    ],
+    "cleanup_boundary": "REMOVE_ONLY_RETIRED_CFM_TARGETS_AND_HISTORICIZE_CFM_REFERENCE_EVIDENCE; PRESERVE_ALL_OTHER_TARGETS_STATUS_PERMISSION_VALUES_AND_APPROVALS"
   },
   "verified_historical_actions": [
     {
@@ -6945,5 +7773,56 @@
     "original_JSON_types_preserved": true,
     "source_text_roundtrip_verified": true,
     "delete_authority_from_report": false
+  },
+  "retirement_cleanup": {
+    "scope": "USER_EXPLICIT_RETIREMENT_REQUEST_2026_12_01",
+    "target_count": 12,
+    "upper_records": [
+      "src/planning/0.3.8/contract-first-migration/index.json",
+      "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+      "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json"
+    ],
+    "related_work_record": "src/planning/0.3.8/plan-state-permission.work.json",
+    "policy_or_official_permission_contract_mutation": false,
+    "source_code_mutation": false,
+    "active_plan_creation": false,
+    "successor_authority_or_status_mutation": false,
+    "legacy_upper_record_disposition": "HISTORICAL_NO_EXECUTION; THIS_IS_RETIREMENT_NOT_STATUS_PERMISSION_MIGRATION",
+    "report_evidence_validation": {
+      "staged_commit": "ea86f9d646c8017ac2c87e3bbcdf809e96d251df",
+      "staged_blob": "03a70612f082333db92fd76b5346a7d35bca87f5",
+      "original_text_and_sha_rechecked": 12,
+      "parent_text_and_sha_rechecked": 4,
+      "all_task_instructions_rechecked": 71,
+      "result": "PASS"
+    },
+    "reference_discovery": {
+      "queries": [
+        "contract-first-migration/responsibilities",
+        "responsibilities/",
+        "contract-first-migration",
+        "PTSIP-038-CFM-WU-",
+        "all 12 target filenames"
+      ],
+      "matched_active_reference_locations": [
+        "src/planning/0.3.8/contract-first-migration/index.json",
+        "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+        "src/planning/0.3.8/plan-state-permission.work.json"
+      ],
+      "known_parent_execution_gate_location": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+      "method": "GITHUB_INDEXED_CODE_SEARCH_AND_EXPLICIT_PARENT_AND_CONSUMER_INSPECTION",
+      "full_checkout_git_grep": "NOT_AVAILABLE",
+      "historical_pinned_refs_are_not_execution_refs": true
+    },
+    "active_reference_cleanup_verified": {
+      "index_legacy_execution_scope_empty": true,
+      "runbook_approved_work_units_empty": true,
+      "runbook_resumption_prohibited": true,
+      "baseline_approved_work_units_empty": true,
+      "related_state_migration_target_count_removed": 16,
+      "other_state_permission_decisions_unchanged": true,
+      "other_migration_targets_unchanged": true,
+      "original_archives_unchanged": true
+    }
   }
 }

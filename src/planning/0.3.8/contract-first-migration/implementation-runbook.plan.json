@@ -2,47 +2,29 @@
   "document_type": "PTSIP_CONTRACT_FIRST_IMPLEMENTATION_RUNBOOK",
   "version": "1.0",
   "id": "PTSIP-038-CONTRACT-FIRST-IMPLEMENTATION",
-  "state": "IMPLEMENTATION_STARTED",
-  "authorization_state": "IMPLEMENTATION_APPROVED_FOR_REMAINING_SCOPE_ONLY; WU01_RETIRED",
+  "state": "Halt.Discontinued",
+  "authorization_state": "RETIRED_PLAN_NO_EXECUTION",
   "user_start_signal": "2026-11-14",
   "reference_head_before_plan_commit": "987e0339d2e4f1ebc37a4d174dee6830e0bba597",
   "active_branch": "main",
-  "canonical_within_this_plan": true,
+  "canonical_within_this_plan": false,
   "registered_policy_contract": false,
-  "source_of_instructions": [
-    "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
-    "src/planning/0.3.8/contract-first-migration/index.json",
-    "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
-    "src/planning/0.3.8/contract-first-migration/responsibilities/"
-  ],
+  "source_of_instructions": [],
   "ownership_and_authority": {
     "source_truth": "LATEST_ACTIVE_BRANCH_HEAD_AND_ACTUAL_FIELD_BEHAVIOR",
     "policy_authority": "POLICY_GT_PLAN_GT_IMPLEMENTATION;DO_NOT_MODIFY_POLICY_IN_THIS_PLAN",
     "scope_semantics": "NAMED_CURRENT_MIGRATION_ENGINE_IDENTITIES_NOT_GLOBAL_ENGINE_COUNT",
     "branch": "MAIN_CURRENT_ACTIVE_NO_NEW_BRANCHES",
     "ownership_ref": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
-    "start_approval": "EXPLICIT_IMPLEMENTATION_START_DIRECTIVE_2026-11-14",
+    "start_approval": "HISTORICAL_EVIDENCE_ONLY",
     "test_policy": "SMALLEST_RELEVANT_VALIDATION_MODE;POSITIVE_NEW_CLI_RESPONSE;NO_LEGACY_PLANNING_HANDOFF_TEST",
     "log_policy": "WRITE_TEMP_LOG_FILES_UNTRACKED;REPORT_AND_REMOVE_AFTER_EVIDENCE_RECORD",
-    "progress_policy": "CONTINUE_NEXT_INDEPENDENT_APPROVED_WU_WITHOUT_REPEAT_APPROVAL",
+    "progress_policy": "NO_EXECUTION_FROM_RETIRED_PLAN",
     "no_release_without_separate_auth": true
   },
   "execution_scope": {
-    "approved_work_units": [
-      "WU-02",
-      "WU-03",
-      "WU-04",
-      "WU-05",
-      "WU-06",
-      "WU-07",
-      "WU-08",
-      "WU-09",
-      "WU-10",
-      "WU-11"
-    ],
-    "later_proposed_unapproved": [
-      "WU-12"
-    ],
+    "approved_work_units": [],
+    "later_proposed_unapproved": [],
     "already_applied_not_reexecute": [
       "WU-13"
     ],
@@ -59,114 +41,29 @@
     "total_official_engine_count_constraint": "NONE",
     "policy_document_migration": "DEFERRED",
     "build_or_publish_release": "NOT_AUTHORIZED",
-    "source_modification_now": "NOT_PERFORMED_BY_PLAN_START_COMMIT",
+    "source_modification_now": "NOT_AUTHORIZED_BY_RETIRED_PLAN",
     "retired_work_units_no_reexecution": [
-      "WU-01"
+      "WU-01",
+      "WU-02",
+      "WU-03",
+      "WU-04",
+      "WU-05",
+      "WU-06",
+      "WU-07",
+      "WU-08",
+      "WU-09",
+      "WU-10",
+      "WU-11",
+      "WU-12",
+      "WU-13"
     ],
-    "retirement_ref": "src/planning/0.3.8/contract-first-migration/index.json#/responsibility_partitions/0/retirement"
+    "retirement_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json"
   },
   "agent_startup_instructions": [
-    "GitHub main 최신 HEAD 확인. 작업 파일은 scope-baseline.plan.json, index.json, file-ownership.plan.json, implementation-runbook.plan.json과 각 responsibilities/*.plan.json을 이 순서로 읽는다.",
-    "HEAD에서 이미 실행된 작업·커밋·검증 증거를 재평가한다. 이전 대화와 번호 순서만으로 수행 완료 여부를 추론하지 않는다.",
-    "정책 문서 마이그레이션은 제외한다. 작업계획서는 새로운 정책을 정의하지 않지만 실제 편집 시 유효 정책의 구체적 충돌을 무시하지 않는다. 엔진 개수 차이만으로 가상의 충돌 차단을 생성하지 않는다.",
-    "각 WU의 owner scope와 exact owned_file_paths를 확인한다. 기능 의미를 파일명만으로 확정하지 말고 필드 정의·실제 호출·의존성을 읽는다.",
-    "현재 execution_scope.approved_work_units에 포함된 WU의 실제 전제조건을 분석하여 의존성 DAG를 도출한다. 폐기된 WU-01은 실행하지 않으며 사전 고정된 WU 번호 순서는 사용하지 않는다.",
-    "현재 작업 대상 엔진은 CONTEXT, STORAGE, VALIDATION, DISCOVERY, EXECUTION, PROJECTION 이름을 기준으로 한다. 신규 compile_sealed_rbac 책임 엔진 등 장래 확장 수를 고정하지 않는다.",
-    "계획의 미결정은 모두 구현 전 차단이 아니다. 기존 계약에 근거하여 WU 안에서 결정할 수 있는 operation ID, CLI 문법, 입력/출력, 실행 방식은 해당 WU의 구현 사양으로 도출하고 저장한다.",
-    "현재 승인된 WU를 시작하기 전에 필요시 WU 별 소유 파일·입출력·검증 범위를 정확하게 구체화한다. 승인된 책임을 바꾸거나 별도 정책을 새로 만들지 않는다.",
-    "후속 실행을 위한 체크포인트는 계획 문서에 저장하되 실제 코드 및 검증 커밋이 없는 완료·성공 표시를 만들지 않는다."
+    "RETIRED_PLAN_NO_EXECUTION; HISTORICAL_EVIDENCE_ONLY; DO_NOT_USE_RETIREMENT_REPORT_AS_EXECUTION_PLAN"
   ],
-  "per_work_unit_transaction": [
-    {
-      "step": "SELECT",
-      "require": "APPROVED_AND_DEPENDENCIES_SATISFIED",
-      "action": "검증된 근거로 READY WU 하나를 선택한다. 독립 WU는 선행 WU가 실패하더라도 진행한다."
-    },
-    {
-      "step": "RESOLVE_DETAILS",
-      "require": "CONCRETE_FIELDS_AND_CONTRACTS",
-      "action": "소유 파일, 실제 필드의 책임, 관련 계약/호출자와 입력·출력·오류 조건을 읽고 WU 작업 세부 사항을 계획 계약에 기록한다."
-    },
-    {
-      "step": "IMPLEMENT",
-      "require": "ONLY_REGISTERED_OWNER_PATHS",
-      "action": "소유 WU의 파일만 변경하고 신규 CLI 또는 operation을 해당 WU에서 생성한다. 새 경로가 필요하면 소유권 계획의 승인 경계를 먼저 검토한다."
-    },
-    {
-      "step": "LOCAL_VERIFY",
-      "require": "SELECTED_MINIMAL_TEST_MODE_PLUS_POSITIVE_SMOKE",
-      "action": "Rust/Go/CLI 관련 실제 소스 테스트 수행. 필수 유효 명령에 정상 응답하는지 확인하고 로그를 비커밋 파일로 남긴다."
-    },
-    {
-      "step": "COMMIT",
-      "require": "LOCAL_VERIFICATION_PASSED",
-      "action": "현재 main 활성 HEAD에만 파일·WU 단위 소유권 일치하는 변경을 커밋한다. 새 브랜치를 만들지 않는다."
-    },
-    {
-      "step": "REMOTE_VERIFY",
-      "require": "RELEVANT_GITHUB_ACTIONS_WHEN_APPLICABLE",
-      "action": "변경 커밋 SHA와 연결된 정확한 GitHub Actions 결과를 확인한다. 실행 불가 시 성공으로 간주하지 않고 미검증을 기록한다."
-    },
-    {
-      "step": "CLOSE_WU",
-      "require": "EVIDENCE_AND_ACCEPTANCE_VERIFIED",
-      "action": "WU 완료 상태, 변경 파일, 명령, 로그 위치/요약, 커밋 SHA, CI 확인 결과, 후속 WU 정보를 기계 판독 형태로 기록한다."
-    },
-    {
-      "step": "CONTINUE",
-      "require": "ANY_OTHER_APPROVED_EXECUTABLE_WU",
-      "action": "완료마다 사용자 재승인을 요청하지 않고 다음 독립 WU로 진행한다. 구체적 정책 충돌·미승인 WU만 별도 보류한다."
-    }
-  ],
-  "execution_phases_are_hints_not_fixed_sort": [
-    {
-      "phase": "A",
-      "label": "CONTRACT_AND_SOURCE_DISCOVERY",
-      "candidates": [
-        "WU-02",
-        "WU-03",
-        "WU-04",
-        "WU-05",
-        "WU-06",
-        "WU-07",
-        "WU-09"
-      ],
-      "rule": "PARALLEL_INDEPENDENT_WU_ALLOWED;CROSS_OWNER_CHANGES_THROUGH_OWNER"
-    },
-    {
-      "phase": "B",
-      "label": "REGISTRY_AND_CLI_INTEGRATION",
-      "candidates": [
-        "WU-08",
-        "WU-11"
-      ],
-      "rule": "RUN_AFTER_REQUIRED_ENGINE_CONTRACTS_AND_CLI_INPUTS_EXIST; RETIRED_WU01_REFERENCES_REQUIRE_CURRENT_OWNER_REVIEW"
-    },
-    {
-      "phase": "C",
-      "label": "DEVELOPER_VERIFICATION_AND_PYTHON_CLEANUP",
-      "candidates": [
-        "WU-10"
-      ],
-      "rule": "RUN_AFTER_NEEDED_NEW_INSTALLED_ENGINE_REFERENCES_AND_CLI_CALLERS_AVAILABLE"
-    },
-    {
-      "phase": "D",
-      "label": "DISTRIBUTION_LATE_INTEGRATION",
-      "candidates": [
-        "WU-12"
-      ],
-      "rule": "NOT_AUTHORIZED;EXPLICIT_SEPARATE_APPROVAL_AND_PRIOR_ARTIFACT_READINESS_REQUIRED"
-    },
-    {
-      "phase": "HISTORY",
-      "label": "PLANNING_SOURCE_RETIREMENT",
-      "candidates": [
-        "WU-13"
-      ],
-      "rule": "ALREADY_APPLIED;NO_NEW_EXECUTION_OR_OLD_CLI_TEST"
-    }
-  ],
+  "per_work_unit_transaction": [],
+  "execution_phases_are_hints_not_fixed_sort": [],
   "technical_decision_rules": {
     "details_to_resolve_inside_owned_wu": [
       "NEW_CONTEXT_OPERATION_ID",
@@ -241,58 +138,9 @@
     "remote_evidence": "GITHUB_ACTIONS_FOR_EXACT_PUSHED_COMMIT_AND_APPLICABLE_REGISTERED_MODE",
     "completion_proof": "VALIDATED_CODE_EXECUTION_AND_SOURCE_REFS_NOT_WU_LIST_ASSERTION"
   },
-  "cross_owner_coordination": [
-    {
-      "requester": "WU-08",
-      "owner": "WU-01",
-      "files": [
-        "src/ptsip/engines/index.json",
-        "src/ptsip/engines/contracts/work-item-bindings.json"
-      ],
-      "mode": "HISTORICAL_OWNER_REFERENCE_ONLY; HOLD_AFFECTED_CHANGE_UNTIL_CURRENT_AUTHORIZED_OWNER_VERIFIED"
-    },
-    {
-      "requester": "WU-08",
-      "owner": "WU-10",
-      "files": [
-        "developer/tests/engines/contracts_test.go"
-      ]
-    },
-    {
-      "requester": "WU-02/WU-03/WU-04",
-      "owner": "WU-01",
-      "files": [
-        "src/ptsip/engines/contracts/capability-owner-map.json"
-      ],
-      "mode": "HISTORICAL_OWNER_REFERENCE_ONLY; HOLD_AFFECTED_CHANGE_UNTIL_CURRENT_AUTHORIZED_OWNER_VERIFIED"
-    },
-    {
-      "requester": "WU-09/WU-11",
-      "owner": "WU-10",
-      "files": [
-        "src/ptsip/cli.py"
-      ]
-    },
-    {
-      "requester": "WU-10",
-      "owner": "WU-12",
-      "files": [
-        ".github/test_modes.yaml"
-      ],
-      "mode": "UNAPPROVED_WU12_MUTATION_REQUIRES_SEPARATE_APPROVAL"
-    },
-    {
-      "requester": "WU-12",
-      "owner": "WU-10",
-      "files": [
-        ".ptsip/engine/developer/Distribution/release/controller/package.go"
-      ],
-      "mode": "AFTER_SEPARATE_WU12_APPROVAL"
-    }
-  ],
-  "wudetails_ref_prefix": "src/planning/0.3.8/contract-first-migration/responsibilities/",
+  "cross_owner_coordination": [],
   "work_unit_sequence_not_mandatory": true,
-  "execution_stop_condition": "ALL_APPROVED_EXECUTABLE_WUS_DONE_OR_ONLY_BLOCKED_WUS_REMAIN",
+  "execution_stop_condition": "RETIRED_PLAN_NO_EXECUTION",
   "deliverable_evidence": [
     "CHANGED_FILES",
     "WORK_UNIT_ID",
@@ -313,7 +161,7 @@
     "CLAIM_RELEASE_OR_PYPI_PUBLISHED",
     "CLAIM_SUCCESS_FROM_MISSING_CLI"
   ],
-  "resumption": "AFTER_SESSION_INTERRUPTION_READ_MAIN_HEAD_AND_EVIDENCE;CONTINUE_FROM_FIRST_UNFINISHED_APPROVED_WU_NOT_BY_NUMBER",
+  "resumption": "PROHIBITED_RETIRED_PLAN_NO_EXECUTION",
   "implementation_checkpoint": {
     "baseline_head": "0e11a13044049c2b3b72fde6f12b18aa6adcad5b",
     "implementation_head": "3bd71bb37161aa5326608d5a76569b9325902321",
@@ -811,13 +659,40 @@
         "commit": "683365cbd946122c355d3184b631b9852a0a6067"
       }
     },
-    "execution_state": "APPROVED_IN_SCOPE_IMPLEMENTATION_COMMITTED_WITH_OPEN_VERIFICATION_AND_AUTHORITY_BLOCKERS",
+    "execution_state": "RETIRED_PLAN_NO_EXECUTION",
     "next_executable_units": [],
     "scope_correction": {
       "basis": "USER_DIRECTIVE_AND_EXISTING_CONTRACT_FIRST_MIGRATION_PLANS",
       "verification_scope": "DECLARED_ENGINE_REGISTRY_CONTRACT_AND_SOURCE_CLOSURE",
       "derives_policy_authority": false,
       "superseded_implementation_commit": "a8e0458a6793f73b1fa547abd040b78133d898d8"
-    }
+    },
+    "record_role": "HISTORICAL_EVIDENCE_ONLY"
+  },
+  "retirement": {
+    "source": "USER_EXPLICIT_CHAT_2026_12_01_CONTRACT_FIRST_MIGRATION_RETIREMENT",
+    "reason": "LEGACY_WORK_UNIT_PLANS_RETIRED_AFTER_EVIDENCE_PRESERVATION",
+    "scope": "CONTRACT_FIRST_MIGRATION_LEGACY_EXECUTION_ONLY; NO_NEW_OWNER_OR_IMPLEMENTATION_AUTHORITY",
+    "execution_authorized": false,
+    "record_role": "HISTORICAL_ONLY_NO_ACTIVE_PLAN",
+    "historical_revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+    "retirement_report_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json",
+    "historical_state": "IMPLEMENTATION_STARTED",
+    "historical_authorization_state": "IMPLEMENTATION_APPROVED_FOR_REMAINING_SCOPE_ONLY; WU01_RETIRED",
+    "retired_work_units": [
+      "WU-01",
+      "WU-02",
+      "WU-03",
+      "WU-04",
+      "WU-05",
+      "WU-06",
+      "WU-07",
+      "WU-08",
+      "WU-09",
+      "WU-10",
+      "WU-11",
+      "WU-12",
+      "WU-13"
+    ]
   }
 }

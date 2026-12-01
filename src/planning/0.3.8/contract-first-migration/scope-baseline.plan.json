@@ -4,9 +4,9 @@
   "id": "PTSIP-0.3.8-CONTRACT-FIRST-MIGRATION",
   "title": "Contract-first distribution and engine responsibility migration",
   "lifecycle": {
-    "state": "IMPLEMENTATION_STARTED",
+    "state": "Halt.Discontinued",
     "approval": "APPROVED_USER_EXPLICIT",
-    "implementation_authorized": true,
+    "implementation_authorized": false,
     "publication_authorized": false,
     "work_unit_boundaries_approved": false,
     "plan_contract_validation": "UNREGISTERED_DRAFT_REMAINS_UNVERIFIED",
@@ -33,8 +33,7 @@
     },
     "implementation_started": true,
     "start_signal_date": "2026-11-14",
-    "code_implementation_started_by_this_plan_commit": false,
-    "implementation_execution_ref": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json"
+    "code_implementation_started_by_this_plan_commit": false
   },
   "authority_boundary": {
     "exceptional_no_new_policy_derivation": true,
@@ -284,23 +283,12 @@
     }
   },
   "work_units": {
-    "state": "IMPLEMENTATION_STARTED_APPROVED_WUS_READY",
+    "state": "RETIRED_PLAN_NO_EXECUTION",
     "unit_index_ref": "src/planning/0.3.8/contract-first-migration/index.json#/responsibility_partitions",
     "candidate_unit_count": 13,
-    "approved_units": [
-      "WU-02",
-      "WU-03",
-      "WU-04",
-      "WU-05",
-      "WU-06",
-      "WU-07",
-      "WU-08",
-      "WU-09",
-      "WU-10",
-      "WU-11"
-    ],
+    "approved_units": [],
     "ids_are_execution_order": false,
-    "candidate_units_not_executable": false,
+    "candidate_units_not_executable": true,
     "boundary_selection_basis": "SOURCE_DIRECTORY_OR_EXPLICIT_ATOMIC_CROSS_DIRECTORY_RELOCATION",
     "user_named_or_previously_confirmed_boundary_count": 11,
     "additional_scope_closure_candidates": [
@@ -310,13 +298,10 @@
     "preconditions_for_materialization": [],
     "file_ownership_ref": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
     "file_ownership_state": "LEGACY_OWNERSHIP_RECORD_RETIRED; WU01_PLAN_REMOVED; NO_NEW_OWNER_INFERRED",
-    "proposed_unapproved_units": [
-      "WU-12",
-      "WU-13"
-    ],
-    "approval_effect": "APPROVED_UNITS_MAY_IMPLEMENT_ONLY_AFTER_APPLICABLE_POLICY_AND_PLAN_READINESS_GATES; WU01_RETIRED",
+    "proposed_unapproved_units": [],
+    "approval_effect": "HISTORICAL_APPROVAL_ONLY; NO_EXECUTION_FROM_RETIRED_PLAN",
     "implementation_order": "DEPENDENCY_AWARE_NOT_NUMERIC;WU12_LATE_UNAPPROVED;WU13_ALREADY_REMOVED",
-    "partial_execution": "UNBLOCKED_INDEPENDENT_UNITS_MAY_PROCEED;BLOCKED_UNITS_HOLD",
+    "partial_execution": "NO_EXECUTION_FROM_RETIRED_PLAN",
     "user_approval_source": "USER_EXPLICIT_CHAT_2026-11-13",
     "engine_selection_rule": "CURRENT_MIGRATION_ENGINE_KINDS_IDENTITY_SET_ONLY",
     "current_migration_engine_kinds": [
@@ -383,17 +368,28 @@
       "no_new_operation_id_inference": true
     },
     "retirement_validation_policy": "SOURCE_TREE_ABSENT_IS_BASELINE;NO_LEGACY_COMPATIBILITY_OR_MIGRATION_COMPLETION_VERIFICATION",
-    "implementation_runbook_ref": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
-    "work_unit_plan_materialization": "WU01_OBSOLETE_PLAN_REMOVED; OTHER_PLAN_RECORDS_UNCHANGED",
+    "work_unit_plan_materialization": "LEGACY_WU_PLANS_RETIRED; HISTORICAL_EVIDENCE_IN_REPORT",
     "initial_implementation_code_state": "NOT_STARTED_IN_THIS_PLAN_COMMIT",
-    "implementation_start_condition": "USER_INVOKES_IMPLEMENTER_START_PROMPT",
+    "implementation_start_condition": "PROHIBITED_RETIRED_PLAN_NO_EXECUTION",
     "operation_id_decision_boundary": "IN_OWNER_WU_DURING_IMPLEMENTATION_NOT_GLOBAL_ENTRY_GATE",
     "cli_source_creation_boundary": "NEW_CLI_GO_AND_CLI_RS_CREATED_IN_RESPONSIBLE_WU_NOT_PREREQUISITES",
     "distribution_order_boundary": "WU12_LATE_PACKAGING_UNAPPROVED",
     "retired_units_no_reexecution": [
-      "WU-01"
+      "WU-01",
+      "WU-02",
+      "WU-03",
+      "WU-04",
+      "WU-05",
+      "WU-06",
+      "WU-07",
+      "WU-08",
+      "WU-09",
+      "WU-10",
+      "WU-11",
+      "WU-12",
+      "WU-13"
     ],
-    "retirement_ref": "src/planning/0.3.8/contract-first-migration/index.json#/responsibility_partitions/0/retirement"
+    "retirement_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json"
   },
   "immutable_out_of_scope_for_this_draft": [
     "POLICY_DOCUMENT_MUTATION",
@@ -417,5 +413,30 @@
       "separate_user_decision_required_for_reentry": true
     },
     "prior_approved_policy_changes": "NOT_RETROACTIVELY_INCLUDED_IN_WORK_UNIT_SCOPE"
+  },
+  "retirement": {
+    "source": "USER_EXPLICIT_CHAT_2026_12_01_CONTRACT_FIRST_MIGRATION_RETIREMENT",
+    "reason": "LEGACY_WORK_UNIT_PLANS_RETIRED_AFTER_EVIDENCE_PRESERVATION",
+    "scope": "CONTRACT_FIRST_MIGRATION_LEGACY_EXECUTION_ONLY; NO_NEW_OWNER_OR_IMPLEMENTATION_AUTHORITY",
+    "execution_authorized": false,
+    "record_role": "HISTORICAL_ONLY_NO_ACTIVE_PLAN",
+    "historical_revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+    "retirement_report_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json",
+    "historical_state": "IMPLEMENTATION_STARTED",
+    "retired_work_units": [
+      "WU-01",
+      "WU-02",
+      "WU-03",
+      "WU-04",
+      "WU-05",
+      "WU-06",
+      "WU-07",
+      "WU-08",
+      "WU-09",
+      "WU-10",
+      "WU-11",
+      "WU-12",
+      "WU-13"
+    ]
   }
 }
