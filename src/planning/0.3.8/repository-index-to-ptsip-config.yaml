@@ -1980,5 +1980,32 @@
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
     "next_work_unit": "WU-02A_AFTER_ARCH_SOURCE_CORRECTION_AND_EXACT_PROFILE_REGISTRATION_DECISION"
+  },
+  "plan_state_permission_record_responsibility_20261201": {
+    "source": "USER_EXPLICIT_CHAT_2026_12_01",
+    "base_revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
+    "scope": "PLAN_DOCUMENT_REORGANIZATION_ONLY",
+    "responsibilities": [
+      {
+        "ref": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+        "role": "PARENT_PLAN_AND_WU04_AUTHORITY_SCOPE_AND_WORK_REFERENCE"
+      },
+      {
+        "ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work",
+        "role": "SAME_WU04_DETAILED_WORK_AND_ORIGINAL_DECISION_RECORDS"
+      },
+      {
+        "ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/decision_lookup",
+        "role": "DETERMINATE_REFERENCE_LOOKUP_OF_RECORDED_APPROVALS_AND_PURPOSES; NOT_SEPARATE_AUTHORITY"
+      },
+      {
+        "ref": "src/planning/0.3.8/plan-state-permission-split.review.json",
+        "role": "NON_EXECUTABLE_REVIEW_AND_RELOCATION_EVIDENCE"
+      }
+    ],
+    "product_implementation_scope": "UNCHANGED",
+    "new_engine_or_policy": "NONE_BY_THIS_PLAN_RELOCATION",
+    "runtime_lookup_implementation": "NOT_AUTHORIZED",
+    "activation": "NOT_AUTHORIZED"
   }
 }

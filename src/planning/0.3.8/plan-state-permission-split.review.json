@@ -316,7 +316,8 @@
     "child": {
       "proposed_path": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json",
       "role": "Same WU-04 work fragment; not a new independently executable plan; move full existing work record and retain decision provenance, approved steps, detailed definitions, target/scope rules, mapping evidence and verification results.",
-      "status": "PROPOSED; NOT CREATED"
+      "status": "RELOCATED_PARENT_OWNED_WORK_FRAGMENT; NOT_EXECUTABLE_INDEPENDENTLY",
+      "current_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
     },
     "reference_changes": {
       "known_parent_occurrences": [
@@ -494,5 +495,70 @@
         "consumer-owned .ptsip contract mutation"
       ]
     }
+  },
+  "current_source": {
+    "path": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json",
+    "pointer": "/work",
+    "parent_path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+    "parent_pointer": "/work_units/3/state_permission_contract_work_ref",
+    "historical_source_ref": "#/source",
+    "lookup_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/decision_lookup"
+  },
+  "relocation": {
+    "source": "USER_EXPLICIT_CHAT_2026_12_01",
+    "base_revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
+    "scope": "WORK_PLAN_STRUCTURE_AND_REFERENCE_LOOKUP_ONLY",
+    "historical_work_source_preserved": true,
+    "parent_body_removed": true,
+    "parent_reference_updates": [
+      {
+        "pointer": "/approved_direction/plan_state_permission_work_ref",
+        "before": "work_units/WU-04/state_permission_contract_work_20261128",
+        "after": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      },
+      {
+        "pointer": "/target_schemas/21/new_target_contract_review/state_permission_work_ref",
+        "before": "work_units/WU-04/state_permission_contract_work_20261128",
+        "after": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      },
+      {
+        "pointer": "/target_schemas/22/new_target_contract_review/state_permission_work_ref",
+        "before": "work_units/WU-04/state_permission_contract_work_20261128",
+        "after": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      },
+      {
+        "pointer": "/work_units/3/actions/11",
+        "before": "Prepare the state-permission contract under state_permission_contract_work_20261128 as user-approved SP-01~07. Hold actual contract materialization until complete candidate mapping is explicitly confirmed; hold official activation until separate schema/registry/consumer migration is approved and verified.",
+        "after": "Prepare the state-permission contract through src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work as user-approved SP-01~07. Hold actual contract materialization until complete candidate mapping is explicitly confirmed; hold official activation until separate schema/registry/consumer migration is approved and verified."
+      },
+      {
+        "pointer": "/release_038_field_review/plan/state_permission_work_ref",
+        "before": "work_units/WU-04/state_permission_contract_work_20261128",
+        "after": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      },
+      {
+        "pointer": "/wu04_observed_execution_and_task_index_contract/plan_lifecycle/state_permission_work_ref",
+        "before": "work_units/WU-04/state_permission_contract_work_20261128",
+        "after": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      },
+      {
+        "pointer": "/wu04_user_field_design_2026_11_21/current_status_contract_ref",
+        "before": "#/work_units/3/state_permission_contract_work_20261128",
+        "after": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      }
+    ],
+    "decision_record_management": "INTEGRATED_WITH_EXISTING_WORK_PLAN; NO_SEPARATE_AUTHORITY",
+    "binding_comparison": {
+      "status_count": 9,
+      "permission_count": 19,
+      "checked_cells": 171,
+      "differences": 0
+    },
+    "source_plan_mutated": true,
+    "official_contract_created": false,
+    "activation": false,
+    "implementation_authority": false,
+    "unresolved_rationale": "PRESERVED_AS_UNRESOLVED",
+    "external_reference_limit": "Prior tracked-text inventory and current GitHub search; no external repository completeness claim"
   }
 }
