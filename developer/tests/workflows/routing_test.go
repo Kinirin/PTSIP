@@ -106,13 +106,8 @@ func TestRepositoryEntryPointsDoNotInvokeRetiredAutomation(t *testing.T) {
 }
 
 func TestContextMigrationAndDeveloperTestModeUseRetiredGoTestSurface(t *testing.T) {
-	rawScript, err := os.ReadFile(filepath.Join(testrepo.Root(t), ".github/checks/agent-context-migration.ps1"))
-	if err != nil { t.Fatal(err) }
-	script := string(rawScript)
-	if strings.Contains(script, "developer/tests/test_agent_context_migration.py") ||
-		!strings.Contains(script, "-run '^TestAgent(Profile|OperationReferences|ContextNative)' ./internal/machine") ||
-		!strings.Contains(script, "src/tests/ptsip/test_modes/test_agent_context_routing.py") {
-		t.Fatal("registered context migration Check lost native or routing regression")
+	if _, err := os.Stat(filepath.Join(testrepo.Root(t), ".github/checks/agent-context-migration.ps1")); !os.IsNotExist(err) {
+		t.Fatalf("retired context migration script must not be reactivated: %v", err)
 	}
 	raw, err := os.ReadFile(filepath.Join(testrepo.Root(t), ".github/test_modes.yaml"))
 	if err != nil {

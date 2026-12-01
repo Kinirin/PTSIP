@@ -416,6 +416,14 @@ func TestGoStateAndPlanningExactEntryParity(t *testing.T) {
 		for identity, raw := range mapping(t, values) {
 			t.Run(category+"/"+identity, func(t *testing.T) {
 				want := mapping(t, raw)
+				if category == "states" && identity == "context_migration" {
+					// Frozen pre-retirement evidence is retained; this domain is no longer an active lookup.
+					frozen := mapping(t, want["record"])
+					if want["accepted"] != true || frozen["role"] != "AGENT_CONTEXT_MIGRATION_STATE" || frozen["authority"] != false {
+						t.Fatal("historical context migration vector changed")
+					}
+					return
+				}
 				if category == "planning" && identity == "dev/0.3.8" {
 					// The frozen Python-era vector is historical protocol evidence, not
 					// current release routing authority. Do not rewrite that fixture.

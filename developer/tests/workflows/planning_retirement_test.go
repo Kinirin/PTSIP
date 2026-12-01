@@ -1,0 +1,81 @@
+package workflows_test
+
+import (
+	"encoding/json"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/Kinirin/PTSIP/developer/tests/internal/testrepo"
+)
+
+func TestIndependentDeveloperPlanDiscovery(t *testing.T) {
+	root := testrepo.Root(t)
+	repo := testrepo.Open(root)
+	indexRef := "developer/planning/0.3.8/index.yaml"
+	schemaRef := "developer/planning/schemas/planning-index.schema.json"
+	index, err := repo.Read(indexRef)
+	if err != nil { t.Fatal(err) }
+	if err := repo.Validate(schemaRef, index); err != nil { t.Fatal(err) }
+	rootIndex, err := repo.Read("developer/planning/index.yaml")
+	if err != nil { t.Fatal(err) }
+	if err := repo.Validate("developer/planning/schemas/planning-root-index.schema.json", rootIndex); err != nil { t.Fatal(err) }
+	mainCount := 0
+	for _, raw := range rootIndex["plans"].([]any) {
+		p := raw.(map[string]any)
+		if p["integration_branch"] != "main" { continue }
+		mainCount++
+		if p["path"] != indexRef { t.Fatal("main root entry must resolve exact version index", p) }
+		routes := p["entry_routing"].(map[string]any)["branch_entrypoints"].([]any)
+		if len(routes) != 1 || routes[0].(map[string]any)["entry_document"] != indexRef { t.Fatal("ambiguous main entry", routes) }
+	}
+	if mainCount != 1 { t.Fatal("main requires one version index", mainCount) }
+	ids, paths := map[string]bool{}, map[string]bool{}
+	for _, raw := range index["independent_plans"].([]any) {
+		entry := raw.(map[string]any)
+		id, path := entry["plan_id"].(string), entry["document"].(string)
+		if ids[id] || paths[path] || !strings.HasPrefix(path, "developer/planning/"+index["plan_version"].(string)+"/") { t.Fatal("duplicate or wrong version registration", entry) }
+		ids[id], paths[path] = true, true
+		plan := testrepo.ReadJSON(t, repo, path)
+		if plan["plan_id"] != id || plan["status"] != entry["status"] { t.Fatal("registration differs from plan", entry) }
+		n, err := strconv.Atoi(strings.TrimPrefix(entry["work_unit_locator"].(string), "/work_units/"))
+		units, ok := plan["work_units"].([]any)
+		if err != nil || !ok || n < 0 || n >= len(units) || units[n].(map[string]any)["id"] != entry["work_unit_id"] { t.Fatal("work unit locator mismatch", entry) }
+	}
+	if !ids["DEV-038-GO-UNIFIED-POLICY-SOURCE-DIGEST-SYNC"] { t.Fatal("existing independent plan lost") }
+	index["plan_document"] = "obsolete"
+	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("legacy aggregate plan must be rejected") }
+}
+
+func TestRetiredContextMigrationAndReleasePlanReferences(t *testing.T) {
+	root := testrepo.Root(t)
+	old := []string{"developer/planning/0.3.8/0.3.8_dev_last.yaml", "developer/planning/migrations/MPD-0012-agent-context-machine-migration.yaml", ".github/checks/agent-context-migration.ps1"}
+	for _, p := range old {
+		if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(p))); !os.IsNotExist(err) { t.Fatalf("retired artifact exists: %s (%v)", p, err) }
+	}
+	fixture := testrepo.ReadJSON(t, testrepo.Open(root), "developer/tests/rootfamily/testdata/go_automation_protocol_vectors.json")
+	frozen := fixture["entry"].(map[string]any)["states"].(map[string]any)["context_migration"].(map[string]any)
+	if frozen["record"].(map[string]any)["ref"] != old[1] || fixture["projection_authority"] != false { t.Fatal("historical vector was lost") }
+	// Scan tracked files; historical evidence, this guard and retired-test guards are not active consumers.
+	allowed := map[string]bool{"developer/planning/retirement.report.json":true, "developer/tests/rootfamily/testdata/go_automation_protocol_vectors.json":true, "developer/tests/rootfamily/go_automation_test.go":true, "developer/tests/workflows/routing_test.go":true, "developer/tests/workflows/planning_retirement_test.go":true}
+	for _, needle := range []string{old[0],old[1],old[2],"\"context_migration\""} {
+		cmd := exec.Command("git", "-C", root, "grep", "-l", "-F", "-e", needle, "--")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			if e, ok := err.(*exec.ExitError); ok && e.ExitCode() == 1 { continue }
+			t.Fatalf("reference scan failed: %v %s", err, out)
+		}
+		for _, p := range strings.Split(strings.TrimSpace(string(out)), "\n") { if !allowed[strings.TrimSpace(p)] { t.Errorf("unexpected live legacy reference %s: %s", needle, p) } }
+	}
+	// The current Go entrypoint must not register the removed state command.
+	cmd := exec.Command("go", "-C", filepath.Join(root, ".ptsip/engine/developer"), "run", "-mod=readonly", ".", "--root", root, "--validator", "repository-state")
+	out, err := cmd.CombinedOutput()
+	if err == nil { t.Fatal("retired repository-state command accepted") }
+	// go run adds an exit status line after the JSON; parse the response itself.
+	end := strings.LastIndex(string(out), "}")
+	var result map[string]any
+	if end < 0 || json.Unmarshal(out[:end+1], &result) != nil || result["reason"] != "UNREGISTERED_DEVELOPER_VALIDATOR" { t.Fatalf("current CLI did not reject retired route explicitly: %v %s", err, out) }
+}
