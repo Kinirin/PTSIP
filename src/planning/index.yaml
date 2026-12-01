@@ -1,0 +1,19 @@
+name: index.yaml
+Current_version: 0.3.8
+
+ref:
+  - project: 0.3.8_planning
+    root: src\planning\0.3.8
+    status: active
+
+workflow:
+  - category: plan-state-permission
+    path: src\planning\0.3.8\plan-state-permission.work.json
+    workunit: [SP-01, SP-02, SP-03, SP-04, SP-05, SP-06, SP-07, SP-08, SP-09, SP-10]
+    form_id: "Temporary_Plan_Form_038"
+  
+  - category: ptsip-version-change
+    path: src\planning\0.3.8\ptsip-version-change.work.json
+    workunit: [VC-01, VC-02, VC-03, VC-04, VC-05, VC-06, VC-07, VC-08, VC-09, VC-10, VC-11, VC-12, VC-13]
+    form_id: ""
+
