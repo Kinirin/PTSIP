@@ -2185,8 +2185,8 @@
           "lookup": {}
         },
         "Implementation.Execute": {
-          "purpose": null,
-          "responsibility": null,
+          "purpose": "IMPLEMENTATION_EXECUTION_AND_ENVIRONMENT_PREPARATION",
+          "responsibility": "NON_AUTHORIZING_LOGICAL_CLASSIFICATION_OF_IMPLEMENTATION_ACTIONS_AND_WORK_ENVIRONMENT_PREPARATION",
           "resolution": "PARTIAL",
           "rationale": null,
           "constraints": [],
@@ -2212,14 +2212,23 @@
             }
           ],
           "unresolved": [
-            "CLASSIFICATION_MEMBERSHIP_AND_TARGET_RESPONSIBILITY_REMAIN_SUBJECT_TO_REVIEW"
+            "EXACT_CLASSIFICATION_MEMBERSHIP_PENDING_USER_REVIEW"
           ],
           "definition": {
-            "disposition": "EXCLUDED_FROM_PROSPECTIVE_AUTHORIZING_BINDINGS"
+            "disposition": "EXCLUDED_FROM_PROSPECTIVE_AUTHORIZING_BINDINGS",
+            "responsibility_direction": "IMPLEMENTATION_EXECUTION_AND_ENVIRONMENT_PREPARATION",
+            "classification_grants_permission": false,
+            "classification_affects_permission_evaluation": false
           },
-          "analysis": {},
+          "analysis": {
+            "policy_direction_ref": "SFP-CNTR-0009/R-01/implementation_execute_classification_20261130/classification_responsibility_direction_20261201"
+          },
           "approval": {
-            "scope": "NO_INFERRED_ADMISSION"
+            "scope": "NO_INFERRED_ADMISSION",
+            "responsibility_direction": {
+              "source": "USER_EXPLICIT_CHAT_2026_12_01",
+              "scope": "CLASSIFICATION_RESPONSIBILITY_DIRECTION_ONLY; NO_EXACT_MEMBERSHIP_OR_ADMISSION_APPROVAL"
+            }
           },
           "verification": {},
           "lookup": {}
