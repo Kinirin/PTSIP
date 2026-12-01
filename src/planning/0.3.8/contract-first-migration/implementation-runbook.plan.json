@@ -3,7 +3,7 @@
   "version": "1.0",
   "id": "PTSIP-038-CONTRACT-FIRST-IMPLEMENTATION",
   "state": "IMPLEMENTATION_STARTED",
-  "authorization_state": "IMPLEMENTATION_APPROVED_FOR_WU_01_THROUGH_WU_11",
+  "authorization_state": "IMPLEMENTATION_APPROVED_FOR_REMAINING_SCOPE_ONLY; WU01_RETIRED",
   "user_start_signal": "2026-11-14",
   "reference_head_before_plan_commit": "987e0339d2e4f1ebc37a4d174dee6830e0bba597",
   "active_branch": "main",
@@ -29,7 +29,6 @@
   },
   "execution_scope": {
     "approved_work_units": [
-      "WU-01",
       "WU-02",
       "WU-03",
       "WU-04",
@@ -60,14 +59,18 @@
     "total_official_engine_count_constraint": "NONE",
     "policy_document_migration": "DEFERRED",
     "build_or_publish_release": "NOT_AUTHORIZED",
-    "source_modification_now": "NOT_PERFORMED_BY_PLAN_START_COMMIT"
+    "source_modification_now": "NOT_PERFORMED_BY_PLAN_START_COMMIT",
+    "retired_work_units_no_reexecution": [
+      "WU-01"
+    ],
+    "retirement_ref": "src/planning/0.3.8/contract-first-migration/index.json#/responsibility_partitions/0/retirement"
   },
   "agent_startup_instructions": [
     "GitHub main 최신 HEAD 확인. 작업 파일은 scope-baseline.plan.json, index.json, file-ownership.plan.json, implementation-runbook.plan.json과 각 responsibilities/*.plan.json을 이 순서로 읽는다.",
     "HEAD에서 이미 실행된 작업·커밋·검증 증거를 재평가한다. 이전 대화와 번호 순서만으로 수행 완료 여부를 추론하지 않는다.",
     "정책 문서 마이그레이션은 제외한다. 작업계획서는 새로운 정책을 정의하지 않지만 실제 편집 시 유효 정책의 구체적 충돌을 무시하지 않는다. 엔진 개수 차이만으로 가상의 충돌 차단을 생성하지 않는다.",
     "각 WU의 owner scope와 exact owned_file_paths를 확인한다. 기능 의미를 파일명만으로 확정하지 말고 필드 정의·실제 호출·의존성을 읽는다.",
-    "WU-01~WU-11의 실제 전제조건을 분석하여 의존성 DAG를 도출한다. 사전 고정된 WU 번호 순서는 사용하지 않는다.",
+    "현재 execution_scope.approved_work_units에 포함된 WU의 실제 전제조건을 분석하여 의존성 DAG를 도출한다. 폐기된 WU-01은 실행하지 않으며 사전 고정된 WU 번호 순서는 사용하지 않는다.",
     "현재 작업 대상 엔진은 CONTEXT, STORAGE, VALIDATION, DISCOVERY, EXECUTION, PROJECTION 이름을 기준으로 한다. 신규 compile_sealed_rbac 책임 엔진 등 장래 확장 수를 고정하지 않는다.",
     "계획의 미결정은 모두 구현 전 차단이 아니다. 기존 계약에 근거하여 WU 안에서 결정할 수 있는 operation ID, CLI 문법, 입력/출력, 실행 방식은 해당 WU의 구현 사양으로 도출하고 저장한다.",
     "현재 승인된 WU를 시작하기 전에 필요시 WU 별 소유 파일·입출력·검증 범위를 정확하게 구체화한다. 승인된 책임을 바꾸거나 별도 정책을 새로 만들지 않는다.",
@@ -120,7 +123,6 @@
       "phase": "A",
       "label": "CONTRACT_AND_SOURCE_DISCOVERY",
       "candidates": [
-        "WU-01",
         "WU-02",
         "WU-03",
         "WU-04",
@@ -138,7 +140,7 @@
         "WU-08",
         "WU-11"
       ],
-      "rule": "RUN_AFTER_REQUIRED_ENGINE_CONTRACTS_AND_CLI_INPUTS_EXIST;ITERATE_WU01_REFERENCES"
+      "rule": "RUN_AFTER_REQUIRED_ENGINE_CONTRACTS_AND_CLI_INPUTS_EXIST; RETIRED_WU01_REFERENCES_REQUIRE_CURRENT_OWNER_REVIEW"
     },
     {
       "phase": "C",
@@ -246,7 +248,8 @@
       "files": [
         "src/ptsip/engines/index.json",
         "src/ptsip/engines/contracts/work-item-bindings.json"
-      ]
+      ],
+      "mode": "HISTORICAL_OWNER_REFERENCE_ONLY; HOLD_AFFECTED_CHANGE_UNTIL_CURRENT_AUTHORIZED_OWNER_VERIFIED"
     },
     {
       "requester": "WU-08",
@@ -260,7 +263,8 @@
       "owner": "WU-01",
       "files": [
         "src/ptsip/engines/contracts/capability-owner-map.json"
-      ]
+      ],
+      "mode": "HISTORICAL_OWNER_REFERENCE_ONLY; HOLD_AFFECTED_CHANGE_UNTIL_CURRENT_AUTHORIZED_OWNER_VERIFIED"
     },
     {
       "requester": "WU-09/WU-11",

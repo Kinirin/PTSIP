@@ -32,12 +32,11 @@
         "CURRENT_NAMED_ENGINE_REGISTRATION_HAS_ONLY_VALID_CURRENT_SOURCE_REFERENCES"
       ],
       "boundary_provenance": "EXPLICIT_PATH_SEPARATION",
-      "future_plan_ref": "src/planning/0.3.8/contract-first-migration/responsibilities/contracts.plan.json",
-      "materialized": true,
-      "work_unit_decision": "USER_APPROVED_SCOPE_WITH_POLICY_AND_PLAN_GATES",
-      "implementation_details": "MATERIALIZED_WU_EXECUTION_PLAN_WITH_TASKS_ACCEPTANCE_AND_VALIDATION",
-      "implementation_authorized": true,
-      "status": "READY_FOR_IMPLEMENTATION",
+      "materialized": false,
+      "work_unit_decision": "USER_EXPLICIT_OBSOLETE_PLAN_REMOVAL",
+      "implementation_details": "HISTORICAL_ONLY_NO_ACTIVE_PLAN",
+      "implementation_authorized": false,
+      "status": "Halt.Discontinued",
       "owned_file_paths": [
         "src/ptsip/engines/contracts/capability-owner-map.json",
         "src/ptsip/engines/contracts/context-projection-handoff.json",
@@ -70,10 +69,20 @@
       ],
       "owned_file_count": 28,
       "file_ownership_review": "EXACT_PATH_OWNER_APPROVED_FOR_WU_SCOPE",
-      "execution_gate": "CHECK_REAL_DEPENDENCIES_AND_APPLICABLE_AUTHORITY_AT_IMPLEMENTATION_TIME",
-      "implementation_instruction_ref": "src/planning/0.3.8/contract-first-migration/responsibilities/contracts.plan.json",
+      "execution_gate": "NO_EXECUTION_FROM_RETIRED_PLAN",
       "execution_runbook_ref": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
-      "execution_state": "READY_FOR_IMPLEMENTATION"
+      "execution_state": "RETIRED_PLAN_NO_EXECUTION",
+      "retirement": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_01",
+        "reason": "OBSOLETE_PLAN_NO_LONGER_ALIGNED_WITH_CURRENT_REPOSITORY",
+        "historical_plan_ref": {
+          "path": "src/planning/0.3.8/contract-first-migration/responsibilities/contracts.plan.json",
+          "revision": "21397bce0fbf61270b0365bac1ac0f958e60f7c5",
+          "blob_sha": "f144503c1effc1be48c8ea0cfdaee23aeacfb6ce"
+        },
+        "execution_authorized": false,
+        "scope": "WU-01_OBSOLETE_PLAN_ONLY; NO_NEW_OWNER_OR_IMPLEMENTATION_AUTHORITY"
+      }
     },
     {
       "id": "discovery",
@@ -827,7 +836,7 @@
     }
   ],
   "work_unit_registration": {
-    "state": "IMPLEMENTATION_STARTED_WU01_TO_WU11",
+    "state": "IMPLEMENTATION_STARTED_REMAINING_APPROVED_WUS; WU01_RETIRED",
     "total_candidate_units": 13,
     "execution_order_defined": false,
     "all_units_implementation_authorized": false,
@@ -835,7 +844,6 @@
     "policy_migration_work_unit_created": false,
     "contract_first_scope": "ENGINE_AND_DISTRIBUTION_TRANSITION_NOT_POLICY_DOCUMENT_MIGRATION",
     "approved_work_unit_ids": [
-      "WU-01",
       "WU-02",
       "WU-03",
       "WU-04",
@@ -883,12 +891,14 @@
     "work_unit_execution_order": "DEPENDENCY_AWARE_NOT_NUMERIC",
     "last_integration_unit": "WU-12_IS_LATE_PROPOSAL_REQUIRING_SEPARATE_APPROVAL",
     "retirement_history_unit": "WU-13_ALREADY_APPLIED_NO_REEXECUTION",
-    "wu_details_materialized_count": 13
+    "wu_details_materialized_count": 12,
+    "retired_work_unit_ids": [
+      "WU-01"
+    ]
   },
   "file_ownership_ref": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
   "file_ownership_state": "EXACT_PATH_CANDIDATE_OWNERSHIP_REQUIRES_USER_REVIEW",
   "execution_scope": [
-    "WU-01",
     "WU-02",
     "WU-03",
     "WU-04",

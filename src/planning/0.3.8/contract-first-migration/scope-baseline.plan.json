@@ -288,7 +288,6 @@
     "unit_index_ref": "src/planning/0.3.8/contract-first-migration/index.json#/responsibility_partitions",
     "candidate_unit_count": 13,
     "approved_units": [
-      "WU-01",
       "WU-02",
       "WU-03",
       "WU-04",
@@ -310,12 +309,12 @@
     "registration_requires": "EXPLICIT_USER_APPROVAL_RECORDED_FOR_WU_01_TO_11;NEW_SCOPE_NOT_PREAPPROVED",
     "preconditions_for_materialization": [],
     "file_ownership_ref": "src/planning/0.3.8/contract-first-migration/file-ownership.plan.json",
-    "file_ownership_state": "EXACT_REGISTERED_OWNERS_WU01_TO_WU11_APPROVED;WU12_HELD;WU13_HISTORY_ONLY",
+    "file_ownership_state": "LEGACY_OWNERSHIP_RECORD_RETIRED; WU01_PLAN_REMOVED; NO_NEW_OWNER_INFERRED",
     "proposed_unapproved_units": [
       "WU-12",
       "WU-13"
     ],
-    "approval_effect": "APPROVED_UNITS_MAY_IMPLEMENT_ONLY_AFTER_APPLICABLE_POLICY_AND_PLAN_READINESS_GATES",
+    "approval_effect": "APPROVED_UNITS_MAY_IMPLEMENT_ONLY_AFTER_APPLICABLE_POLICY_AND_PLAN_READINESS_GATES; WU01_RETIRED",
     "implementation_order": "DEPENDENCY_AWARE_NOT_NUMERIC;WU12_LATE_UNAPPROVED;WU13_ALREADY_REMOVED",
     "partial_execution": "UNBLOCKED_INDEPENDENT_UNITS_MAY_PROCEED;BLOCKED_UNITS_HOLD",
     "user_approval_source": "USER_EXPLICIT_CHAT_2026-11-13",
@@ -385,12 +384,16 @@
     },
     "retirement_validation_policy": "SOURCE_TREE_ABSENT_IS_BASELINE;NO_LEGACY_COMPATIBILITY_OR_MIGRATION_COMPLETION_VERIFICATION",
     "implementation_runbook_ref": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
-    "work_unit_plan_materialization": "ALL_13_WU_PLANS_MATERIALIZED;ONLY_WU01_TO_WU11_SOURCE_IMPLEMENTATION_APPROVED",
+    "work_unit_plan_materialization": "WU01_OBSOLETE_PLAN_REMOVED; OTHER_PLAN_RECORDS_UNCHANGED",
     "initial_implementation_code_state": "NOT_STARTED_IN_THIS_PLAN_COMMIT",
     "implementation_start_condition": "USER_INVOKES_IMPLEMENTER_START_PROMPT",
     "operation_id_decision_boundary": "IN_OWNER_WU_DURING_IMPLEMENTATION_NOT_GLOBAL_ENTRY_GATE",
     "cli_source_creation_boundary": "NEW_CLI_GO_AND_CLI_RS_CREATED_IN_RESPONSIBLE_WU_NOT_PREREQUISITES",
-    "distribution_order_boundary": "WU12_LATE_PACKAGING_UNAPPROVED"
+    "distribution_order_boundary": "WU12_LATE_PACKAGING_UNAPPROVED",
+    "retired_units_no_reexecution": [
+      "WU-01"
+    ],
+    "retirement_ref": "src/planning/0.3.8/contract-first-migration/index.json#/responsibility_partitions/0/retirement"
   },
   "immutable_out_of_scope_for_this_draft": [
     "POLICY_DOCUMENT_MUTATION",
