@@ -2211,23 +2211,35 @@
               }
             }
           ],
-          "unresolved": [
-            "EXACT_CLASSIFICATION_MEMBERSHIP_PENDING_USER_REVIEW"
-          ],
+          "unresolved": [],
           "definition": {
             "disposition": "EXCLUDED_FROM_PROSPECTIVE_AUTHORIZING_BINDINGS",
             "responsibility_direction": "IMPLEMENTATION_EXECUTION_AND_ENVIRONMENT_PREPARATION",
             "classification_grants_permission": false,
-            "classification_affects_permission_evaluation": false
+            "classification_affects_permission_evaluation": false,
+            "members": [
+              "Implementation.Prepare",
+              "Implementation.Create",
+              "Implementation.Modify",
+              "Implementation.Delete",
+              "Implementation.Correct"
+            ],
+            "membership_mode": "EXACT_NON_AUTHORIZING_LOGICAL_MEMBERSHIP",
+            "classification_membership": "USER_CONFIRMED_EXACT_MEMBERSHIP"
           },
           "analysis": {
-            "policy_direction_ref": "SFP-CNTR-0009/R-01/implementation_execute_classification_20261130/classification_responsibility_direction_20261201"
+            "policy_direction_ref": "SFP-CNTR-0009/R-01/implementation_execute_classification_20261130/classification_responsibility_direction_20261201",
+            "policy_membership_ref": "SFP-CNTR-0009/R-01/implementation_execute_classification_20261130/classification_membership_decision_20261201"
           },
           "approval": {
             "scope": "NO_INFERRED_ADMISSION",
             "responsibility_direction": {
               "source": "USER_EXPLICIT_CHAT_2026_12_01",
               "scope": "CLASSIFICATION_RESPONSIBILITY_DIRECTION_ONLY; NO_EXACT_MEMBERSHIP_OR_ADMISSION_APPROVAL"
+            },
+            "membership": {
+              "source": "USER_EXPLICIT_CHAT_2026_12_01",
+              "scope": "EXACT_CLASSIFICATION_MEMBERSHIP_ONLY; NO_CATALOG_ADMISSION_OR_ACTIVATION_APPROVAL"
             }
           },
           "verification": {},
