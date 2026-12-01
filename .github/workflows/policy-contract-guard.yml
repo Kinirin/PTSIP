@@ -36,42 +36,7 @@ jobs:
       - name: Guard Developer Go test locations
         run: go -C developer/tests test -mod=readonly ./workflows -run '^TestDeveloperGoTest(Location|RelocationLedger)$' -count=1
       - name: Guard independent developer plan discovery and retired context route
-        run: go -C developer/tests test -mod=readonly ./workflows -run '^Test(IndependentDeveloperPlanDiscovery|RetiredContextMigrationAndReleasePlanReferences)
-        shell: bash
-        run: |
-          set -euo pipefail
-          go -C developer/tests test -mod=readonly ./policy/applicability/... -count=1
-          go -C .ptsip/engine/developer run ./policy/applicability/cmd/policy-applicability --snapshot --root "$GITHUB_WORKSPACE" > "$RUNNER_TEMP/policy-applicability-input.json"
-          go -C .ptsip/engine/developer run ./policy/applicability/cmd/policy-applicability --input "$RUNNER_TEMP/policy-applicability-input.json" --output "$RUNNER_TEMP/policy-applicability-result.json" --summary
-      - name: Retain machine-readable applicability assessment evidence
-        uses: actions/upload-artifact@v7
-        with:
-          name: policy-applicability-assessment-${{ github.sha }}
-          path: ${{ runner.temp }}/policy-applicability-result.json
-          if-no-files-found: error
-      - name: Test shared selection, authoring and review paths
-        run: |
-          go -C developer/tests test -mod=readonly ./policy/contract/... ./policy/verification/... ./policy/review/... ./responsibility_authority -count=1
-          python -m unittest discover -s .ptsip/engine/developer/policy/verification -p changed_test.py
-          python -m unittest discover -s .ptsip/engine/developer/policy/review -p workflow_test.py
-      - name: Reject retired contract writes and validate changed policies
-        env:
-          POLICY_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || inputs.base_sha }}
-          POLICY_HEAD_SHA: ${{ github.sha }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python .ptsip/engine/developer/policy/verification/changed.py --base "$POLICY_BASE_SHA" --head "$POLICY_HEAD_SHA"
-      - name: Smoke-test Go local applicability triage after clean-checkout guard
-        shell: bash
-        run: |
-          set -euo pipefail
-          go -C .ptsip/engine/developer run ./policy/applicability/cmd/policy-applicability --local --skip-tests > "$RUNNER_TEMP/policy-applicability-local.json"
-          test -s "$RUNNER_TEMP/policy-applicability-local.json"
-      - name: Test shared Go contracts and current policy source integrity
-        if: ${{ !cancelled() }}
-        run: go -C src/ptsip/common_contract test ./... -count=1
- -count=1
+        run: go -C developer/tests test -mod=readonly ./workflows -run '^Test(IndependentDeveloperPlanDiscovery|RetiredContextMigrationAndReleasePlanReferences)$' -count=1
       - name: Check read-only per-rule RA RAC AEC applicability registration
         shell: bash
         run: |

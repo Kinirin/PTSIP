@@ -75,7 +75,8 @@ func TestRetiredContextMigrationAndReleasePlanReferences(t *testing.T) {
 	out, err := cmd.CombinedOutput()
 	if err == nil { t.Fatal("retired repository-state command accepted") }
 	// go run adds an exit status line after the JSON; parse the response itself.
+	start := strings.Index(string(out), "{")
 	end := strings.LastIndex(string(out), "}")
 	var result map[string]any
-	if end < 0 || json.Unmarshal(out[:end+1], &result) != nil || result["reason"] != "UNREGISTERED_DEVELOPER_VALIDATOR" { t.Fatalf("current CLI did not reject retired route explicitly: %v %s", err, out) }
+	if start < 0 || end < start || json.Unmarshal(out[start:end+1], &result) != nil || result["reason"] != "UNREGISTERED_DEVELOPER_VALIDATOR" { t.Fatalf("current CLI did not reject retired route explicitly: %v %s", err, out) }
 }
