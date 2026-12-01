@@ -2013,8 +2013,7 @@
             }
           ],
           "unresolved": [
-            "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY",
-            "INTERACTION_TARGET_ENUM_DISPOSITION_IF_NO_CONSUMERS"
+            "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY"
           ],
           "definition": {
             "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION",
@@ -2025,7 +2024,8 @@
               "path": "src/planning/0.3.8/plan-state-permission.work.json",
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/permission_mapping_candidate/permissions/Plan.Coordination"
-            }
+            },
+            "shared_enum_resolution_ref": "#/work/decisions/analysis/catalog_review/interaction_resolution/shared_enum"
           },
           "approval": {
             "refs": [
@@ -2073,8 +2073,7 @@
             }
           ],
           "unresolved": [
-            "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY",
-            "INTERACTION_TARGET_ENUM_DISPOSITION_IF_NO_CONSUMERS"
+            "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY"
           ],
           "definition": {
             "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION",
@@ -2085,7 +2084,8 @@
               "path": "src/planning/0.3.8/plan-state-permission.work.json",
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/permission_mapping_candidate/permissions/Plan.ReviewRequest"
-            }
+            },
+            "shared_enum_resolution_ref": "#/work/decisions/analysis/catalog_review/interaction_resolution/shared_enum"
           },
           "approval": {
             "refs": [
@@ -4231,7 +4231,23 @@
               "Draft.Plan-based",
               "Draft.Plan-Improvement"
             ],
-            "remaining": "ENUM_CONSUMER_CHECK_AND_STATUS_REGISTRATION_RETIREMENT_AND_SP05; NO_ACTIVATION"
+            "remaining": "STATUS_REGISTRATION_RETIREMENT_AND_SP05; NO_ACTIVATION",
+            "shared_enum": {
+              "state": "USER_CONFIRMED_RETAIN_EXISTING_SHARED_ENUM",
+              "source": "USER_EXPLICIT_CHAT_2026_12_01",
+              "base_revision": "fb9d7e5db817c27ab1449dc697793b00091cdbbb",
+              "policy_ref": {
+                "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                "revision": "fb9d7e5db817c27ab1449dc697793b00091cdbbb",
+                "rule": "SFP-CNTR-0009/R-01",
+                "policy_key": "permission_expression.approved_shared_enum"
+              },
+              "disposition": "PRESERVE_EXISTING_DEFINITION_AND_REUSE_RULES",
+              "permission_retirement": "INDEPENDENT_OF_SHARED_ENUM_RETENTION",
+              "current_consumer_requirement": "NO_CONSUMER_REQUIRED_FOR_RETENTION; DO_NOT_INFER_NEW_PERMISSION_OR_CONSUMER",
+              "new_enum_or_value_authority": "EXISTING_POLICY_PRESERVED",
+              "official_activation": "NOT_AUTHORIZED"
+            }
           }
         },
         "previous_design_ref": {
