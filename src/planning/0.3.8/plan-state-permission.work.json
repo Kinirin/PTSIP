@@ -266,7 +266,29 @@
       {
         "id": "SP-07",
         "action": "Inspect actual existing Common Contract and other consumer boundaries, registry, package supply, lifecycle schema and test obligations; derive follow-on owner and migration scope; escalate any genuine policy ambiguity.",
-        "acceptance": "Exact source/consumer/verification map; no new engine or owner assignment inferred; no production activation."
+        "acceptance": "Exact source/consumer/verification map; no new engine or owner assignment inferred; no production activation.",
+        "follow_on_tasks": {
+          "scope": "PLANNED_CUTOVER_TASKS_ONLY; SP05_AND_SEPARATELY_APPROVED_ATOMIC_CUTOVER_REQUIRED; NOT_CURRENT_EXECUTION_AUTHORITY",
+          "decision_ref": "#/work/decisions/legacy_mappings/status:Draft.Under_coordination",
+          "tasks": [
+            {
+              "id": "UC-01",
+              "action": "INVENTORY_ALL_TRACKED_SOURCE_STATUS_REFERENCES_CASE_AND_SERIALIZATION_VARIANTS; CLASSIFY_ACTIVE_STATUS, AUTHORITY_CONSUMER, TEST, HISTORICAL_EVIDENCE; RECORD_EXACT_LOCATORS"
+            },
+            {
+              "id": "UC-02",
+              "action": "MIGRATE_ACTIVE_STATUS_REFERENCES_TO_TARGET_AT_APPROVED_CUTOVER; REPLACE_ACTIVE_CONSUMER_BRANCHES_WITH_TARGET_BINDING; PRESERVE_INDEPENDENT_ACTION_SCOPE_AND_GATES; NO_BLIND_TEXT_REPLACE"
+            },
+            {
+              "id": "UC-03",
+              "action": "REMOVE_SOURCE_FROM_ACTIVE_ENUM_AND_OFFICIAL_CATALOG; UPDATE_REGISTRY_SUPPLY_AND_CONSUMERS_AS_REQUIRED_BY_EXISTING_CUTOVER_PLAN"
+            },
+            {
+              "id": "UC-04",
+              "action": "VERIFY_COMPLETE_TARGET_CATALOG, RETIRED_STATUS_REJECTION, NO_ACTIVE_SOURCE_REFERENCES, HISTORICAL_RECORD_PRESERVATION_AND_UNCHANGED_TARGET_PERMISSION_BINDING; RUN_EXISTING_APPLICABLE_VALIDATION"
+            }
+          ]
+        }
       }
     ],
     "scope_limits": {
@@ -2854,24 +2876,6 @@
                 "path": "src/planning/0.3.8/plan-state-permission.work.json",
                 "role": "WORK_PLAN_MIGRATION_RECORD",
                 "planned_action": "RETAIN_DECISION_AND_HISTORICAL_REFERENCES; CLEAR_BLOCKER_ONLY_AFTER_VERIFIED_CUTOVER"
-              }
-            ],
-            "execution_tasks": [
-              {
-                "id": "UC-01",
-                "action": "INVENTORY_ALL_TRACKED_SOURCE_STATUS_REFERENCES_CASE_AND_SERIALIZATION_VARIANTS; CLASSIFY_ACTIVE_STATUS, AUTHORITY_CONSUMER, TEST, HISTORICAL_EVIDENCE; RECORD_EXACT_LOCATORS"
-              },
-              {
-                "id": "UC-02",
-                "action": "MIGRATE_ACTIVE_STATUS_REFERENCES_TO_TARGET_AT_APPROVED_CUTOVER; REPLACE_ACTIVE_CONSUMER_BRANCHES_WITH_TARGET_BINDING; PRESERVE_INDEPENDENT_ACTION_SCOPE_AND_GATES; NO_BLIND_TEXT_REPLACE"
-              },
-              {
-                "id": "UC-03",
-                "action": "REMOVE_SOURCE_FROM_ACTIVE_ENUM_AND_OFFICIAL_CATALOG; UPDATE_REGISTRY_SUPPLY_AND_CONSUMERS_AS_REQUIRED_BY_EXISTING_CUTOVER_PLAN"
-              },
-              {
-                "id": "UC-04",
-                "action": "VERIFY_COMPLETE_TARGET_CATALOG, RETIRED_STATUS_REJECTION, NO_ACTIVE_SOURCE_REFERENCES, HISTORICAL_RECORD_PRESERVATION_AND_UNCHANGED_TARGET_PERMISSION_BINDING; RUN_EXISTING_APPLICABLE_VALIDATION"
               }
             ],
             "inventory_state": "KNOWN_OCCURRENCES_NOT_EXHAUSTIVE; COMPLETE_INVENTORY_REQUIRED_BEFORE_CUTOVER"
