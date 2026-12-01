@@ -317,7 +317,8 @@
       "proposed_path": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json",
       "role": "Same WU-04 work fragment; not a new independently executable plan; move full existing work record and retain decision provenance, approved steps, detailed definitions, target/scope rules, mapping evidence and verification results.",
       "status": "RELOCATED_PARENT_OWNED_WORK_FRAGMENT; NOT_EXECUTABLE_INDEPENDENTLY",
-      "current_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      "current_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work",
+      "current_path": "src/planning/0.3.8/plan-state-permission.work.json"
     },
     "reference_changes": {
       "known_parent_occurrences": [
@@ -382,8 +383,8 @@
     },
     {
       "id": "SP-06",
-      "action": "Serialize confirmed catalog to target JSON as a non-active candidate; validate strict JSON and deterministic semantic obligations using available validation tooling; if required capability absent, record gap and do not claim official conformance.",
-      "acceptance": "No duplicate keys, invalid types/values/refs, cycle or incompatible inheritance; complete assignment, unique effective action/target sets, no policy/release/branch grant, reproducible full comparison table."
+      "action": "Serialize confirmed catalog only within the temporary planning artifact after the normalized structure and SP-05 are approved. Validate strict JSON and deterministic semantic obligations; do not create the official data contract or claim official conformance.",
+      "acceptance": "No duplicate keys, invalid types/values/refs, cycle or incompatible inheritance; complete assignment, unique effective action/target sets, no policy/release/branch grant, reproducible full comparison table.; official schema directory unchanged; no official contract creation"
     },
     {
       "id": "SP-07",
@@ -421,14 +422,14 @@
     },
     {
       "id": "PART-03",
-      "scope": "SP-06 non-active candidate contract only",
-      "state": "BLOCKED_BY_SP05",
-      "write_target": "src/ptsip/schemas/plan/plan-state-permission.json",
+      "scope": "SP-06 temporary planning candidate only",
+      "state": "BLOCKED_BY_SP05_AND_NORMALIZED_STRUCTURE_APPROVAL",
+      "write_target": "src/planning/0.3.8/plan-state-permission.work.json",
       "actions": [
-        "Serialize approved complete data; verify strict JSON, all registered values, references, state/permission completeness, no inherited grants, and policy obligations."
+        "Serialize approved complete data only within the temporary planning artifact; verify strict JSON, registered values, references, completeness, no inherited grants and policy obligations."
       ],
       "acceptance": [
-        "No registry, lifecycle, runtime, packaging or actual plan-instance change; no incomplete official activation."
+        "No official resource creation, registry, lifecycle, runtime, packaging or actual plan-instance change; no official activation."
       ]
     },
     {
@@ -472,7 +473,7 @@
     "implementation_authority": false,
     "existing_scope_limits": {
       "write_target_after_plan_and_mapping_approval": [
-        "src/ptsip/schemas/plan/plan-state-permission.json"
+        "src/planning/0.3.8/plan-state-permission.work.json"
       ],
       "read_only": [
         "src/ptsip/schemas/plan/plan-lifecycle.schema.json",
@@ -481,7 +482,8 @@
         "src/build/",
         "src/planning/0.3.8/",
         "src/tests/ptsip/",
-        "developer/tests/policy/verification/"
+        "developer/tests/policy/verification/",
+        "src/ptsip/schemas/plan/plan-state-permission.json"
       ],
       "excluded": [
         "schema changes",
@@ -492,17 +494,26 @@
         "policy mutation",
         "release publication",
         "branch creation",
-        "consumer-owned .ptsip contract mutation"
+        "consumer-owned .ptsip contract mutation",
+        "official state-permission contract creation",
+        "official Plan schema adoption or migration"
       ]
     }
   },
   "current_source": {
-    "path": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json",
+    "path": "src/planning/0.3.8/plan-state-permission.work.json",
     "pointer": "/work",
     "parent_path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
     "parent_pointer": "/work_units/3/state_permission_contract_work_ref",
     "historical_source_ref": "#/source",
-    "lookup_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/decision_lookup"
+    "lookup_ref": "src/planning/0.3.8/plan-state-permission.work.json#/decision_lookup",
+    "common_contract_direction_ref": "src/planning/0.3.8/plan-state-permission.work.json#/record_management/common_contract",
+    "temporary_contract_boundary_ref": "src/planning/0.3.8/plan-state-permission.work.json#/record_management/temporary_contract_boundary",
+    "previous_location": {
+      "path": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json",
+      "revision": "09841acf14f5ab04248a2f3371e179f4220db2de"
+    },
+    "current_scope": "TEMPORARY_PLAN_ONLY"
   },
   "relocation": {
     "source": "USER_EXPLICIT_CHAT_2026_12_01",

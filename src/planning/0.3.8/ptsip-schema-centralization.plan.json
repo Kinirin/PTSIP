@@ -337,7 +337,7 @@
       "supersedes": "PRIOR_SCHEMA_VERSION_VALUES_ONLY;IDENTITIES_AND_UNRELATED_APPROVED_CONTRACT_SEMANTICS_PRESERVED",
       "no_new_rbac_instance_field_authority": true
     },
-    "plan_state_permission_work_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+    "plan_state_permission_work_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work"
   },
   "approval_gates": [
     {
@@ -1504,7 +1504,7 @@
         "observed_progress_contract_ref": "wu04_observed_execution_and_task_index_contract.plan_lifecycle",
         "task_index_contract_ref": "wu04_observed_execution_and_task_index_contract.task_index",
         "status_definition_source": "src/ptsip/schemas/plan/plan-state-permission.json",
-        "state_permission_work_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work",
+        "state_permission_work_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work",
         "current_field_decision_ref": "#/current_user_decisions/Director_Decision/decisions_0015",
         "current_field_owner_ref": "#/work_units/3/actions"
       },
@@ -1543,7 +1543,7 @@
         "observed_progress_contract_ref": "wu04_observed_execution_and_task_index_contract.plan_lifecycle",
         "task_index_contract_ref": "wu04_observed_execution_and_task_index_contract.task_index",
         "status_definition_source": "src/ptsip/schemas/plan/plan-state-permission.json",
-        "state_permission_work_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work",
+        "state_permission_work_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work",
         "current_field_decision_ref": "#/current_user_decisions/Director_Decision/decisions_0015",
         "current_field_owner_ref": "#/work_units/3/actions"
       },
@@ -2919,7 +2919,7 @@
         "src/ptsip/schemas/plan/plan-identity.schema.json",
         "src/ptsip/schemas/plan/plan-lifecycle.schema.json",
         "src/ptsip/schemas/plan/plan-unit.schema.json",
-        "src/ptsip/schemas/plan/plan-state-permission.json (candidate only; not active until separately admitted cutover)"
+        "src/planning/0.3.8/plan-state-permission.work.json (temporary candidate decisions only; official resource creation prohibited in this scope)"
       ],
       "actions": [
         "Preserve the four existing independent Plan schema resources and their verified current field contract. The root-only central registration, direct child references, approved schema IDs/versions and existing registry integrity checks remain in force; no new schema or retired Planning Engine restoration.",
@@ -2933,7 +2933,7 @@
         "Checklist maintains approved default four columns and task_id association; index task status is separate from Plan_lifecycle.status. User chose four Task status labels (대기/활성/일시정지/완료); exact object serialization and transitions, completion author, linked-task activation and Checklist synchronization remain undecided.",
         "Scope Task status-object transitions, completion writer, dependent-task synchronization, leaf $ref binding and timestamp parser as separate Task-index slice decisions; do not convert them into cross-WU blockers or infer execution authorization from Task filename.",
         "Task ID references remain direct work_unit[].task_id[] strings, with the approved hyphen-delimited Task identifier direction; YAML flow sequence is presentation, not additional JSON Schema authority. Do not change Task filename/ID authority without mapping verification. Preserve the accepted nonblocking prefix-only filename collision risk and unresolved Task-specific authority/reference/timestamp/synchronization decisions.",
-        "Prepare the state-permission contract through src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work as user-approved SP-01~07. Hold actual contract materialization until complete candidate mapping is explicitly confirmed; hold official activation until separate schema/registry/consumer migration is approved and verified."
+        "Prepare the state-permission decisions through src/planning/0.3.8/plan-state-permission.work.json#/work as user-approved SP-01~07. Hold temporary candidate serialization until complete mapping and normalized structure are approved; official resource creation, schema migration and activation require separate approval."
       ],
       "gate": "EXISTING_REGISTERED_PLAN_FIELDS_AND_VERSION_BINDINGS_PRESERVED; NEW_STATE_PERMISSION_PREPARATION_USER_AUDITED_AND_APPROVED; CONTRACT_DEFINITION_CONFIRMATION_BEFORE_CANDIDATE_WRITE; SEPARATE_VERIFIED_CUTOVER; HOLD_AFFECTED_ACTION_ONLY; TASK_AND_CUSTOM_CONTRACT_UNRESOLVED_SCOPE_PRESERVED",
       "execution_status": "REGISTERED_PLAN_FINAL_FIELDS_IMPLEMENTED_AND_LOCALLY_VERIFIED",
@@ -3124,7 +3124,7 @@
           "All affected exact-source, registered conformance and installed Wheel tests pass"
         ]
       },
-      "state_permission_contract_work_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      "state_permission_contract_work_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work"
     },
     {
       "id": "WU-05",
@@ -10352,7 +10352,7 @@
       "task_index_id_format_current": "TASK-YYYYMMDD-AAAAAA-XXXXXXXX",
       "task_id_reference_yaml_display": "FLOW_SEQUENCE",
       "status_definition_source": "src/ptsip/schemas/plan/plan-state-permission.json",
-      "state_permission_work_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work"
+      "state_permission_work_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work"
     },
     "open_choices": [
       {
@@ -14494,7 +14494,7 @@
       "status_inventory_role": "BASELINE_ONLY_NOT_FIXED_LIMIT",
       "authoritative_document_field": "Plan_lifecycle.status",
       "semantic_owner": "src/ptsip/schemas/plan/plan-state-permission.json",
-      "state_permission_work_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work",
+      "state_permission_work_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work",
       "status_transition_path": "FREE",
       "assignment_authority": "UNCHANGED_NOT_GRANTED_BY_TARGET_STATUS",
       "observations": "NON_AUTHORIZING_ACTIVITY_EVIDENCE_ONLY",
@@ -14984,7 +14984,7 @@
     "latest_effective_decision_ref": "current_user_decisions/Director_Decision/decisions_0015",
     "record_role": "HISTORICAL_FIELD_DESIGN_EVIDENCE_NOT_ACTIVE_EXECUTION_INSTRUCTIONS",
     "current_authority_ref": "#/work_units/3/latest_user_contract_decision",
-    "current_status_contract_ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work",
+    "current_status_contract_ref": "src/planning/0.3.8/plan-state-permission.work.json#/work",
     "superseding_decision_refs": [
       "#/current_user_decisions/Director_Decision/decisions_0008",
       "#/current_user_decisions/Director_Decision/decisions_0011",

@@ -1991,11 +1991,11 @@
         "role": "PARENT_PLAN_AND_WU04_AUTHORITY_SCOPE_AND_WORK_REFERENCE"
       },
       {
-        "ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/work",
+        "ref": "src/planning/0.3.8/plan-state-permission.work.json#/work",
         "role": "SAME_WU04_DETAILED_WORK_AND_ORIGINAL_DECISION_RECORDS"
       },
       {
-        "ref": "src/planning/0.3.8/ptsip-schema-centralization/plan-state-permission.work.json#/decision_lookup",
+        "ref": "src/planning/0.3.8/plan-state-permission.work.json#/decision_lookup",
         "role": "DETERMINATE_REFERENCE_LOOKUP_OF_RECORDED_APPROVALS_AND_PURPOSES; NOT_SEPARATE_AUTHORITY"
       },
       {
@@ -2006,6 +2006,9 @@
     "product_implementation_scope": "UNCHANGED",
     "new_engine_or_policy": "NONE_BY_THIS_PLAN_RELOCATION",
     "runtime_lookup_implementation": "NOT_AUTHORIZED",
-    "activation": "NOT_AUTHORIZED"
+    "activation": "NOT_AUTHORIZED",
+    "common_contract_direction_ref": "src/planning/0.3.8/plan-state-permission.work.json#/record_management/common_contract",
+    "temporary_contract_boundary_ref": "src/planning/0.3.8/plan-state-permission.work.json#/record_management/temporary_contract_boundary",
+    "official_resource_creation": "PROHIBITED_IN_CURRENT_SCOPE"
   }
 }
