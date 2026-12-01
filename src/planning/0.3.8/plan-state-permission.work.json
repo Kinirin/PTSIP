@@ -325,8 +325,8 @@
       "SP-02": "SIX_CATEGORY_EIGHT_PERMISSION_COMPOSITION_USER_APPROVED; EXACT_BINDINGS_AND_SEMANTIC_CLOSURE_PENDING",
       "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
       "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
-      "SP-05": "PENDING_USER_CONFIRMATION_OF_FULL_CANDIDATE_AND_REMAINING_ANALYSIS",
-      "SP-06": "BLOCKED_BY_SP_05",
+      "SP-05": "USER_APPROVED_FINAL_0_3_8_CATALOG_AND_171_DIRECT_BINDINGS; REMAINING_SEMANTIC_DEFINITIONS_AND_EFFECTIVE_SCOPE_VERIFICATION_NOT_CLOSED",
+      "SP-06": "USER_APPROVAL_GATE_SATISFIED_FOR_TEMPORARY_PREPARATION; COMPLETE_POLICY_DERIVED_DEFINITIONS_AND_VALIDATE; ESCALATE_GENUINE_UNRESOLVED_SEMANTICS; NO_OFFICIAL_CREATION",
       "SP-07": "FOLLOW_ON_ANALYSIS_PENDING",
       "normalization": "COMPLETED_STRUCTURAL_AND_VALUE_PRESERVATION_CHECK_ONLY; SP05_AND_CUTOVER_NOT_APPROVED"
     },
@@ -3850,7 +3850,7 @@
           "unresolved": [
             "STATUS_SET_FINALIZED_FOR_0_3_8; REGISTRATION_RETIREMENT_EXECUTION_AND_CONSUMER_RECONCILIATION_REMAIN_PENDING",
             "FINAL_PERMISSION_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION",
-            "SP05_COMPLETE_CATALOG_ADMISSION"
+            "COMPLETE_CATALOG_USER_APPROVED; OFFICIAL_ADMISSION_REQUIRES_SEMANTIC_VALIDATION_AND_SEPARATE_CUTOVER"
           ],
           "interaction_resolution": {
             "state": "USER_RESOLVED_KEEP_LATEST",
@@ -3883,7 +3883,8 @@
               "official_activation": "NOT_AUTHORIZED"
             }
           },
-          "status_catalog_decision_ref": "#/work/decisions/approval/status_catalog_0_3_8"
+          "status_catalog_decision_ref": "#/work/decisions/approval/status_catalog_0_3_8",
+          "complete_catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8"
         },
         "previous_design_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -3963,7 +3964,7 @@
         },
         "plan_review_gate": "USER_AUDITED_AND_APPROVED_SP_01_THROUGH_SP_07; EXECUTE_ANALYSIS_NOW; SP_05_EXACT_CONTRACT_DEFINITION_CONFIRMATION_REQUIRED_BEFORE_SP_06; SEPARATE_CUTOVER_GATE_PRESERVED",
         "activation_gate": "SEPARATELY_APPROVED_ATOMIC_SCHEMA_REGISTRY_SUPPLY_CONSUMER_CUTOVER_WITH_VERIFIED_REPLACEMENT; NEVER_REGISTER_OR_PACKAGE_INCOMPLETE_CANDIDATE_AS_OFFICIAL; PRESERVE_LAST_VALID_CONTRACT_UNTIL_ADMISSION",
-        "sp05": "PENDING_COMPLETE_CATALOG_USER_CONFIRMATION",
+        "sp05": "USER_APPROVED_COMPLETE_0_3_8_CATALOG; SEMANTIC_COMPLETION_AND_VERIFICATION_REQUIRED_BEFORE_OFFICIAL_ADMISSION",
         "official_contract_creation": "PROHIBITED_IN_CURRENT_SCOPE",
         "historical_catalog_approval_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -4025,6 +4026,71 @@
           "status_definition_semantics": "REMAIN_SUBJECT_TO_EXISTING_SP05_REVIEW; NO_INFERRED_APPROVAL",
           "permission_binding_values": "PRESERVE_ALL_171_RECORDED_VALUES",
           "complete_catalog_approval": false,
+          "official_contract_creation_authorized": false,
+          "cutover_authorized": false,
+          "activation_authorized": false,
+          "permanent_status_count_limit": false,
+          "independent_data_contract_version_created": false,
+          "subsequent_complete_catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8"
+        },
+        "complete_catalog_0_3_8": {
+          "state": "USER_APPROVED",
+          "source": "USER_EXPLICIT_CHAT_2026_12_01",
+          "product_version": "0.3.8",
+          "audited_revision": "26f291da682c04dd61215ac66410308edcf010cf",
+          "approval_record_base_revision": "e172aa57c5f8fd3ca9fb7c7a120dd920d9bc14d9",
+          "reviewed_work_blob_sha": "fc4658e9baa143be736c4c1e0e5953e0a3c552df",
+          "policy_ref": {
+            "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+            "revision": "e172aa57c5f8fd3ca9fb7c7a120dd920d9bc14d9",
+            "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+            "rule": "SFP-CNTR-0009/R-01"
+          },
+          "scope": "FINAL_0_3_8_STATE_AND_PERMISSION_CATALOG_DIRECT_BINDINGS_HIERARCHY_CLASSIFICATIONS_ENUM_AND_SCOPE_SUPPORT",
+          "status_set_ref": "#/work/decisions/approval/status_catalog_0_3_8/statuses",
+          "permission_definition_ref": "#/work/decisions/permission_constants",
+          "binding_ref": "#/work/decisions/plan_status_constants",
+          "classification_ref": "#/work/decisions/classifications",
+          "scope_support_policy_ref": "SFP-CNTR-0009/R-01/plan_scope_attribute_20261130/scope_applicability",
+          "permission_catalog": [
+            "Plan.Read",
+            "Policy.Read",
+            "Policy.Modify",
+            "Plan.Create",
+            "Plan.Replace",
+            "Plan.Modify",
+            "Plan.Delete",
+            "Plan.Move",
+            "Plan.Review",
+            "Plan.ProgressUpdate",
+            "Implementation.Prepare",
+            "Implementation.Create",
+            "Implementation.Modify",
+            "Implementation.Delete",
+            "Implementation.Correct",
+            "Plan.Verification",
+            "Verification.Run",
+            "Repository.BranchCreate",
+            "Release.Deploy"
+          ],
+          "retired_permission_constants": [
+            "Plan.Coordination",
+            "Plan.ReviewRequest"
+          ],
+          "non_authorizing_classifications": [
+            "Plan.Authoring",
+            "Implementation.Execute"
+          ],
+          "shared_enum": "INTERACTION_TARGET",
+          "inheritance": "SUSPENDED",
+          "binding_count": 171,
+          "scope_support_count": 19,
+          "status_count": 9,
+          "permission_count": 19,
+          "complete_catalog_user_approval": true,
+          "unresolved_binding_count": 0,
+          "semantic_definition_and_effective_scope_validation": "PENDING; PRESERVE_UNRESOLVED_RESPONSIBILITY_AND_REFERENCE_LIFETIME_ISSUES; NO_INFERRED_SEMANTIC_DECISION",
+          "sp06": "AUTHORIZED_TEMPORARY_CONTRACT_PREPARATION_AND_VALIDATION_WITHIN_EXISTING_WORK_PLAN; NO_UNRESOLVED_SEMANTIC_DECISION_MAY_BE_MATERIALIZED_AS_CONFIRMED",
           "official_contract_creation_authorized": false,
           "cutover_authorized": false,
           "activation_authorized": false,
