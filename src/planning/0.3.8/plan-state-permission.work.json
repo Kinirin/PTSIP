@@ -322,20 +322,20 @@
     "authority": "PLAN_ONLY; EFFECTIVE_POLICY_PREVAILS",
     "progress": {
       "SP-01": "INITIAL_DIRECT_SOURCE_AND_CONSUMER_REVIEW_RECORDED; NOT_EXHAUSTIVE",
-      "SP-02": "SIX_CATEGORY_EIGHT_PERMISSION_COMPOSITION_USER_APPROVED; EXACT_BINDINGS_AND_SEMANTIC_CLOSURE_PENDING",
-      "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
-      "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
-      "SP-05": "USER_APPROVED_FINAL_0_3_8_CATALOG_AND_171_DIRECT_BINDINGS; REMAINING_SEMANTIC_DEFINITIONS_AND_EFFECTIVE_SCOPE_VERIFICATION_NOT_CLOSED",
-      "SP-06": "USER_APPROVED_PURPOSE_RESPONSIBILITY_AND_RM01_THROUGH_RM06_POLICY_SELECTIONS_RECORDED; FINAL_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION_PENDING; NO_OFFICIAL_CREATION",
+      "SP-02": "COMPLETE_0_3_8_USER_APPROVED_19_INDEPENDENT_PERMISSIONS_AND_2_NON_AUTHORIZING_CLASSIFICATIONS",
+      "SP-03": "COMPLETE_9_STATES_171_DIRECT_BOOLEAN_BINDINGS_AND_19_SCOPE_SUPPORT_VALUES; STATIC_PAIRWISE_VALIDATION_PASS",
+      "SP-04": "USER_APPROVED_STATUS_AND_PERMISSION_SEMANTICS_AND_RM01_THROUGH_RM06; ACTUAL_USAGE_AND_CONSUMER_VALIDATION_DEFERRED_TO_SP07",
+      "SP-05": "COMPLETE_USER_APPROVED_0_3_8_CATALOG_AND_NORMALIZED_PURPOSE_RESPONSIBILITY",
+      "SP-06": "COMPLETE_TEMPORARY_CATALOG_STATIC_CONSISTENCY_VALIDATION; SP07_CONSUMER_AND_EFFECTIVE_TARGET_SCOPE_VALIDATION_PENDING; OFFICIAL_CREATION_PROHIBITED",
       "SP-07": "FOLLOW_ON_ANALYSIS_PENDING",
-      "normalization": "COMPLETED_STRUCTURAL_AND_VALUE_PRESERVATION_CHECK_ONLY; SP05_AND_CUTOVER_NOT_APPROVED"
+      "normalization": "COMPLETE_TEMPORARY_DECISION_OBJECT_AND_VALUE_PRESERVATION; SP05_APPROVED; SEPARATE_CUTOVER_NOT_APPROVED"
     },
     "decisions": {
       "plan_status_constants": {
         "Draft.Proposed": {
           "purpose": "ESTABLISH_PLAN_SUITABILITY",
           "responsibility": "REVIEW_AND_REFINE_EXISTING_PROPOSED_PLAN",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [
             {
@@ -368,16 +368,7 @@
               }
             }
           ],
-          "unresolved": [
-            {
-              "subject": "Plan.Create",
-              "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            },
-            {
-              "subject": "Plan.Modify",
-              "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            }
-          ],
+          "unresolved": [],
           "definition": {
             "permissions": {
               "Plan.Read": true,
@@ -446,6 +437,21 @@
                 }
               },
               "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
+            },
+            "sp06_reconciliation": {
+              "historical_rationale_gaps": [
+                {
+                  "subject": "Plan.Create",
+                  "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
+                },
+                {
+                  "subject": "Plan.Modify",
+                  "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
+                }
+              ],
+              "disposition": "HISTORICAL_EVIDENCE_GAP_NOT_CURRENT_DECISION; ORIGINAL_RATIONALE_NOT_INVENTED; EXACT_BINDINGS_USER_APPROVED",
+              "approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -495,7 +501,7 @@
         "Draft.Policy_Request": {
           "purpose": "ESTABLISH_POLICY_CONFORMING_PLAN",
           "responsibility": "AUTHOR_AND_REFINE_PLAN_AGAINST_POLICY_REQUIREMENTS",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -511,16 +517,7 @@
               }
             }
           ],
-          "unresolved": [
-            {
-              "subject": "Plan.Create",
-              "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            },
-            {
-              "subject": "Plan.Modify",
-              "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            }
-          ],
+          "unresolved": [],
           "definition": {
             "permissions": {
               "Plan.Read": true,
@@ -694,6 +691,21 @@
                 "remaining": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING",
                 "grants_permission": false
               }
+            },
+            "sp06_reconciliation": {
+              "historical_rationale_gaps": [
+                {
+                  "subject": "Plan.Create",
+                  "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
+                },
+                {
+                  "subject": "Plan.Modify",
+                  "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
+                }
+              ],
+              "disposition": "HISTORICAL_EVIDENCE_GAP_NOT_CURRENT_DECISION; ORIGINAL_RATIONALE_NOT_INVENTED; EXACT_BINDINGS_USER_APPROVED",
+              "approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -748,7 +760,7 @@
         "Draft.Plan-based": {
           "purpose": "ESTABLISH_PLAN_POLICY_IMPLEMENTATION_ALIGNMENT",
           "responsibility": "COORDINATE_POLICY_AND_IMPLEMENTATION_CHANGES_AGAINST_EXISTING_PLAN",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -764,16 +776,7 @@
               }
             }
           ],
-          "unresolved": [
-            {
-              "subject": "Plan.Create",
-              "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            },
-            {
-              "subject": "Plan.Modify",
-              "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
-            }
-          ],
+          "unresolved": [],
           "definition": {
             "permissions": {
               "Plan.Read": true,
@@ -847,6 +850,21 @@
                 }
               },
               "remaining_review": "EFFECTIVE_TARGET_SCOPE_AND_ACTION_APPLICABILITY_VALIDATION_PENDING"
+            },
+            "sp06_reconciliation": {
+              "historical_rationale_gaps": [
+                {
+                  "subject": "Plan.Create",
+                  "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
+                },
+                {
+                  "subject": "Plan.Modify",
+                  "issue": "ORIGINAL_RATIONALE_NOT_RECOVERED"
+                }
+              ],
+              "disposition": "HISTORICAL_EVIDENCE_GAP_NOT_CURRENT_DECISION; ORIGINAL_RATIONALE_NOT_INVENTED; EXACT_BINDINGS_USER_APPROVED",
+              "approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -896,7 +914,7 @@
         "Draft.Plan-Improvement": {
           "purpose": "DELETE_EXISTING_PLAN_AND_CREATE_NEW_PLAN",
           "responsibility": "IMPROVE_PLAN_THROUGH_REAUTHORING",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -1155,7 +1173,7 @@
         "Approval.In_progress": {
           "purpose": "CONTINUE_APPROVED_WORK",
           "responsibility": "EXECUTE_IMPLEMENTATION_AND_AUTHORIZED_PLAN_ADJUSTMENT",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -1277,7 +1295,7 @@
         "Approval.Implementation_complete": {
           "purpose": "PRESERVE_COMPLETED_IMPLEMENTATION_OUTCOME",
           "responsibility": "MANAGE_COMPLETED_WORK_AND_EVIDENCED_CORRECTION",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -1399,7 +1417,7 @@
         "Halt.Paused": {
           "purpose": "PRESERVE_SUSPENDED_WORK_MANAGEABILITY",
           "responsibility": "MANAGE_TEMPORARILY_SUSPENDED_WORK",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -1521,7 +1539,7 @@
         "Halt.Discontinued": {
           "purpose": "RESOLVE_DISCONTINUED_WORK_RESPONSIBILITIES",
           "responsibility": "MANAGE_RETIREMENT_AND_CLEANUP_OF_DISCONTINUED_WORK",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -1643,7 +1661,7 @@
         "Approval.Scheduled_implementation": {
           "purpose": "EXECUTE_APPROVED_WORK",
           "responsibility": "IMPLEMENT_AGAINST_APPROVED_WORK_SPECIFICATION",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -1767,16 +1785,14 @@
         "Plan.Read": {
           "purpose": "ENABLE_PLAN_INFORMATION_ACCESS",
           "responsibility": "READ_PLAN_AND_RELATED_RECORDS",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -1831,6 +1847,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -1847,16 +1871,14 @@
         "Policy.Read": {
           "purpose": "ENABLE_POLICY_INFORMATION_ACCESS",
           "responsibility": "READ_AND_REFERENCE_POLICY",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -1905,6 +1927,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -1921,16 +1951,14 @@
         "Policy.Modify": {
           "purpose": "ENABLE_AUTHORIZED_POLICY_EVOLUTION",
           "responsibility": "MODIFY_POLICY_UNDER_INDEPENDENT_AUTHORITY",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -1988,6 +2016,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2004,16 +2040,14 @@
         "Plan.Create": {
           "purpose": "ESTABLISH_NEW_WORK_PLAN",
           "responsibility": "CREATE_NEW_INDEPENDENT_PLAN",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2062,6 +2096,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2078,16 +2120,14 @@
         "Plan.Replace": {
           "purpose": "PRESERVE_WORK_RESPONSIBILITY_CONTINUITY",
           "responsibility": "TRANSFER_LOGICAL_WORK_RESPONSIBILITY_BETWEEN_DISTINCT_PLANS",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2178,6 +2218,14 @@
               "final_boundary_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
               "preservation_information_policy_ref": "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201/preservation_information_scope",
               "cardinality_scope_policy_ref": "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201/cardinality_scope_decision"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2206,16 +2254,14 @@
         "Plan.Modify": {
           "purpose": "IMPROVE_EXISTING_WORK_SPECIFICATION",
           "responsibility": "CHANGE_EXISTING_PLAN_WORK_SPECIFICATION",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2255,6 +2301,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2271,16 +2325,14 @@
         "Plan.Delete": {
           "purpose": "REMOVE_UNNECESSARY_PLANS",
           "responsibility": "REMOVE_AUTHORIZED_PLAN_AND_PROHIBIT_REACTIVATION",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2349,6 +2401,14 @@
               "disposition": "ACTIVE_HISTORICAL_REFERENCE_SEPARATION_AND_PRESERVATION_INFORMATION_BOUNDARY_CONFIRMED",
               "final_boundary_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
               "preservation_information_policy_ref": "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201/preservation_information_scope"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2373,16 +2433,14 @@
         "Plan.Move": {
           "purpose": "REORGANIZE_PLAN_LOCATION",
           "responsibility": "RELOCATE_EXISTING_PLAN",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2422,6 +2480,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2438,16 +2504,14 @@
         "Plan.Review": {
           "purpose": "ASSESS_PLAN_SUITABILITY",
           "responsibility": "REVIEW_PLAN_SEMANTIC_CONTENT_AND_IMPACT",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2511,6 +2575,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2527,16 +2599,14 @@
         "Plan.ProgressUpdate": {
           "purpose": "PRESERVE_ACCURATE_WORK_PROGRESS",
           "responsibility": "RECORD_ACTUAL_PROGRESS_RESULTS_AND_EVIDENCE",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2576,6 +2646,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2592,16 +2670,14 @@
         "Implementation.Prepare": {
           "purpose": "ESTABLISH_IMPLEMENTATION_READINESS",
           "responsibility": "PREPARE_REQUIRED_WORK_ENVIRONMENT",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2646,6 +2722,14 @@
               "approval_ref": "#/work/decisions/approval/residual_semantics_20261201",
               "policy_ref": "SFP-CNTR-0009/R-01/implementation_prepare_target_classification_20261201",
               "disposition": "NINE_TARGET_MEMBERSHIPS_CONFIRMED; EXISTING_SCOPE_AND_INDEPENDENT_EFFECT_VALIDATION_PRESERVED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2666,16 +2750,14 @@
         "Implementation.Create": {
           "purpose": "ESTABLISH_REQUIRED_IMPLEMENTATION",
           "responsibility": "CREATE_PHYSICAL_ARTIFACT_OR_LOGICAL_IMPLEMENTATION_RESPONSIBILITY",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2724,6 +2806,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2740,16 +2830,14 @@
         "Implementation.Modify": {
           "purpose": "IMPROVE_EXISTING_IMPLEMENTATION",
           "responsibility": "PERFORM_GENERAL_IMPLEMENTATION_CHANGE",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2798,6 +2886,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2814,16 +2910,14 @@
         "Implementation.Delete": {
           "purpose": "REMOVE_UNNECESSARY_IMPLEMENTATION",
           "responsibility": "REMOVE_PHYSICAL_ARTIFACT_OR_LOGICAL_IMPLEMENTATION_RESPONSIBILITY",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2872,6 +2966,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2888,16 +2990,14 @@
         "Implementation.Correct": {
           "purpose": "RESTORE_REQUIREMENT_CONFORMANCE",
           "responsibility": "CORRECT_EVIDENCED_IMPLEMENTATION_NONCONFORMANCE",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -2955,6 +3055,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -2971,16 +3079,14 @@
         "Plan.Verification": {
           "purpose": "ESTABLISH_PLAN_CONTRACT_CONFORMANCE",
           "responsibility": "VERIFY_PLAN_DOCUMENT_AND_APPLICABLE_CONTRACT",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -3030,6 +3136,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -3046,16 +3160,14 @@
         "Verification.Run": {
           "purpose": "ESTABLISH_IMPLEMENTATION_VERIFICATION_EVIDENCE",
           "responsibility": "EXECUTE_IMPLEMENTATION_ARTIFACT_VERIFICATION",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -3104,6 +3216,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -3120,16 +3240,14 @@
         "Repository.BranchCreate": {
           "purpose": "ESTABLISH_INDEPENDENT_DEVELOPMENT_PATH",
           "responsibility": "CREATE_EXPLICITLY_AUTHORIZED_REPOSITORY_BRANCH",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -3178,6 +3296,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -3194,16 +3320,14 @@
         "Release.Deploy": {
           "purpose": "DELIVER_AUTHORIZED_RELEASE",
           "responsibility": "PERFORM_INDEPENDENTLY_AUTHORIZED_DEPLOYMENT",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
           ],
           "evidence_refs": [],
-          "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
-          ],
+          "unresolved": [],
           "definition": {
             "type": "boolean",
             "binding_presence": "PROSPECTIVE_CONFIRMED_BINDINGS",
@@ -3252,6 +3376,14 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
+              ],
+              "meaning_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+              "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
             }
           },
           "approval": {
@@ -3268,7 +3400,7 @@
         "Plan.Coordination": {
           "purpose": null,
           "responsibility": null,
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": "SPECIALIZED_DRAFT_RESPONSIBILITIES_MORE_EXPLICIT; SEPARATE_INTERACTION_PERMISSIONS_HAVE_RESPONSIBILITY_PARTITION_PROBLEMS",
           "constraints": [
             "NO_OTHER_MERGE_OR_REMOVAL_BEFORE_COMPLETE_STATE_MAPPING",
@@ -3297,9 +3429,7 @@
               "base_revision": "d17ec9f63a176b960f74d3d1d80509ed28615dc6"
             }
           ],
-          "unresolved": [
-            "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY"
-          ],
+          "unresolved": [],
           "definition": {
             "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION",
             "retirement_policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction"
@@ -3310,7 +3440,15 @@
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/permission_mapping_candidate/permissions/Plan.Coordination"
             },
-            "shared_enum_resolution_ref": "#/work/decisions/analysis/catalog_review/interaction_resolution/shared_enum"
+            "shared_enum_resolution_ref": "#/work/decisions/analysis/catalog_review/interaction_resolution/shared_enum",
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY"
+              ],
+              "disposition": "RETIREMENT_DIRECTION_AND_COMPLETE_CATALOG_CONFIRMED; OFFICIAL_ADMISSION_SEPARATE",
+              "approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
+            }
           },
           "approval": {
             "refs": [
@@ -3328,7 +3466,7 @@
         "Plan.ReviewRequest": {
           "purpose": null,
           "responsibility": null,
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": "SPECIALIZED_DRAFT_RESPONSIBILITIES_MORE_EXPLICIT; SEPARATE_INTERACTION_PERMISSIONS_HAVE_RESPONSIBILITY_PARTITION_PROBLEMS",
           "constraints": [
             "NO_OTHER_MERGE_OR_REMOVAL_BEFORE_COMPLETE_STATE_MAPPING",
@@ -3357,9 +3495,7 @@
               "base_revision": "d17ec9f63a176b960f74d3d1d80509ed28615dc6"
             }
           ],
-          "unresolved": [
-            "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY"
-          ],
+          "unresolved": [],
           "definition": {
             "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION",
             "retirement_policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction"
@@ -3370,7 +3506,15 @@
               "revision": "c1051e812af018f4464901817691840b8f0b3099",
               "pointer": "/work/permission_mapping_candidate/permissions/Plan.ReviewRequest"
             },
-            "shared_enum_resolution_ref": "#/work/decisions/analysis/catalog_review/interaction_resolution/shared_enum"
+            "shared_enum_resolution_ref": "#/work/decisions/analysis/catalog_review/interaction_resolution/shared_enum",
+            "sp06_reconciliation": {
+              "resolved_unresolved": [
+                "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY"
+              ],
+              "disposition": "RETIREMENT_DIRECTION_AND_COMPLETE_CATALOG_CONFIRMED; OFFICIAL_ADMISSION_SEPARATE",
+              "approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
+            }
           },
           "approval": {
             "refs": [
@@ -3390,7 +3534,7 @@
         "Plan.Authoring": {
           "purpose": "PLAN_DESIGN_AND_RESPONSIBILITY_RESTRUCTURING",
           "responsibility": "NON_AUTHORIZING_LOGICAL_CLASSIFICATION_OF_PLAN_DESIGN_AND_RESPONSIBILITY_RESTRUCTURING_ACTIONS",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -3450,7 +3594,7 @@
         "Implementation.Execute": {
           "purpose": "IMPLEMENTATION_EXECUTION_AND_ENVIRONMENT_PREPARATION",
           "responsibility": "NON_AUTHORIZING_LOGICAL_CLASSIFICATION_OF_IMPLEMENTATION_ACTIONS_AND_WORK_ENVIRONMENT_PREPARATION",
-          "resolution": "PARTIAL",
+          "resolution": "CONFIRMED",
           "rationale": null,
           "constraints": [],
           "policy_refs": [
@@ -3551,15 +3695,24 @@
             "observed_occurrences": [
               {
                 "path": "src/planning/0.3.8/contract-first-migration/index.json",
-                "pointer": "/status"
+                "pointer": "/status",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "0216db502df3e1cd8fabe70c925ba5b31d1daed9",
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY"
               },
               {
                 "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
-                "pointer": "/lifecycle/state"
+                "pointer": "/lifecycle/state",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "75d54435409c592e334b3bfd6c1b1b029bfdd8c8",
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY"
               },
               {
                 "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
-                "pointer": "/state"
+                "pointer": "/state",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "2bedfc647e34e9b5e065e9bcda61bdd5101e021a",
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY"
               }
             ]
           },
@@ -3617,7 +3770,9 @@
               {
                 "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
                 "pointer": "/lifecycle",
-                "record_role": "COMPLETED_HISTORICAL_PLAN_RECORD"
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY",
+                "revision": "69b8515525c8beeb925ccca937ebfc54cabea9c3",
+                "blob_sha": "9324f9e3cf59b173097249b128bb6b79a906e8d1"
               }
             ]
           },
@@ -3701,7 +3856,10 @@
               {
                 "path": "src/planning/0.3.8/contract-first-migration/index.json",
                 "pointer": "/execution_authorized",
-                "value": true
+                "value": true,
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "0216db502df3e1cd8fabe70c925ba5b31d1daed9",
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY"
               }
             ]
           },
@@ -4000,12 +4158,7 @@
               }
             }
           ],
-          "unresolved": [
-            "SCOPE_SEMANTIC_MODEL",
-            "EXACT_APPLICABILITY",
-            "SCOPE_RESOLUTION_AND_AUTHORITY",
-            "SCHEMA_STRUCTURE"
-          ],
+          "unresolved": [],
           "definition": {
             "source_kind": "FIELD",
             "source": "implementation_authorization_scope",
@@ -4038,7 +4191,30 @@
                 "pointer": "/release_scope/implementation_authorization_scope",
                 "value": "WU_01_THROUGH_WU_14;ALL_IN_SCOPE_POLICY_COMPLIANT_IMPLEMENTATION_APPROVED;PRESERVE_ACTION_SPECIFIC_GATES"
               }
-            ]
+            ],
+            "sp06_reconciliation": {
+              "prior_unresolved": [
+                "SCOPE_SEMANTIC_MODEL",
+                "EXACT_APPLICABILITY",
+                "SCOPE_RESOLUTION_AND_AUTHORITY",
+                "SCHEMA_STRUCTURE"
+              ],
+              "resolved_policy_semantics": [
+                "SCOPE_SEMANTIC_MODEL",
+                "EXACT_APPLICABILITY",
+                "SCOPE_RESOLUTION_AND_AUTHORITY",
+                "SCHEMA_STRUCTURE_OWNERSHIP"
+              ],
+              "effective_policy_ref": "SFP-CNTR-0009/R-01/plan_scope_attribute_20261130",
+              "old_identified_permissions_role": "HISTORICAL_INITIAL_CANDIDATES_SUPERSEDED_BY_EXACT_SUPPORT_VALUES_AND_CLASSIFICATION_DECISIONS",
+              "deferred_plan_details": [
+                "EXACT_SCOPE_METADATA_AND_SCHEMA_STRUCTURE",
+                "TARGET_TYPE_CATALOG_AND_REFERENCE_GRAMMAR",
+                "SCOPE_RESOLUTION_AND_COMPARISON_MECHANISM",
+                "CONSUMER_OWNERSHIP_AND_VERIFICATION"
+              ],
+              "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
+            }
           },
           "approval": {
             "refs": [
@@ -4095,12 +4271,18 @@
               {
                 "path": "src/planning/0.3.8/contract-first-migration/index.json",
                 "pointer": "/code_implementation_started_by_this_plan_commit",
-                "value": false
+                "value": false,
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "0216db502df3e1cd8fabe70c925ba5b31d1daed9",
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY"
               },
               {
                 "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
                 "pointer": "/lifecycle/code_implementation_started_by_this_plan_commit",
-                "value": false
+                "value": false,
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "75d54435409c592e334b3bfd6c1b1b029bfdd8c8",
+                "record_role": "HISTORICAL_OBSERVED_VALUE_NOT_CURRENT_AUTHORITY"
               }
             ]
           },
@@ -4739,7 +4921,7 @@
             "SEPARATE_APPROVED_ATOMIC_CUTOVER_REQUIRED_BY_EXISTING_PLAN",
             "OFFICIAL_DATA_CONTRACT_NOT_MATERIALIZED",
             "THREE_DRAFT_STATES_UNREGISTERED_AND_DRAFT_UNDER_COORDINATION_STILL_REGISTERED",
-            "USER_INTERACTION_POLICY_RETIREMENT_RECONCILIATION_PENDING",
+            "USER_INTERACTION_POLICY_RETIREMENT_DIRECTION_CONFIRMED; CONSUMER_REPLACEMENT_AT_CUTOVER",
             "LEGACY_AUTHORITY_CONSUMERS_AND_TESTS_REQUIRE_VERIFIED_REPLACEMENT",
             "SCOPE_STRUCTURE_AND_RESOLUTION_IMPLEMENTATION_PENDING"
           ],
@@ -5111,9 +5293,8 @@
             }
           ],
           "unresolved": [
-            "STATUS_SET_FINALIZED_FOR_0_3_8; REGISTRATION_RETIREMENT_EXECUTION_AND_CONSUMER_RECONCILIATION_REMAIN_PENDING",
-            "FINAL_PERMISSION_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION",
-            "COMPLETE_CATALOG_USER_APPROVED; OFFICIAL_ADMISSION_REQUIRES_SEMANTIC_VALIDATION_AND_SEPARATE_CUTOVER"
+            "SP07_CONSUMER_AND_ACTUAL_EFFECTIVE_TARGET_SCOPE_VALIDATION",
+            "SEPARATELY_APPROVED_ATOMIC_CUTOVER_REQUIRED"
           ],
           "interaction_resolution": {
             "state": "USER_RESOLVED_KEEP_LATEST",
@@ -5128,7 +5309,7 @@
               "Draft.Plan-based",
               "Draft.Plan-Improvement"
             ],
-            "remaining": "STATUS_REGISTRATION_RETIREMENT_AND_SP05; NO_ACTIVATION",
+            "remaining": "CATALOG_APPROVED; OFFICIAL_STATUS_REGISTRATION_AND_PERMISSION_RETIREMENT_AT_SEPARATELY_APPROVED_CUTOVER",
             "shared_enum": {
               "state": "USER_CONFIRMED_RETAIN_EXISTING_SHARED_ENUM",
               "source": "USER_EXPLICIT_CHAT_2026_12_01",
@@ -5144,13 +5325,106 @@
               "current_consumer_requirement": "NO_CONSUMER_REQUIRED_FOR_RETENTION; DO_NOT_INFER_NEW_PERMISSION_OR_CONSUMER",
               "new_enum_or_value_authority": "EXISTING_POLICY_PRESERVED",
               "official_activation": "NOT_AUTHORIZED"
-            }
+            },
+            "sp06_verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
           },
           "status_catalog_decision_ref": "#/work/decisions/approval/status_catalog_0_3_8",
           "complete_catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
           "purpose_responsibility_normalization_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
           "reference_and_duplicate_succession_approval_ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
-          "reference_scope_and_preservation_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201"
+          "reference_scope_and_preservation_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
+          "sp06_reconciliation_0_3_8": {
+            "base_revision": "28390743ac4e6273e797496a01dbc10f6d215b59",
+            "previous_progress": {
+              "SP-02": "SIX_CATEGORY_EIGHT_PERMISSION_COMPOSITION_USER_APPROVED; EXACT_BINDINGS_AND_SEMANTIC_CLOSURE_PENDING",
+              "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
+              "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
+              "SP-05": "USER_APPROVED_FINAL_0_3_8_CATALOG_AND_171_DIRECT_BINDINGS; REMAINING_SEMANTIC_DEFINITIONS_AND_EFFECTIVE_SCOPE_VERIFICATION_NOT_CLOSED",
+              "SP-06": "USER_APPROVED_PURPOSE_RESPONSIBILITY_AND_RM01_THROUGH_RM06_POLICY_SELECTIONS_RECORDED; FINAL_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION_PENDING; NO_OFFICIAL_CREATION",
+              "normalization": "COMPLETED_STRUCTURAL_AND_VALUE_PRESERVATION_CHECK_ONLY; SP05_AND_CUTOVER_NOT_APPROVED"
+            },
+            "closed_record_counts": {
+              "generic": 19,
+              "rationale": 6,
+              "retirement": 2,
+              "scope": 4
+            },
+            "reference_repairs": [
+              {
+                "subject": "status:IMPLEMENTATION_STARTED",
+                "occurrence_index": 0,
+                "path": "src/planning/0.3.8/contract-first-migration/index.json",
+                "pointer": "/status",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "0216db502df3e1cd8fabe70c925ba5b31d1daed9"
+              },
+              {
+                "subject": "status:IMPLEMENTATION_STARTED",
+                "occurrence_index": 1,
+                "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+                "pointer": "/lifecycle/state",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "75d54435409c592e334b3bfd6c1b1b029bfdd8c8"
+              },
+              {
+                "subject": "status:IMPLEMENTATION_STARTED",
+                "occurrence_index": 2,
+                "path": "src/planning/0.3.8/contract-first-migration/implementation-runbook.plan.json",
+                "pointer": "/state",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "2bedfc647e34e9b5e065e9bcda61bdd5101e021a"
+              },
+              {
+                "subject": "status:COMPLETED_NOT_REACTIVATABLE",
+                "occurrence_index": 0,
+                "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+                "pointer": "/lifecycle",
+                "revision": "69b8515525c8beeb925ccca937ebfc54cabea9c3",
+                "blob_sha": "9324f9e3cf59b173097249b128bb6b79a906e8d1"
+              },
+              {
+                "subject": "field:execution_authorized",
+                "occurrence_index": 1,
+                "path": "src/planning/0.3.8/contract-first-migration/index.json",
+                "pointer": "/execution_authorized",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "0216db502df3e1cd8fabe70c925ba5b31d1daed9"
+              },
+              {
+                "subject": "field:code_implementation_started_by_this_plan_commit",
+                "occurrence_index": 0,
+                "path": "src/planning/0.3.8/contract-first-migration/index.json",
+                "pointer": "/code_implementation_started_by_this_plan_commit",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "0216db502df3e1cd8fabe70c925ba5b31d1daed9"
+              },
+              {
+                "subject": "field:code_implementation_started_by_this_plan_commit",
+                "occurrence_index": 1,
+                "path": "src/planning/0.3.8/contract-first-migration/scope-baseline.plan.json",
+                "pointer": "/lifecycle/code_implementation_started_by_this_plan_commit",
+                "revision": "2ad5f4a0ec6b23a2998aa7c7a197b79da06fb709",
+                "blob_sha": "75d54435409c592e334b3bfd6c1b1b029bfdd8c8"
+              }
+            ],
+            "checkpoint_dispositions": {
+              "SP-F01": "RESOLVED_APPROVED_SCHEDULED_BINDINGS_ALLOW_IN_SCOPE_IMPLEMENTATION",
+              "SP-F02": "STATIC_DIRECT_BINDING_DIFFERENCE_PLAN_REPLACE_AND_MODIFY_CONFIRMED; ACTUAL_EFFECTIVE_TARGET_SCOPE_SP07",
+              "SP-F03": "HISTORICAL_RATIONALE_GAPS_PRESERVED_NO_INFERRED_ORIGINAL_REASON; APPROVED_CURRENT_VALUES_AUTHORITATIVE",
+              "SP-F04": "CATALOG_AND_SEMANTICS_USER_APPROVED; FULL_CONSUMER_SEARCH_SP07"
+            },
+            "prior_catalog_review_unresolved": [
+              "STATUS_SET_FINALIZED_FOR_0_3_8; REGISTRATION_RETIREMENT_EXECUTION_AND_CONSUMER_RECONCILIATION_REMAIN_PENDING",
+              "FINAL_PERMISSION_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION",
+              "COMPLETE_CATALOG_USER_APPROVED; OFFICIAL_ADMISSION_REQUIRES_SEMANTIC_VALIDATION_AND_SEPARATE_CUTOVER"
+            ],
+            "current_policy_selection_unresolved": [],
+            "deferred": [
+              "SP07_ACTUAL_CONSUMER_INVENTORY_AND_EFFECTIVE_TARGET_SCOPE_VALIDATION",
+              "APPROVED_ATOMIC_CUTOVER_REGISTRATION_RETIREMENT_AND_OFFICIAL_CONTRACT_CREATION"
+            ],
+            "verification_ref": "#/work/decisions/verification/sp06_final_consistency_0_3_8"
+          }
         },
         "previous_design_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -5230,7 +5504,7 @@
         },
         "plan_review_gate": "USER_AUDITED_AND_APPROVED_SP_01_THROUGH_SP_07; EXECUTE_ANALYSIS_NOW; SP_05_EXACT_CONTRACT_DEFINITION_CONFIRMATION_REQUIRED_BEFORE_SP_06; SEPARATE_CUTOVER_GATE_PRESERVED",
         "activation_gate": "SEPARATELY_APPROVED_ATOMIC_SCHEMA_REGISTRY_SUPPLY_CONSUMER_CUTOVER_WITH_VERIFIED_REPLACEMENT; NEVER_REGISTER_OR_PACKAGE_INCOMPLETE_CANDIDATE_AS_OFFICIAL; PRESERVE_LAST_VALID_CONTRACT_UNTIL_ADMISSION",
-        "sp05": "USER_APPROVED_COMPLETE_0_3_8_CATALOG; SEMANTIC_COMPLETION_AND_VERIFICATION_REQUIRED_BEFORE_OFFICIAL_ADMISSION",
+        "sp05": "USER_APPROVED_COMPLETE_0_3_8_CATALOG_AND_NORMALIZED_SEMANTICS; STATIC_SP06_VALIDATED; OFFICIAL_ADMISSION_SEPARATE",
         "official_contract_creation": "PROHIBITED_IN_CURRENT_SCOPE",
         "historical_catalog_approval_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -5623,6 +5897,140 @@
             "decision_object_field_set_change": false
           },
           "semantic_consumer_and_official_admission_verification": "NOT_RUN"
+        },
+        "sp06_final_consistency_0_3_8": {
+          "result": "PASS",
+          "scope": "TEMPORARY_CATALOG_STATIC_CONSISTENCY_ONLY; NOT_RUNTIME_OR_OFFICIAL_SCHEMA_CONFORMANCE",
+          "baseline_revision": "28390743ac4e6273e797496a01dbc10f6d215b59",
+          "baseline_work_blob_sha": "87e74ad7447b3228333a1c5e867c01a2d5c6f272",
+          "policy_ref": {
+            "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+            "revision": "28390743ac4e6273e797496a01dbc10f6d215b59",
+            "blob_sha": "bd46220d3753582c37d2d9a6582de4070ccf74d9",
+            "rule": "SFP-CNTR-0009/R-01"
+          },
+          "catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
+          "purpose_responsibility_approval_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
+          "reconciliation_ref": "#/work/decisions/analysis/catalog_review/sp06_reconciliation_0_3_8",
+          "checks": {
+            "strict_json_duplicate_keys": "PASS",
+            "decision_object_template_shape": "PASS",
+            "states": 9,
+            "permissions": 19,
+            "bindings": 171,
+            "unassigned_bindings": 0,
+            "scope_support_values": 19,
+            "normalized_meaning_strings": 56,
+            "non_authorizing_classifications": 2,
+            "pairwise_direct_binding_comparisons": 36,
+            "identical_direct_binding_pairs": 0,
+            "authorizing_inheritance_edges": 0,
+            "enum_values": [
+              "NONE",
+              "AI_AGENT",
+              "USER"
+            ],
+            "rm_policy_selection": "PASS",
+            "branch_and_release_true_bindings": 0,
+            "policy_modify_true_states": [
+              "Draft.Plan-based"
+            ],
+            "independent_policy_authority_grant": false,
+            "official_schema_current_status_count": 7,
+            "live_migration_target_status": "APPROVED",
+            "historical_reference_repairs": 7
+          },
+          "reference_verification": {
+            "baseline_structured_reference_records_checked": 307,
+            "baseline_distinct_path_revision_resources_checked": 45,
+            "scope": "STRUCTURED_PATH_REVISION_POINTER_AND_BLOB_REFERENCES; MARKDOWN_WHOLE_FILE_BLOB_REFERENCES; HISTORICAL_OBSERVATIONS_REPINNED_TO_VERIFIED_SOURCE",
+            "baseline_local_json_pointers_checked": 84,
+            "baseline_r01_subrule_refs_checked": 25,
+            "initial_findings": [
+              "DELETED_HISTORICAL_PLAN_UNPINNED",
+              "CFM_HISTORICAL_OBSERVATIONS_UNPINNED"
+            ],
+            "repair_ref": "#/work/decisions/analysis/catalog_review/sp06_reconciliation_0_3_8",
+            "live_target": "APPROVED; NO_MIGRATION_APPLIED",
+            "final_local_json_pointers_checked": 161,
+            "final_r01_subrule_refs_checked": 26
+          },
+          "comparison": {
+            "status_order_ref": "#/work/decisions/approval/status_catalog_0_3_8/statuses",
+            "permission_order_ref": "#/work/decisions/approval/complete_catalog_0_3_8/permission_catalog",
+            "binding_source_ref": "#/work/decisions/plan_status_constants",
+            "reconstruction": "DIRECT_LOOKUP_ONLY; NO_INHERITANCE_OR_DUPLICATE_MATRIX_AUTHORITY"
+          },
+          "abstract_scope_checks": [
+            {
+              "id": "SCHEDULED_IMPLEMENTATION_ALLOWED_IN_SCOPE",
+              "actual": true,
+              "expected": true,
+              "result": "PASS"
+            },
+            {
+              "id": "SCHEDULED_MODIFY_NOT_GRANTED",
+              "actual": false,
+              "expected": false,
+              "result": "PASS"
+            },
+            {
+              "id": "IN_PROGRESS_MODIFY_ALLOWED_IN_SCOPE",
+              "actual": true,
+              "expected": true,
+              "result": "PASS"
+            },
+            {
+              "id": "SCOPE_CANNOT_GRANT_FALSE_BINDING",
+              "actual": false,
+              "expected": false,
+              "result": "PASS"
+            },
+            {
+              "id": "UNRESOLVED_SCOPE_DENIES_AFFECTED_ACTION",
+              "actual": false,
+              "expected": false,
+              "result": "PASS"
+            },
+            {
+              "id": "UNRESOLVED_SCOPE_DOES_NOT_DENY_UNSCOPED_READ",
+              "actual": true,
+              "expected": true,
+              "result": "PASS"
+            },
+            {
+              "id": "OUT_OF_SCOPE_DENIED",
+              "actual": false,
+              "expected": false,
+              "result": "PASS"
+            },
+            {
+              "id": "POLICY_MODIFY_WITHOUT_INDEPENDENT_AUTHORITY_DENIED",
+              "actual": false,
+              "expected": false,
+              "result": "PASS"
+            },
+            {
+              "id": "COMPLETE_CORRECTION_IN_SCOPE",
+              "actual": true,
+              "expected": true,
+              "result": "PASS"
+            },
+            {
+              "id": "COMPLETE_VERIFICATION_RUN_DENIED",
+              "actual": false,
+              "expected": false,
+              "result": "PASS"
+            }
+          ],
+          "abstract_scope_limit": "TEST_OF_APPROVED_BOOLEAN_AND_SCOPE_POLICY_WITH_SYNTHETIC_RESOLVED_TARGETS; NOT_RUNTIME_CONSUMER_OR_REAL_PLAN_TARGET_RESOLUTION",
+          "pending": [
+            "ACTUAL_EFFECTIVE_TARGET_SET_RESOLUTION_AND_CONSUMER_VERIFICATION_SP07",
+            "SEPARATELY_APPROVED_OFFICIAL_SCHEMA_REGISTRY_PACKAGING_MIGRATION_AND_ACTIVATION"
+          ],
+          "write_scope": "ONLY_TEMPORARY_WORK_PLAN",
+          "official_contract_created": false,
+          "official_conformance_claimed": false
         }
       },
       "lookup": {
