@@ -2165,6 +2165,11 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "residual_semantics": {
+              "approval_ref": "#/work/decisions/approval/residual_semantics_20261201",
+              "policy_ref": "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201",
+              "remaining": "SAME_RESPONSIBILITY_DUPLICATE_SUCCESSION; CARDINALITY_APPLICATION_TO_ACTIVE_VS_HISTORICAL_RELATIONSHIPS; REFERENCE_LIFETIME_AND_DELETION_EFFECTS"
             }
           },
           "approval": {
@@ -2173,6 +2178,10 @@
             "purpose_responsibility": {
               "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
               "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            },
+            "residual_semantics": {
+              "ref": "#/work/decisions/approval/residual_semantics_20261201",
+              "scope": "FOUR_EXPLICIT_SUCCESSION_ATTRIBUTES_ONLY"
             }
           },
           "verification": {},
@@ -2314,6 +2323,10 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "residual_semantics": {
+              "approval_ref": "#/work/decisions/approval/residual_semantics_20261201",
+              "disposition": "REFERENCE_CHOICES_RECORDED_NOT_EFFECTIVE_PENDING_RECONCILIATION"
             }
           },
           "approval": {
@@ -2557,8 +2570,7 @@
           ],
           "evidence_refs": [],
           "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION",
-            "EXACT_ENVIRONMENT_TARGET_BOUNDARY_AND_CLASSIFICATION"
+            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
           ],
           "definition": {
             "type": "boolean",
@@ -2599,6 +2611,11 @@
                 }
               },
               "remaining_review": "EXACT_CATALOG_AND_EFFECTIVE_SCOPE_VALIDATION_NOT_COMPLETED"
+            },
+            "residual_semantics": {
+              "approval_ref": "#/work/decisions/approval/residual_semantics_20261201",
+              "policy_ref": "SFP-CNTR-0009/R-01/implementation_prepare_target_classification_20261201",
+              "disposition": "NINE_TARGET_MEMBERSHIPS_CONFIRMED; EXISTING_SCOPE_AND_INDEPENDENT_EFFECT_VALIDATION_PRESERVED"
             }
           },
           "approval": {
@@ -2607,6 +2624,10 @@
             "purpose_responsibility": {
               "ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
               "scope": "EXACT_PURPOSE_AND_RESPONSIBILITY_STRINGS_ONLY"
+            },
+            "residual_semantics": {
+              "ref": "#/work/decisions/approval/residual_semantics_20261201",
+              "scope": "EXACT_NINE_ENVIRONMENT_TARGET_MEMBERSHIP_VALUES"
             }
           },
           "verification": {},
@@ -5365,6 +5386,51 @@
           "official_contract_creation_authorized": false,
           "cutover_authorized": false,
           "activation_authorized": false
+        },
+        "residual_semantics_20261201": {
+          "state": "PARTIAL_USER_DECISION_RECORDED",
+          "source": "USER_EXPLICIT_CHAT_2026_12_01",
+          "base_revision": "64c434916b419e5716b41c229be6290911a49e2d",
+          "scope": "RM01_RM02_RM03_RM04; EXACT_BOOLEAN_SELECTIONS_ONLY",
+          "confirmed_policy": {
+            "succession": {
+              "one_plan_to_multiple_plans": false,
+              "multiple_plans_to_one_plan": false,
+              "partial_work_responsibility_succession": false,
+              "cyclic_succession_relationship": true
+            },
+            "prepare_targets": {
+              "PROJECT_WORK_ENVIRONMENT_CONFIGURATION": true,
+              "VIRTUAL_ENVIRONMENT_CREATION_AND_CONFIGURATION": true,
+              "PROJECT_DEPENDENCY_INSTALLATION": true,
+              "BUILD_TOOL_CONFIGURATION": true,
+              "WORK_DIRECTORY_CREATION": true,
+              "ENVIRONMENT_VARIABLE_CONFIGURATION": true,
+              "DEVELOPMENT_ENVIRONMENT_CONFIGURATION_FILE_CHANGE": true,
+              "OPERATING_SYSTEM_ENVIRONMENT_CHANGE": true,
+              "GLOBAL_PACKAGE_INSTALLATION": true
+            }
+          },
+          "pending_reference_choices": {
+            "reference_relationship_lifetime": true,
+            "reference_validity_termination_condition": false,
+            "deleted_plan_id_reference_handling": true,
+            "deletion_reference_termination_condition": true,
+            "required_reference_preservation_information_scope": true
+          },
+          "pending_reference_disposition": "USER_SELECTIONS_PRESERVED; NOT_EFFECTIVE_REFERENCE_RULE_PENDING_RECONCILIATION_OF_TERMINATION_SCOPE_AND_PRESERVATION_MEANING",
+          "unanswered": [
+            "SAME_RESPONSIBILITY_DUPLICATE_SUCCESSION",
+            "CARDINALITY_APPLICATION_TO_ACTIVE_VS_HISTORICAL_RELATIONSHIPS",
+            "REFERENCE_TERMINATION_SCOPE_AND_PRESERVED_INFORMATION_REQUIREMENTS"
+          ],
+          "policy_refs": [
+            "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201",
+            "SFP-CNTR-0009/R-01/implementation_prepare_target_classification_20261201"
+          ],
+          "existing_bindings": "UNCHANGED",
+          "official_contract_creation_authorized": false,
+          "cutover_authorized": false
         }
       },
       "verification": {
