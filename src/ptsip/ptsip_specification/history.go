@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +25,9 @@ import (
 )
 
 const historyRoot = "src/ptsip/schemas/history"
+
+//go:embed history-domain-mapping.json
+var historyDomainMapping string
 
 var (
 	publicationSHA = regexp.MustCompile(`^[a-f0-9]{40}$`)
@@ -197,6 +201,10 @@ func PrepareHistory(ctx context.Context, root string, previous, current Publicat
 	if verify == nil || !validPublication(previous) || !validPublication(current) || previous.Platform != current.Platform {
 		return HistoryPlan{}, errors.New("verified prior and current platform publications required")
 	}
+	directories, err := historyDirectories()
+	if err != nil {
+		return HistoryPlan{}, err
+	}
 	prior, err := readPublishedContracts(ctx, previous, verify)
 	if err != nil {
 		return HistoryPlan{}, err
@@ -234,7 +242,7 @@ func PrepareHistory(ctx context.Context, root string, previous, current Publicat
 			return HistoryPlan{}, fmt.Errorf("published contract %s changed without a version change", contract.Key)
 		}
 		target, ok := targets[contract.Key]
-		if !ok || !validHistoryTarget(contract.Domain, target) {
+		if !ok || !validHistoryTarget(directories[contract.Domain], target) {
 			return HistoryPlan{}, fmt.Errorf("approved exact history and evidence paths unresolved for %s", contract.Key)
 		}
 		entry, err := prepareArchive(ctx, current, contract, target, source.Object(after), verifyRefs)
@@ -297,14 +305,34 @@ func publishedIdentity(c PublishedContract, document map[string]any) bool {
 	return document["$id"] == c.ID && version == c.Version && c.Version != ""
 }
 
-func validHistoryTarget(domain string, t HistoryTarget) bool {
-	switch domain {
-	case "profile", "policy", "plan", "engines/validation", "engines/execution", "engines/projection":
-	default:
+func historyDirectories() (map[string]string, error) {
+	value, err := jsondoc.Decode([]byte(historyDomainMapping))
+	if err != nil {
+		return nil, fmt.Errorf("invalid history domain mapping: %w", err)
+	}
+	document := source.Object(value)
+	root := source.String(document["history_root"])
+	domains := source.Object(document["domains"])
+	if len(document) != 2 || root != historyRoot+"/" || len(domains) == 0 {
+		return nil, errors.New("invalid history domain mapping root or domains")
+	}
+	directories := make(map[string]string, len(domains))
+	for domain, value := range domains {
+		directory := source.String(value)
+		if !source.Relative(domain) || !filepath.IsLocal(filepath.FromSlash(domain)) || directory != domain+"/" {
+			return nil, fmt.Errorf("invalid history domain directory for %q", domain)
+		}
+		directories[domain] = root + strings.TrimSuffix(directory, "/")
+	}
+	return directories, nil
+}
+
+func validHistoryTarget(directory string, t HistoryTarget) bool {
+	if directory == "" {
 		return false
 	}
 	for _, name := range []string{t.ArchivePath, t.EvidencePath} {
-		if !source.Relative(name) || path.Dir(name) != historyRoot+"/"+domain || !strings.HasSuffix(name, ".json") {
+		if !source.Relative(name) || !filepath.IsLocal(filepath.FromSlash(name)) || path.Dir(name) != directory || !strings.HasSuffix(name, ".json") {
 			return false
 		}
 	}
@@ -368,20 +396,17 @@ func hasOutboundReference(value any) bool {
 }
 
 type historyFile struct {
-	name     string
+	relative string
 	contents []byte
 }
 
-func (p HistoryPlan) preflight() ([]historyFile, error) {
-	if p.root == "" {
-		return nil, errors.New("history plan is unverified")
+func existingHistoryIDs(root string) (map[string]string, error) {
+	exists, err := checkHistoryDirectory(root, historyRoot, false)
+	if err != nil || !exists {
+		return nil, err
 	}
-	if len(p.entries) == 0 {
-		return nil, nil
-	}
-	root := filepath.Join(p.root, filepath.FromSlash(historyRoot))
 	seen := map[string]string{}
-	if err := filepath.WalkDir(root, func(name string, entry fs.DirEntry, err error) error {
+	if err := filepath.WalkDir(filepath.Join(root, filepath.FromSlash(historyRoot)), func(name string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -391,11 +416,11 @@ func (p HistoryPlan) preflight() ([]historyFile, error) {
 		if entry.IsDir() || !strings.HasSuffix(name, ".json") {
 			return nil
 		}
-		relative, err := filepath.Rel(p.root, name)
+		relative, err := filepath.Rel(root, name)
 		if err != nil {
 			return err
 		}
-		raw, err := asset(p.root, filepath.ToSlash(relative))
+		raw, err := asset(root, filepath.ToSlash(relative))
 		if err != nil {
 			return err
 		}
@@ -416,6 +441,20 @@ func (p HistoryPlan) preflight() ([]historyFile, error) {
 	}); err != nil {
 		return nil, err
 	}
+	return seen, nil
+}
+
+func (p HistoryPlan) preflight() ([]historyFile, error) {
+	if p.root == "" {
+		return nil, errors.New("history plan is unverified")
+	}
+	if len(p.entries) == 0 {
+		return nil, nil
+	}
+	seen, err := existingHistoryIDs(p.root)
+	if err != nil {
+		return nil, err
+	}
 	files := make([]historyFile, 0, len(p.entries)*2)
 	for _, entry := range p.entries {
 		archive := filepath.Join(p.root, filepath.FromSlash(entry.record.ArchivePath))
@@ -425,29 +464,59 @@ func (p HistoryPlan) preflight() ([]historyFile, error) {
 		// Provenance is installed before its archive. Interrupted creation can
 		// resume without an archive ever missing its corresponding evidence.
 		for _, file := range []historyFile{
-			{filepath.Join(p.root, filepath.FromSlash(entry.record.EvidencePath)), entry.evidence},
-			{archive, entry.archive},
+			{entry.record.EvidencePath, entry.evidence},
+			{entry.record.ArchivePath, entry.archive},
 		} {
-			parent := filepath.Dir(file.name)
-			resolved, err := filepath.EvalSymlinks(parent)
-			if err != nil || resolved != parent {
-				return nil, fmt.Errorf("approved history directory unavailable: %s", parent)
+			exists, err := checkHistoryDirectory(p.root, path.Dir(file.relative), false)
+			if err != nil {
+				return nil, err
 			}
-			info, err := os.Lstat(file.name)
+			if !exists {
+				files = append(files, file)
+				continue
+			}
+			name := filepath.Join(p.root, filepath.FromSlash(file.relative))
+			info, err := os.Lstat(name)
 			if errors.Is(err, os.ErrNotExist) {
 				files = append(files, file)
 				continue
 			}
 			if err != nil || !info.Mode().IsRegular() {
-				return nil, fmt.Errorf("unsafe history leaf: %s", file.name)
+				return nil, fmt.Errorf("unsafe history leaf: %s", name)
 			}
-			data, err := os.ReadFile(file.name)
+			data, err := asset(p.root, file.relative)
 			if err != nil || !bytes.Equal(data, file.contents) {
-				return nil, fmt.Errorf("immutable history conflicts: %s", file.name)
+				return nil, fmt.Errorf("immutable history conflicts: %s", name)
 			}
 		}
 	}
 	return files, nil
+}
+
+// Check each path segment before descending, including the parents of the
+// history root. Only materialization can create an absent segment.
+func checkHistoryDirectory(root, relative string, create bool) (bool, error) {
+	current := root
+	for _, segment := range strings.Split(relative, "/") {
+		current = filepath.Join(current, segment)
+		info, err := os.Lstat(current)
+		if errors.Is(err, os.ErrNotExist) {
+			if !create {
+				return false, nil
+			}
+			if err := os.Mkdir(current, 0755); err != nil && !errors.Is(err, os.ErrExist) {
+				return false, fmt.Errorf("create approved history directory %s: %w", current, err)
+			}
+			info, err = os.Lstat(current)
+		}
+		if err != nil || !info.IsDir() {
+			return false, fmt.Errorf("approved history directory unavailable: %s", current)
+		}
+		if resolved, err := filepath.EvalSymlinks(current); err != nil || resolved != current {
+			return false, fmt.Errorf("history contains a path alias: %s", current)
+		}
+	}
+	return true, nil
 }
 
 // Materialize exclusively installs the prepared archive and its evidence.
@@ -462,10 +531,10 @@ func (p HistoryPlan) Materialize(ctx context.Context) error {
 	if len(p.entries) == 0 {
 		return nil
 	}
-	historyDirectory := filepath.Join(p.root, filepath.FromSlash(historyRoot))
-	if resolved, err := filepath.EvalSymlinks(historyDirectory); err != nil || resolved != historyDirectory {
-		return fmt.Errorf("approved history directory unavailable: %s", historyDirectory)
+	if _, err := checkHistoryDirectory(p.root, historyRoot, true); err != nil {
+		return err
 	}
+	historyDirectory := filepath.Join(p.root, filepath.FromSlash(historyRoot))
 	lockName := filepath.Join(historyDirectory, ".ptsip-history.lock")
 	lock, err := os.OpenFile(lockName, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
@@ -483,15 +552,19 @@ func (p HistoryPlan) Materialize(ctx context.Context) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if err := installHistoryFile(file); err != nil {
+		if _, err := checkHistoryDirectory(p.root, path.Dir(file.relative), true); err != nil {
+			return err
+		}
+		if err := installHistoryFile(p.root, file); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func installHistoryFile(file historyFile) error {
-	temp, err := os.CreateTemp(filepath.Dir(file.name), ".ptsip-history-*")
+func installHistoryFile(root string, file historyFile) error {
+	name := filepath.Join(root, filepath.FromSlash(file.relative))
+	temp, err := os.CreateTemp(filepath.Dir(name), ".ptsip-history-*")
 	if err != nil {
 		return err
 	}
@@ -500,8 +573,8 @@ func installHistoryFile(file historyFile) error {
 	if err := errors.Join(writeErr, temp.Chmod(0644), temp.Sync(), temp.Close()); err != nil {
 		return err
 	}
-	if err := os.Link(temp.Name(), file.name); err != nil {
-		return fmt.Errorf("cannot install immutable history %s: %w", file.name, err)
+	if err := os.Link(temp.Name(), name); err != nil {
+		return fmt.Errorf("cannot install immutable history %s: %w", name, err)
 	}
 	return nil
 }

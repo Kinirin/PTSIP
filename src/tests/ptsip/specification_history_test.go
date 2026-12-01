@@ -29,9 +29,6 @@ func publishedHistoryContract(key, id, version, constraint string) specification
 func TestSpecificationPublicationBoundHistory(t *testing.T) {
 	root := t.TempDir()
 	const dir = "src/ptsip/schemas/history/plan/"
-	if err := os.MkdirAll(filepath.Join(root, filepath.FromSlash(dir)), 0755); err != nil {
-		t.Fatal(err)
-	}
 	previous := specification.Publication{
 		Platform: "github", Reference: "release-40", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
 		ArtifactName: "ptsip-0.3.7.whl", ArtifactSHA256: strings.Repeat("a", 64),
@@ -102,8 +99,8 @@ func TestSpecificationPublicationBoundHistory(t *testing.T) {
 	if err != nil || len(plan.Records()) != 1 || plan.Records()[0].ArchiveID != historyFixturePlanID+":2_00" {
 		t.Fatalf("expected the one changed published contract: %v, %v", plan.Records(), err)
 	}
-	if _, err := os.Stat(archivePath); !errors.Is(err, os.ErrNotExist) {
-		t.Fatal("preparing history wrote files")
+	if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("preparing history created directories")
 	}
 	if err := plan.Materialize(ctx); err != nil {
 		t.Fatal(err)
@@ -156,6 +153,155 @@ func TestSpecificationPublicationBoundHistory(t *testing.T) {
 	if err != nil || !bytes.Equal(got, changed) {
 		t.Fatalf("the conflicting history was modified: %v", err)
 	}
+}
+
+func TestSpecificationHistoryDomainMapping(t *testing.T) {
+	const historyRoot = "src/ptsip/schemas/history/"
+	fixtureTarget := func(directory string) specification.HistoryTarget {
+		return specification.HistoryTarget{
+			ArchivePath:  historyRoot + directory + "/archive.fixture.json",
+			EvidencePath: historyRoot + directory + "/evidence.fixture.json",
+		}
+	}
+	approved := []string{
+		"profile", "policy", "plan", "rbac",
+		"engines/context", "engines/storage", "engines/discovery",
+		"engines/validation", "engines/execution", "engines/projection",
+	}
+	for _, domain := range approved {
+		t.Run(domain, func(t *testing.T) {
+			root := t.TempDir()
+			target := fixtureTarget(domain)
+			plan, err := prepareHistoryDomainFixture(root, domain, target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(plan.Records()) != 1 || plan.Records()[0].ArchivePath != target.ArchivePath {
+				t.Fatalf("approved domain resolved to an unexpected target: %v", plan.Records())
+			}
+			if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("history preparation changed the filesystem: %v", err)
+			}
+			if err := plan.Materialize(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			for _, relative := range []string{target.ArchivePath, target.EvidencePath} {
+				if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(relative))); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		name         string
+		domain       string
+		directory    string
+		evidencePath string
+	}{
+		{name: "unmapped", domain: "engines/planning", directory: "engines/planning"},
+		{name: "unmapped in approved directory", domain: "engines/planning", directory: "engines/context"},
+		{name: "wrong domain directory", domain: "plan", directory: "policy"},
+		{name: "nested leaf", domain: "plan", directory: "plan/nested"},
+		{name: "traversal", domain: "plan", directory: "rbac/../plan"},
+		{name: "path alias", domain: "plan", directory: "plan/."},
+		{name: "directory case", domain: "plan", directory: "Plan"},
+		{name: "different evidence directory", domain: "plan", directory: "plan", evidencePath: historyRoot + "policy/evidence.json"},
+		{name: "non-JSON evidence", domain: "plan", directory: "plan", evidencePath: historyRoot + "plan/evidence.yaml"},
+		{name: "absolute evidence", domain: "plan", directory: "plan", evidencePath: "/" + historyRoot + "plan/evidence.json"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			target := fixtureTarget(tc.directory)
+			if tc.evidencePath != "" {
+				target.EvidencePath = tc.evidencePath
+			}
+			root := t.TempDir()
+			_, err := prepareHistoryDomainFixture(root, tc.domain, target)
+			if err == nil || !strings.Contains(err.Error(), "paths unresolved") {
+				t.Fatalf("invalid history target was not rejected: %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
+				t.Fatal("preparing an invalid target created directories")
+			}
+		})
+	}
+
+	t.Run("parent replaced with a file after preparation", func(t *testing.T) {
+		root := t.TempDir()
+		plan, err := prepareHistoryDomainFixture(root, "plan", fixtureTarget("plan"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		conflict := filepath.Join(root, "src")
+		if err := os.WriteFile(conflict, []byte("existing file"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if err := plan.Materialize(context.Background()); err == nil {
+			t.Fatal("materialization proceeded through a non-directory parent")
+		}
+		got, err := os.ReadFile(conflict)
+		if err != nil || string(got) != "existing file" {
+			t.Fatalf("conflicting parent changed: %q, %v", got, err)
+		}
+	})
+
+	t.Run("aliased ancestor", func(t *testing.T) {
+		root, outside := t.TempDir(), t.TempDir()
+		target := fixtureTarget("plan")
+		plan, err := prepareHistoryDomainFixture(root, "plan", target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(outside, filepath.Join(root, "src")); err != nil {
+			t.Skipf("directory symlink unavailable: %v", err)
+		}
+		if _, err := prepareHistoryDomainFixture(root, "plan", target); err == nil {
+			t.Fatal("preparation accepted an aliased ancestor")
+		}
+		if err := plan.Materialize(context.Background()); err == nil {
+			t.Fatal("materialization proceeded through an aliased ancestor")
+		}
+		entries, err := os.ReadDir(outside)
+		if err != nil || len(entries) != 0 {
+			t.Fatalf("materialization changed the alias target: %v, %v", entries, err)
+		}
+	})
+}
+
+func prepareHistoryDomainFixture(root, domain string, target specification.HistoryTarget) (specification.HistoryPlan, error) {
+	previous := specification.Publication{
+		Platform: "github", Reference: "release-40", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
+		ArtifactName: "ptsip-0.3.7.whl", ArtifactSHA256: strings.Repeat("a", 64),
+	}
+	current := specification.Publication{
+		Platform: "github", Reference: "release-41", Version: "0.3.8", SourceSHA: strings.Repeat("b", 40),
+		ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: strings.Repeat("b", 64),
+	}
+	verify := func(_ context.Context, requested specification.Publication) ([]specification.PublishedContract, error) {
+		version, constraint := "1.0.0", "string"
+		switch requested {
+		case previous:
+		case current:
+			version, constraint = "2.0.0", "integer"
+		default:
+			return nil, errors.New("fixture platform has no matching published artifact")
+		}
+		const id = "urn:ptsip:history-fixture:contract"
+		identity := "$id"
+		if strings.HasPrefix(domain, "engines/") {
+			identity = "contract_id"
+		}
+		versionField := fmt.Sprintf(`"version":%q`, version)
+		if domain == "profile" {
+			versionField = fmt.Sprintf(`"properties":{"ptsip":{"properties":{"version":{"const":%q}}}}`, version)
+		}
+		raw := []byte(fmt.Sprintf(`{%q:%q,%s,"type":%q}`, identity, id, versionField, constraint))
+		return []specification.PublishedContract{{
+			Key: "fixture", Domain: domain, ID: id, Version: version,
+			SourcePath: "src/ptsip/fixture.json", SHA256: fmt.Sprintf("%x", sha256.Sum256(raw)), Bytes: raw,
+		}}, nil
+	}
+	return specification.PrepareHistory(context.Background(), root, previous, current, verify, map[string]specification.HistoryTarget{"fixture": target}, nil)
 }
 
 func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
