@@ -289,7 +289,24 @@
       "consumer_opt_in": "PRESERVED",
       "existing_schema_lifecycle_and_version_authority": "PRESERVED",
       "deprecated_contract_verification_behavior": "UNRESOLVED",
-      "algorithm_and_execution_responsibilities": "UNRESOLVED",
+      "algorithm_selection": "UNRESOLVED",
+      "execution_responsibility": {
+        "state": "USER_RECONFIRMED_EXISTING_DIRECTION",
+        "model": "INDEPENDENT_INTEGRITY_MANAGEMENT",
+        "operations": [
+          "BASELINE_GENERATION",
+          "VERIFICATION",
+          "SYNCHRONIZATION"
+        ],
+        "invocation": "INDEPENDENT_SELECTIVE_INVOCATION",
+        "implicit_policy_lifecycle_integration": "NOT_REQUIRED",
+        "canonical_prior_integrity_specific_policy_ref": "NOT_YET_LOCATED",
+        "existing_related_authority_ref": "src/policy/CNTR/SFP-CNTR-0005.yaml",
+        "implementation_evidence_ref": "src/ptsip/engines/validation/contract.json",
+        "implementation_evidence_revision": "6308864f8351e1e608b511506cf3e4cd10deab3d",
+        "implementation_evidence_scope": "EXISTING_HASH_AND_SOURCE_VERIFICATION_NOT_COMPLETE_GENERAL_INTEGRITY_MANAGEMENT",
+        "physical_write_authority": "EXISTING_INDEPENDENT_AUTHORITY_PRESERVED"
+      },
       "external_integration_implementation": "DEFERRED",
       "runtime_activation_authorized": false,
       "implementation_authorized": false,
