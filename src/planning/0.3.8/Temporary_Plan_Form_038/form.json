@@ -1,0 +1,1149 @@
+{
+  "form_id": "Temporary_Plan_Form_038",
+  "kind": "TEMPORARY_REUSABLE_PLAN_FORM",
+  "authority": "REFERENCE_FORM_ONLY; NOT_POLICY_NOT_OFFICIAL_SCHEMA_NOT_EXECUTION_APPROVAL",
+  "source": {
+    "path": "src/planning/0.3.8/plan-state-permission.work.json",
+    "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+    "blob_sha": "8126030440dd346571a5acc8af6b34201bc3c0ca",
+    "pointer": ""
+  },
+  "scope": "REUSE_FOR_TEMPORARY_0.3.8_PLAN_AUTHORING_AND_HANDOFF; NO_MANDATORY_ADOPTION_BY_OTHER_PLANS",
+  "rules": {
+    "application": "DECISION_OBJECT",
+    "internal_structure": "SEPARATED_AREAS",
+    "ownership": {
+      "Work": {
+        "role": "PARENT_OF_DECISION",
+        "children": {
+          "Decision": {
+            "role": "SUBJECT_NORMALIZED_DECISION_OWNER",
+            "children": {
+              "Analysis": {
+                "role": "OBSERVATIONS_FINDINGS_AND_FACTUAL_BASIS",
+                "decision_authority": false
+              },
+              "Approval": {
+                "role": "APPROVAL_EVIDENCE_AND_EXACT_APPROVAL_SCOPE",
+                "implicit_execution_grant": false
+              },
+              "Verification": {
+                "role": "DECISION_CHECKS_AND_ACTUAL_RESULTS",
+                "implicit_approval": false
+              },
+              "Lookup": {
+                "role": "DERIVED_DECISION_QUERY_AND_REFERENCE_VIEW",
+                "independent_value_authority": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "identity": "REUSE_EXISTING_STRUCTURE_WITH_ACTUAL_TARGET_IDENTIFIERS",
+    "normalization": "ONE_CURRENT_DECISION_OBJECT_PER_SUBJECT; NORMALIZE_COMMON_MEANINGS; SUBJECT_SPECIFIC_TYPED_FIELDS_BEFORE_RESIDUAL_EXTENSIONS",
+    "common_fields": {
+      "purpose": {
+        "owns": "INTENDED_OUTCOME_OF_DECISION_SUBJECT",
+        "excludes": [
+          "OPERATIONAL_RESPONSIBILITY",
+          "REASON_FOR_SELECTION"
+        ]
+      },
+      "responsibility": {
+        "owns": "SEMANTIC_DUTY_AND_AUTHORITY_BOUNDARY_OF_DECISION_SUBJECT",
+        "excludes": [
+          "INTENDED_OUTCOME",
+          "ACTUAL_DECISION_VALUES",
+          "EXECUTION_PROCEDURE"
+        ]
+      },
+      "resolution": {
+        "owns": "CONFIRMATION_DISPOSITION_OF_DECISION_OBJECT",
+        "excludes": [
+          "PLAN_LIFECYCLE_STATUS",
+          "SUBJECT_REGISTRATION_VALUE",
+          "OFFICIAL_ACTIVATION",
+          "EXECUTION_AUTHORIZATION",
+          "VALIDATION_RESULT"
+        ],
+        "partial": "DO_NOT_REPRESENT_PARTIAL_OR_CONFLICTING_DECISIONS_AS_FULLY_CONFIRMED"
+      },
+      "rationale": {
+        "owns": "EVIDENCED_REASON_FOR_SELECTING_RECORDED_DECISION",
+        "excludes": [
+          "SUBJECT_PURPOSE",
+          "OPERATIVE_CONSTRAINT",
+          "UNSUPPORTED_AGENT_INFERENCE"
+        ]
+      },
+      "constraints": {
+        "owns": "SUBJECT_SPECIFIC_APPLICABILITY_LIMITS_AND_PRESERVATION_CONDITIONS",
+        "excludes": [
+          "DUPLICATE_HIGHER_POLICY_DEFINITION",
+          "PERMISSION_VALUE",
+          "UNRESOLVED_QUESTION",
+          "IMPLEMENTATION_PROCEDURE"
+        ],
+        "higher_policy": "REFERENCE_WITHOUT_REDEFINITION"
+      },
+      "policy_refs": {
+        "owns": "REFERENCES_TO_APPLICABLE_NORMATIVE_POLICY_RULES",
+        "excludes": [
+          "COPIED_POLICY_CONTENT",
+          "APPROVAL_EVIDENCE",
+          "DECISION_VALUE_AUTHORITY"
+        ]
+      },
+      "evidence_refs": {
+        "owns": "TRACEABLE_APPROVAL_AND_FACTUAL_BASIS_REFERENCES",
+        "excludes": [
+          "NORMATIVE_POLICY_APPLICABILITY",
+          "NEW_APPROVAL_GRANT",
+          "DUPLICATED_EVIDENCE_BODY"
+        ],
+        "role": "DISTINGUISH_APPROVAL_EVIDENCE_FROM_ANALYSIS_EVIDENCE; DO_NOT_INFER_APPROVAL_FROM_ANALYSIS"
+      },
+      "unresolved": {
+        "owns": "OUTSTANDING_SUBJECT_DECISION_ISSUES_NOT_YET_RESOLVED",
+        "excludes": [
+          "APPROVED_VALUE",
+          "OPERATIVE_CONSTRAINT",
+          "IMPLEMENTATION_TASK",
+          "VERIFICATION_RESULT"
+        ],
+        "preservation": "KEEP_AFFECTED_FIELD_OR_SUBJECT_EXPLICIT; NO_IMPLICIT_RESOLUTION"
+      }
+    },
+    "invariants": [
+      "NO_DUPLICATE_SEMANTIC_OWNERSHIP_BETWEEN_COMMON_FIELDS",
+      "SUBJECT_SPECIFIC_VALUES_BELONG_TO_SEPARATE_DEFINITION_AREA",
+      "NO_FABRICATED_PURPOSE_RATIONALE_OR_APPROVAL",
+      "MISSING_EVIDENCE_IS_NOT_APPROVAL",
+      "NO_IMPLICIT_OFFICIAL_REGISTRATION_OR_ACTIVATION",
+      "PRESERVE_ALL_EXISTING_APPROVED_DECISIONS_AND_UNRESOLVED_CONFLICTS"
+    ],
+    "history": "PIN_ORIGINAL_REVISION_PATH_POINTER; DO_NOT_COPY_OLD_VALUES_AS_CURRENT_AUTHORITY",
+    "reuse": "FILL_FROM_ACTUAL_TARGET_EVIDENCE; DO_NOT_COPY_SOURCE_PLAN_APPROVALS_OR_AUTHORITY",
+    "extension": "PREFER_TYPED_SUBJECT_FIELDS; NO_DUPLICATE_SEMANTIC_OWNERSHIP",
+    "verification": "CHECK_UNIQUE_SUBJECT_KEYS_BEFORE_PARSE_AND_AFTER_SERIALIZATION; CHECK_REFERENCE_RESOLUTION_AND_VALUE_PRESERVATION; NO_INFERRED_APPROVAL",
+    "official_boundary": "DO_NOT_CREATE_REGISTER_OR_ACTIVATE_OFFICIAL_CONTRACTS_BY_USING_THIS_FORM"
+  },
+  "structure": {
+    "root_fields": {
+      "record_kind": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "authority": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "identity": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "record_management": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "work": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "identity_fields": {
+      "parent_plan_id": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "work_unit_id": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "work_id": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "parent_ref": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "historical_source": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "historical_identity_source_fields": {
+      "path": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "revision": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "blob_sha": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "pointer": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "work_fields": {
+      "scope": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "policy_ref": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "registration_policy_ref": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "policy_baseline": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "target": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "resource_kind": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "existing_implementation_evidence": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "initial_status_inventory_ref": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "steps": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "scope_limits": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "authority": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "progress": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "decisions": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "step_fields": {
+      "id": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "action": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "acceptance": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "scope_limits_fields": {
+      "write_target_after_plan_and_mapping_approval": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "read_only": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "excluded": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "decision_container_fields": {
+      "plan_status_constants": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "permission_constants": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "classifications": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "legacy_mappings": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "migration_targets": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "analysis": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "approval": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "verification": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "lookup": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "decision_object_fields": {
+      "purpose": {
+        "observed_types": [
+          "null",
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "responsibility": {
+        "observed_types": [
+          "null",
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "resolution": {
+        "observed_types": [
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "rationale": {
+        "observed_types": [
+          "null",
+          "string"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "constraints": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "policy_refs": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "evidence_refs": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "unresolved": {
+        "observed_types": [
+          "array"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "definition": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "analysis": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "approval": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "verification": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      },
+      "lookup": {
+        "observed_types": [
+          "object"
+        ],
+        "present_in_all_observed_objects": true
+      }
+    },
+    "subject_groups": {
+      "plan_status_constants": {
+        "key_semantics": "STATUS_CONSTANT",
+        "definition_fields": {
+          "permissions": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "registration": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "analysis_fields": {
+          "permission_purpose_refs": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "findings": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "approval_fields": {
+          "binding_state": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "refs": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "verification_fields": {
+          "result": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "shared_result_ref": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "lookup_fields": {
+          "permission_access": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        }
+      },
+      "permission_constants": {
+        "key_semantics": "PERMISSION_CONSTANT",
+        "definition_fields": {
+          "type": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "binding_presence": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "scope_support": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "disposition": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "analysis_fields": {
+          "historical_definition_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "historical_compound_responsibility_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "approval_fields": {
+          "refs": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "verification_fields": {},
+        "lookup_fields": {}
+      },
+      "classifications": {
+        "key_semantics": "CLASSIFICATION_SUBJECT_ID",
+        "definition_fields": {
+          "disposition": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "analysis_fields": {},
+        "approval_fields": {
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "verification_fields": {},
+        "lookup_fields": {}
+      },
+      "legacy_mappings": {
+        "key_semantics": "SOURCE_KIND_AND_SOURCE_IDENTIFIER",
+        "definition_fields": {
+          "source_kind": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "source": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "target_status": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "semantic_equivalence": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "explicit_normalization": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "permission_source": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "no_new_status_required_for_this_mapping": {
+            "observed_types": [
+              "boolean"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "mapping_kind": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "lifecycle_relationship": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "permission_changes": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "value_mapping": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "reverse_mapping": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "semantic_role": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "other_occurrences": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "occurrence_mappings": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "status_component": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "scope_component": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "classification": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "status_or_permission_responsibility": {
+            "observed_types": [
+              "boolean"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "grants_permission": {
+            "observed_types": [
+              "boolean"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "status_mapping_candidate": {
+            "observed_types": [
+              "boolean"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "status_replacement": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "separate_field": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "analysis_fields": {
+          "observed_occurrences": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "related_source_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "approval_fields": {
+          "refs": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "verification_fields": {},
+        "lookup_fields": {}
+      },
+      "migration_targets": {
+        "key_semantics": "DOCUMENT_PATH_AND_EXACT_POINTER_OR_EXPLICIT_UNSPECIFIED",
+        "definition_fields": {
+          "path": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "pointer": {
+            "observed_types": [
+              "string",
+              "null"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "target": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "remove_fields": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "legacy": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          },
+          "record_role": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "analysis_fields": {
+          "proposed_mapping": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": false
+          }
+        },
+        "approval_fields": {
+          "refs": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "verification_fields": {},
+        "lookup_fields": {}
+      }
+    },
+    "shared_areas": {
+      "analysis": {
+        "observed_fields": {
+          "historical_sources": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "initial_candidate": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "checkpoint": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "migration_assessment": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "migration_related_records": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "catalog_review": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "previous_design_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "responsibility": {
+          "role": "OBSERVATIONS_FINDINGS_AND_FACTUAL_BASIS",
+          "decision_authority": false
+        }
+      },
+      "approval": {
+        "observed_fields": {
+          "work_plan_review": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "plan_review_gate": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "activation_gate": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "sp05": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "official_contract_creation": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "historical_catalog_approval_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "shared_preservation_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "authority": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "responsibility": {
+          "role": "APPROVAL_EVIDENCE_AND_EXACT_APPROVAL_SCOPE",
+          "implicit_execution_grant": false
+        }
+      },
+      "verification": {
+        "observed_fields": {
+          "criteria": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "historical_candidate_checks_ref": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "historical_full_binding_review_refs": {
+            "observed_types": [
+              "array"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "scope": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "normalization": {
+            "observed_types": [
+              "object"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "responsibility": {
+          "role": "DECISION_CHECKS_AND_ACTUAL_RESULTS",
+          "implicit_approval": false
+        }
+      },
+      "lookup": {
+        "observed_fields": {
+          "mode": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "status_base": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "permission_base": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "classification_base": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "legacy_base": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "migration_base": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "binding_relative_path": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "historical_source_base": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "value_authority": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          },
+          "policy_purpose_refs": {
+            "observed_types": [
+              "string"
+            ],
+            "present_in_all_observed_objects": true
+          }
+        },
+        "responsibility": {
+          "role": "DERIVED_DECISION_QUERY_AND_REFERENCE_VIEW",
+          "independent_value_authority": false
+        }
+      }
+    }
+  },
+  "templates": {
+    "decision_object": {
+      "purpose": null,
+      "responsibility": null,
+      "resolution": "UNRESOLVED",
+      "rationale": null,
+      "constraints": [],
+      "policy_refs": [],
+      "evidence_refs": [],
+      "unresolved": [],
+      "definition": {},
+      "analysis": {},
+      "approval": {},
+      "verification": {},
+      "lookup": {}
+    },
+    "decision_container": {
+      "plan_status_constants": {},
+      "permission_constants": {},
+      "classifications": {},
+      "legacy_mappings": {},
+      "migration_targets": {},
+      "analysis": {},
+      "approval": {},
+      "verification": {},
+      "lookup": {}
+    },
+    "reference": {
+      "path": null,
+      "revision": null,
+      "pointer": null
+    }
+  },
+  "reuse_limits": {
+    "observed_field_types": "DESCRIPTIVE_OF_SOURCE_NOT_A_NEW_GLOBAL_VALIDATION_SCHEMA",
+    "blank_templates": "NOT_VALID_APPROVAL_OR_COMPLETED_PLAN",
+    "requiredness": "PRESENT_IN_ALL_OBSERVED_OBJECTS_IS_NOT_NEW_NORMATIVE_REQUIREDNESS",
+    "resolution_values_observed": [
+      "PARTIAL",
+      "UNRESOLVED"
+    ],
+    "unresolved_source_issues": "PRESERVE_EXISTING_CONFLICTS; DO_NOT_RESOLVE_BY_FORM_CREATION",
+    "new_policy": "NONE",
+    "runtime_or_registry_integration": "NONE"
+  }
+}

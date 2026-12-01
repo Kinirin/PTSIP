@@ -203,6 +203,24 @@
       "result_ref": "#/work/decisions/verification/normalization",
       "policy_responsibility_migration": "NOT_APPLIED",
       "official_contract_creation": "PROHIBITED"
+    },
+    "temporary_form_ref": {
+      "path": "src/planning/0.3.8/Temporary_Plan_Form_038/form.json",
+      "pointer": "",
+      "role": "REUSABLE_TEMPORARY_FORM_REFERENCE_ONLY; NOT_POLICY_OR_OFFICIAL_SCHEMA"
+    },
+    "review_retirement": {
+      "source": "USER_EXPLICIT_CHAT_2026_12_01",
+      "scope": "DELETE_REDUNDANT_LIVE_SPLIT_REVIEW_ONLY",
+      "historical_source": {
+        "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+        "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+        "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+        "pointer": ""
+      },
+      "analysis_ref": "#/work/decisions/analysis/retired_split_review",
+      "verification_ref": "#/work/decisions/verification/retired_split_review",
+      "approval_scope": "UNCHANGED"
     }
   },
   "work": {
@@ -4100,6 +4118,59 @@
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
           "revision": "c1051e812af018f4464901817691840b8f0b3099",
           "pointer": "/work/design"
+        },
+        "retired_split_review": {
+          "source_ref": {
+            "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+            "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+            "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+            "pointer": ""
+          },
+          "role": "HISTORICAL_REVIEW_EVIDENCE_ONLY; NO_LIVE_REVIEW_FILE_OR_INDEPENDENT_AUTHORITY",
+          "unique_record_refs": {
+            "policy_basis": {
+              "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+              "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+              "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+              "pointer": "/policy_basis"
+            },
+            "partition_proposal": {
+              "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+              "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+              "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+              "pointer": "/proposed_plan_partition"
+            },
+            "execution_partition": {
+              "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+              "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+              "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+              "pointer": "/execution_partition"
+            },
+            "relocation": {
+              "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+              "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+              "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+              "pointer": "/relocation"
+            },
+            "write_boundary": {
+              "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+              "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+              "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+              "pointer": "/write_boundary"
+            }
+          },
+          "open_review_ref": {
+            "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+            "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+            "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+            "pointer": "/execution_partition/1"
+          },
+          "open_review_scope": "PRESERVE_PENDING_SP05_ACTIONS_WITHOUT_CHANGING_APPROVED_BINDINGS; USE_CURRENT_WORK_DECISIONS_AND_EFFECTIVE_POLICY",
+          "superseded_review_conditions": [
+            "SPLIT_REVIEW_ONLY_WRITE_BOUNDARY",
+            "NORMALIZED_STRUCTURE_APPROVAL_PENDING"
+          ],
+          "active_gates_ref": "#/work/decisions/approval"
         }
       },
       "approval": {
@@ -4184,6 +4255,32 @@
           "semantic_conformance": "NOT_EVALUATED",
           "source_field_coverage": "CURRENT_VALUES_AND_IDENTIFIED_DECISION_CONTENT_MIGRATED; ALL ORIGINAL DETAILS_AVAILABLE_BY_PINNED_SOURCE_REFERENCE; NOT A CLAIM OF FULL SEMANTIC_FIELD_EQUIVALENCE",
           "result": "PASS"
+        },
+        "retired_split_review": {
+          "historical_checks_ref": {
+            "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+            "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+            "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+            "pointer": "/verification/current_checks"
+          },
+          "not_checked_ref": {
+            "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+            "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+            "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+            "pointer": "/verification/not_checked"
+          },
+          "relocation_comparison_ref": {
+            "path": "src/planning/0.3.8/plan-state-permission-split.review.json",
+            "revision": "ba3490ff858d133f40a9a327029cdd9b8e7164cd",
+            "blob_sha": "4ae083cd60b50f6a695de95fbd3c089f7d8d018c",
+            "pointer": "/relocation/binding_comparison"
+          },
+          "scope": "HISTORICAL_RESULTS_NOT_CURRENT_TEST_RESULTS",
+          "retirement_checks": {
+            "recorded_binding_values_compared": 171,
+            "scope_support_values_compared": 19,
+            "differences": 0
+          }
         }
       },
       "lookup": {
