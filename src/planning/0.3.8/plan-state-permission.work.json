@@ -512,6 +512,42 @@
                   "path": "src/planning/0.3.8/plan-state-permission.work.json",
                   "revision": "c1051e812af018f4464901817691840b8f0b3099",
                   "pointer": "/work/draft_responsibility_boundary_revision_20261130/remaining_semantic_review/1"
+                },
+                "policy_analysis": {
+                  "source_revision": "4eb986eb8bf15091ce14f3de4add52406b01071e",
+                  "policy_ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "4eb986eb8bf15091ce14f3de4add52406b01071e",
+                    "blob_sha": "c2adc2644532c9e5d651ac87c2a25080ec2a9cb0",
+                    "rule": "SFP-CNTR-0009/R-01"
+                  },
+                  "classification": "DERIVED_ANALYSIS_ONLY_NOT_USER_DECISION",
+                  "result": "NO_INTRINSIC_BOOLEAN_BINDING_CONTRADICTION_FOUND_UNDER_EXISTING_INDEPENDENT_ACTION_RULES",
+                  "checks": [
+                    {
+                      "permission": "Implementation.Correct",
+                      "value": true,
+                      "result": "NO_INTRINSIC_CONFLICT_WITH_IMPLEMENTATION_MODIFY_FALSE",
+                      "basis": "EVIDENCE_BASED_CORRECTION_OF_EXISTING_NONCONFORMANCE; INDEPENDENT_CREATION_DELETION_OR_GENERAL_MODIFICATION_EFFECTS_REQUIRE_RESPECTIVE_AUTHORITY",
+                      "policy_key": "implementation_correction_independent_action_requirements_20261130"
+                    },
+                    {
+                      "permission": "Implementation.Modify",
+                      "value": false,
+                      "result": "GENERAL_IMPLEMENTATION_CHANGE_NOT_GRANTED; CORRECTION_DISTINCT",
+                      "basis": "CORRECT_MUST_NOT_CHANGE_EXISTING_EFFECTIVE_REQUIREMENTS",
+                      "policy_key": "implementation_modify_correct_conformance_evidence_boundary_20261130"
+                    },
+                    {
+                      "permission": "Plan.Verification",
+                      "value": true,
+                      "result": "INDEPENDENT_PLAN_CONTRACT_CONFORMANCE_VERIFICATION",
+                      "basis": "NOT_IMPLEMENTATION_ARTIFACT_VERIFICATION_OR_CORRECTION_GRANT",
+                      "policy_key": "plan_verification_run_target_boundary_20261130"
+                    }
+                  ],
+                  "remaining": "ACTUAL_TARGET_SCOPE_AND_ACTION_RESPONSIBILITY_APPLICABILITY; COMPLETE_CATALOG_AND_CONSUMER_VALIDATION_PENDING",
+                  "approval_and_values": "UNCHANGED; NO_NEW_PERMISSION_OR_STATUS_GRANT"
                 }
               }
             ]
@@ -754,6 +790,41 @@
                   "path": "src/planning/0.3.8/plan-state-permission.work.json",
                   "revision": "c1051e812af018f4464901817691840b8f0b3099",
                   "pointer": "/work/draft_responsibility_boundary_revision_20261130/remaining_semantic_review/0"
+                },
+                "policy_analysis": {
+                  "source_revision": "4eb986eb8bf15091ce14f3de4add52406b01071e",
+                  "policy_ref": {
+                    "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "revision": "4eb986eb8bf15091ce14f3de4add52406b01071e",
+                    "blob_sha": "c2adc2644532c9e5d651ac87c2a25080ec2a9cb0",
+                    "rule": "SFP-CNTR-0009/R-01"
+                  },
+                  "classification": "DERIVED_ANALYSIS_ONLY_NOT_USER_DECISION",
+                  "result": "NO_INTRINSIC_BOOLEAN_BINDING_CONTRADICTION_FOUND_UNDER_EXISTING_INDEPENDENT_ACTION_RULES",
+                  "checks": [
+                    {
+                      "permission": "Plan.Replace",
+                      "value": true,
+                      "result": "NO_INTRINSIC_CONFLICT_WITH_PLAN_MODIFY_FALSE_OR_DELETE_AND_RECREATE_PURPOSE",
+                      "basis": "INDEPENDENT_LOGICAL_WORK_RESPONSIBILITY_SUCCESSION; MERE_DELETE_CREATE_NOT_SUFFICIENT; OTHER_ACTION_AUTHORITIES_REQUIRED_WHEN_PERFORMED",
+                      "policy_key": "plan_replace_preparation_succession_separation_20261130"
+                    },
+                    {
+                      "permission": "Plan.ProgressUpdate",
+                      "value": true,
+                      "result": "NO_INTRINSIC_CONFLICT_WITH_PLAN_MODIFY_FALSE",
+                      "basis": "ACTUAL_PROGRESS_AND_EVIDENCE_RECORDING_NOT_EXISTING_WORK_SPECIFICATION_CHANGE",
+                      "policy_key": "plan_modify_progress_semantic_effect_boundary_20261130"
+                    },
+                    {
+                      "permission": "Plan.Authoring",
+                      "result": "NOT_PROSPECTIVE_AUTHORIZING_BINDING",
+                      "basis": "NON_AUTHORIZING_CLASSIFICATION; MEMBERSHIP_REVIEW_PENDING",
+                      "policy_key": "plan_authoring_classification_20261130"
+                    }
+                  ],
+                  "remaining": "ACTUAL_TARGET_SCOPE_AND_ACTION_RESPONSIBILITY_APPLICABILITY; COMPLETE_CATALOG_AND_CONSUMER_VALIDATION_PENDING",
+                  "approval_and_values": "UNCHANGED; NO_NEW_PERMISSION_OR_STATUS_GRANT"
                 }
               }
             ]
