@@ -326,7 +326,7 @@
       "SP-03": "COMPLETE_PROVISIONAL_MATRIX_FOR_SEVEN_EXISTING_AND_TWO_PROPOSED_STATES_RECORDED; SEMANTIC_CLOSURE_PENDING",
       "SP-04": "USER_CONFIRMED_START_CONTINUE_PARTITION; PROPOSED_STATE_NECESSITY_AND_ALL_USAGE_IMPACT_PENDING",
       "SP-05": "USER_APPROVED_FINAL_0_3_8_CATALOG_AND_171_DIRECT_BINDINGS; REMAINING_SEMANTIC_DEFINITIONS_AND_EFFECTIVE_SCOPE_VERIFICATION_NOT_CLOSED",
-      "SP-06": "USER_APPROVED_PURPOSE_RESPONSIBILITY_NORMALIZATION_MATERIALIZED_IN_TEMPORARY_WORK_PLAN; REMAINING_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION_PENDING; NO_OFFICIAL_CREATION",
+      "SP-06": "USER_APPROVED_PURPOSE_RESPONSIBILITY_AND_RM01_THROUGH_RM06_POLICY_SELECTIONS_RECORDED; FINAL_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION_PENDING; NO_OFFICIAL_CREATION",
       "SP-07": "FOLLOW_ON_ANALYSIS_PENDING",
       "normalization": "COMPLETED_STRUCTURAL_AND_VALUE_PRESERVATION_CHECK_ONLY; SP05_AND_CUTOVER_NOT_APPROVED"
     },
@@ -2086,9 +2086,7 @@
           ],
           "evidence_refs": [],
           "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION",
-            "EXACT_REFERENCE_PRESERVATION_INFORMATION_BOUNDARY",
-            "CARDINALITY_APPLICATION_TO_ACTIVE_VS_HISTORICAL_RELATIONSHIPS"
+            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
           ],
           "definition": {
             "type": "boolean",
@@ -2169,14 +2167,17 @@
             "residual_semantics": {
               "approval_ref": "#/work/decisions/approval/residual_semantics_20261201",
               "policy_ref": "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201",
-              "remaining": "CARDINALITY_APPLICATION_TO_ACTIVE_VS_HISTORICAL_RELATIONSHIPS; EXACT_REFERENCE_PRESERVATION_INFORMATION_BOUNDARY"
+              "remaining": "NO_REMAINING_RM01_THROUGH_RM06_POLICY_SELECTION; EFFECTIVE_CONTRACT_VALIDATION_PENDING"
             },
             "reference_resolution": {
               "approval_ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
               "policy_ref": "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201",
-              "disposition": "ACTIVE_HISTORICAL_REFERENCE_SEPARATION_CONFIRMED; EXACT_PRESERVATION_BOUNDARY_PENDING",
+              "disposition": "ACTIVE_HISTORICAL_REFERENCE_SEPARATION_AND_PRESERVATION_INFORMATION_BOUNDARY_CONFIRMED",
               "duplicate_succession": false,
-              "duplicate_policy_ref": "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201"
+              "duplicate_policy_ref": "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201",
+              "final_boundary_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
+              "preservation_information_policy_ref": "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201/preservation_information_scope",
+              "cardinality_scope_policy_ref": "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201/cardinality_scope_decision"
             }
           },
           "approval": {
@@ -2193,6 +2194,10 @@
             "reference_resolution": {
               "ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
               "scope": "USER_APPROVED_REFERENCE_SEPARATION_AND_DUPLICATE_SUCCESSION_DENIAL"
+            },
+            "reference_scope_and_preservation": {
+              "ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
+              "scope": "RM05_AND_RM06"
             }
           },
           "verification": {},
@@ -2274,8 +2279,7 @@
           ],
           "evidence_refs": [],
           "unresolved": [
-            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION",
-            "EXACT_REFERENCE_PRESERVATION_INFORMATION_BOUNDARY"
+            "EXACT_CATALOG_DEFINITION_AND_CLASSIFICATION_NOT_REEVALUATED_BY_NORMALIZATION"
           ],
           "definition": {
             "type": "boolean",
@@ -2337,12 +2341,14 @@
             },
             "residual_semantics": {
               "approval_ref": "#/work/decisions/approval/residual_semantics_20261201",
-              "disposition": "REFERENCE_SEPARATION_CONFIRMED; EXACT_REFERENCE_PRESERVATION_INFORMATION_BOUNDARY_PENDING"
+              "disposition": "REFERENCE_SEPARATION_AND_PRESERVATION_INFORMATION_BOUNDARY_CONFIRMED; EFFECTIVE_CONTRACT_VALIDATION_PENDING"
             },
             "reference_resolution": {
               "approval_ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
               "policy_ref": "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201",
-              "disposition": "ACTIVE_HISTORICAL_REFERENCE_SEPARATION_CONFIRMED; EXACT_PRESERVATION_BOUNDARY_PENDING"
+              "disposition": "ACTIVE_HISTORICAL_REFERENCE_SEPARATION_AND_PRESERVATION_INFORMATION_BOUNDARY_CONFIRMED",
+              "final_boundary_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
+              "preservation_information_policy_ref": "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201/preservation_information_scope"
             }
           },
           "approval": {
@@ -2355,6 +2361,10 @@
             "reference_resolution": {
               "ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
               "scope": "USER_APPROVED_REFERENCE_SEPARATION_ONLY"
+            },
+            "reference_scope_and_preservation": {
+              "ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201",
+              "scope": "RM06"
             }
           },
           "verification": {},
@@ -5139,7 +5149,8 @@
           "status_catalog_decision_ref": "#/work/decisions/approval/status_catalog_0_3_8",
           "complete_catalog_approval_ref": "#/work/decisions/approval/complete_catalog_0_3_8",
           "purpose_responsibility_normalization_ref": "#/work/decisions/approval/purpose_responsibility_normalization_0_3_8",
-          "reference_and_duplicate_succession_approval_ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201"
+          "reference_and_duplicate_succession_approval_ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
+          "reference_scope_and_preservation_approval_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201"
         },
         "previous_design_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -5477,6 +5488,43 @@
             "CARDINALITY_APPLICATION_TO_ACTIVE_VS_HISTORICAL_RELATIONSHIPS",
             "EXACT_REFERENCE_PRESERVATION_INFORMATION_BOUNDARY"
           ],
+          "existing_bindings": "UNCHANGED",
+          "official_contract_creation_authorized": false,
+          "cutover_authorized": false,
+          "activation_authorized": false,
+          "subsequent_resolution_ref": "#/work/decisions/approval/reference_scope_and_preservation_20261201"
+        },
+        "reference_scope_and_preservation_20261201": {
+          "state": "USER_APPROVED",
+          "source": "USER_EXPLICIT_CHAT_2026_12_01",
+          "base_revision": "f112bedf30940fdb04444679ca8bb48fbc1401a8",
+          "scope": "RM05_ACTIVE_RELATIONSHIP_CARDINALITY_SCOPE_AND_RM06_COMMON_HISTORICAL_REFERENCE_PRESERVATION_INFORMATION",
+          "prior_approval_ref": "#/work/decisions/approval/reference_and_duplicate_succession_20261201",
+          "cardinality_scope": {
+            "active_relationships": true,
+            "historical_relationships": false
+          },
+          "preservation_information_attributes": {
+            "predecessor_plan_id": true,
+            "successor_plan_id": true,
+            "succession_relationship_identifying_information": true,
+            "transferred_logical_work_responsibility": true,
+            "reference_termination_reason": true,
+            "reference_termination_time_or_order_information": true,
+            "complete_original_plan_content": false,
+            "complete_prior_progress_record_duplication": false,
+            "complete_prior_verification_result_duplication": false
+          },
+          "false_attribute_semantics": "NOT_COMMON_REQUIRED; EXISTING_EXPLICIT_PROTECTION_OBLIGATIONS_PRESERVED",
+          "policy_refs": [
+            "SFP-CNTR-0009/R-01/plan_replace_succession_cardinality_direction_20261201/cardinality_scope_decision",
+            "SFP-CNTR-0009/R-01/plan_reference_active_historical_separation_20261201/preservation_information_scope"
+          ],
+          "resolved_issues": [
+            "CARDINALITY_APPLICATION_TO_ACTIVE_VS_HISTORICAL_RELATIONSHIPS",
+            "EXACT_REFERENCE_PRESERVATION_INFORMATION_BOUNDARY"
+          ],
+          "unresolved": [],
           "existing_bindings": "UNCHANGED",
           "official_contract_creation_authorized": false,
           "cutover_authorized": false,
