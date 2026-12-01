@@ -5157,5 +5157,57 @@
       "developer/planning/migrations/MPD-0012-agent-context-machine-migration.yaml"
     ],
     "verification": "TARGETED_GUARD_REQUIRED_ON_FINAL_COMMIT; NO_NEW_PLAN_OR_AUTHORITY_GRANTED"
+  },
+  "vpms_policy_resolution": {
+    "decision": "KEEP_LATEST",
+    "decision_source": "USER_EXPLICIT_CHAT_2026_12_01",
+    "baseline": "59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf",
+    "policy_refs": [
+      {
+        "path": "src/policy/ARCH/SFP-ARCH-0004.yaml",
+        "rule_id": "SFP-ARCH-0004#/authority_semantics/unit_ptsip_engine_draft",
+        "source_item": "SRC-0012",
+        "prior_blob": "3577ce67da6ba65b03ce05e9a69a3f14eb1fd132",
+        "decision": "validation_vpms_legacy_api_retirement_20261201"
+      },
+      {
+        "path": "src/policy/CNTR/SFP-CNTR-0005.yaml",
+        "rule_id": "SFP-CNTR-0005#/authority_semantics/unit_ptsip_engine_draft",
+        "source_item": "SRC-0010",
+        "prior_blob": "3bfb53792a7d4d0491e90ed8bdb7a6fcaab1c6b7",
+        "decision": "validation_vpms_legacy_api_retirement_20261201"
+      }
+    ],
+    "retired_obligations": [
+      "LEGACY_VPMS_API_AVAILABILITY_PROTECTION",
+      "LEGACY_VPMS_BEHAVIOR_CALLSITE_COMPATIBILITY",
+      "MANDATORY_VERSIONED_LEGACY_RELATION_GRAPH",
+      "STAGED_LEGACY_HANDOFF"
+    ],
+    "preserved": [
+      "CURRENT_RUST_CONTRACT_AND_NATIVE_FUNCTIONAL_VERIFICATION",
+      "ASSURE_NORMATIVE_CONFORMANCE_OWNER",
+      "GOV_CTRL_ACTION_AND_RUNTIME_AUTHORIZATION",
+      "CONSUMER_PROJECT_OWNERSHIP",
+      "NON_VPMS_API_PROTECTION"
+    ],
+    "implementation_authorized": false,
+    "observed_runtime_legacy_dependency": "src/ptsip/engines/validation/src/handoff.rs + validation.verify-handoff; source and registered contracts not mutated by policy decision",
+    "plan_retirement": {
+      "staged_handoff": "POLICY_ACTIVE_REGISTRATION_REMOVED; HISTORICAL_REF_PINNED; PHYSICAL_DELETE_AFTER_READINESS_HISTORICAL_REFERENCE_RECONCILIATION",
+      "official_engine_readiness": "HOLD_OTHER_ENGINE_INDEPENDENT_WORK_ITEMS_AND_VERIFICATION_OBLIGATIONS_NOT_WITHDRAWN"
+    },
+    "historical_policy_refs": [
+      {
+        "path": "src/policy/ARCH/SFP-ARCH-0004.yaml",
+        "revision": "59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf",
+        "blob": "3577ce67da6ba65b03ce05e9a69a3f14eb1fd132"
+      },
+      {
+        "path": "src/policy/CNTR/SFP-CNTR-0005.yaml",
+        "revision": "59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf",
+        "blob": "3bfb53792a7d4d0491e90ed8bdb7a6fcaab1c6b7"
+      }
+    ]
   }
 }

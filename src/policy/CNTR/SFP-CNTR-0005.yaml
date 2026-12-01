@@ -187,7 +187,35 @@ Policy_Content:
           grants_new_profile_write_authority: false
         validation_vpms_responsibility_direction: SINGLE_CANONICAL_VALIDATION_ENGINE_WITH_VPMS_RESPONSIBILITY_IN_SCOPE
         validation_generic_contract_scope: SCHEMA_IO_PRECONDITIONS_AND_VERIFICATION_CASES
-        validation_vpms_interface_migration_policy: STAGED_NEW_VALIDATION_CONTRACT_VERIFIED_BEFORE_LEGACY_COMPATIBILITY_RETIREMENT
+        validation_vpms_interface_migration_policy: INDEPENDENT_RUST_VALIDATION_WITHOUT_LEGACY_VPMS_COMPATIBILITY_REQUIREMENT
+        validation_vpms_legacy_api_retirement_20261201:
+          decision: KEEP_LATEST
+          decision_source: USER_EXPLICIT_CHAT_2026_12_01
+          prior_policy_revision: 59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf
+          prior_policy_blob: 3bfb53792a7d4d0491e90ed8bdb7a6fcaab1c6b7
+          scope: LEGACY_VPMS_PUBLIC_API_CONTRACTS_COMPATIBILITY_AND_STAGED_HANDOFF_ONLY
+          legacy_public_api_protection: RETIRED
+          legacy_contract_availability_requirement: RETIRED
+          legacy_api_behavior_and_callsite_parity_requirement: RETIRED
+          mandatory_legacy_contract_mapping_relation_graph_and_handoff: RETIRED
+          legacy_compatibility_adapter_or_runtime_dependency: NOT_REQUIRED
+          legacy_api_retirement_policy_authorization: USER_EXPLICIT_SATISFIED
+          prior_vpms_contract_identity_role: HISTORICAL_EVIDENCE_ONLY
+          prior_transition_plan_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:developer/planning/migrations/validation-vpms-staged-handoff.yaml
+          precedence: SUPERSEDES_CONFLICTING_PRIOR_VPMS_PROTECTION_COMPATIBILITY_MAPPING_AND_STAGED_HANDOFF_RULES_ONLY
+          prior_general_public_api_protection: PRESERVED_FOR_NON_VPMS_SCOPE
+          base_policy_legacy_read_only_integration: NO_REQUIREMENT_TO_SHIP_OR_RECONSTRUCT_RETIRED_VPMS_SURFACE
+          validation_engine: NEW_INDEPENDENT_RUST_IMPLEMENTATION
+          new_capability_semantics: DERIVE_FROM_CURRENT_EFFECTIVE_POLICY_AND_REGISTERED_LANGUAGE_NEUTRAL_CONTRACTS
+          new_contract_schema_typed_io_preconditions_postconditions_failure_semantics: REQUIRED
+          native_functional_and_machine_verification: REQUIRED
+          current_registered_contract_compatibility_and_binding_verification: REQUIRED
+          verification_responsibility_and_test_mode_authority: PRESERVED
+          ptsip_conformance_authority: SFP-ASSURE-0001_PRESERVED
+          gov_ctrl_runtime_and_action_authorization: PRESERVED
+          consumer_project_ownership_and_non_vpms_api_obligations: PRESERVED
+          implementation_and_source_mutation: SEPARATE_APPROVED_PLAN_REQUIRED
+          runtime_activation_and_release_authorization: NOT_GRANTED_BY_THIS_DECISION
         engine_local_management_contract_boundary: ENGINE_OWNED_LOCAL_MANAGEMENT
         engine_independent_delivery_boundary: PER_ENGINE_VERSION_DEPENDENCY_BUILD_PATCH_WITH_INTEGRATED_USER_INSTALL_DELIVERY
         engine_management_entry_resolution: REGISTERED_ENGINE_IDENTITY_TO_DECLARED_ENTRYPOINT_NO_DIRECTORY_NAME_INFERENCE
@@ -261,48 +289,32 @@ Policy_Content:
           implementation: APPROVED_PLAN_IMPLEMENTATION_WITH_MACHINE_VERIFICATION_REQUIRED
         validation_vpms_public_contract_final_target:
           decision: KEEP_LATEST
-          approval_source: USER_EXPLICIT
-          decision_date: '2026-10-11'
-          source_policy: SFP-ARCH-0004#VALIDATION_VPMS_ACTIVE_CONTRACT_AND_PUBLIC_COMPATIBILITY_RECONCILIATION
+          approval_source: USER_EXPLICIT_CHAT_2026_12_01
+          source_policy: SFP-ARCH-0004#validation_vpms_legacy_api_retirement_20261201
+          prior_decision_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:src/policy/CNTR/SFP-CNTR-0005.yaml#validation_vpms_public_contract_final_target
           canonical_public_contract_target: OFFICIAL_RUST_VALIDATION_LANGUAGE_NEUTRAL_CAPABILITY_CONTRACT
-          legacy_vpms_active_contract_ids:
-            VPMS_PRODUCT_PROTOCOL: urn:uuid:2450027a-191a-4378-82de-6cdbd3a5f79b
-            VPMS_CASE_SELECTION: urn:uuid:e6707543-f052-4035-bb86-166701e06362
-            VPMS_EXECUTION_COMPOSITION: urn:uuid:32058048-9342-4514-9754-2a4b25a79b06
-          old_public_contract_availability: PRESERVED_UNTIL_SEPARATELY_AUTHORIZED_VERIFIED_VERSIONED_HANDOFF
-          new_api_gate: MACHINE_VERIFIED_CONFORMANCE_BEHAVIOR_PARITY_AND_PUBLIC_CALLSITE_COMPATIBILITY
-          legacy_api_purpose: TRANSITIONAL_COMPATIBILITY_NOT_PERMANENT_CANONICAL_AUTHORITY
-          legacy_retirement: EXPLICIT_SEPARATE_OWNER_APPROVAL_REQUIRED
-          this_decision_grants_retirement: false
-          detailed_mapping_and_bridge: UNRESOLVED
+          old_public_contract_availability: NOT_REQUIRED
+          legacy_api_compatibility_and_parity: RETIRED
+          legacy_api_retirement_policy_authorization: USER_EXPLICIT_SATISFIED
+          new_api_gate: CURRENT_CONTRACT_CONFORMANCE_NATIVE_FUNCTIONAL_AND_MACHINE_VERIFICATION
           assured_normative_conformance_judgment: SFP-ASSURE-0001_UNCHANGED
           existing_python_code_reuse: FORBIDDEN_FOR_SIX_OFFICIAL_RUST_ENGINES
-          active_contract_modification: NOT_AUTHORIZED
-          engine_runtime_activation: NOT_AUTHORIZED
+          active_new_contract_modification: SEPARATE_APPROVED_PLAN_REQUIRED
+          engine_runtime_activation: CURRENT_REGISTERED_CONTRACT_AND_GOV_CTRL_AUTHORIZATION_REQUIRED
         validation_vpms_contract_mapping_direction:
-          decision: C_INDEPENDENT_RUST_CAPABILITY_MODEL_WITH_EXPLICIT_MACHINE_CONTRACT_MAPPING
-          source_policy: SFP-ARCH-0004#VALIDATION_VPMS_LEGACY_COMPONENT_AND_GENERIC_VALIDATOR_MAPPING
-          approval_source: USER_EXPLICIT
-          decision_date: '2026-10-11'
-          legacy_active_contract_ids:
-            VPMS_PRODUCT_PROTOCOL: urn:uuid:2450027a-191a-4378-82de-6cdbd3a5f79b
-            VPMS_CASE_SELECTION: urn:uuid:e6707543-f052-4035-bb86-166701e06362
-            VPMS_EXECUTION_COMPOSITION: urn:uuid:32058048-9342-4514-9754-2a4b25a79b06
-          new_validation_capabilities: INDEPENDENT_FROM_LEGACY_MODULE_SHAPE
-          relation_cardinalities:
-          - ONE_TO_ONE
-          - ONE_TO_MANY
-          - MANY_TO_ONE
-          mapping: DECLARED_VERSIONED_MACHINE_VERIFIABLE_WITH_CURRENT_EVIDENCE
-          inferred_mapping: FORBIDDEN
-          unresolved_mapping: FAIL_CLOSED_NO_HANDOFF
+          decision: KEEP_LATEST
+          approval_source: USER_EXPLICIT_CHAT_2026_12_01
+          source_policy: SFP-ARCH-0004#validation_vpms_legacy_api_retirement_20261201
+          prior_decision_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:src/policy/CNTR/SFP-CNTR-0005.yaml#validation_vpms_contract_mapping_direction
+          mandatory_legacy_mapping: RETIRED
+          new_validation_capabilities: INDEPENDENT_FROM_LEGACY_MODULE_SHAPE_AND_API
           generic_validator: CONTRACT_SCHEMA_TYPED_IO_PRECONDITION_AND_VERIFICATION_CASE_RESPONSIBILITIES
+          inferred_semantic_equivalence_or_authority_transfer: FORBIDDEN
           legacy_python_implementation_reuse: FORBIDDEN_FOR_OFFICIAL_RUST_VALIDATION
-          old_public_contracts: UNCHANGED_UNTIL_SEPARATE_AUTHORIZED_VERIFIED_HANDOFF
-          detailed_mapping_schema_ids_operation_contracts_runtime_bridge: UNRESOLVED
+          detailed_new_schema_ids_and_operation_contracts: POLICY_COMPLIANT_PLAN_AND_MACHINE_CONTRACT_DESIGN
           active_assure_conformance: UNCHANGED
           implementation: APPROVED_PLAN_IMPLEMENTATION_WITH_MACHINE_VERIFICATION_REQUIRED
-          engine_activation: NOT_AUTHORIZED
+          engine_activation: CURRENT_REGISTERED_CONTRACT_AND_GOV_CTRL_AUTHORIZATION_REQUIRED
         official_rust_engine_implementation_isolation:
           decision: KEEP_LATEST
           approval_source: USER_EXPLICIT
@@ -742,30 +754,16 @@ Policy_Content:
           detailed_output_schema_version_mapping_handoff_evidence: UNRESOLVED_CONTRACT_DESIGN
           implementation_and_runtime_activation: APPROVED_PLAN_IMPLEMENTATION_WITH_MACHINE_VERIFICATION_REQUIRED
         validation_vpms_versioned_relation_graph_direction:
-          decision: C_VERSIONED_MACHINE_VERIFIABLE_VPMS_TO_RUST_VALIDATION_CAPABILITY_RELATION_GRAPH
-          approval_source: USER_EXPLICIT
-          decision_date: '2026-10-11'
-          scope: NORMATIVE_CONTRACT_RELATION_GRAPH_NOT_LEGACY_RUNTIME_CODE_BRIDGE
-          existing_active_vpms_contract_ids:
-            VPMS_PRODUCT_PROTOCOL: urn:uuid:2450027a-191a-4378-82de-6cdbd3a5f79b
-            VPMS_CASE_SELECTION: urn:uuid:e6707543-f052-4035-bb86-166701e06362
-            VPMS_EXECUTION_COMPOSITION: urn:uuid:32058048-9342-4514-9754-2a4b25a79b06
+          decision: KEEP_LATEST
+          approval_source: USER_EXPLICIT_CHAT_2026_12_01
+          prior_decision_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:src/policy/CNTR/SFP-CNTR-0005.yaml#validation_vpms_versioned_relation_graph_direction
+          mandatory_legacy_vpms_relation_graph: RETIRED
           new_capability_owner: SINGLE_OFFICIAL_RUST_VALIDATION_ENGINE
           new_capability_model: ENGINE_VERSION_BOUND_SEMANTICALLY_INDEPENDENT_CAPABILITY_CONTRACTS
-          allowed_mapping_cardinalities:
-          - ONE_TO_ONE
-          - ONE_TO_MANY
-          - MANY_TO_ONE
-          graph_nodes: VERSIONED_VPMS_CONTRACT_IDENTITIES_AND_NEW_VALIDATION_CAPABILITY_IDENTITIES
-          graph_edges: EXPLICIT_TYPED_SEMANTIC_AND_COMPATIBILITY_RELATIONS_WITH_EVIDENCE_REFERENCES
+          current_declared_capability_relations_and_compatibility_evidence: REQUIRED_WHEN_APPLICABLE
           implicit_equivalence_or_mapping_by_module_path: FORBIDDEN
-          source_contracts_before_cutover: ACTIVE_OLD_VPMS_PUBLIC_API_PRESERVED
-          compatibility_transition: NEW_API_CONFORMANCE_AND_BEHAVIOR_VERIFIED_THEN_COMPATIBILITY_HANDOFF
-          separate_owner_retirement_approval: REQUIRED_NOT_GRANTED_NOW
-          ptsip_conformance_verdict_owner: SFP-ASSURE-0001_UNCHANGED_VPMS_PASS_NOT_PTSIP_CONFORMANCE
+          ptsip_conformance_verdict_owner: SFP-ASSURE-0001_UNCHANGED
           legacy_python_implementation_runtime_reuse: FORBIDDEN_MOVE_COPY_PORT_WRAP_LINK_BRIDGE_SHARE_OR_DELEGATE
-          unclear_invalid_unverifiable_compatibility_relation: FAIL_CLOSED_NO_OWNER_OR_API_HANDOFF
-          detailed_graph_schema_operation_identity_migration_contract: UNRESOLVED_CONTRACT_DESIGN
           runtime_activation: CURRENT_REGISTERED_CONTRACT_AND_GOV_CTRL_AUTHORIZATION_REQUIRED
         generic_validation_independent_composition_direction:
           decision: C_INDEPENDENT_GENERIC_VALIDATION_CAPABILITIES_WITH_EXPLICIT_OPTIONAL_COMPOSITION
@@ -791,30 +789,20 @@ Policy_Content:
           cross_official_rust_engine_code_sharing: FORBIDDEN
           implementation_and_runtime_activation: APPROVED_PLAN_IMPLEMENTATION_WITH_MACHINE_VERIFICATION_REQUIRED
         vpms_public_api_test_mode_transition_direction:
-          decision: C_CONTRACT_CALLER_VERIFICATION_RESPONSIBILITY_TEST_MODE_SCOPED_TRANSITION
-          approval_source: USER_EXPLICIT
-          decision_date: '2026-10-12'
-          transition_subject: VERSIONED_PUBLIC_API_CALLSITE_CAPABILITY_CONTRACT_VERIFICATION_RESPONSIBILITY_TEST_MODE_RELATION
+          decision: KEEP_LATEST
+          approval_source: USER_EXPLICIT_CHAT_2026_12_01
+          prior_decision_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:src/policy/CNTR/SFP-CNTR-0005.yaml#vpms_public_api_test_mode_transition_direction
+          staged_legacy_api_handoff_and_compatibility_test_requirement: RETIRED
           new_validation_target: OFFICIAL_INDEPENDENT_RUST_VALIDATION_ENGINE_LANGUAGE_NEUTRAL_CONTRACT
-          mapping_authority: EXPLICIT_CANONICAL_PROJECT_PROFILE_VERIFICATION_RESPONSIBILITY_AND_REGISTERED_TEST_MODE_IDS
-          mapping_discovery: MACHINE_DECLARED_RELATIONS_ONLY_NO_INFERENCE_FROM_SOURCE_PATH_OR_TEST_NAME
-          migration_unit: MACHINE_VERIFIED_COMPATIBLE_APPLICABLE_CALLSITE_CAPABILITY_RESPONSIBILITY_TEST_MODE_CLOSURE
-          cutover_preconditions:
-          - NEW_CAPABILITY_CONFORMANCE_VERIFIED
-          - VPMS_BEHAVIOR_AND_PUBLIC_API_CALLSITE_COMPATIBILITY_PROVEN
-          - CANONICAL_PROFILE_TEST_MODE_RESOLVER_OWNER_MAP_VERIFIED
-          - CURRENT_ACTIVE_PUBLIC_COMPATIBILITY_PRESERVED
-          - SEPARATE_AUTHORIZED_VERSIONED_HANDOFF
-          fallback: UNVERIFIED_UNMAPPED_OR_AMBIGUOUS_CALLSITES_AND_VERIFICATION_SCOPE_FAIL_CLOSED_NO_CUTOVER
+          new_contract_and_native_functional_verification: REQUIRED
+          verification_responsibility_and_registered_test_mode_mapping: REQUIRED_FOR_CURRENT_CAPABILITIES
+          unknown_or_invalid_current_contract_binding_or_verification_evidence: FAIL_CLOSED
           test_mode_authority: CANONICAL_PROFILE_VERIFICATION_RESPONSIBILITY_AND_AUTOMATIC_RESOLVER_V2_UNCHANGED
           current_test_mode_registry: .github/test_modes.yaml
-          existing_migration_plan: developer/planning/migrations/validation-vpms-staged-handoff.yaml_DRAFT_SEPARATE
-          legacy_vpms_public_api: ACTIVE_UNTIL_SEPARATE_OWNER_APPROVED_VERIFIED_HANDOFF
-          legacy_api_retirement: NOT_APPROVED_SEPARATE_EXPLICIT_OWNER_DECISION_REQUIRED
+          historical_migration_plan_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:developer/planning/migrations/validation-vpms-staged-handoff.yaml
+          legacy_api_retirement_policy_authorization: USER_EXPLICIT_SATISFIED
           legacy_python_code_to_rust: FORBIDDEN
-          contract_schema_and_concrete_caller_test_mode_map: UNRESOLVED_PLAN_AND_RESPONSIBILITY_EVIDENCE
-          registry_ci_mutation: NOT_AUTHORIZED_BY_THIS_DIRECTION
-          runtime_or_implementation_activation: APPROVED_PLAN_IMPLEMENTATION_WITH_MACHINE_VERIFICATION_REQUIRED
+          registry_ci_mutation: SEPARATE_APPROVED_PLAN_REQUIRED
         engine_core_extension_snapshot_manifest_direction:
           decision: C_COMMON_CORE_MANIFEST_SEPARATE_VERSIONED_EXTENSION_MANIFESTS_VERIFIED_DERIVED_SNAPSHOT
           approval_source: USER_EXPLICIT
@@ -937,11 +925,11 @@ Policy_Content:
         vpms_case_protocol_selection_and_execution_contracts_are_integration_candidates_not_separate_validation_engine_authority: true
         generic_validation_contract_coverage_must_not_be_inferred_from_existing_vpms_case_execution: true
         ptsip_assure_conformance_verdict_not_equivalent_to_vpms_case_outcome: true
-        current_vpms_active_contract_identities_retained_pending_authorized_migration: true
+        legacy_vpms_contract_identities_historical_only: true
         validation_contract_execution_does_not_create_ctrl_write_authority: true
-        active_vpms_contract_identity_and_runtime_status_remain_unchanged_before_authorized_handoff: true
-        new_validation_capability_must_pass_conformance_and_behavior_parity_before_compatibility_adapter_handoff: true
-        public_api_compatibility_must_be_verified_before_callsite_switch: true
+        legacy_vpms_contract_availability_obligation_retired: true
+        new_validation_capability_must_pass_current_contract_conformance_and_native_functional_verification: true
+        non_vpms_public_api_compatibility_must_be_verified_before_callsite_switch: true
         test_mode_registry_must_stay_bound_to_canonical_profile_verification_ownership: true
         automatic_mode_resolution_must_remain_fail_closed_for_unmapped_sources: true
         vpms_case_pass_must_not_be_promoted_to_ptsip_assure_conformance: true
@@ -1066,12 +1054,12 @@ Policy_Content:
         context_source_semantics_preserved_under_new_projection_priority: true
         new_projection_output_format_not_bound_to_legacy_parity_after_separately_authorized_cutover: true
         context_public_api_change_requires_versioned_verified_separately_authorized_transition: true
-        rust_validation_public_target_does_not_override_current_vpms_active_contracts_before_cutover: true
-        vpms_legacy_public_interface_retirement_must_be_independently_approved: true
+        rust_validation_public_target_not_bound_to_legacy_vpms_contracts: true
+        vpms_legacy_public_interface_retirement_explicitly_approved_20261201: true
         no_legacy_python_vpms_runtime_dependency_in_official_rust_validation_engine: true
         old_vpms_module_structure_does_not_force_new_rust_validation_capability_shape: true
-        legacy_vpms_contract_mapping_requires_explicit_identity_version_evidence_and_compatibility: true
-        unresolved_legacy_to_rust_mapping_cannot_authorize_public_api_handoff: true
+        mandatory_legacy_vpms_contract_mapping_retired: true
+        legacy_to_rust_mapping_cannot_grant_new_public_or_execution_authority: true
         generic_validation_is_not_automatically_equivalent_to_vpms_case_protocol_selection_or_composition: true
         six_official_rust_engines_have_no_shared_internal_rust_implementation_or_management_runtime: true
         cross_engine_capability_contract_dependency_does_not_allow_importing_other_engine_rust_code: true
@@ -1121,13 +1109,13 @@ Policy_Content:
         context_consumer_scoped_projection_cutover_requires_explicit_version_binding_and_separate_approved_verified_transition: true
         context_source_semantics_and_existing_active_public_api_preserved_before_cutover: true
         vpms_relation_graph_cannot_import_or_delegate_legacy_python_runtime_implementation: true
-        vpms_mapping_graph_edges_require_explicit_versioned_semantics_and_machine_evidence: true
-        old_vpms_public_api_retirement_still_requires_separate_owner_approval: true
+        current_capability_graph_edges_require_explicit_versioned_semantics_and_machine_evidence: true
+        old_vpms_public_api_retirement_policy_authorization_satisfied_20261201: true
         generic_validation_capability_contracts_must_remain_independent_and_complete: true
         generic_validation_composition_requires_explicit_relationship_and_no_implicit_execution_permission: true
         generic_validation_vpms_case_result_cannot_impersonate_ptsip_assure_conformance: true
-        vpms_test_mode_transition_must_use_explicit_current_caller_capability_profile_responsibility_mapping: true
-        vpms_test_mode_mapping_or_adapter_handoff_must_not_retire_current_api_without_separate_owner_approval: true
+        current_validation_test_modes_must_use_explicit_current_capability_profile_responsibility_mapping: true
+        legacy_vpms_adapter_handoff_not_required_for_new_validation_engine: true
         engine_common_identity_extension_snapshot_is_derived_non_authoritative_and_version_verified: true
         engine_extension_manifest_cannot_override_canonical_engine_identity_or_other_engine_contracts: true
         engine_dependency_impact_verdict_requires_fresh_declared_graph_and_applicable_provider_consumer_evidence: true
@@ -1179,8 +1167,10 @@ Policy_Content:
         resolution_scope: HIGH_LEVEL_TRANSITION_DIRECTION_ONLY
         new_engine_api_or_directory: NOT_DECIDED
         old_contract_retirement: SEPARATE_APPROVAL_REQUIRED
-        transition_plan_ref: developer/planning/migrations/validation-vpms-staged-handoff.yaml
+        historical_transition_plan_ref: git:59c93a0ca5ae9a7dd20d431b6be7172be2acf3bf:developer/planning/migrations/validation-vpms-staged-handoff.yaml
         record_role: HISTORICAL_DIRECTION_DECISION_NOT_CURRENT_ACTIVATION_GATE
+        superseded_scope: LEGACY_VPMS_API_PROTECTION_COMPATIBILITY_AND_HANDOFF_OBLIGATIONS
+        superseded_by: validation_vpms_legacy_api_retirement_20261201
       - id: ENGINE_LOCAL_MANAGEMENT_CONFLICT_RESOLUTION
         selected_option: KEEP_LATEST
         approval_source: USER_EXPLICIT
@@ -1357,6 +1347,8 @@ Policy_Content:
         remaining_bridge_contract: VALIDATION_VPMS_PROTOCOL_SELECTION_COMPOSITION_AND_RUNTIME_CONTRACT_BRIDGE
         draft_only: true
         record_role: HISTORICAL_DIRECTION_DECISION_NOT_CURRENT_ACTIVATION_GATE
+        superseded_scope: LEGACY_VPMS_API_PROTECTION_COMPATIBILITY_AND_HANDOFF_OBLIGATIONS
+        superseded_by: validation_vpms_legacy_api_retirement_20261201
       - id: VALIDATION_VPMS_LEGACY_TO_RUST_CAPABILITY_MAPPING_DIRECTION
         selected_option: C
         approval_source: USER_EXPLICIT
@@ -1366,6 +1358,8 @@ Policy_Content:
         legacy_public_contract: ACTIVE_UNCHANGED
         runtime_activation: NOT_AUTHORIZED
         record_role: HISTORICAL_DIRECTION_DECISION_NOT_CURRENT_ACTIVATION_GATE
+        superseded_scope: LEGACY_VPMS_API_PROTECTION_COMPATIBILITY_AND_HANDOFF_OBLIGATIONS
+        superseded_by: validation_vpms_legacy_api_retirement_20261201
       - id: OFFICIAL_RUST_ENGINE_IMPLEMENTATION_SHARING_ISOLATION
         selected_option: KEEP_LATEST
         approval_source: USER_EXPLICIT
@@ -1590,6 +1584,8 @@ Policy_Content:
         existing_public_api_and_owner_authorities: UNCHANGED
         engine_runtime_implementation: NOT_AUTHORIZED
         record_role: HISTORICAL_DIRECTION_DECISION_NOT_CURRENT_ACTIVATION_GATE
+        superseded_scope: LEGACY_VPMS_API_PROTECTION_COMPATIBILITY_AND_HANDOFF_OBLIGATIONS
+        superseded_by: validation_vpms_legacy_api_retirement_20261201
       - id: GENERIC_VALIDATION_SCHEMA_IO_PRECONDITION_CAPABILITY_CONTRACT_POLICY_DIRECTION
         source_unresolved_id: GENERIC_VALIDATION_SCHEMA_IO_PRECONDITION_CAPABILITY_CONTRACT
         selected_option: C
@@ -1624,6 +1620,8 @@ Policy_Content:
         active_authority_mutation: NOT_AUTHORIZED
         implementation_and_runtime_activation: NOT_AUTHORIZED
         record_role: HISTORICAL_DIRECTION_DECISION_NOT_CURRENT_ACTIVATION_GATE
+        superseded_scope: LEGACY_VPMS_API_PROTECTION_COMPATIBILITY_AND_HANDOFF_OBLIGATIONS
+        superseded_by: validation_vpms_legacy_api_retirement_20261201
       - id: ENGINE_COMMON_IDENTITY_EXTENSION_AND_VERSION_DEPENDENCY_MANIFEST_SHAPE_POLICY_DIRECTION
         source_unresolved_id: ENGINE_COMMON_IDENTITY_EXTENSION_AND_VERSION_DEPENDENCY_MANIFEST_SHAPE
         selected_option: C
@@ -1699,10 +1697,6 @@ Policy_Content:
         execution_activation_write_authority: UNCHANGED
         detailed_component_contract_schema_and_publisher_workflow: SEPARATE_POLICY_COMPLIANT_PLAN_AND_MACHINE_VERIFICATION
       dependent_plans:
-      - id: VALIDATION_VPMS_STAGED_HANDOFF
-        path: developer/planning/migrations/validation-vpms-staged-handoff.yaml
-        status: DRAFT
-        authority: PLAN_NOT_POLICY
       - id: SFP-ARCH-0004-CNTR-0005-OFFICIAL-ENGINE-ACTIVATION-READINESS
         path: developer/planning/migrations/SFP-ARCH-0004-CNTR-0005-official-engine-readiness.yaml
         status: ACTIVE
@@ -1803,7 +1797,7 @@ Policy_Content:
         approval_ref: developer/policy/approvals/MPA-20261012-OFFICIAL-ENGINE-ACTIVATION.yaml
         scope: NORMATIVE_POLICY_AND_APPROVED_PLAN_IMPLEMENTATION
         runtime_gate: CURRENT_REGISTERED_CONTRACT_BINDING_AND_GOV_CTRL_AUTHORIZATION_REQUIRED
-        public_api_retirement: SEPARATE_APPROVAL_REQUIRED
+        public_api_retirement: SEPARATE_APPROVAL_REQUIRED_EXCEPT_USER_APPROVED_LEGACY_VPMS_SCOPE
       ptsip_repository_distribution_scope_reconciliation_2026_10_30:
         decision: RECONCILE
         decision_source: PROJECT_OWNER_EXPLICIT
@@ -1811,14 +1805,14 @@ Policy_Content:
         application_scope: THIS_PTSIP_REPOSITORY_DISTRIBUTION_CONTENT_AND_VERSION_DETECTION_ALIGNMENT
         applies_to_consumer_projects: false
         compared_prior_policy_revision: 77f901195ab04f0ca5d723eb6c15f6f159716bf6
-        preserved_existing_rule: ACTIVE_VPMS_PUBLIC_CONTRACT_AND_CONSUMER_BINDINGS_PRESERVED_UNTIL_MACHINE_VERIFIED_AUTHORIZED_HANDOFF
+        preserved_existing_rule: NON_VPMS_CONTRACT_AND_CONSUMER_BINDINGS_PROTECTION_PRESERVED; VPMS_SCOPE_SUPERSEDED_BY_USER_DECISION_20261201
         approved_target: EXCLUDE_VERIFIED_MIGRATED_LEGACY_PACKAGES_FROM_PTSIP_DISTRIBUTION
         candidate_source_roots:
         - src/vpms/
         - src/agent_contracts/
         pre_exclusion_requirements:
         - EXACT_PACKAGED_CONSUMER_IMPORT_AND_OPERATION_GRAPH_VERIFIED
-        - VPMS_PUBLIC_API_VERSIONED_HANDOFF_AND_CONFORMANCE_PARITY_VERIFIED_WHEN_APPLICABLE
+        - CURRENT_RUST_VALIDATION_CONTRACT_AND_NATIVE_FUNCTIONAL_VERIFICATION_REQUIRED_NO_LEGACY_VPMS_PARITY_GATE
         - DECLARED_PROFILE_VERIFICATION_RESPONSIBILITY_AND_REGISTERED_TEST_MODES_COVER_MIGRATION
         - PACKAGE_MANIFEST_BUILD_CONTENT_AND_DEPENDENCY_CLOSURE_MACHINE_VERIFIED
         - UNMAPPED_UNVERIFIED_OR_INCOMPATIBLE_CONSUMERS_FAIL_CLOSED
@@ -1911,23 +1905,11 @@ Policy_Content:
         approved_policy_direction: C_CONSUMER_SCOPED_VERSIONED_CONTEXT_TO_PROJECTION_PUBLIC_CONTRACT_TRANSITION
         remaining_scope: EXACT_MACHINE_CONTRACT_SCHEMA_BINDING_COMPATIBILITY_EVIDENCE_AND_VALIDATION
         plan_ref: developer/planning/0.3.8/WU-02/WU-02.yaml
-      - id: VALIDATION_VPMS_PROTOCOL_SELECTION_COMPOSITION_AND_RUNTIME_CONTRACT_BRIDGE
-        kind: CONTRACT_DESIGN
-        status: ASSIGNED_TO_APPROVED_PLAN
-        approved_policy_direction: C_VERSIONED_MACHINE_VERIFIABLE_VPMS_TO_RUST_VALIDATION_CAPABILITY_RELATION_GRAPH
-        remaining_scope: EXACT_MACHINE_CONTRACT_SCHEMA_BINDING_COMPATIBILITY_EVIDENCE_AND_VALIDATION
-        plan_ref: developer/planning/0.3.8/WU-02/WU-02.yaml
       - id: GENERIC_VALIDATION_SCHEMA_IO_PRECONDITION_CAPABILITY_CONTRACT
         kind: CONTRACT_DESIGN
         status: ASSIGNED_TO_APPROVED_PLAN
         approved_policy_direction: C_INDEPENDENT_GENERIC_VALIDATION_CAPABILITIES_WITH_EXPLICIT_OPTIONAL_COMPOSITION
         remaining_scope: EXACT_MACHINE_CONTRACT_SCHEMA_BINDING_COMPATIBILITY_EVIDENCE_AND_VALIDATION
-        plan_ref: developer/planning/0.3.8/WU-02/WU-02.yaml
-      - id: VPMS_PUBLIC_API_AND_TEST_MODE_TRANSITION_PLAN
-        kind: PLAN
-        status: ASSIGNED_TO_APPROVED_PLAN
-        approved_policy_direction: C_CONTRACT_CALLER_VERIFICATION_RESPONSIBILITY_TEST_MODE_SCOPED_TRANSITION
-        remaining_scope: VERSIONED_CALLSITE_CAPABILITY_PROFILE_TEST_MODE_PLAN_MAPPING_AND_MACHINE_EVIDENCE
         plan_ref: developer/planning/0.3.8/WU-02/WU-02.yaml
       - id: ENGINE_COMMON_IDENTITY_EXTENSION_AND_VERSION_DEPENDENCY_MANIFEST_SHAPE
         kind: CONTRACT_DESIGN
@@ -1952,8 +1934,8 @@ Policy_Content:
         base_arch: SFP-ARCH-0001
         base_cntr: SFP-CNTR-0001
         scope: NEW_VERSIONED_ENGINE_CONTRACTS_ONLY
-        existing_public_operations: PRESERVED_UNTIL_VERIFIED_CONSUMER_SCOPED_HANDOFF
-        existing_vpms_contract_ids: UNCHANGED
+        existing_non_vpms_public_operations: PRESERVED_UNTIL_VERIFIED_CONSUMER_SCOPED_HANDOFF
+        legacy_vpms_contract_ids: HISTORICAL_ONLY
         cli_scope_policy: SFP-CNTR-0007_UNCHANGED
         assure_conformance_policy: SFP-ASSURE-0001_UNCHANGED
       official_engine_environment_diagnostics:
