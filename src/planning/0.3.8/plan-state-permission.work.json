@@ -550,7 +550,12 @@
                   "approval_and_values": "UNCHANGED; NO_NEW_PERMISSION_OR_STATUS_GRANT"
                 }
               }
-            ]
+            ],
+            "interaction_responsibility_resolution": {
+              "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
+              "role": "INDEPENDENT_SPECIALIZED_DRAFT_RESPONSIBILITY_REPLACES_SEPARATE_INTERACTION_DISTINCTION_OBLIGATION",
+              "no_new_grants": true
+            }
           },
           "approval": {
             "binding_state": "RECORDED_USER_APPROVAL_NOT_ACTIVE",
@@ -660,6 +665,11 @@
                 "revision": "6826ac5f16da38633e9323a86cf8b36224b27569",
                 "scope": "DELETE_ONLY"
               }
+            },
+            "interaction_responsibility_resolution": {
+              "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
+              "role": "INDEPENDENT_SPECIALIZED_DRAFT_RESPONSIBILITY_REPLACES_SEPARATE_INTERACTION_DISTINCTION_OBLIGATION",
+              "no_new_grants": true
             }
           },
           "approval": {
@@ -827,7 +837,12 @@
                   "approval_and_values": "UNCHANGED; NO_NEW_PERMISSION_OR_STATUS_GRANT"
                 }
               }
-            ]
+            ],
+            "interaction_responsibility_resolution": {
+              "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
+              "role": "INDEPENDENT_SPECIALIZED_DRAFT_RESPONSIBILITY_REPLACES_SEPARATE_INTERACTION_DISTINCTION_OBLIGATION",
+              "no_new_grants": true
+            }
           },
           "approval": {
             "binding_state": "RECORDED_USER_APPROVAL_NOT_ACTIVE",
@@ -1969,7 +1984,7 @@
           "purpose": null,
           "responsibility": null,
           "resolution": "PARTIAL",
-          "rationale": "USER_REVIEW_AND_AI_PLAN_AUTHORING_RESPONSIBILITIES_DO_NOT_REQUIRE_DISTINCT_TARGET_PERMISSION_CONSTANTS",
+          "rationale": "SPECIALIZED_DRAFT_RESPONSIBILITIES_MORE_EXPLICIT; SEPARATE_INTERACTION_PERMISSIONS_HAVE_RESPONSIBILITY_PARTITION_PROBLEMS",
           "constraints": [
             "NO_OTHER_MERGE_OR_REMOVAL_BEFORE_COMPLETE_STATE_MAPPING",
             "USER_REVIEW_AND_POLICY_APPROVAL_AUTHORITY_PRESERVED"
@@ -1985,15 +2000,25 @@
                 "revision": "c1051e812af018f4464901817691840b8f0b3099",
                 "pointer": "/work/interaction_permission_retirement_decision_20261129"
               }
+            },
+            {
+              "role": "USER_EXPLICIT_POLICY_CONFLICT_RESOLUTION",
+              "ref": {
+                "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                "rule": "SFP-CNTR-0009/R-01",
+                "policy_key": "user_interaction_state_distinction"
+              },
+              "source": "USER_EXPLICIT_CHAT_2026_12_01",
+              "base_revision": "d17ec9f63a176b960f74d3d1d80509ed28615dc6"
             }
           ],
           "unresolved": [
-            "USER_DECISION_ON_EXISTING_MANDATORY_USER_REVIEW_AND_INTERACTION_DISTINCTION",
             "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY",
             "INTERACTION_TARGET_ENUM_DISPOSITION_IF_NO_CONSUMERS"
           ],
           "definition": {
-            "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION"
+            "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION",
+            "retirement_policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction"
           },
           "analysis": {
             "historical_definition_ref": {
@@ -2010,7 +2035,7 @@
                 "pointer": "/work/interaction_permission_retirement_decision_20261129"
               }
             ],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "RETIREMENT_DIRECTION_CONFIRMED; NO_OFFICIAL_CATALOG_ADMISSION"
           },
           "verification": {},
           "lookup": {}
@@ -2019,7 +2044,7 @@
           "purpose": null,
           "responsibility": null,
           "resolution": "PARTIAL",
-          "rationale": "USER_REVIEW_AND_AI_PLAN_AUTHORING_RESPONSIBILITIES_DO_NOT_REQUIRE_DISTINCT_TARGET_PERMISSION_CONSTANTS",
+          "rationale": "SPECIALIZED_DRAFT_RESPONSIBILITIES_MORE_EXPLICIT; SEPARATE_INTERACTION_PERMISSIONS_HAVE_RESPONSIBILITY_PARTITION_PROBLEMS",
           "constraints": [
             "NO_OTHER_MERGE_OR_REMOVAL_BEFORE_COMPLETE_STATE_MAPPING",
             "USER_REVIEW_AND_POLICY_APPROVAL_AUTHORITY_PRESERVED"
@@ -2035,15 +2060,25 @@
                 "revision": "c1051e812af018f4464901817691840b8f0b3099",
                 "pointer": "/work/interaction_permission_retirement_decision_20261129"
               }
+            },
+            {
+              "role": "USER_EXPLICIT_POLICY_CONFLICT_RESOLUTION",
+              "ref": {
+                "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                "rule": "SFP-CNTR-0009/R-01",
+                "policy_key": "user_interaction_state_distinction"
+              },
+              "source": "USER_EXPLICIT_CHAT_2026_12_01",
+              "base_revision": "d17ec9f63a176b960f74d3d1d80509ed28615dc6"
             }
           ],
           "unresolved": [
-            "USER_DECISION_ON_EXISTING_MANDATORY_USER_REVIEW_AND_INTERACTION_DISTINCTION",
             "COMPLETE_ALL_STATE_BINDINGS_AND_HIERARCHY",
             "INTERACTION_TARGET_ENUM_DISPOSITION_IF_NO_CONSUMERS"
           ],
           "definition": {
-            "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION"
+            "disposition": "REMOVE_FROM_PROSPECTIVE_PERMISSION_CATALOG_ON_ADMISSION",
+            "retirement_policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction"
           },
           "analysis": {
             "historical_definition_ref": {
@@ -2060,7 +2095,7 @@
                 "pointer": "/work/interaction_permission_retirement_decision_20261129"
               }
             ],
-            "scope": "NO_OFFICIAL_CATALOG_ADMISSION"
+            "scope": "RETIREMENT_DIRECTION_CONFIRMED; NO_OFFICIAL_CATALOG_ADMISSION"
           },
           "verification": {},
           "lookup": {}
@@ -4180,10 +4215,24 @@
           ],
           "unresolved": [
             "STATE_REGISTRATION_AND_RETIREMENT_RECONCILIATION",
-            "USER_INTERACTION_POLICY_AND_PERMISSION_RETIREMENT_RECONCILIATION",
             "FINAL_PERMISSION_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION",
             "SP05_COMPLETE_CATALOG_ADMISSION"
-          ]
+          ],
+          "interaction_resolution": {
+            "state": "USER_RESOLVED_KEEP_LATEST",
+            "policy_ref": "SFP-CNTR-0009/R-01/user_interaction_state_distinction",
+            "separate_obligation": "RETIRED",
+            "permissions": [
+              "Plan.Coordination",
+              "Plan.ReviewRequest"
+            ],
+            "states": [
+              "Draft.Policy_Request",
+              "Draft.Plan-based",
+              "Draft.Plan-Improvement"
+            ],
+            "remaining": "ENUM_CONSUMER_CHECK_AND_STATUS_REGISTRATION_RETIREMENT_AND_SP05; NO_ACTIVATION"
+          }
         },
         "previous_design_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
