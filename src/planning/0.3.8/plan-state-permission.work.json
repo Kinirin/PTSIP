@@ -3799,6 +3799,54 @@
               },
               "record_role": "HISTORICAL_ONLY",
               "retirement_report_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json"
+            },
+            {
+              "path": "developer/planning/migrations/SFP-ARCH-0004-CNTR-0005-official-engine-readiness.yaml",
+              "reason": "USER_APPROVED_EXCLUSION_FROM_CURRENT_PLAN_STATUS_MIGRATION; DEVELOPER_LEGACY_RETIREMENT_PENDING",
+              "record_role": "LEGACY_PLAN_HELD_FOR_SEPARATE_RETIREMENT; NOT_ACTIVE_MIGRATION_TARGET",
+              "approval": {
+                "source": "USER_EXPLICIT_CHAT_2026_12_01",
+                "scope": "EXCLUDE_FROM_CURRENT_STATUS_MIGRATION_ONLY"
+              },
+              "historical_ref": {
+                "path": "developer/planning/migrations/SFP-ARCH-0004-CNTR-0005-official-engine-readiness.yaml",
+                "revision": "d0075707d9aac208908a76a73d0b16afef61f488",
+                "blob_sha": "19cc7d70fd9037bda4e1a04596e7b7af8b6b9bc1"
+              },
+              "retirement_report_ref": {
+                "path": "developer/planning/retirement.report.json",
+                "revision": "d0075707d9aac208908a76a73d0b16afef61f488",
+                "blob_sha": "c005794c5c565c9bdddf41f6c3f94e14c9b5526b",
+                "pointer": "/vpms_policy_resolution/plan_retirement"
+              },
+              "disposition": "HOLD_OTHER_ENGINE_INDEPENDENT_WORK_ITEMS_AND_VERIFICATION_OBLIGATIONS_NOT_WITHDRAWN",
+              "implementation_authorized_by_exclusion": false,
+              "new_plan_creation_authorized_by_exclusion": false,
+              "physical_deletion_authorized_by_exclusion": false
+            },
+            {
+              "path": "developer/planning/migrations/validation-vpms-staged-handoff.yaml",
+              "reason": "USER_APPROVED_EXCLUSION_FROM_CURRENT_PLAN_STATUS_MIGRATION; DEVELOPER_LEGACY_RETIREMENT_PENDING",
+              "record_role": "LEGACY_PLAN_HELD_FOR_SEPARATE_RETIREMENT; NOT_ACTIVE_MIGRATION_TARGET",
+              "approval": {
+                "source": "USER_EXPLICIT_CHAT_2026_12_01",
+                "scope": "EXCLUDE_FROM_CURRENT_STATUS_MIGRATION_ONLY"
+              },
+              "historical_ref": {
+                "path": "developer/planning/migrations/validation-vpms-staged-handoff.yaml",
+                "revision": "d0075707d9aac208908a76a73d0b16afef61f488",
+                "blob_sha": "8e0eca526e911f19b7dbcb90354e4d8325d7987d"
+              },
+              "retirement_report_ref": {
+                "path": "developer/planning/retirement.report.json",
+                "revision": "d0075707d9aac208908a76a73d0b16afef61f488",
+                "blob_sha": "c005794c5c565c9bdddf41f6c3f94e14c9b5526b",
+                "pointer": "/vpms_policy_resolution/plan_retirement"
+              },
+              "disposition": "PHYSICAL_DELETE_AFTER_SEPARATE_READINESS_HISTORICAL_REFERENCE_RECONCILIATION",
+              "implementation_authorized_by_exclusion": false,
+              "new_plan_creation_authorized_by_exclusion": false,
+              "physical_deletion_authorized_by_exclusion": false
             }
           ],
           "prior_unresolved": {
