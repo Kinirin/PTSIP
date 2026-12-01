@@ -3848,7 +3848,7 @@
             }
           ],
           "unresolved": [
-            "STATE_REGISTRATION_AND_RETIREMENT_RECONCILIATION",
+            "STATUS_SET_FINALIZED_FOR_0_3_8; REGISTRATION_RETIREMENT_EXECUTION_AND_CONSUMER_RECONCILIATION_REMAIN_PENDING",
             "FINAL_PERMISSION_SEMANTIC_AND_EFFECTIVE_SCOPE_VALIDATION",
             "SP05_COMPLETE_CATALOG_ADMISSION"
           ],
@@ -3882,7 +3882,8 @@
               "new_enum_or_value_authority": "EXISTING_POLICY_PRESERVED",
               "official_activation": "NOT_AUTHORIZED"
             }
-          }
+          },
+          "status_catalog_decision_ref": "#/work/decisions/approval/status_catalog_0_3_8"
         },
         "previous_design_ref": {
           "path": "src/planning/0.3.8/plan-state-permission.work.json",
@@ -3974,7 +3975,62 @@
           "revision": "c1051e812af018f4464901817691840b8f0b3099",
           "pointer": "/work/draft_responsibility_boundary_revision_20261130/preserve"
         },
-        "authority": "NESTING_DOES_NOT_EXPAND_OR_NARROW_ORIGINAL_APPROVAL"
+        "authority": "NESTING_DOES_NOT_EXPAND_OR_NARROW_ORIGINAL_APPROVAL",
+        "status_catalog_0_3_8": {
+          "state": "USER_CONFIRMED_FINAL_STATUS_SET",
+          "source": "USER_EXPLICIT_CHAT_2026_12_01",
+          "product_version": "0.3.8",
+          "scope": "OFFICIAL_PTSIP_PRODUCT_PLAN_STATUS_CATALOG_MEMBERSHIP_ONLY",
+          "audited_revision": "26f291da682c04dd61215ac66410308edcf010cf",
+          "statuses": [
+            "Draft.Proposed",
+            "Draft.Policy_Request",
+            "Draft.Plan-based",
+            "Draft.Plan-Improvement",
+            "Approval.Scheduled_implementation",
+            "Approval.In_progress",
+            "Approval.Implementation_complete",
+            "Halt.Paused",
+            "Halt.Discontinued"
+          ],
+          "retained": [
+            "Draft.Proposed",
+            "Approval.Scheduled_implementation",
+            "Approval.In_progress",
+            "Approval.Implementation_complete",
+            "Halt.Paused",
+            "Halt.Discontinued"
+          ],
+          "new": [
+            "Draft.Policy_Request",
+            "Draft.Plan-based",
+            "Draft.Plan-Improvement"
+          ],
+          "retired": [
+            "Draft.Under_coordination"
+          ],
+          "legacy_mapping_ref": "#/work/decisions/legacy_mappings/status:Draft.Under_coordination",
+          "policy_ref": {
+            "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+            "revision": "26f291da682c04dd61215ac66410308edcf010cf",
+            "blob_sha": "f02e68bb54323eb9be764abdbb934ec6e7dca362",
+            "rule": "SFP-CNTR-0009/R-01"
+          },
+          "existing_schema_ref": {
+            "path": "src/ptsip/schemas/plan/plan-lifecycle.schema.json",
+            "revision": "26f291da682c04dd61215ac66410308edcf010cf",
+            "blob_sha": "3dcb75fb2bc1a6758548d2adf05b73d1a24fb4da",
+            "pointer": "/properties/status/enum"
+          },
+          "status_definition_semantics": "REMAIN_SUBJECT_TO_EXISTING_SP05_REVIEW; NO_INFERRED_APPROVAL",
+          "permission_binding_values": "PRESERVE_ALL_171_RECORDED_VALUES",
+          "complete_catalog_approval": false,
+          "official_contract_creation_authorized": false,
+          "cutover_authorized": false,
+          "activation_authorized": false,
+          "permanent_status_count_limit": false,
+          "independent_data_contract_version_created": false
+        }
       },
       "verification": {
         "criteria": {
