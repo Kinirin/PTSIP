@@ -28,7 +28,7 @@
       "decision_source": "USER_EXPLICIT_CHAT_2026_12_01",
       "base_revision": "09841acf14f5ab04248a2f3371e179f4220db2de",
       "decision_status": "APPROVED_DIRECTION_ONLY",
-      "subordinate_field_responsibilities": "UNRESOLVED_PENDING_USER_REVIEW",
+      "subordinate_field_responsibilities": "FIXED_BY_USER_AUTHORIZED_AGENT_REVIEW",
       "per_value_common_contract": "NOT_SELECTED",
       "normalization_direction": "ONE_CURRENT_DECISION_OBJECT_PER_SUBJECT; NORMALIZE_COMMON_MEANINGS; SUBJECT_SPECIFIC_TYPED_FIELDS_BEFORE_RESIDUAL_EXTENSIONS",
       "implementation": "NOT_AUTHORIZED_BY_THIS_DIRECTION",
@@ -40,10 +40,102 @@
         "separation_basis": "SUBJECT_SPECIFIC_DECISION_VALUES_AND_COMMON_DECISION_MANAGEMENT_INFORMATION",
         "common_contract_application": "DECISION_OBJECT",
         "per_value_envelope": false,
-        "exact_field_names_and_responsibilities": "UNRESOLVED_PENDING_USER_REVIEW",
+        "exact_field_names_and_responsibilities": "COMMON_EIGHT_FIELD_NAMES_AND_RESPONSIBILITIES_FIXED; SUBJECT_SPECIFIC_SERIALIZATION_NOT_YET_FINALIZED",
         "existing_decision_values": "PRESERVED",
         "scope": "TEMPORARY_WORK_PLAN_ONLY",
         "implementation": "NOT_AUTHORIZED_BY_THIS_DIRECTION"
+      },
+      "field_responsibilities": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_01",
+        "authority": "USER_DELEGATED_COMMON_FIELD_BOUNDARY_RESOLUTION_ONLY",
+        "base_revision": "75659a9b273f76552085c9044f5b81c4b8e9291d",
+        "state": "CONFIRMED",
+        "scope": "TEMPORARY_WORK_PLAN_DECISION_OBJECT_COMMON_FIELDS",
+        "application": "ONCE_PER_DECISION_SUBJECT_OBJECT",
+        "fields": {
+          "purpose": {
+            "owns": "INTENDED_OUTCOME_OF_DECISION_SUBJECT",
+            "excludes": [
+              "OPERATIONAL_RESPONSIBILITY",
+              "REASON_FOR_SELECTION"
+            ]
+          },
+          "responsibility": {
+            "owns": "SEMANTIC_DUTY_AND_AUTHORITY_BOUNDARY_OF_DECISION_SUBJECT",
+            "excludes": [
+              "INTENDED_OUTCOME",
+              "ACTUAL_DECISION_VALUES",
+              "EXECUTION_PROCEDURE"
+            ]
+          },
+          "resolution": {
+            "owns": "CONFIRMATION_DISPOSITION_OF_DECISION_OBJECT",
+            "excludes": [
+              "PLAN_LIFECYCLE_STATUS",
+              "SUBJECT_REGISTRATION_VALUE",
+              "OFFICIAL_ACTIVATION",
+              "EXECUTION_AUTHORIZATION",
+              "VALIDATION_RESULT"
+            ],
+            "partial": "DO_NOT_REPRESENT_PARTIAL_OR_CONFLICTING_DECISIONS_AS_FULLY_CONFIRMED"
+          },
+          "rationale": {
+            "owns": "EVIDENCED_REASON_FOR_SELECTING_RECORDED_DECISION",
+            "excludes": [
+              "SUBJECT_PURPOSE",
+              "OPERATIVE_CONSTRAINT",
+              "UNSUPPORTED_AGENT_INFERENCE"
+            ]
+          },
+          "constraints": {
+            "owns": "SUBJECT_SPECIFIC_APPLICABILITY_LIMITS_AND_PRESERVATION_CONDITIONS",
+            "excludes": [
+              "DUPLICATE_HIGHER_POLICY_DEFINITION",
+              "PERMISSION_VALUE",
+              "UNRESOLVED_QUESTION",
+              "IMPLEMENTATION_PROCEDURE"
+            ],
+            "higher_policy": "REFERENCE_WITHOUT_REDEFINITION"
+          },
+          "policy_refs": {
+            "owns": "REFERENCES_TO_APPLICABLE_NORMATIVE_POLICY_RULES",
+            "excludes": [
+              "COPIED_POLICY_CONTENT",
+              "APPROVAL_EVIDENCE",
+              "DECISION_VALUE_AUTHORITY"
+            ]
+          },
+          "evidence_refs": {
+            "owns": "TRACEABLE_APPROVAL_AND_FACTUAL_BASIS_REFERENCES",
+            "excludes": [
+              "NORMATIVE_POLICY_APPLICABILITY",
+              "NEW_APPROVAL_GRANT",
+              "DUPLICATED_EVIDENCE_BODY"
+            ],
+            "role": "DISTINGUISH_APPROVAL_EVIDENCE_FROM_ANALYSIS_EVIDENCE; DO_NOT_INFER_APPROVAL_FROM_ANALYSIS"
+          },
+          "unresolved": {
+            "owns": "OUTSTANDING_SUBJECT_DECISION_ISSUES_NOT_YET_RESOLVED",
+            "excludes": [
+              "APPROVED_VALUE",
+              "OPERATIVE_CONSTRAINT",
+              "IMPLEMENTATION_TASK",
+              "VERIFICATION_RESULT"
+            ],
+            "preservation": "KEEP_AFFECTED_FIELD_OR_SUBJECT_EXPLICIT; NO_IMPLICIT_RESOLUTION"
+          }
+        },
+        "invariants": [
+          "NO_DUPLICATE_SEMANTIC_OWNERSHIP_BETWEEN_COMMON_FIELDS",
+          "SUBJECT_SPECIFIC_VALUES_BELONG_TO_SEPARATE_DEFINITION_AREA",
+          "NO_FABRICATED_PURPOSE_RATIONALE_OR_APPROVAL",
+          "MISSING_EVIDENCE_IS_NOT_APPROVAL",
+          "NO_IMPLICIT_OFFICIAL_REGISTRATION_OR_ACTIVATION",
+          "PRESERVE_ALL_EXISTING_APPROVED_DECISIONS_AND_UNRESOLVED_CONFLICTS"
+        ],
+        "field_set": "FIXED_EIGHT_EXISTING_PROPOSED_COMMON_FIELDS; NO_ADDITIONAL_COMMON_FIELD_BY_THIS_DECISION",
+        "remaining": "EXACT_SERIALIZATION_TYPES_AND_SUBJECT_SPECIFIC_FIELD_NORMALIZATION_NOT_CHANGED",
+        "implementation": "NOT_AUTHORIZED_BY_THIS_FIELD_RESPONSIBILITY_DECISION"
       }
     },
     "temporary_contract_boundary": {
