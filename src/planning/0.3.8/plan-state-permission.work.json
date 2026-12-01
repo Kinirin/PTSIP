@@ -2784,6 +2784,120 @@
           },
           "verification": {},
           "lookup": {}
+        },
+        "status:Draft.Under_coordination": {
+          "purpose": "REMOVE_REDUNDANT_LEGACY_STATUS_AND_MIGRATE_TO_STANDARD_PLAN_IMPROVEMENT_STATUS",
+          "responsibility": "ONE_TIME_STATUS_MIGRATION; NOT_POLICY_OR_RUNTIME_PERMISSION_DEFINITION",
+          "resolution": "PARTIAL",
+          "rationale": "USER_EXPLICITLY_CONFIRMED_SAME_DESIGN_PURPOSE_DESPITE_INCOMPLETE_HISTORICAL_PERMISSION_EVIDENCE; PRIOR_AGENT_PROPOSED_MAPPING_REJECTED",
+          "constraints": [
+            "PRESERVE_TARGET_DIRECT_BINDING_AND_ALL_171_RECORDED_VALUES",
+            "PRESERVE_INDEPENDENT_STATUS_ASSIGNMENT_AND_APPROVAL_AUTHORITY",
+            "PRESERVE_HISTORICAL_EVIDENCE_AND_PROVENANCE",
+            "SP05_AND_SEPARATELY_APPROVED_ATOMIC_CUTOVER_REQUIRED",
+            "NO_PERMANENT_LEGACY_OVERRIDE_OR_NEW_STATUS_BY_THIS_DECISION"
+          ],
+          "policy_refs": [
+            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
+          ],
+          "evidence_refs": [
+            {
+              "role": "HISTORICAL_CANDIDATE_NOT_APPROVAL",
+              "ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "c1051e812af018f4464901817691840b8f0b3099",
+                "pointer": "/work/permission_mapping_candidate"
+              }
+            },
+            {
+              "role": "PRIOR_RECORDED_USER_DECISION_NOT_NORMATIVE_POLICY",
+              "ref": {
+                "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                "revision": "261d84552601ccb73d543f9f3e9df8a11d16705c",
+                "record_key": "draft_under_coordination_consolidation_20261201",
+                "role": "HISTORICAL_MISPLACED_RECORD_ONLY_NOT_POLICY_AUTHORITY"
+              }
+            }
+          ],
+          "unresolved": [],
+          "definition": {
+            "source_kind": "STATUS",
+            "source": "Draft.Under_coordination",
+            "target_status": "Draft.Plan-Improvement",
+            "semantic_equivalence": "USER_CONFIRMED_SAME_DESIGN_PURPOSE; FULL_HISTORICAL_PERMISSION_EQUIVALENCE_NOT_ESTABLISHED",
+            "mapping_decision": "USER_CONFIRMED",
+            "disposition": "REMOVE_SOURCE_STATUS_FROM_ACTIVE_CATALOG_AND_TREAT_ACTIVE_REFERENCES_AS_TARGET",
+            "permission_source": "TARGET_OFFICIAL_STATUS_DIRECT_BINDING; NO_LEGACY_OVERRIDE",
+            "no_new_status_required_for_this_mapping": true
+          },
+          "analysis": {
+            "historical_permission_values": "INCOMPLETE; DO_NOT_INFER_UNKNOWN_VALUES",
+            "prior_agent_recommendation": "Draft.Proposed",
+            "prior_agent_recommendation_disposition": "REJECTED_BY_USER",
+            "known_occurrences": [
+              {
+                "path": "src/ptsip/schemas/plan/plan-lifecycle.schema.json",
+                "role": "CURRENT_STATUS_ENUM",
+                "planned_action": "REMOVE_SOURCE_AND_CONSUME_APPROVED_COMPLETE_CATALOG_AT_CUTOVER"
+              },
+              {
+                "path": "developer/tests/policy/verification/ProductContracts_test.go",
+                "role": "STATUS_VALIDATION",
+                "planned_action": "UPDATE_EXPECTED_CATALOG_AND_REJECT_RETIRED_STATUS_AT_CUTOVER"
+              },
+              {
+                "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+                "role": "HISTORICAL_INITIAL_STATUS_INVENTORY",
+                "planned_action": "PRESERVE_BASELINE_EVIDENCE"
+              },
+              {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "role": "WORK_PLAN_MIGRATION_RECORD",
+                "planned_action": "RETAIN_DECISION_AND_HISTORICAL_REFERENCES; CLEAR_BLOCKER_ONLY_AFTER_VERIFIED_CUTOVER"
+              }
+            ],
+            "execution_tasks": [
+              {
+                "id": "UC-01",
+                "action": "INVENTORY_ALL_TRACKED_SOURCE_STATUS_REFERENCES_CASE_AND_SERIALIZATION_VARIANTS; CLASSIFY_ACTIVE_STATUS, AUTHORITY_CONSUMER, TEST, HISTORICAL_EVIDENCE; RECORD_EXACT_LOCATORS"
+              },
+              {
+                "id": "UC-02",
+                "action": "MIGRATE_ACTIVE_STATUS_REFERENCES_TO_TARGET_AT_APPROVED_CUTOVER; REPLACE_ACTIVE_CONSUMER_BRANCHES_WITH_TARGET_BINDING; PRESERVE_INDEPENDENT_ACTION_SCOPE_AND_GATES; NO_BLIND_TEXT_REPLACE"
+              },
+              {
+                "id": "UC-03",
+                "action": "REMOVE_SOURCE_FROM_ACTIVE_ENUM_AND_OFFICIAL_CATALOG; UPDATE_REGISTRY_SUPPLY_AND_CONSUMERS_AS_REQUIRED_BY_EXISTING_CUTOVER_PLAN"
+              },
+              {
+                "id": "UC-04",
+                "action": "VERIFY_COMPLETE_TARGET_CATALOG, RETIRED_STATUS_REJECTION, NO_ACTIVE_SOURCE_REFERENCES, HISTORICAL_RECORD_PRESERVATION_AND_UNCHANGED_TARGET_PERMISSION_BINDING; RUN_EXISTING_APPLICABLE_VALIDATION"
+              }
+            ],
+            "inventory_state": "KNOWN_OCCURRENCES_NOT_EXHAUSTIVE; COMPLETE_INVENTORY_REQUIRED_BEFORE_CUTOVER"
+          },
+          "approval": {
+            "refs": [
+              {
+                "path": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                "revision": "261d84552601ccb73d543f9f3e9df8a11d16705c",
+                "record_key": "draft_under_coordination_consolidation_20261201",
+                "role": "HISTORICAL_MISPLACED_RECORD_ONLY_NOT_POLICY_AUTHORITY"
+              }
+            ],
+            "source": "USER_EXPLICIT_CHAT_2026_12_01",
+            "scope": "USER_CONFIRMED_LEGACY_MAPPING_AND_PLAN_RECORD_ONLY; NOT_IMPLEMENTATION_OR_ACTIVATION_APPROVAL"
+          },
+          "verification": {
+            "required": [
+              "NO_ACTIVE_SOURCE_STATUS_AFTER_CUTOVER",
+              "TARGET_BINDING_UNCHANGED",
+              "HISTORICAL_REFERENCES_PRESERVED",
+              "SEPARATE_CUTOVER_APPROVAL_AND_EXISTING_VERIFICATION"
+            ],
+            "result": "NOT_RUN; PLAN_ONLY"
+          },
+          "lookup": {}
         }
       },
       "migration_targets": {
