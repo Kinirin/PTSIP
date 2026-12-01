@@ -2941,9 +2941,7 @@
               }
             }
           ],
-          "unresolved": [
-            "VERIFY_CURRENT_STATUS_AND_ACTIVE_PLAN_ELIGIBILITY_PER_REMAINING_DOCUMENT_BEFORE_CUTOVER"
-          ],
+          "unresolved": [],
           "definition": {
             "source_kind": "STATUS",
             "source": "READY_FOR_IMPLEMENTATION",
@@ -2952,11 +2950,17 @@
             "permission_source": "TARGET_OFFICIAL_STATUS_DIRECT_BINDING; NO_LEGACY_OVERRIDE"
           },
           "analysis": {
-            "remaining_recorded_candidate_count": 10,
+            "remaining_recorded_candidate_count": 0,
             "excluded_retired_plan": {
               "path": "src/planning/0.3.8/contract-first-migration/responsibilities/contracts.plan.json",
               "revision": "21397bce0fbf61270b0365bac1ac0f958e60f7c5",
               "blob_sha": "f144503c1effc1be48c8ea0cfdaee23aeacfb6ce"
+            },
+            "prior_recorded_candidate_count": 10,
+            "inventory_ref": {
+              "revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f",
+              "retirement_report_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json",
+              "role": "CURRENT_TRACKED_PRODUCT_PLAN_INVENTORY; HISTORICAL_MAPPING_DIRECTION_PRESERVED"
             }
           },
           "approval": {
@@ -3007,175 +3011,6 @@
                 "path": "src/planning/0.3.8/plan-state-permission.work.json",
                 "revision": "c1051e812af018f4464901817691840b8f0b3099",
                 "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/1"
-              }
-            ],
-            "scope": "SEPARATE_CUTOVER_REQUIRED"
-          },
-          "verification": {},
-          "lookup": {}
-        },
-        "src/planning/0.4.0.md#UNSPECIFIED": {
-          "purpose": null,
-          "responsibility": null,
-          "resolution": "PARTIAL",
-          "rationale": null,
-          "constraints": [],
-          "policy_refs": [
-            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
-          ],
-          "evidence_refs": [
-            {
-              "role": "RECORDED_USER_DECISION",
-              "ref": {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/2"
-              }
-            }
-          ],
-          "unresolved": [
-            "EXACT_DOCUMENT_LOCATOR_UNSPECIFIED"
-          ],
-          "definition": {
-            "path": "src/planning/0.4.0.md",
-            "pointer": null,
-            "target": "Draft.Proposed"
-          },
-          "analysis": {},
-          "approval": {
-            "refs": [
-              {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/2"
-              }
-            ],
-            "scope": "SEPARATE_CUTOVER_REQUIRED"
-          },
-          "verification": {},
-          "lookup": {}
-        },
-        "src/planning/0.4.0-op/OP-01-experimental-and-deferred-directions.md#UNSPECIFIED": {
-          "purpose": null,
-          "responsibility": null,
-          "resolution": "PARTIAL",
-          "rationale": null,
-          "constraints": [],
-          "policy_refs": [
-            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
-          ],
-          "evidence_refs": [
-            {
-              "role": "RECORDED_USER_DECISION",
-              "ref": {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/3"
-              }
-            }
-          ],
-          "unresolved": [
-            "EXACT_DOCUMENT_LOCATOR_UNSPECIFIED"
-          ],
-          "definition": {
-            "path": "src/planning/0.4.0-op/OP-01-experimental-and-deferred-directions.md",
-            "pointer": null,
-            "target": "Draft.Proposed"
-          },
-          "analysis": {},
-          "approval": {
-            "refs": [
-              {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/3"
-              }
-            ],
-            "scope": "SEPARATE_CUTOVER_REQUIRED"
-          },
-          "verification": {},
-          "lookup": {}
-        },
-        "src/planning/0.4.0-op/OP-02-ptsip-backed-test-mode-productization.md#UNSPECIFIED": {
-          "purpose": null,
-          "responsibility": null,
-          "resolution": "PARTIAL",
-          "rationale": null,
-          "constraints": [],
-          "policy_refs": [
-            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
-          ],
-          "evidence_refs": [
-            {
-              "role": "RECORDED_USER_DECISION",
-              "ref": {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/4"
-              }
-            }
-          ],
-          "unresolved": [
-            "EXACT_DOCUMENT_LOCATOR_UNSPECIFIED"
-          ],
-          "definition": {
-            "path": "src/planning/0.4.0-op/OP-02-ptsip-backed-test-mode-productization.md",
-            "pointer": null,
-            "target": "Draft.Proposed"
-          },
-          "analysis": {},
-          "approval": {
-            "refs": [
-              {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/status_migration_user_resolution_20261130/confirmed_mappings/4"
-              }
-            ],
-            "scope": "SEPARATE_CUTOVER_REQUIRED"
-          },
-          "verification": {},
-          "lookup": {}
-        },
-        "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json#/lifecycle": {
-          "purpose": null,
-          "responsibility": null,
-          "resolution": "PARTIAL",
-          "rationale": null,
-          "constraints": [
-            "HISTORY_POINTER_ONLY",
-            "NO_EXECUTION_OR_CURRENT_AUTHORITY",
-            "NO_REUSE_AS_NEW_PLAN",
-            "NEW_PLAN_REQUIRES_NEW_ID_AND_FILE_FROM_CURRENT_EFFECTIVE_POLICY"
-          ],
-          "policy_refs": [
-            "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01"
-          ],
-          "evidence_refs": [
-            {
-              "role": "RECORDED_USER_DECISION",
-              "ref": {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/historical_plan_status_migration_user_resolution_20261130/confirmed_mappings/2"
-              }
-            }
-          ],
-          "unresolved": [],
-          "definition": {
-            "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
-            "pointer": "/lifecycle",
-            "legacy": "COMPLETED_NOT_REACTIVATABLE",
-            "target": "Halt.Discontinued",
-            "record_role": "COMPLETED_HISTORICAL_PLAN_RECORD"
-          },
-          "analysis": {},
-          "approval": {
-            "refs": [
-              {
-                "path": "src/planning/0.3.8/plan-state-permission.work.json",
-                "revision": "c1051e812af018f4464901817691840b8f0b3099",
-                "pointer": "/work/historical_plan_status_migration_user_resolution_20261130/confirmed_mappings/2"
               }
             ],
             "scope": "SEPARATE_CUTOVER_REQUIRED"
@@ -3627,7 +3462,24 @@
             },
             {
               "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
-              "reason": "COMPLETED_HISTORY_POINTER; PRIOR_CONDITIONAL_HALT_DISCONTINUED_MAPPING_NOT_ACTIVE_CONVERSION"
+              "reason": "COMPLETED_HISTORY_POINTER; PRIOR_CONDITIONAL_HALT_DISCONTINUED_MAPPING_NOT_ACTIVE_CONVERSION",
+              "current_inventory": {
+                "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+                "reason": "SOURCE_DOCUMENT_ABSENT_FROM_VERIFIED_CURRENT_HEAD; NO_ACTIVE_STATUS_MIGRATION_TARGET",
+                "record_role": "HISTORICAL_MAPPING_ONLY; NO_REACTIVATION_OR_RECREATION",
+                "historical_ref": {
+                  "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.plan.json",
+                  "revision": "69b8515525c8beeb925ccca937ebfc54cabea9c3",
+                  "blob_sha": "9324f9e3cf59b173097249b128bb6b79a906e8d1"
+                },
+                "prior_mapping_ref": {
+                  "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                  "revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f",
+                  "pointer": "/work/decisions/migration_targets/src~1planning~1common-contract~1SFP-CNTR-0009-go-migration.plan.json#~1lifecycle"
+                },
+                "previous_target": "Halt.Discontinued",
+                "observed_at_revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f"
+              }
             },
             {
               "path": "src/planning/common-contract/SFP-CNTR-0009-go-migration.impact.json",
@@ -3847,6 +3699,57 @@
               "implementation_authorized_by_exclusion": false,
               "new_plan_creation_authorized_by_exclusion": false,
               "physical_deletion_authorized_by_exclusion": false
+            },
+            {
+              "path": "src/planning/0.4.0.md",
+              "reason": "SOURCE_DOCUMENT_ABSENT_FROM_VERIFIED_CURRENT_HEAD; NO_ACTIVE_STATUS_MIGRATION_TARGET",
+              "record_role": "HISTORICAL_MAPPING_ONLY; NO_REACTIVATION_OR_RECREATION",
+              "historical_ref": {
+                "path": "src/planning/0.4.0.md",
+                "revision": "69b8515525c8beeb925ccca937ebfc54cabea9c3",
+                "blob_sha": "a44bf52e8945f3df3916b2cc0505d41a120fc287"
+              },
+              "prior_mapping_ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f",
+                "pointer": "/work/decisions/migration_targets/src~1planning~10.4.0.md#UNSPECIFIED"
+              },
+              "previous_target": "Draft.Proposed",
+              "observed_at_revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f"
+            },
+            {
+              "path": "src/planning/0.4.0-op/OP-01-experimental-and-deferred-directions.md",
+              "reason": "SOURCE_DOCUMENT_ABSENT_FROM_VERIFIED_CURRENT_HEAD; NO_ACTIVE_STATUS_MIGRATION_TARGET",
+              "record_role": "HISTORICAL_MAPPING_ONLY; NO_REACTIVATION_OR_RECREATION",
+              "historical_ref": {
+                "path": "src/planning/0.4.0-op/OP-01-experimental-and-deferred-directions.md",
+                "revision": "69b8515525c8beeb925ccca937ebfc54cabea9c3",
+                "blob_sha": "be536b95e5beae7cf7273b83415d1554db0c1ab1"
+              },
+              "prior_mapping_ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f",
+                "pointer": "/work/decisions/migration_targets/src~1planning~10.4.0-op~1OP-01-experimental-and-deferred-directions.md#UNSPECIFIED"
+              },
+              "previous_target": "Draft.Proposed",
+              "observed_at_revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f"
+            },
+            {
+              "path": "src/planning/0.4.0-op/OP-02-ptsip-backed-test-mode-productization.md",
+              "reason": "SOURCE_DOCUMENT_ABSENT_FROM_VERIFIED_CURRENT_HEAD; NO_ACTIVE_STATUS_MIGRATION_TARGET",
+              "record_role": "HISTORICAL_MAPPING_ONLY; NO_REACTIVATION_OR_RECREATION",
+              "historical_ref": {
+                "path": "src/planning/0.4.0-op/OP-02-ptsip-backed-test-mode-productization.md",
+                "revision": "69b8515525c8beeb925ccca937ebfc54cabea9c3",
+                "blob_sha": "65248fc251028c58daaf2e82856846b605dac7d3"
+              },
+              "prior_mapping_ref": {
+                "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                "revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f",
+                "pointer": "/work/decisions/migration_targets/src~1planning~10.4.0-op~1OP-02-ptsip-backed-test-mode-productization.md#UNSPECIFIED"
+              },
+              "previous_target": "Draft.Proposed",
+              "observed_at_revision": "8712916f82d8951600ff2b029e92be5f8ddcaf3f"
             }
           ],
           "prior_unresolved": {
@@ -3863,12 +3766,16 @@
             "path": "src/planning/0.3.8/contract-first-migration/index.json",
             "work_unit_id": "WU-12",
             "target": "Draft.Proposed",
-            "disposition": "RECONCILE_AT_CUTOVER"
+            "disposition": "HISTORICAL_RETIRED_MIRROR; NO_ACTIVE_STATUS_REWRITE",
+            "historical_disposition": "RECONCILE_AT_CUTOVER",
+            "retirement_report_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json"
           },
           "mirror_wu13": {
             "path": "src/planning/0.3.8/contract-first-migration/index.json",
             "work_unit_id": "WU-13",
-            "disposition": "RECONCILE_PLAN_STATUS_MIRROR_AT_CUTOVER; PRESERVE_DISTINCT_HISTORICAL_EXECUTION_EVIDENCE; NO_UNANALYZED_WORK_UNIT_PROGRESS_REWRITE"
+            "disposition": "HISTORICAL_RETIRED_MIRROR; NO_ACTIVE_STATUS_REWRITE",
+            "historical_disposition": "RECONCILE_PLAN_STATUS_MIRROR_AT_CUTOVER; PRESERVE_DISTINCT_HISTORICAL_EXECUTION_EVIDENCE; NO_UNANALYZED_WORK_UNIT_PROGRESS_REWRITE",
+            "retirement_report_ref": "src/planning/0.3.8/contract-first-migration/retirement.report.json"
           },
           "non_plan_records": [
             "src/planning/common-contract/SFP-CNTR-0009-go-migration.impact.json",
