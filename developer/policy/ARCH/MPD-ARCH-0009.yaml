@@ -930,6 +930,7 @@ Policy_Content:
       rule: RELEASE-SCOPE-GATE
       source_ref:
       - RULE-0005
+      release_build_responsibility_20261202: {"decision_source":"USER_EXPLICIT_CHAT_2026_12_02","conflict_resolution":"KEEP_LATEST","prior_policy_revision":"6b8503777c3348c04a977ed4bfdf80141b9ac858","prior_source_revision":"e19b8a49a5442c366efaa04bf4611e55908eca34","prior_approval_ref":"src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/13/distribution_ownership_update_2026_11_22","scope":"PTSIP_REPOSITORY_DEVELOPER_BUILD_AND_RELEASE_CONFIGURATION","build":{"responsibility_root":"developer/build/","legacy_root":"src/build/","legacy_root_disposition":"RELOCATE_THEN_REMOVE","role":"DEVELOPER_BUILD_AND_PACKAGE_CREATION","distribution_platform_selection":false,"product_runtime_responsibility":false},"release_configuration":{"entry":".github/config-release.json","owns":["DISTRIBUTION_PLATFORM_SELECTION","PLATFORM_CONFIG_ROUTING","BUILD_VERIFICATION_INVOCATION_ROUTING"],"platform_specific_configuration":"INDEPENDENT_PER_DISTRIBUTION_PLATFORM","shared_configuration":"ACTUALLY_SHARED_SETTINGS_ONLY","platform_specific_requirements":"OWN_PLATFORM_ONLY","platform_specific_configuration_paths":"UNRESOLVED","legacy_contract_disposition":{"paths":[".ptsip/contracts/release/index.json",".ptsip/contracts/release/Platform/Common/source-composition.json"],"action":"REMOVE_AFTER_RESPONSIBILITY_REASSIGNMENT","platform_selection_owner":".github/config-release.json","other_responsibilities":"REVIEW_BEFORE_REMOVAL_NO_IMPLICIT_AUTHORITY_TRANSFER"}},"workflow":{"path":".github/workflows/tooling-release.yml","role":"RELEASE_EXECUTOR","change_policy":"MINIMIZE_CHANGES_PREFER_CONFIGURATION"},"existing_release_execution_and_approval_authority":"PRESERVED_EXCEPT_EXPLICITLY_REASSIGNED_CONFIGURATION_AND_BUILD_RESPONSIBILITIES","build_verification_policy_ref":"developer/policy/ASSURE/MPD-ASSURE-0006.yaml","publication_cross_platform_dependency":"UNRESOLVED","sdist_build_supply":"UNRESOLVED","new_engine_creation_0_3_8":false,"implementation_authorized":false,"publication_authorized":false}
   - id: SRC-0013
     source_pointer: /Policy_Rules/contracts/0/rules/5
     value:
@@ -2185,7 +2186,7 @@ Policy_Content:
     - EVAL-RESULT
   source_document:
     path: developer/policy/ARCH/MPD-ARCH-0009.yaml
-    sha256: d7258b365ffda12c65002eebdc307d0e144fedb401d0fb7d22624d13715b5745
+    sha256: 7c530a637cb97320ded4e67f38c90c083887929570167ed1ac5f3ecbeebaec81
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: PUBLIC_POLICY_V2

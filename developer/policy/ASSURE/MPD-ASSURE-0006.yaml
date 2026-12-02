@@ -29,6 +29,7 @@ Policy_Rules:
           state: "UNRESOLVED"
           basis_refs:
             - "SRC-0003"
+    - {"id":"R-ID-DB5D553D3A796C3C9A405878AD62ECF5","identity_scheme":"DECLARED","kind":"RULE","source_ref":"SRC-0004","contract_bindings":{"RA":{"state":"UNRESOLVED","basis_refs":["SRC-0004"]},"RAC":{"state":"UNRESOLVED","basis_refs":["SRC-0004"]},"AEC":{"state":"UNRESOLVED","basis_refs":["SRC-0004"]}}}
 Policy_Evaluation:
   source_refs: []
   state: "UNRESOLVED"
@@ -64,9 +65,13 @@ Policy_Content:
         boundary:
           product_test_scope: "UNCHANGED"
           test_behavior_and_required_coverage: "PRESERVE"
+        build_test_transition_20261202: {"decision_source":"USER_EXPLICIT_CHAT_2026_12_02","conflict_resolution":"KEEP_LATEST","prior_policy_revision":"6b8503777c3348c04a977ed4bfdf80141b9ac858","scope":"PTSIP_REPOSITORY_DEVELOPER_BUILD_TOOL_TESTS_ONLY","build_root":"developer/build/","test_root":"developer/tests/build/","legacy_test_root":"src/tests/build/","legacy_disposition":"RETAIN_PENDING_REPLACEMENT_THEN_REMOVE","legacy_coding_agent_tool_use":"PROHIBITED_IMMEDIATE","legacy_source_read":"NON_EXECUTING_RETIREMENT_OR_DEPENDENCY_ANALYSIS_ONLY","legacy_code_reuse_required":false,"legacy_compatibility_required":false,"removal_gate":"REPLACEMENT_BUILD_VERIFICATION_COMPLETE","unrelated_test_scope":"UNCHANGED","implementation_authorized":false}
+    - id: "SRC-0004"
+      source_pointer: "/Policy_Rules/Definition/1"
+      value: {"id":"R-ID-DB5D553D3A796C3C9A405878AD62ECF5","rule":"DISTRIBUTION_PLATFORM_BUILD_VERIFICATION_INDEPENDENCE","decision_source":"USER_EXPLICIT_CHAT_2026_12_02","prior_policy_revision":"6b8503777c3348c04a977ed4bfdf80141b9ac858","scope":"BUILD_VERIFICATION_PER_DISTRIBUTION_PLATFORM","verification_root":"developer/tests/build/","responsibility":"BUILD_VERIFICATION_ONLY","model":"FULL_PLATFORM_INDEPENDENCE","platform_selection_owner":".github/config-release.json","verification_configuration":"INDEPENDENT_PER_DISTRIBUTION_PLATFORM","execution":"INDEPENDENT_PER_DISTRIBUTION_PLATFORM","result":"INDEPENDENT_PER_DISTRIBUTION_PLATFORM","other_platform_verification_result_required":false,"other_platform_verification_failure_blocks_own_verification":false,"integrated_all_platform_verification_gate_required":false,"own_platform_applicable_inputs_and_obligations":"PRESERVED","publication_authority_granted":false,"publication_cross_platform_dependency":"UNRESOLVED","physical_test_subpaths_and_execution_interface":"PLAN_DERIVED","implementation_authorized":false}
   source_document:
     path: "developer/policy/ASSURE/MPD-ASSURE-0006.yaml"
-    sha256: "1a6ca19b4bde5b0230a0b5f059ac95000771fcd41beadc2a3c95a996e475c78c"
+    sha256: "73a29e62a518b823104db92d3f4de0a14bc2bfff26e723812a31a36543c85281"
 Policy_Migration:
   baseline_head: "3af9362f20d463c12154b2f2c5ae595def3c0f47"
   source_format: "NEW_USER_APPROVED_POLICY"
