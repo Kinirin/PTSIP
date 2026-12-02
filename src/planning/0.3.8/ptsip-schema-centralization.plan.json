@@ -4171,6 +4171,23 @@
           "effect_and_rollback_acceptance": "OPEN;FINAL_PYTHON_IDENTITY_REWRITE_SOURCE_RETAINED_PENDING_EQUIVALENT_VERIFIED_HANDOFF"
         }
       },
+      "legacy_build_test_transition_20261202": {
+        "decision_source": "USER_EXPLICIT_CHAT_2026_12_02",
+        "scope": "WU-14_BUILD_VERIFICATION_TRANSITION_ONLY",
+        "prior_ownership_ref": "#/work_units/13/distribution_ownership_update_2026_11_22",
+        "legacy_test_root": "src/tests/build/",
+        "disposition": "RETAIN_PENDING_REPLACEMENT_THEN_REMOVE",
+        "replacement_test_root": "developer/tests/build/",
+        "legacy_code_compatibility_required": false,
+        "legacy_code_reuse_required": false,
+        "coding_agent_tool_use": "PROHIBITED_IMMEDIATE",
+        "coding_agent_scope": "ALL_CODING_AGENTS",
+        "legacy_source_read": "NON_EXECUTING_RETIREMENT_OR_DEPENDENCY_ANALYSIS_ONLY",
+        "existing_automated_callers": "UNCHANGED_BY_THIS_RECORD; REWIRE_IN_SEPARATELY_APPROVED_TRANSITION",
+        "removal_gate": "REPLACEMENT_BUILD_VERIFICATION_COMPLETE",
+        "publication_authorization": "NONE",
+        "implementation_authorization": "NONE_BY_THIS_RECORD"
+      },
       "distribution_ownership_update_2026_11_22": {
         "authority": "USER_EXPLICIT_2026_11_22",
         "product_builder": "src/build/",
