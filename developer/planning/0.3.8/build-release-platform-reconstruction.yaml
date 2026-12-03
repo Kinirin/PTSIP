@@ -93,6 +93,415 @@ work_unit:
           - "Separate service identity (GitHub, PyPI), native build target (OS/architecture), artifact format and version projection."
           - "Reject unknown services, missing or ambiguous paths and cross-platform configuration substitution. Do not require shared platform schema or common config."
           - "Use the user-confirmed independent platform configuration paths; keep legacy prohibited roots unused. Derive each invocation interface from effective policy and escalate only unresolved policy decisions under G01."
+        platform_config_contracts:
+          generation_authority: "USER_EXPLICIT_CHAT_2026_12_03_AUTOMATIC_PLATFORM_CONFIG_CONTRACT_GENERATION"
+          role: "PLAN_LEVEL_SCHEMA_SPECIFICATION_NOT_MATERIALIZED_RUNTIME_CONFIG"
+          schema_dialect: "https://json-schema.org/draft/2020-12/schema"
+          public_specification_boundary: "EXTERNAL_API_AND_PACKAGING_SPECIFICATIONS_ARE_REFERENCES; LOCAL_CONFIG_SCHEMAS_ARE_PTSIP_PLAN_DERIVED_NOT_OFFICIAL_PROVIDER_CONFIG_FORMATS"
+          central_router_boundary: "SELECTION_PATH_AND_INVOCATION_ROUTING_ONLY; NO_PLATFORM_SETTINGS_OR_SCHEMA_UNIFICATION"
+          runtime_value_admission: "NO_CONFIG_MATERIALIZATION_OR_EXECUTION_UNTIL_APPLICABLE_GATES_AND_FULL_PLAN_APPROVAL; NO_DEFAULT_FORMAT_TARGET_OR_PUBLICATION_AUTHORITY"
+          github:
+            config_path: ".github/release-config/github.json"
+            source_specs:
+              - "https://docs.github.com/en/rest/releases/releases"
+              - "https://docs.github.com/en/rest/releases/assets"
+              - "https://docs.github.com/en/rest/actions/workflow-runs"
+            schema:
+              "$schema": "https://json-schema.org/draft/2020-12/schema"
+              title: "PTSIP GitHub release configuration"
+              type: "object"
+              properties:
+                repository:
+                  type: "object"
+                  properties:
+                    owner:
+                      const: "Kinirin"
+                    repo:
+                      const: "PTSIP"
+                  required:
+                    - "owner"
+                    - "repo"
+                  additionalProperties: false
+                version_source:
+                  const: "src/VERSION#package.version"
+                build:
+                  type: "object"
+                  properties:
+                    targets:
+                      type: "array"
+                      items:
+                        type: "object"
+                        properties:
+                          os:
+                            type: "string"
+                            minLength: 1
+                          architecture:
+                            type: "string"
+                            minLength: 1
+                        required:
+                          - "os"
+                          - "architecture"
+                        additionalProperties: false
+                      uniqueItems: true
+                      minItems: 1
+                    artifact_formats:
+                      type: "array"
+                      items:
+                        type: "string"
+                        minLength: 1
+                      uniqueItems: true
+                      minItems: 1
+                    composition:
+                      type: "object"
+                      properties:
+                        resource_refs:
+                          type: "array"
+                          items:
+                            type: "object"
+                            properties:
+                              path:
+                                type: "string"
+                                minLength: 1
+                                pattern: "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+                              pointer:
+                                type: "string"
+                                minLength: 1
+                                pattern: "^/"
+                            required:
+                              - "path"
+                            additionalProperties: false
+                          uniqueItems: true
+                          minItems: 1
+                        exclude_paths:
+                          type: "array"
+                          items:
+                            type: "string"
+                            minLength: 1
+                            pattern: "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+                          uniqueItems: true
+                      required:
+                        - "resource_refs"
+                      additionalProperties: false
+                  required:
+                    - "targets"
+                    - "artifact_formats"
+                    - "composition"
+                  additionalProperties: false
+                verification:
+                  type: "object"
+                  properties:
+                    install_smoke_checks:
+                      type: "array"
+                      items:
+                        type: "string"
+                        minLength: 1
+                      uniqueItems: true
+                  required:
+                    - "install_smoke_checks"
+                  additionalProperties: false
+                release:
+                  type: "object"
+                  properties:
+                    tag_template:
+                      type: "string"
+                      minLength: 1
+                    asset_name_template:
+                      type: "string"
+                      minLength: 1
+                    credential:
+                      type: "object"
+                      properties:
+                        credential_ref:
+                          type: "string"
+                          minLength: 1
+                          pattern: "^(?:github\\.token|secrets\\.[A-Z][A-Z0-9_]*)$"
+                      required:
+                        - "credential_ref"
+                      additionalProperties: false
+                  required:
+                    - "tag_template"
+                    - "asset_name_template"
+                    - "credential"
+                  additionalProperties: false
+                api:
+                  type: "object"
+                  properties:
+                    base_url:
+                      const: "https://api.github.com"
+                    api_version:
+                      type: "string"
+                      minLength: 1
+                      pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+                  required:
+                    - "base_url"
+                    - "api_version"
+                  additionalProperties: false
+              required:
+                - "repository"
+                - "version_source"
+                - "build"
+                - "verification"
+                - "release"
+                - "api"
+              additionalProperties: false
+            provider_mapping:
+              repository_owner: "owner"
+              repository_name: "repo"
+              release_tag: "tag_name from approved template and canonical version/exact source"
+              release_commit: "target_commitish derived from verified source SHA; resolve existing tag and reject mismatch"
+              release_name_and_notes: "derive from applicable release note responsibility; do not introduce independent notes authority"
+              release_draft_prerelease: "derive from separately authorized publication intent; never infer admission from config"
+              asset_name: "name from artifact inventory and approved naming template"
+              asset_content_type: "derive from approved artifact format and actual bytes"
+              asset_digest: "observed API digest and verified artifact digest"
+              workflow_evidence: "read-only query using exact head_sha and applicable consumer-required workflow/job identity"
+            unresolved_values:
+              - "G02-GITHUB: artifact_formats, targets and format-dependent naming"
+              - "G04: actual publication intent/admission, credential use and tag creation"
+              - "G01: concrete module invocation interface"
+            semantic_checks:
+              - "Resolve only registered resource references at the exact verified source; forbid escaping paths and developer-only runtime content."
+              - "Required product completeness, source/version binding, content hash and installed runtime independence cannot be disabled by config."
+              - "API version must be supported by the selected client and provider; verify at implementation."
+              - "Existing tag and release identity must match exact source; no implicit overwrite."
+              - "Credentials are references only; configuration cannot grant publication authority."
+          pypi:
+            config_path: ".github/release-config/pypi.json"
+            source_specs:
+              - "https://packaging.python.org/en/latest/specifications/pyproject-toml/"
+              - "https://packaging.python.org/en/latest/specifications/core-metadata/"
+              - "https://packaging.python.org/en/latest/specifications/version-specifiers/"
+              - "https://packaging.python.org/en/latest/specifications/binary-distribution-format/"
+              - "https://packaging.python.org/en/latest/specifications/source-distribution-format/"
+              - "https://docs.pypi.org/api/json/"
+              - "https://docs.pypi.org/publishing/publishing-to-pypi/"
+              - "https://docs.pypi.org/trusted-publishers/"
+            schema:
+              "$schema": "https://json-schema.org/draft/2020-12/schema"
+              title: "PTSIP PyPI distribution configuration"
+              type: "object"
+              properties:
+                project:
+                  type: "object"
+                  properties:
+                    name_ref:
+                      const: "pyproject.toml#project.name"
+                    requires_python_ref:
+                      const: "pyproject.toml#project.requires-python"
+                    version_source:
+                      const: "src/VERSION#package.version"
+                  required:
+                    - "name_ref"
+                    - "requires_python_ref"
+                    - "version_source"
+                  additionalProperties: false
+                distributions:
+                  type: "array"
+                  items:
+                    enum:
+                      - "wheel"
+                      - "sdist"
+                  uniqueItems: true
+                  minItems: 1
+                wheel_targets:
+                  type: "array"
+                  items:
+                    type: "object"
+                    properties:
+                      python_tag:
+                        type: "string"
+                        minLength: 1
+                      abi_tag:
+                        type: "string"
+                        minLength: 1
+                      platform_tag:
+                        type: "string"
+                        minLength: 1
+                      native_target:
+                        type: "object"
+                        properties:
+                          os:
+                            type: "string"
+                            minLength: 1
+                          architecture:
+                            type: "string"
+                            minLength: 1
+                        required:
+                          - "os"
+                          - "architecture"
+                        additionalProperties: false
+                    required:
+                      - "python_tag"
+                      - "abi_tag"
+                      - "platform_tag"
+                    additionalProperties: false
+                  uniqueItems: true
+                  minItems: 1
+                composition:
+                  type: "object"
+                  properties:
+                    resource_refs:
+                      type: "array"
+                      items:
+                        type: "object"
+                        properties:
+                          path:
+                            type: "string"
+                            minLength: 1
+                            pattern: "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+                          pointer:
+                            type: "string"
+                            minLength: 1
+                            pattern: "^/"
+                        required:
+                          - "path"
+                        additionalProperties: false
+                      uniqueItems: true
+                      minItems: 1
+                    exclude_paths:
+                      type: "array"
+                      items:
+                        type: "string"
+                        minLength: 1
+                        pattern: "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+                      uniqueItems: true
+                  required:
+                    - "resource_refs"
+                  additionalProperties: false
+                verification:
+                  type: "object"
+                  properties:
+                    install_smoke_checks:
+                      type: "array"
+                      items:
+                        type: "string"
+                        minLength: 1
+                      uniqueItems: true
+                  required:
+                    - "install_smoke_checks"
+                  additionalProperties: false
+                upload:
+                  type: "object"
+                  properties:
+                    repository:
+                      enum:
+                        - "pypi"
+                        - "testpypi"
+                    authentication:
+                      oneOf:
+                        -
+                          type: "object"
+                          properties:
+                            method:
+                              const: "trusted_publishing"
+                            environment:
+                              type: "string"
+                              minLength: 1
+                          required:
+                            - "method"
+                          additionalProperties: false
+                        -
+                          type: "object"
+                          properties:
+                            method:
+                              const: "api_token"
+                            secret_ref:
+                              type: "string"
+                              minLength: 1
+                              pattern: "^secrets\\.[A-Z][A-Z0-9_]*$"
+                          required:
+                            - "method"
+                            - "secret_ref"
+                          additionalProperties: false
+                  required:
+                    - "repository"
+                    - "authentication"
+                  additionalProperties: false
+                query:
+                  type: "object"
+                  properties:
+                    api_base_url:
+                      enum:
+                        - "https://pypi.org"
+                        - "https://test.pypi.org"
+                  required:
+                    - "api_base_url"
+                  additionalProperties: false
+              required:
+                - "project"
+                - "distributions"
+                - "composition"
+                - "verification"
+                - "upload"
+                - "query"
+              additionalProperties: false
+              allOf:
+                -
+                  if:
+                    properties:
+                      distributions:
+                        contains:
+                          const: "wheel"
+                    required:
+                      - "distributions"
+                  then:
+                    required:
+                      - "wheel_targets"
+                  else:
+                    not:
+                      required:
+                        - "wheel_targets"
+                -
+                  if:
+                    properties:
+                      upload:
+                        properties:
+                          repository:
+                            const: "pypi"
+                  then:
+                    properties:
+                      query:
+                        properties:
+                          api_base_url:
+                            const: "https://pypi.org"
+                  else:
+                    properties:
+                      query:
+                        properties:
+                          api_base_url:
+                            const: "https://test.pypi.org"
+            provider_mapping:
+              name: "resolve pyproject.toml project.name; normalize per PyPA naming rules"
+              version: "project distribution version derived from src/VERSION using PyPA version specification; no Registry-generated value"
+              requires_python: "resolve pyproject.toml project.requires-python"
+              wheel: "use approved Python/ABI/platform compatibility tags; validate filename and metadata against artifact"
+              sdist: "use approved source distribution format only if selected; G03 controls backend supply"
+              release_query: "GET /pypi/{project}/{version}/json on configured matching index; observe filenames and digests"
+              upload: "use approved index and separately admitted authentication; no upload by schema validation"
+            unresolved_values:
+              - "G02-PYPI: wheel/sdist selection and wheel/native targets"
+              - "G03_IF_SDIST: build backend supply and source packaging"
+              - "G04: publishing destination admission and authentication method/credential use"
+              - "G01: concrete module invocation interface"
+            semantic_checks:
+              - "Validate Python/ABI/platform tags against PyPA compatibility and actual build target; native target binding required when the approved wheel contains native components."
+              - "Resolve approved component resources at exact source; preserve all required product components and developer/runtime boundary."
+              - "Verify distribution metadata, version, content hash and installation smoke checks; no config switch disables required checks."
+              - "If sdist selected, enforce backend source supply before sdist build; do not force sdist by default."
+              - "Read-only API results are observed facts, not proof of prior verification or authority to upload."
+          verification_contract:
+            schema_tests:
+              - "Accept a valid GitHub-only config and a valid PyPI-only config independently."
+              - "Reject missing required fields, unknown fields, literal credential values, invalid paths, duplicate target declarations and wrong-platform fields."
+              - "Reject PyPI wheel selection without wheel_targets, sdist-only config with wheel_targets, and upload/query index mismatch."
+              - "Validate each platform against only its own schema; selected platform must remain operable when the other file is missing or malformed."
+            semantic_tests:
+              - "Resolve actual source references and reject missing or unregistered resources."
+              - "Reject invalid format/target combinations, incomplete product package, wrong version/source/hash, and developer-runtime dependency."
+              - "Reject unapproved upload/tag/publication or automatic trigger regardless of config validity."
+              - "Require evidence only under the consuming responsibility; no cross-platform gate."
+            implementation_location: "PLATFORM_SPECIFIC_BUILD_VERIFICATION_UNDER_developer/tests/build/"
+            schema_delivery: "INLINE_PLAN_SCHEMA_IS_GENERATION_INPUT; MATERIALIZE_PLATFORM_OWNED_SCHEMA_OR_EQUIVALENT_VALIDATOR_ONLY_DURING_APPROVED_IMPLEMENTATION"
         acceptance:
           - "Changing GitHub config cannot change PyPI semantics and vice versa."
           - "Router passes only routing data; no implicit platform defaults or cross-service execution gate."
@@ -541,8 +950,8 @@ planning_gates:
     id: "G01"
     owner: "CNTR"
     policy_ref: "SRC-0006"
-    subject: "Platform-specific configuration and invocation interfaces"
-    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERFACES_PLAN_DERIVED_WHERE_POLICY_DETERMINATE; USER_DECISION_IF_NEW_POLICY_REQUIRED"
+    subject: "Platform-specific invocation interfaces"
+    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; INTERFACES_PLAN_DERIVED_WHERE_POLICY_DETERMINATE; USER_DECISION_IF_NEW_POLICY_REQUIRED"
     blocks:
       - "S02 unresolved interface-dependent materialization only"
       - "S04 unresolved interface-dependent operations only"
