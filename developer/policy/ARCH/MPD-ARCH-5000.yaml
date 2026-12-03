@@ -14,8 +14,8 @@ Policy_Authority:
 Policy_Rules:
   rules:
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/0"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0004"
       contract_bindings:
@@ -32,8 +32,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0004"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/1"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0005"
       contract_bindings:
@@ -50,8 +50,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0005"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/2"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0006"
       contract_bindings:
@@ -68,8 +68,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0006"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/3"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0007"
       contract_bindings:
@@ -86,8 +86,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0007"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/4"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0008"
       contract_bindings:
@@ -104,8 +104,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0008"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/5"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0009"
       contract_bindings:
@@ -122,8 +122,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0009"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/6"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0010"
       contract_bindings:
@@ -140,8 +140,8 @@ Policy_Rules:
           basis_refs:
             - "SRC-0010"
     -
-      id: "MPD-ARCH-5000#/Policy_Rules/Definition/7"
-      identity_scheme: "SOURCE_COORDINATE"
+      id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+      identity_scheme: "DECLARED"
       kind: "RULE"
       source_ref: "SRC-0011"
       contract_bindings:
@@ -232,6 +232,7 @@ Policy_Content:
       id: "SRC-0004"
       source_pointer: "/Policy_Rules/Definition/0"
       value:
+        id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
         rule: "BUILD_RELEASE_ARCHITECTURE"
         responsibility_family: "ARCH"
         responsibility: "BUILD_AND_DISTRIBUTION_ARCHITECTURE_AND_OWNERSHIP_BOUNDARIES"
@@ -271,6 +272,7 @@ Policy_Content:
       id: "SRC-0005"
       source_pointer: "/Policy_Rules/Definition/1"
       value:
+        id: "R-ID-90979E81712564BA855DFBC5FC25325A"
         rule: "VERSION_AND_PACKAGE_INFORMATION"
         responsibility_family: "INFO"
         responsibility: "VERSION_SOURCE_AND_PLATFORM_SPECIFIC_DISTRIBUTION_INFORMATION"
@@ -321,6 +323,7 @@ Policy_Content:
       id: "SRC-0006"
       source_pointer: "/Policy_Rules/Definition/2"
       value:
+        id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
         rule: "PLATFORM_CONFIGURATION_AND_CALL_CONTRACT"
         responsibility_family: "CNTR"
         responsibility: "INDEPENDENT_PLATFORM_CONFIGURATION_AND_INVOCATION_CONTRACTS"
@@ -367,6 +370,7 @@ Policy_Content:
       id: "SRC-0007"
       source_pointer: "/Policy_Rules/Definition/3"
       value:
+        id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
         rule: "REBUILD_AND_RETIREMENT"
         responsibility_family: "REAL"
         responsibility: "BUILD_AND_RELEASE_IMPLEMENTATION_BOUNDARIES"
@@ -405,6 +409,7 @@ Policy_Content:
       id: "SRC-0008"
       source_pointer: "/Policy_Rules/Definition/4"
       value:
+        id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
         rule: "INDEPENDENT_BUILD_VERIFICATION"
         responsibility_family: "ASSURE"
         responsibility: "PLATFORM_INDEPENDENT_BUILD_VERIFICATION_AND_APPLICABLE_EVIDENCE_EVALUATION"
@@ -456,6 +461,7 @@ Policy_Content:
       id: "SRC-0009"
       source_pointer: "/Policy_Rules/Definition/5"
       value:
+        id: "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
         rule: "DISTRIBUTION_EXECUTION_CONTROL"
         responsibility_family: "CTRL"
         responsibility: "PLATFORM_PUBLICATION_EXECUTION_AND_AUTHORITY_CONTROL"
@@ -512,6 +518,7 @@ Policy_Content:
       id: "SRC-0010"
       source_pointer: "/Policy_Rules/Definition/6"
       value:
+        id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
         rule: "PLATFORM_API_OPERATIONS"
         responsibility_family: "OPS"
         responsibility: "PLATFORM_SPECIFIC_API_ACCESS_AND_OPERATIONS"
@@ -537,6 +544,7 @@ Policy_Content:
       id: "SRC-0011"
       source_pointer: "/Policy_Rules/Definition/7"
       value:
+        id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
         rule: "PUBLICATION_EVIDENCE_HISTORY_AND_RETIREMENT"
         responsibility_family: "RECORD"
         responsibility: "EVIDENCE_AND_HISTORY_QUERY_PRESERVATION_BOUNDARIES"
@@ -623,7 +631,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "a37f1a2fcaccbd86927ec2cdd9944fedee7761c15bbf57e5548a9c9de8bad7c3"
+    sha256: "c66f72bf33436054dab173beb39b4f5d7e4feee14b71b1d4f3c50e470a064bb6"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
