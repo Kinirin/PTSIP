@@ -67,7 +67,7 @@
           },
           "document": {
             "type": "string",
-            "pattern": "^developer/planning/[0-9]+\\.[0-9]+\\.[0-9]+/[^/]+\\.plan\\.json$"
+            "pattern": "^developer/planning/[0-9]+\\.[0-9]+\\.[0-9]+/[^/]+\\.(?:plan\\.json|yaml|yml)$"
           },
           "document_role": {
             "type": "string",
@@ -75,11 +75,11 @@
           },
           "work_unit_id": {
             "type": "string",
-            "pattern": "^WU-[0-9]+$"
+            "pattern": "^WU-(?:[0-9]+|[A-Z]{2}-[0-9]{3})$"
           },
           "work_unit_locator": {
             "type": "string",
-            "pattern": "^/work_units/[0-9]+$"
+            "pattern": "^/(?:work_units|work_unit)/[0-9]+$"
           },
           "status": {
             "type": "string",
@@ -106,7 +106,32 @@
             "minLength": 1
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "work_unit_id": {
+                "pattern": "^WU-[0-9]+$"
+              },
+              "work_unit_locator": {
+                "pattern": "^/work_units/[0-9]+$"
+              }
+            }
+          },
+          {
+            "properties": {
+              "plan_id": {
+                "pattern": "^plan-[a-zA-Z0-9]{4}$"
+              },
+              "work_unit_id": {
+                "pattern": "^WU-[A-Z]{2}-[0-9]{3}$"
+              },
+              "work_unit_locator": {
+                "pattern": "^/work_unit/[0-9]+$"
+              }
+            }
+          }
+        ]
       }
     }
   },

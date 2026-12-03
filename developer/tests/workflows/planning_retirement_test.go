@@ -39,15 +39,73 @@ func TestIndependentDeveloperPlanDiscovery(t *testing.T) {
 		id, path := entry["plan_id"].(string), entry["document"].(string)
 		if ids[id] || paths[path] || !strings.HasPrefix(path, "developer/planning/"+index["plan_version"].(string)+"/") { t.Fatal("duplicate or wrong version registration", entry) }
 		ids[id], paths[path] = true, true
-		plan := testrepo.ReadJSON(t, repo, path)
-		if plan["plan_id"] != id || plan["status"] != entry["status"] { t.Fatal("registration differs from plan", entry) }
-		n, err := strconv.Atoi(strings.TrimPrefix(entry["work_unit_locator"].(string), "/work_units/"))
-		units, ok := plan["work_units"].([]any)
-		if err != nil || !ok || n < 0 || n >= len(units) || units[n].(map[string]any)["id"] != entry["work_unit_id"] { t.Fatal("work unit locator mismatch", entry) }
+		assertIndependentPlanRegistration(t, repo, entry)
 	}
 	if !ids["DEV-038-GO-UNIFIED-POLICY-SOURCE-DIGEST-SYNC"] { t.Fatal("existing independent plan lost") }
 	index["plan_document"] = "obsolete"
 	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("legacy aggregate plan must be rejected") }
+}
+
+func assertIndependentPlanRegistration(t *testing.T, repo *testrepo.Repository, entry testrepo.Object) {
+	t.Helper()
+	path := entry["document"].(string)
+	var plan testrepo.Object
+	if strings.HasSuffix(path, ".json") {
+		plan = testrepo.ReadJSON(t, repo, path)
+	} else {
+		var err error
+		plan, err = repo.Read(path)
+		if err != nil { t.Fatal(err) }
+	}
+	locator := entry["work_unit_locator"].(string)
+	var identity, status any
+	var unitField string
+	switch {
+	case strings.HasPrefix(locator, "/work_unit/"):
+		ident, _ := plan["Plan_Identity"].(map[string]any)
+		lifecycle, _ := plan["Plan_lifecycle"].(map[string]any)
+		identity, status, unitField = ident["plan_id"], lifecycle["status"], "work_unit"
+	case strings.HasPrefix(locator, "/work_units/"):
+		identity, status, unitField = plan["plan_id"], plan["status"], "work_units"
+	default:
+		t.Fatal("unsupported work unit locator", locator)
+	}
+	if identity != entry["plan_id"] || status != entry["status"] { t.Fatal("registration differs from plan", entry) }
+	n, err := strconv.Atoi(strings.TrimPrefix(locator, "/"+unitField+"/"))
+	units, ok := plan[unitField].([]any)
+	if err != nil || !ok || n < 0 || n >= len(units) { t.Fatal("work unit locator mismatch", entry) }
+	unit, ok := units[n].(map[string]any)
+	if !ok || unit["id"] != entry["work_unit_id"] { t.Fatal("work unit identity mismatch", entry) }
+}
+
+func TestIndependentDeveloperPlanYAMLRegistration(t *testing.T) {
+	const schemaRef = "developer/planning/schemas/planning-index.schema.json"
+	repo := testrepo.Open(t.TempDir())
+	testrepo.CopyFiles(t, repo, schemaRef)
+	index, err := testrepo.Open(testrepo.Root(t)).Read("developer/planning/0.3.8/index.yaml")
+	if err != nil { t.Fatal(err) }
+	entry := testrepo.Object{
+		"plan_id": "plan-T123", "document_role": "TEST_FIXTURE", "work_unit_id": "WU-AB-001",
+		"work_unit_locator": "/work_unit/0", "status": "Draft.Proposed", "implementation_authorization": "HOLD_NOT_AUTHORIZED",
+		"approval_source": "TEST_ONLY", "scope": "TEST_ONLY", "registration_authority": "TEST_ONLY", "resolver_compatibility": "NOT_VERIFIED",
+	}
+	index["independent_plans"] = []any{entry}
+	for _, suffix := range []string{".yaml", ".yml"} {
+		path := "developer/planning/0.3.8/example"+suffix
+		entry["document"] = path
+		testrepo.Write(t, repo, path, testrepo.Object{
+			"SchemaVersion": "SCH.1.00", "Plan_Identity": testrepo.Object{"plan_id": "plan-T123"},
+			"Plan_lifecycle": testrepo.Object{"status": "Draft.Proposed"},
+			"work_unit": []any{testrepo.Object{"id": "WU-AB-001", "task_id": []any{}}},
+		})
+		if err := repo.Validate(schemaRef, index); err != nil { t.Fatal(err) }
+		assertIndependentPlanRegistration(t, repo, entry)
+	}
+	entry["document"] = "developer/planning/0.3.8/example.txt"
+	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("unsupported extension accepted") }
+	entry["document"] = "developer/planning/0.3.8/example.yaml"
+	entry["work_unit_locator"] = "/work_units/0"
+	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("mixed work unit identity and locator accepted") }
 }
 
 func TestRetiredContextMigrationAndReleasePlanReferences(t *testing.T) {
