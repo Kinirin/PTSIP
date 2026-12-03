@@ -342,7 +342,19 @@ Policy_Content:
           platform_specific_configuration: "INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
           shared_configuration: "ROUTING_ONLY_NO_SHARED_PLATFORM_SETTINGS"
           platform_specific_requirements: "OWN_PLATFORM_ONLY"
-          platform_specific_configuration_paths: "UNRESOLVED"
+          platform_specific_configuration_paths: "PLAN_DERIVED_PER_PLATFORM_WITH_PHYSICAL_FILE_SEPARATION"
+          platform_config_storage_20261203:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_03_OPTION_A"
+            prior_policy_revision: "e71349fc6f68d034f67cd505dfbc08294e2d5a8d"
+            selection: "PHYSICALLY_SEPARATE_PLATFORM_CONFIG_FILES"
+            scope: "PTSIP_REPOSITORY_DEVELOPER_DISTRIBUTION_CONFIGURATION"
+            file_ownership: "ONE_INDEPENDENT_CONFIG_FILE_PER_DISTRIBUTION_PLATFORM"
+            multiple_platform_settings_in_one_file: false
+            central_router: ".github/config-release.json"
+            central_router_role: "ROUTING_ONLY"
+            platform_config_schema_uniformity_required: false
+            exact_platform_paths: "PLAN_DERIVED"
+            platform_invocation_interfaces: "PLAN_DERIVED_WHERE_POLICY_DETERMINATE; OTHERWISE_USER_DECISION"
           legacy_contract_disposition:
             paths:
               - ".ptsip/contracts/release/index.json"
@@ -631,7 +643,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "c66f72bf33436054dab173beb39b4f5d7e4feee14b71b1d4f3c50e470a064bb6"
+    sha256: "d6abefa8abd6f8a921d0d61288312063f9c3605ccfc1664ed62b931663c3417d"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
