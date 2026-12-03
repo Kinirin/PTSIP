@@ -44,6 +44,7 @@ func TestIndependentDeveloperPlanDiscovery(t *testing.T) {
 	if !ids["DEV-038-GO-UNIFIED-POLICY-SOURCE-DIGEST-SYNC"] { t.Fatal("existing independent plan lost") }
 	index["plan_document"] = "obsolete"
 	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("legacy aggregate plan must be rejected") }
+	t.Run("YAMLRegistration", testIndependentDeveloperPlanYAMLRegistration)
 }
 
 func assertIndependentPlanRegistration(t *testing.T, repo *testrepo.Repository, entry testrepo.Object) {
@@ -78,7 +79,7 @@ func assertIndependentPlanRegistration(t *testing.T, repo *testrepo.Repository, 
 	if !ok || unit["id"] != entry["work_unit_id"] { t.Fatal("work unit identity mismatch", entry) }
 }
 
-func TestIndependentDeveloperPlanYAMLRegistration(t *testing.T) {
+func testIndependentDeveloperPlanYAMLRegistration(t *testing.T) {
 	const schemaRef = "developer/planning/schemas/planning-index.schema.json"
 	repo := testrepo.Open(t.TempDir())
 	testrepo.CopyFiles(t, repo, schemaRef)
