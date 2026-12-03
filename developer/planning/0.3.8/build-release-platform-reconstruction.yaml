@@ -83,7 +83,7 @@ work_unit:
             rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
         dependencies:
           - "S01"
-        proposed_paths:
+        confirmed_paths:
           - ".github/config-release.json"
           - ".github/release-config/github.json"
           - ".github/release-config/pypi.json"
@@ -92,7 +92,7 @@ work_unit:
           - "Each platform owns its independent configuration contract, target OS/architecture matrix, build and verification invocation, publication parameters and API configuration; credentials are secret references, never committed secrets."
           - "Separate service identity (GitHub, PyPI), native build target (OS/architecture), artifact format and version projection."
           - "Reject unknown services, missing or ambiguous paths and cross-platform configuration substitution. Do not require shared platform schema or common config."
-          - "Proposed physical locations require review of unresolved CNTR decision G01; keep legacy prohibited roots unused."
+          - "Use the user-confirmed independent platform configuration paths; keep legacy prohibited roots unused. Derive each invocation interface from effective policy and escalate only unresolved policy decisions under G01."
         acceptance:
           - "Changing GitHub config cannot change PyPI semantics and vice versa."
           - "Router passes only routing data; no implicit platform defaults or cross-service execution gate."
@@ -442,11 +442,11 @@ work_unit:
     gate: "USER_FULL_PLAN_APPROVAL_AND_APPLICABLE_UNRESOLVED_POLICY_GATES"
 baseline:
   repository: "Kinirin/PTSIP"
-  revision: "3f849f715e0bcc71741059f042b3da62bd3e7d0a"
+  revision: "6834e4965a1541e27ed0de1ffbe107050c899eec"
   policy_ref:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    revision: "9885cee1a100573eb4884d13997fd74fc7c19b16"
-    blob_sha: "4fad6324837348353f6de4b47a0cd3d396be307d"
+    revision: "6834e4965a1541e27ed0de1ffbe107050c899eec"
+    blob_sha: "5a2085fda410df8166bffb722e9f5520de6e900c"
     status: "APPROVED.provisional"
     rule_refs:
       -
@@ -507,10 +507,12 @@ responsibility_boundaries:
   build: "developer/build/"
   build_verification: "developer/tests/build/"
   central_router: ".github/config-release.json"
-  platform_config_proposal:
+  platform_config_paths:
     github: ".github/release-config/github.json"
     pypi: ".github/release-config/pypi.json"
-    state: "REVIEW_PROPOSAL_NOT_POLICY_DECISION"
+    state: "USER_CONFIRMED_PLAN_PATHS"
+    decision_source: "USER_EXPLICIT_CHAT_2026_12_03"
+    storage_model: "PHYSICALLY_SEPARATE_PLATFORM_CONFIG_FILES"
   release_execution_root: ".ptsip/engine/developer/Distribution/release/"
   release_execution_proposed_subpaths:
     - "dispatch/"
@@ -539,12 +541,12 @@ planning_gates:
     id: "G01"
     owner: "CNTR"
     policy_ref: "SRC-0006"
-    subject: "Platform config exact locations and interfaces"
-    disposition: "PROPOSED_LOCATIONS_FOR_REVIEW; USER_DECISION_IF_NEW_POLICY_REQUIRED"
+    subject: "Platform-specific configuration and invocation interfaces"
+    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERFACES_PLAN_DERIVED_WHERE_POLICY_DETERMINATE; USER_DECISION_IF_NEW_POLICY_REQUIRED"
     blocks:
-      - "S02 materialization"
-      - "S04"
-      - "S05"
+      - "S02 unresolved interface-dependent materialization only"
+      - "S04 unresolved interface-dependent operations only"
+      - "S05 unresolved interface-dependent operations only"
   -
     id: "G02-GITHUB"
     owner: "INFO"
