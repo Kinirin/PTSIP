@@ -1,0 +1,612 @@
+# yaml-language-server: $schema=../../../src/ptsip/schemas/plan/public-structure-plan.schema.json
+SchemaVersion: "SCH.1.00"
+title: "개발자 Build 및 플랫폼별 독립 Release 배포 환경 신규 구축"
+purpose: "MPD-ARCH-5000에 따라 개발자 Build 및 독립 배포 환경을 재구축하고 검증된 책임 전환 후 Legacy를 제거한다."
+Plan_Identity:
+  plan_id: "plan-BR16"
+Plan_lifecycle:
+  status: "Draft.Proposed"
+  completion_date: null
+policy_refs:
+  - "MPD-ARCH-5000#R-ID-B31303E9AF429E30E105EF2AB3C07135"
+  - "MPD-ARCH-5000#R-ID-90979E81712564BA855DFBC5FC25325A"
+  - "MPD-ARCH-5000#R-ID-BFFC918ACFC234D98E3E219B770C407B"
+  - "MPD-ARCH-5000#R-ID-BBBFCE39B3899F094BED30B10BC96355"
+  - "MPD-ARCH-5000#R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+  - "MPD-ARCH-5000#R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+  - "MPD-ARCH-5000#R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+  - "MPD-ARCH-5000#R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+work_unit:
+  -
+    id: "WU-BR-016"
+    title: "Build 및 독립 배포 환경 신규 구현과 검증된 전환"
+    task_id:
+      - "S01"
+      - "S02"
+      - "S03"
+      - "S04"
+      - "S05"
+      - "S06"
+      - "S07"
+      - "S08"
+      - "S09"
+      - "S10"
+      - "S11"
+    value:
+      -
+        id: "S01"
+        name: "정책·제품 요구사항 및 전환 경계 고정"
+        policy_rules:
+          -
+            family: "ARCH"
+            source_item: "SRC-0004"
+            rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+          -
+            family: "REAL"
+            source_item: "SRC-0007"
+            rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+          -
+            family: "CTRL"
+            source_item: "SRC-0009"
+            rule_id: "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+          -
+            family: "ASSURE"
+            source_item: "SRC-0008"
+            rule_id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+        dependencies: []
+        outputs:
+          - "계획 내 정책-작업 추적 관계"
+          - "필수 제품 요구사항과 전환 범위 목록"
+        actions:
+          - "Resolve the exact current MPD-ARCH-5000 rule items and still applicable MPD/SFP obligations; do not inherit retired release policies or use legacy implementation as authority."
+          - "Reconcile WU-14 and VC-03/VC-12 interfaces at the plan boundary; preserve independent product version, registry, contract history and engine responsibilities. Existing product-plan amendments are separately authorized, not performed by this plan creation."
+          - "Identify only external entrypoints, active callers, required shared utilities and product obligations needed for verified cutover. No complete legacy algorithm or historical policy reverse engineering."
+          - "Do not invoke legacy src/tests/build/ tools, directly or transitively."
+        acceptance:
+          - "Every planned action is traceable to approved rules or a separately identified product obligation."
+          - "Unresolved policy choices are recorded as gates for the affected work only."
+      -
+        id: "S02"
+        name: "중앙 라우팅 및 플랫폼별 설정·호출 계약"
+        policy_rules:
+          -
+            family: "ARCH"
+            source_item: "SRC-0004"
+            rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+          -
+            family: "CNTR"
+            source_item: "SRC-0006"
+            rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+        dependencies:
+          - "S01"
+        proposed_paths:
+          - ".github/config-release.json"
+          - ".github/release-config/github.json"
+          - ".github/release-config/pypi.json"
+        actions:
+          - "Central config contains only distribution-service selection, exact platform config path and invocation routing; no platform settings, formats, evidence requirements or common package composition."
+          - "Each platform owns its independent configuration contract, target OS/architecture matrix, build and verification invocation, publication parameters and API configuration; credentials are secret references, never committed secrets."
+          - "Separate service identity (GitHub, PyPI), native build target (OS/architecture), artifact format and version projection."
+          - "Reject unknown services, missing or ambiguous paths and cross-platform configuration substitution. Do not require shared platform schema or common config."
+          - "Proposed physical locations require review of unresolved CNTR decision G01; keep legacy prohibited roots unused."
+        acceptance:
+          - "Changing GitHub config cannot change PyPI semantics and vice versa."
+          - "Router passes only routing data; no implicit platform defaults or cross-service execution gate."
+      -
+        id: "S03"
+        name: "신규 Build 기반 및 제품 소스 입력"
+        policy_rules:
+          -
+            family: "ARCH"
+            source_item: "SRC-0004"
+            rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+          -
+            family: "REAL"
+            source_item: "SRC-0007"
+            rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+        dependencies:
+          - "S01"
+          - "S02"
+        proposed_paths:
+          - "developer/build/"
+          - "developer/build/github/"
+          - "developer/build/pypi/"
+        actions:
+          - "Create new policy-derived Build entrypoints; use existing supported Go/Rust product compilation contracts and registered product resources, not old Release controller or old Build verification tools."
+          - "Read src/VERSION as canonical version source, resolve registered Tool, Profile, six current engines, schemas and runtime resources from their authoritative inventories; do not create a new engine or change product version semantics."
+          - "Build from an exact source identity; supply explicit service config and OS/architecture target; produce only the requested service artifacts and transient build receipts."
+          - "Preserve immutable source provenance, required product completeness and installed runtime independence from developer tree."
+          - "No reliance on old Registry or previous published components for 0.3.8; no duplicate SHA6 version authority."
+        acceptance:
+          - "Required product components and registered resources are included; developer files not leaked into installed runtime."
+          - "Each build is independently invocable, failures scoped to own inputs; no publishing, no cross-platform dependency."
+      -
+        id: "S04"
+        name: "GitHub 배포용 Build 구현"
+        policy_rules:
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+          -
+            family: "CNTR"
+            source_item: "SRC-0006"
+            rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          -
+            family: "REAL"
+            source_item: "SRC-0007"
+            rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+        dependencies:
+          - "S03"
+        gates:
+          - "G01"
+          - "G02-GITHUB"
+        proposed_paths:
+          - "developer/build/github/"
+        actions:
+          - "Build complete GitHub-specific artifact(s) from its own configuration and exact source; do not use PyPI artifact or format as mandatory input."
+          - "Determine artifact naming, manifest and metadata from approved platform format and canonical source version, not Registry-generated package version."
+          - "Return output inventory, digest and source binding for consuming verification; do not publish."
+        acceptance:
+          - "GitHub Build operates with PyPI unselected or failed."
+          - "Artifact format and installation/use behavior satisfy approved GitHub configuration and applicable product policy."
+      -
+        id: "S05"
+        name: "PyPI 배포용 Build 구현"
+        policy_rules:
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+          -
+            family: "CNTR"
+            source_item: "SRC-0006"
+            rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          -
+            family: "REAL"
+            source_item: "SRC-0007"
+            rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+        dependencies:
+          - "S03"
+        gates:
+          - "G01"
+          - "G02-PYPI"
+          - "G03_IF_SDIST"
+        proposed_paths:
+          - "developer/build/pypi/"
+          - "pyproject.toml"
+          - "MANIFEST.in"
+        actions:
+          - "Build PyPI-specific distribution(s) from own config and canonical src/VERSION projection, independently of GitHub."
+          - "Proposed Python packaging path: pyproject.toml and MANIFEST.in serve PyPI if required by approved format; remove obsolete centralized composition, published Registry projections and src/build backend references only after replacement is verified."
+          - "Verify build backend source supply if sdist is selected; no unapproved developer-runtime dependency or silent format decision."
+          - "Return artifact inventory, content hash and exact source binding; do not upload."
+        acceptance:
+          - "PyPI Build does not download or depend on GitHub publication."
+          - "PyPI version metadata and filenames are derived from canonical version under approved platform rules; installed package does not depend on developer source tree."
+      -
+        id: "S06"
+        name: "플랫폼별 신규 Build 검증"
+        policy_rules:
+          -
+            family: "ASSURE"
+            source_item: "SRC-0008"
+            rule_id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+          -
+            family: "RECORD"
+            source_item: "SRC-0011"
+            rule_id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+        dependencies:
+          - "S04"
+          - "S05"
+        dependency_semantics: "INDEPENDENT_LANES: GitHub depends on S04 only; PyPI depends on S05 only; never a combined gate"
+        proposed_paths:
+          - "developer/tests/build/github/"
+          - "developer/tests/build/pypi/"
+        actions:
+          - "Create new tests without reusing legacy src/tests/build/ implementation or compatibility requirements; do not execute the old test tool."
+          - "For each selected platform separately verify input identity, artifact composition, source binding, version, hash, required registered components, developer-source exclusions, and applicable native-target and install/use smoke checks."
+          - "Only test the Build responsibility here; separate publication admission, API operation checks and unrelated product/developer tests."
+          - "Record independent machine-readable pass/fail and transient artifact evidence, not a repository publication history ledger."
+          - "Negative tests: missing required component, wrong source/version/hash, invalid format, prohibited developer content, and other-platform failure not blocking own validation."
+        acceptance:
+          - "Each platform test succeeds/fails on its own artifact and required inputs."
+          - "No old Build verifier calls, no integrated all-platform verification gate, unrelated tests unchanged."
+      -
+        id: "S07"
+        name: "플랫폼별 API 조회 및 증거 공급"
+        policy_rules:
+          -
+            family: "OPS"
+            source_item: "SRC-0010"
+            rule_id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+          -
+            family: "RECORD"
+            source_item: "SRC-0011"
+            rule_id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+          -
+            family: "ASSURE"
+            source_item: "SRC-0008"
+            rule_id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+        dependencies:
+          - "S02"
+        proposed_paths:
+          - ".ptsip/engine/developer/Distribution/release/platforms/github/"
+          - ".ptsip/engine/developer/Distribution/release/platforms/pypi/"
+        actions:
+          - "Implement fresh API adapters, isolated from legacy controller and registry. GitHub queries its own Releases/Actions facts; PyPI queries its own published metadata/files; distinguish distribution service from verification service."
+          - "The consumer specifies required/optional evidence and sufficiency criteria under effective policy; query adapter only collects/returns facts."
+          - "Use transient task data; no persistent lookup ledger, history cache, duplicate publication record or commits solely to record publication evidence."
+          - "Handle absent/expired evidence, API error, missing package, invalid hash and unknown verification without fabricating success; block only actual dependent operations."
+        acceptance:
+          - "Mocked positive/negative API cases verify independent results, no cross-service history requirements, and missing evidence is not treated as verified."
+          - "A platform's published presence does not prove earlier verification success."
+      -
+        id: "S08"
+        name: "독립 게시 실행기 및 Workflow 연결"
+        policy_rules:
+          -
+            family: "ARCH"
+            source_item: "SRC-0004"
+            rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+          -
+            family: "CNTR"
+            source_item: "SRC-0006"
+            rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          -
+            family: "CTRL"
+            source_item: "SRC-0009"
+            rule_id: "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+          -
+            family: "OPS"
+            source_item: "SRC-0010"
+            rule_id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+        dependencies:
+          - "S06"
+          - "S07"
+        dependency_semantics: "PER_SERVICE_ONLY: each service consumes its own S06 result and only the evidence required by its responsibility"
+        gates:
+          - "G04"
+          - "G05_FOR_AUTOMATION"
+        proposed_paths:
+          - ".ptsip/engine/developer/Distribution/release/dispatch/"
+          - ".ptsip/engine/developer/Distribution/release/platforms/github/"
+          - ".ptsip/engine/developer/Distribution/release/platforms/pypi/"
+          - ".github/workflows/tooling-release.yml"
+        actions:
+          - "Design new publisher entrypoints without importing legacy controller, registry, shipping, recovery or retired policy logic; use existing release domain boundary, no new engine."
+          - "Use tooling-release.yml as executor with minimal required change: independent service selection and invocation, no GitHub success prerequisite for PyPI, no all-service final publication gate."
+          - "Provide non-publishing dry-run/test paths and explicit per-service verification evidence/admission checks; actual upload, tag, release, token use for publishing and release authority remain denied until independent authorization and successor gate resolution."
+          - "Keep automatic release trigger suspended; do not activate main merge or version branch triggers. Current manual publication authority is not expanded."
+          - "Normal development tooling-test remains independent; necessary caller rewiring only under approved cutover."
+        acceptance:
+          - "GitHub and PyPI publisher dry-run independently; negative case another service failure does not prevent own authorized action."
+          - "No actual release publication in implementation verification, no automatic trigger activation, no bypass of existing unresolved publication admission."
+      -
+        id: "S09"
+        name: "제품 계약 이력·Release Note 연결 경계"
+        policy_rules:
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+          -
+            family: "RECORD"
+            source_item: "SRC-0011"
+            rule_id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+          -
+            family: "OPS"
+            source_item: "SRC-0010"
+            rule_id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+        dependencies:
+          - "S07"
+        gates:
+          - "G06_WHERE_POLICY_UNRESOLVED"
+        actions:
+          - "Supply platform-observed exact published source/artifact facts to applicable existing product specification history responsibility without duplicating product history or inventing published events."
+          - "Preserve SFP-CNTR-0009 and VC-12 actual publication condition, existing immutable history and exact resource mapping requirements. No history generation from CI success alone."
+          - "Preserve MPD-RECORD-0004 independent Release Note obligations and README/doc responsibilities; no blanket removal of document generators. New release presentation consumes required notes without central Registry."
+          - "Verify integration with existing consumers by fixture/dry-run; do not mutate product history or publish."
+        acceptance:
+          - "History consumer contract and ownership intact; absent/forged evidence fails affected task."
+          - "No synthetic history, no repository duplicate publication ledger, unrelated README/Release Note functions preserved."
+      -
+        id: "S10"
+        name: "검증된 전환 및 Legacy 제거"
+        policy_rules:
+          -
+            family: "ARCH"
+            source_item: "SRC-0004"
+            rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+          -
+            family: "CNTR"
+            source_item: "SRC-0006"
+            rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          -
+            family: "REAL"
+            source_item: "SRC-0007"
+            rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+          -
+            family: "ASSURE"
+            source_item: "SRC-0008"
+            rule_id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+          -
+            family: "RECORD"
+            source_item: "SRC-0011"
+            rule_id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+        dependencies:
+          - "S01"
+          - "S02"
+          - "S03"
+          - "S06"
+          - "S07"
+          - "S08"
+          - "S09"
+        dependency_semantics: "RETIRE_ONLY_AFTER_REQUIRED_REPLACEMENT_VERIFIED; GLOBAL_LEGACY_REMOVAL_GATE_IS_NOT_A_PLATFORM_EXECUTION_OR_PUBLICATION_GATE"
+        actions:
+          - "Enumerate actual external callers and active references to obsolete paths and contracts; do not reverse engineer entire old implementation."
+          - "Rewire applicable callers in tooling-test.yml, engine-version-sync.yml, release-admission-contract-check.yml and packaging metadata without modifying unrelated verification responsibilities; no agent invocation of old tests."
+          - "Retire src/build/ and src/tests/build/ only after corresponding replacement and required verification complete. Resolve policy wording RELOCATE_THEN_REMOVE by responsibility transition, not automatic old code reuse."
+          - "Remove approved legacy .ptsip/contracts/release/index.json, Platform/Common/source-composition.json and package-registry.json after required responsibilities and consumers are verified; retire obsolete Registry SHA6, automatic recomposition and registry installation services."
+          - "For other old release source/contracts/tests, remove only identified obsolete implementation and actual dependent references with authorized scope; preserve independent version, document and product features or rebind their required responsibilities. Do not delete entire release directory blindly."
+          - "Do not delete published assets, Git history, unrelated developer tests or product historical contracts. No new central Registry."
+        acceptance:
+          - "Required replacement verified, no active references to retired paths, no unapproved removal, historical facts retained."
+          - "Existing product plans requiring old paths or Registry are reconciled only under separate authorization; unresolved required consumer blocks that retirement slice only."
+      -
+        id: "S11"
+        name: "독립 검증 및 저장소 환경 최종 검토"
+        policy_rules:
+          -
+            family: "ARCH"
+            source_item: "SRC-0004"
+            rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+          -
+            family: "INFO"
+            source_item: "SRC-0005"
+            rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+          -
+            family: "CNTR"
+            source_item: "SRC-0006"
+            rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          -
+            family: "REAL"
+            source_item: "SRC-0007"
+            rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+          -
+            family: "ASSURE"
+            source_item: "SRC-0008"
+            rule_id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+          -
+            family: "CTRL"
+            source_item: "SRC-0009"
+            rule_id: "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+          -
+            family: "OPS"
+            source_item: "SRC-0010"
+            rule_id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+          -
+            family: "RECORD"
+            source_item: "SRC-0011"
+            rule_id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+        dependencies:
+          - "S10"
+        actions:
+          - "Validate config routing, Build, platform-specific tests, API fixtures, dry-run publication, version source, product resource/installed runtime boundaries and active reference closure. Run required independent jobs in parallel where applicable."
+          - "Use existing tooling-test executor and repo test configuration where applicable; minimize workflow changes, never use legacy src/tests/build/ as coding agent tool. Use developer tests outside .ptsip. Keep logs outside tracked files."
+          - "Validate local changes locally and exact committed HEAD through applicable GitHub Actions after approval; record exact command, result and commit evidence, not fabricated pass claims."
+          - "Report unresolved policies, actual verified scope, remaining legacy consumers, no-publication status and follow-up Family document separation."
+        acceptance:
+          - "Per-platform results independently auditable; no all-platform publication gate."
+          - "No new policy lifecycle/status/permission changes, no new engine, no unapproved publication, no legacy registry dependency."
+    scope: "DEVELOPER_BUILD_RELEASE_RECONSTRUCTION"
+    inputs:
+      - "developer/policy/ARCH/MPD-ARCH-5000.yaml"
+      - "src/VERSION"
+      - "registered product contracts and engine/profile inventories"
+      - "approved platform-specific decisions"
+    outputs:
+      - "developer/build/"
+      - "developer/tests/build/"
+      - ".github/config-release.json"
+      - "independent platform configs and release adapters"
+      - "minimal workflow rewiring"
+      - "verified retirement evidence"
+    acceptance:
+      - "All eight policy responsibilities mapped to concrete steps."
+      - "Independent Build, verification and publication paths by service; no cross-service gate."
+      - "Fresh implementation not dependent on retired policy or legacy registry; product obligations preserved."
+      - "Verified replacement before removal; no deployment authorized by this plan."
+    negative_cases:
+      - "cross-platform publication prerequisite"
+      - "centralized platform settings or format authority"
+      - "registry-generated package version"
+      - "legacy Build test invocation"
+      - "missing evidence accepted as verified"
+      - "automatic publication activation"
+      - "unauthorized policy mutation or branch creation"
+      - "new engine or runtime developer dependency"
+      - "legacy deletion before required replacement verified"
+    gate: "USER_FULL_PLAN_APPROVAL_AND_APPLICABLE_UNRESOLVED_POLICY_GATES"
+baseline:
+  repository: "Kinirin/PTSIP"
+  revision: "3f849f715e0bcc71741059f042b3da62bd3e7d0a"
+  policy_ref:
+    path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
+    revision: "9885cee1a100573eb4884d13997fd74fc7c19b16"
+    blob_sha: "4fad6324837348353f6de4b47a0cd3d396be307d"
+    status: "APPROVED.provisional"
+    rule_refs:
+      -
+        family: "ARCH"
+        source_item: "SRC-0004"
+        rule_id: "R-ID-B31303E9AF429E30E105EF2AB3C07135"
+      -
+        family: "INFO"
+        source_item: "SRC-0005"
+        rule_id: "R-ID-90979E81712564BA855DFBC5FC25325A"
+      -
+        family: "CNTR"
+        source_item: "SRC-0006"
+        rule_id: "R-ID-BFFC918ACFC234D98E3E219B770C407B"
+      -
+        family: "REAL"
+        source_item: "SRC-0007"
+        rule_id: "R-ID-BBBFCE39B3899F094BED30B10BC96355"
+      -
+        family: "ASSURE"
+        source_item: "SRC-0008"
+        rule_id: "R-ID-D444ACDFECA3DBDE31788091E440D3D1"
+      -
+        family: "CTRL"
+        source_item: "SRC-0009"
+        rule_id: "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+      -
+        family: "OPS"
+        source_item: "SRC-0010"
+        rule_id: "R-ID-FF1E2578C4B24E5125D4FC4FFE3C7F61"
+      -
+        family: "RECORD"
+        source_item: "SRC-0011"
+        rule_id: "R-ID-57C82C6298CFAFC5F2ACA98CD48526E3"
+  additional_effective_policy_refs:
+    - "developer/policy/ARCH/MPD-ARCH-0002.yaml"
+    - "developer/policy/ARCH/MPD-ARCH-0003.yaml"
+    - "developer/policy/ARCH/MPD-ARCH-0005.yaml"
+    - "developer/policy/ASSURE/MPD-ASSURE-0006.yaml"
+    - "developer/policy/RECORD/MPD-RECORD-0004.yaml"
+    - "src/policy/CNTR/SFP-CNTR-0005.yaml"
+    - "src/policy/CNTR/SFP-CNTR-0009.yaml"
+origin:
+  source_plan:
+    path: "developer/planning/0.3.8/build-release-platform-reconstruction.plan.json"
+    revision: "3f849f715e0bcc71741059f042b3da62bd3e7d0a"
+    blob_sha: "4ffd3e917ab91869ae8c5966585115378d8307c6"
+    plan_id: "DEV-038-BUILD-RELEASE-PLATFORM-RECONSTRUCTION"
+    work_unit_id: "WU-16"
+    role: "HISTORICAL_CONVERSION_SOURCE_NOT_ACTIVE_EXECUTION_PLAN"
+  creation_scope: "USER_EXPLICIT_CHAT_2026_12_03_PLAN_CONVERSION_AND_INDEX_REGISTRATION_ONLY"
+  prior_release_implementation: "NOT_NORMATIVE_SOURCE_NO_MANDATORY_REUSE"
+  plan_version: "0.3.8"
+  integration_branch: "main"
+responsibility_boundaries:
+  canonical_version: "src/VERSION"
+  product_source: "src/ptsip/"
+  build: "developer/build/"
+  build_verification: "developer/tests/build/"
+  central_router: ".github/config-release.json"
+  platform_config_proposal:
+    github: ".github/release-config/github.json"
+    pypi: ".github/release-config/pypi.json"
+    state: "REVIEW_PROPOSAL_NOT_POLICY_DECISION"
+  release_execution_root: ".ptsip/engine/developer/Distribution/release/"
+  release_execution_proposed_subpaths:
+    - "dispatch/"
+    - "platforms/github/"
+    - "platforms/pypi/"
+  workflow_executor: ".github/workflows/tooling-release.yml"
+  product_contract_history: "src/ptsip/ptsip_specification/"
+  product_history_root: "src/ptsip/schemas/history/"
+  release_note_authority: "developer/policy/RECORD/MPD-RECORD-0004.yaml"
+  no_new_engine: true
+  distribution_service_vs_os: "SEPARATE_DIMENSIONS"
+  policy_family_separation: "FUTURE_SEPARATE_POLICY_WORK"
+related_plan_boundaries:
+  -
+    path: "src/planning/0.3.8/ptsip-schema-centralization.plan.json"
+    ref: "/work_units/13"
+    scope: "WU-14 builder and verifier ownership"
+    disposition: "RECONCILE_STALE_BUILD_PATHS_AND_REQUIREMENTS_UNDER_SEPARATE_APPROVAL; PRESERVE_PRODUCT_RESPONSIBILITIES"
+  -
+    path: "src/planning/0.3.8/ptsip-version-change.plan.json"
+    ref: "VC-03,VC-12"
+    scope: "canonical version projection and published contract history"
+    disposition: "PRESERVE_PRODUCT_AUTHORITY; REBIND_DEVELOPER_INTEGRATION_ONLY; NO_PRODUCT_PLAN_MUTATION_BY_CREATION"
+planning_gates:
+  -
+    id: "G01"
+    owner: "CNTR"
+    policy_ref: "SRC-0006"
+    subject: "Platform config exact locations and interfaces"
+    disposition: "PROPOSED_LOCATIONS_FOR_REVIEW; USER_DECISION_IF_NEW_POLICY_REQUIRED"
+    blocks:
+      - "S02 materialization"
+      - "S04"
+      - "S05"
+  -
+    id: "G02-GITHUB"
+    owner: "INFO"
+    policy_ref: "SRC-0005"
+    subject: "GitHub distribution format and target requirements"
+    disposition: "UNRESOLVED; NO_FORMAT_SELECTED_BY_THIS_PLAN"
+    blocks:
+      - "S04 implementation"
+      - "GitHub S06"
+  -
+    id: "G02-PYPI"
+    owner: "INFO"
+    policy_ref: "SRC-0005"
+    subject: "PyPI distribution format and target requirements"
+    disposition: "UNRESOLVED; NO_FORMAT_SELECTED_BY_THIS_PLAN"
+    blocks:
+      - "S05 implementation"
+      - "PyPI S06"
+  -
+    id: "G03_IF_SDIST"
+    owner: "INFO/REAL"
+    policy_ref: "SRC-0005"
+    subject: "sdist build tool supply if selected"
+    disposition: "UNRESOLVED_CONDITIONAL; DO_NOT_REQUIRE_SDIST_BY_DEFAULT"
+    blocks:
+      - "S05 sdist slice only"
+  -
+    id: "G04"
+    owner: "CTRL"
+    policy_ref: "SRC-0009"
+    subject: "Actual publication successor authority and verification/approval timing"
+    disposition: "UNRESOLVED; PREPARATION_AND_NON_PUBLISHING_TESTS_ONLY; SEPARATE_EXPLICIT_USER_AUTHORITY"
+    blocks:
+      - "actual publication"
+      - "activation of publisher admission"
+  -
+    id: "G05_FOR_AUTOMATION"
+    owner: "CTRL"
+    policy_ref: "SRC-0009"
+    subject: "Automatic release trigger"
+    disposition: "SUSPENDED; VERSION_BRANCH_MERGE_PREFERENCE_NOT_AUTHORIZATION"
+    blocks:
+      - "automatic trigger activation only"
+  -
+    id: "G06_WHERE_POLICY_UNRESOLVED"
+    owner: "ASSURE/RECORD"
+    policy_ref: "SRC-0008,SRC-0011"
+    subject: "Consumer-specific evidence requirements and exact product history mapping"
+    disposition: "DERIVE_WHERE_DETERMINATE; ESCALATE_NEW_POLICY_DECISIONS; NO_UNRELATED_EVIDENCE_GATE"
+    blocks:
+      - "affected evidence-dependent operations only"
+scope_exclusions:
+  - "New policy lifecycle or status/permission constants"
+  - "policy contract or RA/RAC/AEC redesign"
+  - "new MPD Family documents or removal of existing MPD rules"
+  - "new engine"
+  - "actual publication or automatic trigger activation"
+  - "new branch"
+  - "product policy and product plan mutations without separate authorization"
+  - "full legacy internal analysis"
+  - "published artifact or Git history deletion"
+acceptance:
+  review: "USER_AUDIT_EXACT_PLAN_AND_POLICY_GATES_BEFORE_IMPLEMENTATION"
+  implementation: "ALL_IN_SCOPE_ACCEPTANCE_AND_REQUIRED_INDEPENDENT_VERIFICATION"
+  publication: "SEPARATE_AUTHORITY_NOT_GRANTED"
