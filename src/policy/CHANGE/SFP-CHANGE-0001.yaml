@@ -1378,7 +1378,7 @@ Policy_Content:
         RA_list.yaml에 등록된 해당 RA 책임을 참조하여 호출한다. 폐기 조건과 RAC 연결 및 AEC 권한 행사 조건은 CHANGE가 정의하지 않으며 RA 책임 선언에 따른다.
         문서나 인접 version에서 누락된 hop을 추론하지 않는다.
       non_substitutability: CNTR의 호환 약속이나 OPS의 회복 절차만으로 semantic replacement와 legacy deletion이 허용되지 않는다.
-      historical_source_profile_retirement_20261204:
+      legacy_source_profile_retirement:
         decision_source: "USER_EXPLICIT_CHAT_2026_12_04"
         base_revision: "3d8dcef6270239932b074e42224cf30675c1b7c5"
         conflict_resolution: "KEEP_LATEST"
@@ -1414,7 +1414,7 @@ Policy_Content:
           - "SRC-0060"
           - "SRC-0064"
         exact_common_function_ownership: "B2_EXISTING_ENGINE_RESPONSIBILITY_SPLIT_APPROVED"
-        common_function_transfer_20261204:
+        retained_function_ownership:
           decision_source: "USER_EXPLICIT_CHAT_2026_12_04_B2"
           prior_policy_revision: "113a6c9027bcc5eeb7e2636ccf7fffb156f7597a"
           ownership_model: "EXISTING_REGISTERED_ENGINE_SEMANTIC_RESPONSIBILITY_SPLIT"
@@ -1429,7 +1429,7 @@ Policy_Content:
           engine_schema_location: "EXISTING_OWNER_LOCAL_ENGINE_SCHEMA_POLICY"
           physical_read_executor: "VALIDATION_FOR_INDEPENDENT_VERIFICATION_READ"
           observation_to_validation_handoff: "DISCOVERY_OBSERVATION_BINDING_TO_VALIDATION"
-          verification_read_20261204:
+          profile_verification_read:
             decision_source: "USER_EXPLICIT_CHAT_2026_12_04_C2"
             prior_policy_revision: "364663f1372e65ca7a37377c8925e14dbbe5a498"
             read_model: "VALIDATION_INDEPENDENT_VERIFICATION_READ"
@@ -1441,7 +1441,7 @@ Policy_Content:
             product_caller: "ORCHESTRATE_AND_CONSUME_VALIDATION_RESULT"
             general_storage_responsibility_transfer: false
             discovery_observation_reads_preserved: true
-            consumer_result_reuse:
+            validation_result_reuse:
               - "CONDITIONAL_REUSE_OF_VALIDATED_DATA_AND_RESULT"
               - "BIND_RESULT_TO_EXACT_CONTENT_CONTRACT_AND_VERIFIED_SCOPE"
               - "REUSE_ONLY_WHILE_BINDING_AND_REQUIRED_FRESHNESS_REMAIN_VALID"
@@ -1871,7 +1871,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/CHANGE/SFP-CHANGE-0001.yaml
-    sha256: cd6a5405e328a381545868b5c72dca79d2f980056c5c821acc6595a555847964
+    sha256: 2e80b0eca4b51f74ec1d6307084227151cfaf60ac9e88d4734f771caaea8854c
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
