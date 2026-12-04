@@ -23,10 +23,15 @@ type Schema struct {
 	SHA256  string `json:"schema_sha256"`
 }
 
+type registeredSchema struct {
+	Schema
+	domain string
+}
+
 type Specification struct {
 	root     string
 	versions versionsource.Versions
-	schemas  map[string]Schema
+	schemas  map[string]registeredSchema
 }
 
 // OpenSource opens a checkout rooted at the directory containing src/VERSION.
@@ -72,6 +77,14 @@ func open(product string, versions versionsource.Versions) (*Specification, erro
 	if err != nil {
 		return nil, err
 	}
+	schemas, err := registeredSchemas(versions, catalog, manifest)
+	if err != nil {
+		return nil, err
+	}
+	return &Specification{root: product, versions: versions, schemas: schemas}, nil
+}
+
+func registeredSchemas(versions versionsource.Versions, catalog, manifest []byte) (map[string]registeredSchema, error) {
 	if err := versions.VerifyOwners(catalog, manifest); err != nil {
 		return nil, err
 	}
@@ -96,9 +109,12 @@ func open(product string, versions versionsource.Versions) (*Specification, erro
 	if err := json.Unmarshal(manifest, &common); err != nil {
 		return nil, err
 	}
-	schemas := make(map[string]Schema, len(versions.Schemas))
-	for _, group := range []map[string]Schema{registered.Policy, registered.Plan, registered.Store.Profile, registered.Store.RBAC} {
-		for key, entry := range group {
+	schemas := make(map[string]registeredSchema, len(versions.Schemas))
+	for _, group := range []struct {
+		domain string
+		items  map[string]Schema
+	}{{"policy", registered.Policy}, {"plan", registered.Plan}, {"profile", registered.Store.Profile}, {"rbac", registered.Store.RBAC}} {
+		for key, entry := range group.items {
 			if _, current := versions.Schemas[key]; !current {
 				continue
 			}
@@ -113,13 +129,13 @@ func open(product string, versions versionsource.Versions) (*Specification, erro
 					entry.SHA256 = pin.SHA256
 				}
 			}
-			schemas[key] = entry
+			schemas[key] = registeredSchema{entry, group.domain}
 		}
 	}
 	if len(schemas) != len(versions.Schemas) {
 		return nil, errors.New("current declared schema is missing from the registry")
 	}
-	return &Specification{root: product, versions: versions, schemas: schemas}, nil
+	return schemas, nil
 }
 
 func (s *Specification) Versions() versionsource.Versions {
@@ -152,26 +168,27 @@ func (s *Specification) RegisteredSchema(key string) (Schema, []byte, error) {
 	if err != nil {
 		return Schema{}, nil, err
 	}
-	value, err := jsondoc.Decode(raw)
+	verified, err := verifyRegisteredSchema(key, entry, raw)
 	if err != nil {
 		return Schema{}, nil, err
 	}
-	doc := source.Object(value)
-	declared := doc["version"]
-	if key == versionsource.ProfileKey {
-		properties := source.Object(doc["properties"])
-		identity := source.Object(source.Object(properties["ptsip"])["properties"])
-		declared = source.Object(identity["version"])["const"]
+	return verified, raw, nil
+}
+
+func verifyRegisteredSchema(key string, entry registeredSchema, raw []byte) (Schema, error) {
+	value, err := jsondoc.Decode(raw)
+	if err != nil {
+		return Schema{}, err
 	}
-	if doc["$id"] != entry.ID || declared != entry.Version {
-		return Schema{}, nil, fmt.Errorf("resource identity or version differs for %s", key)
+	if !publishedIdentity(PublishedContract{Domain: entry.domain, ID: entry.ID, Version: entry.Version}, source.Object(value)) {
+		return Schema{}, fmt.Errorf("resource identity or version differs for %s", key)
 	}
 	digest := fmt.Sprintf("%x", sha256.Sum256(raw))
 	if entry.SHA256 != "" && digest != entry.SHA256 {
-		return Schema{}, nil, fmt.Errorf("resource SHA256 differs for %s", key)
+		return Schema{}, fmt.Errorf("resource SHA256 differs for %s", key)
 	}
 	entry.SHA256 = digest
-	return entry, raw, nil
+	return entry.Schema, nil
 }
 
 func canonicalRoot(root string) (string, error) {

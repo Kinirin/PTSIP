@@ -9,7 +9,9 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -360,5 +362,186 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 	resource.WheelPath = "ptsip/schemas/plan/missing.schema.json"
 	if _, err := verify(context.Background(), publication); err == nil || !strings.Contains(err.Error(), "missing from published wheel") {
 		t.Fatalf("missing published resource was admitted: %v", err)
+	}
+}
+
+func TestSpecificationRegisteredPublicationHistoryTargets(t *testing.T) {
+	ctx := context.Background()
+	root := repositoryRoot(t)
+	git := func(args ...string) *exec.Cmd {
+		return exec.CommandContext(ctx, "git", append([]string{"-C", root}, args...)...)
+	}
+	head, err := git("rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	revision := strings.TrimSpace(string(head))
+	read := func(_ context.Context, actual, name string) ([]byte, error) {
+		if actual != revision {
+			t.Fatalf("publication source read at %s, expected %s", actual, revision)
+		}
+		return git("show", actual+":"+name).Output()
+	}
+	inventory, err := specification.RegisteredPublicationResources(ctx, revision, read)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(inventory) != 12 {
+		t.Fatalf("registered publication inventory has %d resources, expected 12", len(inventory))
+	}
+	targets, err := specification.RegisteredHistoryTargets(inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	profile := targets["ptsip.project-profile"]
+	if profile.ArchivePath != "src/ptsip/schemas/history/profile/project-profile-pp.3.00.schema.json" ||
+		profile.EvidencePath != "src/ptsip/schemas/history/profile/project-profile-pp.3.00.evidence.json" {
+		t.Fatalf("unexpected exact profile history mapping: %+v", profile)
+	}
+	contextContract := targets["engines/context"]
+	if !strings.HasPrefix(contextContract.ArchivePath, "src/ptsip/schemas/history/engines/context/") || contextContract.ArchivePath == contextContract.EvidencePath {
+		t.Fatalf("unexpected exact Context history mapping: %+v", contextContract)
+	}
+	for left, right := 0, len(inventory)-1; left < right; left, right = left+1, right-1 {
+		inventory[left], inventory[right] = inventory[right], inventory[left]
+	}
+	if reversed, err := specification.RegisteredHistoryTargets(inventory); err != nil || !reflect.DeepEqual(reversed, targets) {
+		t.Fatalf("resource order changed exact targets: %v, %v", reversed, err)
+	}
+	duplicate := inventory[0]
+	duplicate.ID += ":another"
+	duplicate.Key += "-another"
+	duplicate.SourcePath = "src/ptsip/other/" + filepath.Base(duplicate.SourcePath)
+	duplicate.WheelPath = strings.TrimPrefix(duplicate.SourcePath, "src/")
+	if _, err := specification.RegisteredHistoryTargets(append(inventory, duplicate)); err == nil || !strings.Contains(err.Error(), "ambiguous history leaves") {
+		t.Fatalf("duplicate history leaf was admitted: %v", err)
+	}
+	if _, err := specification.RegisteredPublicationResources(ctx, "main", read); err == nil {
+		t.Fatal("movable publication revision admitted")
+	}
+	if _, err := specification.RegisteredPublicationResources(ctx, revision, func(ctx context.Context, revision, name string) ([]byte, error) {
+		body, err := read(ctx, revision, name)
+		if name == "src/ptsip/engines/context/contract.json" {
+			body = append(body, '\n')
+		}
+		return body, err
+	}); err == nil || !strings.Contains(err.Error(), "capability differs from registered evidence") {
+		t.Fatalf("drift in the registered capability digest was admitted: %v", err)
+	}
+
+	// Use source-backed fixture archive bytes to exercise the verifier handoff.
+	var raw bytes.Buffer
+	wheel := zip.NewWriter(&raw)
+	for _, resource := range inventory {
+		entry, err := wheel.Create(resource.WheelPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := read(ctx, revision, resource.SourcePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := entry.Write(body); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := wheel.Close(); err != nil {
+		t.Fatal(err)
+	}
+	verify := specification.PublishedWheelVerifier(
+		func(context.Context, string, string, string, string, string, string) ([]byte, error) {
+			return raw.Bytes(), nil
+		},
+		func(ctx context.Context, revision string) ([]specification.PublishedResource, error) {
+			return specification.RegisteredPublicationResources(ctx, revision, read)
+		}, read,
+	)
+	fixturePublication := specification.Publication{
+		Platform: "github", Reference: "fixture", Version: "0.3.8", SourceSHA: revision,
+		ArtifactName: "ptsip-fixture.whl", ArtifactSHA256: fmt.Sprintf("%x", sha256.Sum256(raw.Bytes())),
+	}
+	plan, err := specification.PrepareHistory(ctx, t.TempDir(), fixturePublication, fixturePublication, verify, targets, nil)
+	if err != nil || len(plan.Records()) != 0 {
+		t.Fatalf("unchanged registered source publication generated history: %+v, %v", plan.Records(), err)
+	}
+}
+
+func TestSpecificationHistoryFileAnchorVerifier(t *testing.T) {
+	ctx := context.Background()
+	root := t.TempDir()
+	previous := specification.Publication{
+		Platform: "github", Reference: "fixture-previous", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
+		ArtifactName: "ptsip-previous.whl", ArtifactSHA256: strings.Repeat("a", 64),
+	}
+	current := specification.Publication{
+		Platform: "github", Reference: "fixture-current", Version: "0.3.8", SourceSHA: strings.Repeat("b", 40),
+		ArtifactName: "ptsip-current.whl", ArtifactSHA256: strings.Repeat("b", 64),
+	}
+	prior := publishedHistoryContract("plan", historyFixturePlanID, "SCH.1.00", "string")
+	prior.SourcePath = "src/ptsip/schemas/plan/current/plan.schema.json"
+	target := specification.PublishedResource{
+		Key: prior.Key, Domain: prior.Domain, ID: prior.ID, Version: "SCH.2.00",
+		SourcePath: prior.SourcePath, WheelPath: strings.TrimPrefix(prior.SourcePath, "src/"),
+	}
+	targets, err := specification.RegisteredHistoryTargets([]specification.PublishedResource{target})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const unchangedPath = "src/ptsip/schemas/shared/rule.schema.json"
+	const fileRef = "../../shared/rule.schema.json#stable"
+	anchor := []byte(`{"$id":"urn:ptsip:test:reference","$defs":{"rule":{"$anchor":"stable","type":"string"}}}`)
+	fixtureReader := func(raw []byte) specification.HistoryResourceReader {
+		return func(_ context.Context, actual specification.Publication, name string) ([]byte, error) {
+			if actual != current || name != unchangedPath {
+				return nil, fmt.Errorf("unexpected resource coordinate %s at %s", name, actual.SourceSHA)
+			}
+			return raw, nil
+		}
+	}
+	prepare := func(reference string, readHistorical specification.HistoryResourceReader, legacy specification.HistoryReferenceVerifier) (specification.HistoryPlan, error) {
+		after := prior
+		after.Version = target.Version
+		after.Bytes = []byte(fmt.Sprintf(`{"$id":%q,"version":%q,"$ref":%q}`, after.ID, after.Version, reference))
+		after.SHA256 = fmt.Sprintf("%x", sha256.Sum256(after.Bytes))
+		return specification.PrepareHistory(ctx, root, previous, current,
+			func(_ context.Context, p specification.Publication) ([]specification.PublishedContract, error) {
+				if p == previous {
+					return []specification.PublishedContract{prior}, nil
+				}
+				return []specification.PublishedContract{after}, nil
+			}, targets, specification.FileAnchorHistoryVerifier(fixtureReader(anchor), readHistorical, legacy))
+	}
+	plan, err := prepare(fileRef, fixtureReader(anchor), nil)
+	if err != nil || len(plan.Records()) != 1 || plan.Records()[0].ArchivePath != targets["plan"].ArchivePath {
+		t.Fatalf("same exact historical file and anchor were rejected: %v, %v", plan.Records(), err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("reference verification wrote official history during preparation")
+	}
+	for _, tc := range []struct {
+		name, ref, diagnostic string
+		reader                specification.HistoryResourceReader
+	}{
+		{"different file", "./rule.schema.json#stable", "resolves to different files", fixtureReader(anchor)},
+		{"missing anchor", "../../shared/rule.schema.json#missing", "resolve exact anchor", fixtureReader(anchor)},
+		{"different target bytes", fileRef, "changed between publication and history", fixtureReader(bytes.Replace(anchor, []byte(`"string"`), []byte(`"integer"`), 1))},
+		{"missing history target", fileRef, "read historical reference target", func(context.Context, specification.Publication, string) ([]byte, error) {
+			return nil, os.ErrNotExist
+		}},
+		{"outside repository", "../../../../../../outside.schema.json#stable", "escapes the repository view", fixtureReader(anchor)},
+		{"unresolved owner route", "urn:ptsip:test:reference#stable", "requiring an owner resolver", fixtureReader(anchor)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := prepare(tc.ref, tc.reader, nil); err == nil || !strings.Contains(err.Error(), tc.diagnostic) {
+				t.Fatalf("expected %q: %v", tc.diagnostic, err)
+			}
+		})
+	}
+	legacyChecked := false
+	if _, err := prepare("urn:ptsip:test:reference#stable", fixtureReader(anchor), func(_ context.Context, record specification.HistoryRecord, _, _ []byte) error {
+		legacyChecked = record.Publication == current && record.OriginalID == target.ID
+		return nil
+	}); err != nil || !legacyChecked {
+		t.Fatalf("registered owner resolution was not exercised: %v", err)
 	}
 }

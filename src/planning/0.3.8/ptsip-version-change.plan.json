@@ -694,7 +694,7 @@
           "discovery": "src/ptsip/schemas/history/engines/discovery/"
         },
         "other_engine_leaf_directories": "ALL_SIX_CURRENT_ENGINE_DOMAINS_EXPLICITLY_APPROVED",
-        "mapping_state": "ALL_CURRENT_SCHEMA_AND_SIX_ENGINE_DOMAIN_ROOTS_APPROVED;EXACT_RESOURCE_AND_EVIDENCE_LEAF_MAPPING_PLAN_DERIVED_PENDING_IMPLEMENTATION",
+        "mapping_state": "ALL_CURRENT_SCHEMA_AND_SIX_ENGINE_DOMAIN_ROOTS_APPROVED;EXACT_REGISTERED_RESOURCE_ARCHIVE_AND_EVIDENCE_LEAVES_IMPLEMENTED",
         "history_generation_owner": "src/ptsip/ptsip_specification/",
         "immutable_history": "PRESERVED",
         "creates_or_moves_files": false,
@@ -766,7 +766,7 @@
         "approval_ref": "authority/latest_implementation_approval"
       },
       "implementation_completion_requirement_20261125": {
-        "state": "SPECIFICATION_AND_PUBLICATION_BOUND_HISTORY_IMPLEMENTED;JSON_DOMAIN_MAPPING_IMPLEMENTED_AND_TESTED;EXACT_LEAF_BINDINGS_AND_REFERENCE_VERIFIER_OPEN",
+        "state": "EXACT_REGISTERED_RESOURCE_BINDINGS_AND_FILE_ANCHOR_VERIFIER_IMPLEMENTED;ACTUAL_PUBLICATION_EVIDENCE_AND_LEGACY_REFERENCE_INTEGRATION_OPEN",
         "owner": "src/ptsip/ptsip_specification/",
         "existing_policy_binding": {
           "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml",
@@ -782,7 +782,7 @@
           "Keep product tests in src/tests/ptsip or existing registered product test locations; developer tests in developer/tests; verify installed Wheel access and exact-source artifacts.",
           "Materialize the approved history_mapping_contract_20261127 JSON domain mapping in the specification-owned runtime contract; replace the hardcoded validHistoryTarget domain switch with validated mapping consumption, preserving relative-path, exact directory and JSON leaf checks. Do not infer or expand approved domains. Derive exact registered resource and evidence leaf bindings separately. Keep PrepareHistory read-only and ensure missing approved parent directories are handled safely by the materialization owner; preserve existing history immutability and actual-publication gates. Extend registered tests for all ten domains, rejection of unmapped domains and invalid paths, missing approved directories, and repeated or conflicting history creation."
         ],
-        "unresolved_mapping": "The specification package consumes the approved ten-domain JSON mapping from history-domain-mapping.json. Go tests cover every domain, invalid paths, read-only preparation, missing parent creation during materialization, and repeat or conflict behavior. Exact resource/archive/evidence leaf bindings from the registered exact-source inventory and release-owned file/anchor reference verification remain open. No official history or publication operation performed.",
+        "unresolved_mapping": "The specification package derives exact resource, archive and evidence leaves from the approved domain mapping and the registry of the exact published revision. It provides a file-and-anchor verifier which compares resolved locations and bytes across the owner-supplied source and archive views. A release-owned evidence supplier must still provide an actual publication and artifact-to-source binding. Legacy URN references require an explicit registered resolver from that owner. No official history or publication operation performed.",
         "revision_gate": {
           "state": "USER_AUDITED_IMPLEMENTATION_APPROVED",
           "implementation_authorized_for_new_revision": true,
