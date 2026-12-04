@@ -1441,7 +1441,20 @@ Policy_Content:
             product_caller: "ORCHESTRATE_AND_CONSUME_VALIDATION_RESULT"
             general_storage_responsibility_transfer: false
             discovery_observation_reads_preserved: true
-            consumer_result_reuse: "SUBORDINATE_DECISION_PENDING"
+            consumer_result_reuse:
+              - "CONDITIONAL_REUSE_OF_VALIDATED_DATA_AND_RESULT"
+              - "BIND_RESULT_TO_EXACT_CONTENT_CONTRACT_AND_VERIFIED_SCOPE"
+              - "REUSE_ONLY_WHILE_BINDING_AND_REQUIRED_FRESHNESS_REMAIN_VALID"
+              - "REVALIDATE_AFFECTED_SCOPE_ON_CONTENT_CONTRACT_OR_SCOPE_CHANGE"
+              - "PRESERVE_CONSUMER_SPECIFIC_VERIFICATION"
+              - "VALIDATION_OWNS_RESULT_AND_RESULT_CONTRACT"
+              - "VALIDATION_RESULT_CONTRACT_IN_EXISTING_OWNER_LOCAL_SCHEMA_SCOPE"
+              - "PROJECTION_CONSUMES_VALIDATED_INPUT_FOR_TRANSFORMATION"
+              - "CONTEXT_CONSUMES_VALIDATED_INPUT_FOR_CONTEXT"
+              - "EXECUTION_RETAINS_INDEPENDENT_AUTHORIZATION_AND_EFFECT_RESPONSIBILITY"
+              - "PRODUCT_CALLER_ORCHESTRATES_RESULT_HANDOFF"
+              - "VALIDATION_SUCCESS_DOES_NOT_GRANT_EXECUTION_AUTHORITY"
+              - "NO_NEW_CENTRAL_RESULT_STORE_REQUIRED"
             exact_result_fields: "PLAN_DERIVED"
             implementation_authority: "SEPARATE_PLAN_APPROVAL_REQUIRED"
           implementation_interfaces: "PLAN_DERIVED_WITHIN_EFFECTIVE_CONTRACTS"
@@ -1858,7 +1871,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/CHANGE/SFP-CHANGE-0001.yaml
-    sha256: afaedefb57359daddd9d03014f8cef155cdaaedd44f2f490670eeed00319587b
+    sha256: cd6a5405e328a381545868b5c72dca79d2f980056c5c821acc6595a555847964
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
