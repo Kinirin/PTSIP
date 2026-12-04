@@ -314,8 +314,42 @@ Policy_Content:
           shared_code_reuse_implies_shared_format_authority: false
           build_owner: "developer/build/"
           verification_owner: "developer/tests/build/"
-          platform_specific_format_selection: "UNRESOLVED_PER_PLATFORM"
-          sdist_build_tool_supply: "UNRESOLVED_PER_APPLICABLE_PLATFORM_PRESERVE_DEVELOPER_PRODUCT_BOUNDARY"
+          platform_specific_format_selection: "USER_APPROVED_GITHUB_NATIVE_EXECUTION_PACKAGE_AND_PYPI_WHEEL_ONLY"
+          sdist_build_tool_supply: "NOT_APPLICABLE_TO_CURRENT_WHEEL_ONLY_DISTRIBUTION_SCOPE"
+          distribution_format_and_target_selection_20261204:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_G02"
+            prior_policy_revision: "5d1bf2aaf9c873ab74d69ae349216c956360cd32"
+            github:
+              distribution_model: "NATIVE_EXECUTION_PACKAGE_CENTERED"
+              complete_installable_package_per_target: true
+              exact_archive_format_and_naming: "PLAN_DERIVED"
+              supported_os:
+                - "windows"
+                - "linux"
+              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
+              arbitrary_architecture_allowlist_restriction: false
+            pypi:
+              distribution_model: "WHEEL_ONLY"
+              sdist_distribution: false
+              complete_installable_package_per_target: true
+              supported_os:
+                - "windows"
+                - "linux"
+              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
+              arbitrary_architecture_allowlist_restriction: false
+              wheel_compatibility_tags: "PLAN_DERIVED_FROM_ACTUAL_TARGET_AND_PUBLIC_PACKAGING_SPECIFICATIONS"
+            current_excluded_os:
+              - "macos"
+            target_resolution:
+              scope: "EACH_DISTRIBUTION_PLATFORM_INDEPENDENTLY"
+              enumerate_os_architecture_targets_from_authoritative_toolchain_and_platform_capabilities: true
+              unsupported_or_unverified_target: "REPORT_EXPLICIT_BLOCKER_NO_SILENT_OMISSION_OR_FALSE_SUPPORT_CLAIM"
+              exact_target_matrix: "PLAN_DERIVED_WITH_COMPLETE_TARGET_COVERAGE_ACCOUNTING"
+              actual_support_claim: "REQUIRES_APPLICABLE_COMPLETE_BUILD_INSTALLATION_AND_RUNTIME_VERIFICATION"
+              cross_platform_target_coupling: false
+            product_completeness: "PRESERVE_EFFECTIVE_SFP_CNTR_0005_REQUIREMENTS"
+            sdist_gate: "NOT_APPLICABLE_UNLESS_FUTURE_POLICY_REOPENS_SDIST"
+            implementation_and_publication_authority: "UNCHANGED"
           implementation_authorized: false
           publication_authorized: false
         product_version_and_contract_semantics: "PRESERVE_EFFECTIVE_PRODUCT_POLICY"
@@ -704,7 +738,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "deab8027d5040576ef8727b021bffcb17ee287fa237e3a4f25b07a4b0c122498"
+    sha256: "9fa965f8b328a969d2ca981485210ab0ea64f7e2175a00ba3ce1fbfa62d95353"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
