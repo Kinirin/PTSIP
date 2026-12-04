@@ -88,7 +88,7 @@ func testIndependentDeveloperPlanYAMLRegistration(t *testing.T) {
 	entry := testrepo.Object{
 		"plan_id": "plan-T123", "document_role": "TEST_FIXTURE", "work_unit_id": "WU-AB-001",
 		"work_unit_locator": "/work_unit/0", "status": "Draft.Proposed", "implementation_authorization": "HOLD_NOT_AUTHORIZED",
-		"approval_source": "TEST_ONLY", "scope": "TEST_ONLY", "registration_authority": "TEST_ONLY", "resolver_compatibility": "NOT_VERIFIED",
+		"approval_source": "TEST_ONLY", "scope": "TEST_ONLY", "registration_authority": "TEST_ONLY",
 	}
 	index["independent_plans"] = []any{entry}
 	for _, suffix := range []string{".yaml", ".yml"} {
@@ -102,6 +102,11 @@ func testIndependentDeveloperPlanYAMLRegistration(t *testing.T) {
 		if err := repo.Validate(schemaRef, index); err != nil { t.Fatal(err) }
 		assertIndependentPlanRegistration(t, repo, entry)
 	}
+	// The retired compatibility marker is not an index registration or execution gate.
+	entry["resolver_compatibility"] = "NOT_VERIFIED"
+	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("retired resolver compatibility field accepted") }
+	delete(entry, "resolver_compatibility")
+	if err := repo.Validate(schemaRef, index); err != nil { t.Fatal(err) }
 	entry["document"] = "developer/planning/0.3.8/example.txt"
 	if err := repo.Validate(schemaRef, index); err == nil { t.Fatal("unsupported extension accepted") }
 	entry["document"] = "developer/planning/0.3.8/example.yaml"
