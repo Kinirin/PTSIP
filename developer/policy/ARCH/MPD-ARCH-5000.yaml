@@ -395,7 +395,7 @@ Policy_Content:
           subordinate_decisions:
             input_output_standardization_scope: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
             error_and_result_transfer: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
-            validation_and_artifact_handoff: "UNRESOLVED"
+            validation_and_artifact_handoff: "PRODUCER_OUTPUT_VALIDATION_CENTERED"
             concrete_cli_and_serialization: "PLAN_DERIVED_AFTER_APPLICABLE_DECISIONS"
           publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
           input_output_contract_model_20261204:
@@ -409,7 +409,7 @@ Policy_Content:
             mandatory_common_data_envelope: false
             identical_fields_or_public_standards: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
             external_config_path_routing: "PRESERVE_APPROVED_OPTION_C"
-            error_result_transfer_and_validation_handoff: "ERROR_RESULT_TRANSFER_APPROVED; VALIDATION_HANDOFF_UNRESOLVED"
+            error_result_transfer_and_validation_handoff: "ERROR_RESULT_TRANSFER_AND_VALIDATION_HANDOFF_APPROVED"
           error_result_contract_model_20261204:
             decision_source: "USER_EXPLICIT_CHAT_2026_12_04_ERROR_RESULT_OPTION_A"
             prior_policy_revision: "5b6f3a32aa38c59da1faf108ef3e5fe735ad986e"
@@ -425,6 +425,18 @@ Policy_Content:
             public_standards_and_process_exit_codes: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
             failure_impact: "PRESERVE_EXISTING_RESPONSIBILITY_SCOPED_IMPACT_POLICY"
             publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
+          validation_artifact_handoff_model_20261204:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_VALIDATION_HANDOFF_OPTION_A"
+            prior_policy_revision: "f1a5fbc58eef554b37f50b785f1218d5f3d193b2"
+            selection: "PRODUCER_OUTPUT_VALIDATION_CENTERED"
+            output_contract_validation_owner: "PRODUCING_RESPONSIBILITY"
+            handoff_content: "VALIDATED_ARTIFACT_AND_OUTPUT_VALIDATION_RESULT"
+            consumer_model: "RELY_ON_PRODUCER_OUTPUT_VALIDATION_RESULT_WITHIN_ITS_PROVEN_SCOPE"
+            existing_mandatory_independent_build_verification: "PRESERVED"
+            existing_consumer_evidence_requirements_and_evaluation_authority: "PRESERVED_NO_WAIVER"
+            publication_admission_and_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
+            mandatory_cross_platform_handoff_schema: false
+            failure_impact: "PRESERVE_EXISTING_RESPONSIBILITY_SCOPED_IMPACT_POLICY"
         platform_specific_contract_and_interface: "PLAN_DERIVED_WHERE_POLICY_DETERMINATE; OTHERWISE_USER_DECISION"
         policy_document_contract_changes: "OUT_OF_SCOPE"
     -
@@ -692,7 +704,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "365cafe1010fde27b46a598677e9172d96ce878978d0b84ef98a7a12cbfe1298"
+    sha256: "deab8027d5040576ef8727b021bffcb17ee287fa237e3a4f25b07a4b0c122498"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
