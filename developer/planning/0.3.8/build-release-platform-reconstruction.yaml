@@ -186,8 +186,9 @@ work_unit:
                         type: "object"
                         properties:
                           os:
-                            type: "string"
-                            minLength: 1
+                            enum:
+                              - "windows"
+                              - "linux"
                           architecture:
                             type: "string"
                             minLength: 1
@@ -308,10 +309,21 @@ work_unit:
               asset_content_type: "derive from approved artifact format and actual bytes"
               asset_digest: "observed API digest and verified artifact digest"
               workflow_evidence: "read-only query using exact head_sha and applicable consumer-required workflow/job identity"
+            approved_distribution_direction:
+              format_model: "NATIVE_EXECUTION_PACKAGE_CENTERED"
+              supported_os:
+                - "windows"
+                - "linux"
+              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
+              excluded_os:
+                - "macos"
+              exact_archive_formats_and_target_matrix: "PLAN_DERIVED"
+              unsupported_or_unverified_target: "EXPLICIT_BLOCKER_NO_SILENT_OMISSION_OR_FALSE_SUPPORT_CLAIM"
+            plan_derived_values:
+              - "Native archive format and format-dependent naming, complete target matrix and capability coverage evidence"
+              - "Concrete G01 module invocation interface"
             unresolved_values:
-              - "G02-GITHUB: artifact_formats, targets and format-dependent naming"
               - "G04: actual publication intent/admission, credential use and tag creation"
-              - "G01: concrete module invocation interface"
             semantic_checks:
               - "Resolve only registered resource references at the exact verified source; forbid escaping paths and developer-only runtime content."
               - "Required product completeness, source/version binding, content hash and installed runtime independence cannot be disabled by config."
@@ -349,13 +361,8 @@ work_unit:
                     - "version_source"
                   additionalProperties: false
                 distributions:
-                  type: "array"
-                  items:
-                    enum:
-                      - "wheel"
-                      - "sdist"
-                  uniqueItems: true
-                  minItems: 1
+                  const:
+                    - "wheel"
                 wheel_targets:
                   type: "array"
                   items:
@@ -374,8 +381,9 @@ work_unit:
                         type: "object"
                         properties:
                           os:
-                            type: "string"
-                            minLength: 1
+                            enum:
+                              - "windows"
+                              - "linux"
                           architecture:
                             type: "string"
                             minLength: 1
@@ -387,6 +395,7 @@ work_unit:
                       - "python_tag"
                       - "abi_tag"
                       - "platform_tag"
+                      - "native_target"
                     additionalProperties: false
                   uniqueItems: true
                   minItems: 1
@@ -483,27 +492,13 @@ work_unit:
               required:
                 - "project"
                 - "distributions"
+                - "wheel_targets"
                 - "composition"
                 - "verification"
                 - "upload"
                 - "query"
               additionalProperties: false
               allOf:
-                -
-                  if:
-                    properties:
-                      distributions:
-                        contains:
-                          const: "wheel"
-                    required:
-                      - "distributions"
-                  then:
-                    required:
-                      - "wheel_targets"
-                  else:
-                    not:
-                      required:
-                        - "wheel_targets"
                 -
                   if:
                     properties:
@@ -528,29 +523,41 @@ work_unit:
               version: "project distribution version derived from src/VERSION using PyPA version specification; no Registry-generated value"
               requires_python: "resolve pyproject.toml project.requires-python"
               wheel: "use approved Python/ABI/platform compatibility tags; validate filename and metadata against artifact"
-              sdist: "use approved source distribution format only if selected; G03 controls backend supply"
+              sdist: "excluded from current wheel-only distribution"
               release_query: "GET /pypi/{project}/{version}/json on configured matching index; observe filenames and digests"
               upload: "use approved index and separately admitted authentication; no upload by schema validation"
+            approved_distribution_direction:
+              format_model: "WHEEL_ONLY"
+              sdist_distribution: false
+              supported_os:
+                - "windows"
+                - "linux"
+              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
+              excluded_os:
+                - "macos"
+              exact_wheel_tags_and_target_matrix: "PLAN_DERIVED"
+              unsupported_or_unverified_target: "EXPLICIT_BLOCKER_NO_SILENT_OMISSION_OR_FALSE_SUPPORT_CLAIM"
+            plan_derived_values:
+              - "Actual Python/ABI/platform tags and complete native target matrix with capability coverage evidence"
+              - "Concrete G01 module invocation interface"
             unresolved_values:
-              - "G02-PYPI: wheel/sdist selection and wheel/native targets"
-              - "G03_IF_SDIST: build backend supply and source packaging"
               - "G04: publishing destination admission and authentication method/credential use"
-              - "G01: concrete module invocation interface"
             semantic_checks:
-              - "Validate Python/ABI/platform tags against PyPA compatibility and actual build target; native target binding required when the approved wheel contains native components."
+              - "Validate Python/ABI/platform tags against PyPA compatibility and actual Windows or Linux native build target; reject platform-independent any tags for native packages and any mismatched or unverified compatibility claim."
               - "Resolve approved component resources at exact source; preserve all required product components and developer/runtime boundary."
               - "Verify distribution metadata, version, content hash and installation smoke checks; no config switch disables required checks."
-              - "If sdist selected, enforce backend source supply before sdist build; do not force sdist by default."
+              - "Reject sdist distribution and macOS targets in current scope; do not introduce a consumer source-build requirement."
               - "Read-only API results are observed facts, not proof of prior verification or authority to upload."
           verification_contract:
             schema_tests:
               - "Accept a valid GitHub-only config and a valid PyPI-only config independently."
               - "Reject missing required fields, unknown fields, literal credential values, invalid paths, duplicate target declarations and wrong-platform fields."
-              - "Reject PyPI wheel selection without wheel_targets, sdist-only config with wheel_targets, and upload/query index mismatch."
+              - "Reject PyPI wheel configuration without wheel_targets or native_target, any sdist selection, macOS or other OS targets, and upload/query index mismatch."
               - "Validate each platform against only its own schema; selected platform must remain operable when the other file is missing or malformed."
             semantic_tests:
               - "Resolve actual source references and reject missing or unregistered resources."
               - "Reject invalid format/target combinations, incomplete product package, wrong version/source/hash, and developer-runtime dependency."
+              - "Account for all Windows and Linux architecture candidates from authoritative toolchain and distribution capabilities independently per platform; report blocked or unverified targets explicitly, never silently narrow to x64 and ARM64."
               - "Reject unapproved upload/tag/publication or automatic trigger regardless of config validity."
               - "Require evidence only under the consuming responsibility; no cross-platform gate."
             implementation_location: "PLATFORM_SPECIFIC_BUILD_VERIFICATION_UNDER_developer/tests/build/"
@@ -614,7 +621,7 @@ work_unit:
         proposed_paths:
           - "developer/build/github/"
         actions:
-          - "Build complete GitHub-specific artifact(s) from its own configuration and exact source; do not use PyPI artifact or format as mandatory input."
+          - "Build complete GitHub-specific native execution package(s) for Windows and Linux from its own configuration and exact source; do not use PyPI artifact or format as mandatory input. Derive archive formats and enumerate all architecture targets; report unsupported or unverified targets explicitly."
           - "Determine artifact naming, manifest and metadata from approved platform format and canonical source version, not Registry-generated package version."
           - "Return output inventory, digest and source binding for consuming verification; do not publish."
         acceptance:
@@ -647,9 +654,9 @@ work_unit:
           - "pyproject.toml"
           - "MANIFEST.in"
         actions:
-          - "Build PyPI-specific distribution(s) from own config and canonical src/VERSION projection, independently of GitHub."
+          - "Build only complete target-specific PyPI wheels for Windows and Linux from own config and canonical src/VERSION projection, independently of GitHub. Enumerate all architecture targets and derive compatible wheel tags; report unsupported or unverified targets explicitly."
           - "Proposed Python packaging path: pyproject.toml and MANIFEST.in serve PyPI if required by approved format; remove obsolete centralized composition, published Registry projections and src/build backend references only after replacement is verified."
-          - "Verify build backend source supply if sdist is selected; no unapproved developer-runtime dependency or silent format decision."
+          - "Do not distribute sdist in current scope; preserve developer/product boundary and verify no developer-runtime dependency. G03 is not applicable unless future policy reopens sdist."
           - "Return artifact inventory, content hash and exact source binding; do not upload."
         acceptance:
           - "PyPI Build does not download or depend on GitHub publication."
@@ -904,11 +911,11 @@ work_unit:
     gate: "USER_FULL_PLAN_APPROVAL_AND_APPLICABLE_UNRESOLVED_POLICY_GATES"
 baseline:
   repository: "Kinirin/PTSIP"
-  revision: "95e372f43303722dacc43564b6472adb22e9b77e"
+  revision: "59027610b127ef54e78a9c98d56ea57d742fa296"
   policy_ref:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    revision: "95e372f43303722dacc43564b6472adb22e9b77e"
-    blob_sha: "24eb6f1cabb3af208c952b09b7610eef82c9f938"
+    revision: "59027610b127ef54e78a9c98d56ea57d742fa296"
+    blob_sha: "6d76d174785028aeb70f1fc88f490b2c7a08c838"
     status: "APPROVED.provisional"
     rule_refs:
       -
@@ -1011,27 +1018,22 @@ planning_gates:
     owner: "INFO"
     policy_ref: "SRC-0005"
     subject: "GitHub distribution format and target requirements"
-    disposition: "UNRESOLVED; NO_FORMAT_SELECTED_BY_THIS_PLAN"
-    blocks:
-      - "S04 implementation"
-      - "GitHub S06"
+    disposition: "POLICY_DIRECTION_RESOLVED; NATIVE_EXECUTION_PACKAGE_CENTERED; WINDOWS_LINUX_ALL_ARCHITECTURES; MACOS_EXCLUDED; EXACT_ARCHIVE_AND_TARGET_MATRIX_PLAN_DERIVED"
+    blocks: []
   -
     id: "G02-PYPI"
     owner: "INFO"
     policy_ref: "SRC-0005"
     subject: "PyPI distribution format and target requirements"
-    disposition: "UNRESOLVED; NO_FORMAT_SELECTED_BY_THIS_PLAN"
-    blocks:
-      - "S05 implementation"
-      - "PyPI S06"
+    disposition: "POLICY_DIRECTION_RESOLVED; WHEEL_ONLY; WINDOWS_LINUX_ALL_ARCHITECTURES; MACOS_EXCLUDED; EXACT_WHEEL_TAGS_AND_TARGET_MATRIX_PLAN_DERIVED"
+    blocks: []
   -
     id: "G03_IF_SDIST"
     owner: "INFO/REAL"
     policy_ref: "SRC-0005"
     subject: "sdist build tool supply if selected"
-    disposition: "UNRESOLVED_CONDITIONAL; DO_NOT_REQUIRE_SDIST_BY_DEFAULT"
-    blocks:
-      - "S05 sdist slice only"
+    disposition: "NOT_APPLICABLE_CURRENT_WHEEL_ONLY_SCOPE; REOPEN_ONLY_ON_FUTURE_SDIST_POLICY_CHANGE"
+    blocks: []
   -
     id: "G04"
     owner: "CTRL"
