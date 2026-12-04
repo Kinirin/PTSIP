@@ -394,7 +394,7 @@ Policy_Content:
             new_engine: false
           subordinate_decisions:
             input_output_standardization_scope: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
-            error_and_result_transfer: "UNRESOLVED"
+            error_and_result_transfer: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
             validation_and_artifact_handoff: "UNRESOLVED"
             concrete_cli_and_serialization: "PLAN_DERIVED_AFTER_APPLICABLE_DECISIONS"
           publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
@@ -409,7 +409,22 @@ Policy_Content:
             mandatory_common_data_envelope: false
             identical_fields_or_public_standards: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
             external_config_path_routing: "PRESERVE_APPROVED_OPTION_C"
-            error_result_transfer_and_validation_handoff: "SEPARATE_UNRESOLVED_DECISIONS"
+            error_result_transfer_and_validation_handoff: "ERROR_RESULT_TRANSFER_APPROVED; VALIDATION_HANDOFF_UNRESOLVED"
+          error_result_contract_model_20261204:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_ERROR_RESULT_OPTION_A"
+            prior_policy_revision: "5b6f3a32aa38c59da1faf108ef3e5fe735ad986e"
+            selection: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
+            error_code_owner: "EACH_INDEPENDENT_DISTRIBUTION_PLATFORM"
+            error_data_contract_owner: "EACH_INDEPENDENT_DISTRIBUTION_PLATFORM"
+            execution_result_contract_owner: "EACH_INDEPENDENT_DISTRIBUTION_PLATFORM"
+            failure_determination_owner: "EACH_PLATFORM_RESPONSIBILITY_UNDER_EFFECTIVE_POLICY"
+            central_router_redefines_platform_error_semantics: false
+            mandatory_cross_platform_error_schema: false
+            mandatory_cross_platform_result_schema: false
+            mandatory_common_error_codes: false
+            public_standards_and_process_exit_codes: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
+            failure_impact: "PRESERVE_EXISTING_RESPONSIBILITY_SCOPED_IMPACT_POLICY"
+            publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
         platform_specific_contract_and_interface: "PLAN_DERIVED_WHERE_POLICY_DETERMINATE; OTHERWISE_USER_DECISION"
         policy_document_contract_changes: "OUT_OF_SCOPE"
     -
@@ -677,7 +692,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "6b0fb2cbd5347d555db609b91be48b32827845982f86b6606b88da85517113e0"
+    sha256: "365cafe1010fde27b46a598677e9172d96ce878978d0b84ef98a7a12cbfe1298"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
