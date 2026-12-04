@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/dispatch"
 	githubcontract "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github"
@@ -63,7 +64,7 @@ func run(ctx context.Context, args []string) error {
 		for _, row := range rows {
 			runtimeTarget, _, ok := build.NativeRuntimeTarget(row.Target)
 			status := "UNVERIFIED"
-			if !ok || !row.Go || len(row.RustInstalled) == 0 {
+			if !ok || !row.Go || !slices.Contains(row.RustInstalled, runtimeTarget) {
 				status = "UNAVAILABLE_FOR_LOCAL_BUILD"
 			}
 			entries = append(entries, report{row, runtimeTarget, status})
