@@ -1378,6 +1378,43 @@ Policy_Content:
         RA_list.yaml에 등록된 해당 RA 책임을 참조하여 호출한다. 폐기 조건과 RAC 연결 및 AEC 권한 행사 조건은 CHANGE가 정의하지 않으며 RA 책임 선언에 따른다.
         문서나 인접 version에서 누락된 hop을 추론하지 않는다.
       non_substitutability: CNTR의 호환 약속이나 OPS의 회복 절차만으로 semantic replacement와 legacy deletion이 허용되지 않는다.
+      historical_source_profile_retirement_20261204:
+        decision_source: "USER_EXPLICIT_CHAT_2026_12_04"
+        base_revision: "3d8dcef6270239932b074e42224cf30675c1b7c5"
+        conflict_resolution: "KEEP_LATEST"
+        scope: "EXACT_DRAFT_SOURCE_PROFILE_FAMILIES_ONLY"
+        retired_families:
+          - "0.3.4-draft"
+          - "0.3.6-draft"
+        product_compatibility_support: "DISCONTINUED"
+        retired_module: "src/ptsip/source_compat/"
+        module_disposition: "REMOVE_ENTIRE_MODULE_AFTER_TRANSFER_OF_STILL_REQUIRED_COMMON_FUNCTIONS"
+        transfer_direction: "EXISTING_APPROVED_SEMANTIC_OWNERS"
+        legacy_schema_supply: "FORBIDDEN"
+        retired_family_bridges: "DISCONTINUED"
+        legacy_only_validation_and_projection: "RETIRE"
+        reintroduce_legacy_as_new_schema_or_fallback: false
+        preserve_registered_profile_contracts:
+          - "pp.1.01"
+          - "pp.1.02"
+          - "pp.2.00"
+          - "pp.3.00"
+        preserve_other_supported_migrations: true
+        scope_limited_superseded_source_refs:
+          - "SRC-0030"
+          - "SRC-0033"
+          - "SRC-0034"
+          - "SRC-0053"
+          - "SRC-0054"
+          - "SRC-0055"
+          - "SRC-0056"
+          - "SRC-0057"
+          - "SRC-0058"
+          - "SRC-0059"
+          - "SRC-0060"
+          - "SRC-0064"
+        exact_common_function_ownership: "SUBORDINATE_POLICY_DECISION_PENDING"
+        implementation_authority: "SEPARATE_PLAN_APPROVAL_REQUIRED"
   - id: SRC-0010
     source_pointer: /authority_semantics/semantic_unit_a917c21c1554
     value: true
@@ -1460,7 +1497,10 @@ Policy_Content:
     - PTSIP-MIG-015
   - id: SRC-0030
     source_pointer: /authority_semantics/semantic_unit_4d07b4c07711
-    value: src/ptsip/source_compat
+    value:
+      status: "RETIRED_TARGET"
+      path: "src/ptsip/source_compat"
+      disposition_ref: "SRC-0009"
   - id: SRC-0031
     source_pointer: /authority_semantics/semantic_unit_649a7e4396a7
     value: false
@@ -1469,16 +1509,10 @@ Policy_Content:
     value: SOURCE_DECLARATION_ONLY
   - id: SRC-0033
     source_pointer: /authority_semantics/semantic_unit_803ad099c8f2
-    value:
-    - V034_SOURCE_SEMANTICS
-    - V036_SOURCE_SEMANTICS
+    value: []
   - id: SRC-0034
     source_pointer: /authority_semantics/semantic_unit_0c6dc8442cd3
-    value:
-    - family: 0.3.4-draft
-      revision: b5b17dd16667cc1afaf1d23054b6e5dd773e3f5e
-    - family: 0.3.6-draft
-      revision: d6995ed232e845b88d8235b851e80ab54b7804ea
+    value: []
   - id: SRC-0035
     source_pointer: /authority_semantics/semantic_unit_30d3cbd93acd
     value: true
@@ -1552,7 +1586,10 @@ Policy_Content:
     - SPECIFICATION_FAMILY_REVISION
   - id: SRC-0053
     source_pointer: /authority_semantics/semantic_unit_3e1fa8a4994f
-    value: 0.3.6-draft
+    value:
+      status: "RETIRED_SOURCE_FAMILY"
+      family: "0.3.6-draft"
+      disposition_ref: "SRC-0009"
   - id: SRC-0054
     source_pointer: /authority_semantics/semantic_unit_b0ef0899e325
     value: pp.1.01
@@ -1579,7 +1616,10 @@ Policy_Content:
     value: ptsip_pp1.01.yaml
   - id: SRC-0060
     source_pointer: /authority_semantics/semantic_unit_c67ecb46da27
-    value: ptsip_0.3.6.yaml
+    value:
+      status: "HISTORICAL_ONLY"
+      filename: "ptsip_0.3.6.yaml"
+      disposition_ref: "SRC-0009"
   - id: SRC-0061
     source_pointer: /authority_semantics/semantic_unit_4a21a243e9ff
     value: false
@@ -1786,7 +1826,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/CHANGE/SFP-CHANGE-0001.yaml
-    sha256: 0142d478d040b16789e93ed83c920a775f689b323bf9233bf0f5ba05565a6a30
+    sha256: 66c4326f5857010b4057fb01d48230dba1bf6a021398b966a5679af1abe1b515
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
