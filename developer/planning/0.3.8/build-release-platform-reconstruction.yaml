@@ -1069,6 +1069,15 @@ implementation_evidence:
   workflow_modes:
     - "developer-build-release-contracts"
     - "product-contract-history"
+  checked_revision: "79264a26500f143cbd5e462a718c53abd20b3a41"
+  developer_contracts_actions:
+    run: "https://github.com/Kinirin/PTSIP/actions/runs/47287333682"
+    result: "GitHub, PyPI and shared source and routing tests passed on Windows and Linux."
+  real_build_probe:
+    target: "windows/amd64"
+    github_zip: "Rejected before producing output because two installed historical Profile inputs lack approved supply."
+    pypi_wheel: "Rejected before producing output for the same two independently required inputs."
+    artifact_count: 0
   observed_scope:
     S02: "Router, independent settings schemas and selected platform entrypoints. Operational files await required platform values."
     S03: "Committed source inventory verifies registered resources and Support Policy projection."
