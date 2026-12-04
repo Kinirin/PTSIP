@@ -109,7 +109,7 @@ work_unit:
           subordinate_decisions:
             input_output_standardization_scope: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
             error_and_result_transfer: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
-            validation_and_artifact_handoff: "UNRESOLVED"
+            validation_and_artifact_handoff: "PRODUCER_OUTPUT_VALIDATION_CENTERED"
           publication_authority: "UNCHANGED"
           input_output_contract_model:
             decision_source: "USER_EXPLICIT_CHAT_2026_12_04_INPUT_OUTPUT_OPTION_A"
@@ -135,6 +135,17 @@ work_unit:
             public_standards_and_process_exit_codes: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
             failure_impact: "PRESERVE_EXISTING_RESPONSIBILITY_SCOPED_IMPACT_POLICY"
             publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
+          validation_artifact_handoff_model:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_VALIDATION_HANDOFF_OPTION_A"
+            model: "PRODUCER_OUTPUT_VALIDATION_CENTERED"
+            output_contract_validation_owner: "PRODUCING_RESPONSIBILITY"
+            handoff_content: "VALIDATED_ARTIFACT_AND_OUTPUT_VALIDATION_RESULT"
+            consumer_model: "RELY_ON_PRODUCER_OUTPUT_VALIDATION_RESULT_WITHIN_ITS_PROVEN_SCOPE"
+            existing_mandatory_independent_build_verification: "PRESERVED"
+            existing_consumer_evidence_requirements_and_evaluation_authority: "PRESERVED_NO_WAIVER"
+            publication_admission_and_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
+            mandatory_cross_platform_handoff_schema: false
+            failure_impact: "PRESERVE_EXISTING_RESPONSIBILITY_SCOPED_IMPACT_POLICY"
         platform_config_contracts:
           generation_authority: "USER_EXPLICIT_CHAT_2026_12_03_AUTOMATIC_PLATFORM_CONFIG_CONTRACT_GENERATION"
           role: "PLAN_LEVEL_SCHEMA_SPECIFICATION_NOT_MATERIALIZED_RUNTIME_CONFIG"
@@ -893,11 +904,11 @@ work_unit:
     gate: "USER_FULL_PLAN_APPROVAL_AND_APPLICABLE_UNRESOLVED_POLICY_GATES"
 baseline:
   repository: "Kinirin/PTSIP"
-  revision: "22ad891089ddabaec66902b28371f1a020ec8149"
+  revision: "95e372f43303722dacc43564b6472adb22e9b77e"
   policy_ref:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    revision: "22ad891089ddabaec66902b28371f1a020ec8149"
-    blob_sha: "65cb48a3c45fa1a836052710bf855963b0beb224"
+    revision: "95e372f43303722dacc43564b6472adb22e9b77e"
+    blob_sha: "24eb6f1cabb3af208c952b09b7610eef82c9f938"
     status: "APPROVED.provisional"
     rule_refs:
       -
@@ -992,12 +1003,9 @@ planning_gates:
     id: "G01"
     owner: "CNTR"
     policy_ref: "SRC-0006"
-    subject: "Subordinate platform invocation interface decisions"
-    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; OPTION_C_INVOCATION_DIRECTION_APPROVED; OPTION_A_INDEPENDENT_INPUT_OUTPUT_CONTRACTS_APPROVED; OPTION_A_INDEPENDENT_ERROR_RESULT_CONTRACTS_APPROVED; VALIDATION_AND_HANDOFF_PENDING"
-    blocks:
-      - "S02 unresolved interface-dependent materialization only"
-      - "S04 unresolved interface-dependent operations only"
-      - "S05 unresolved interface-dependent operations only"
+    subject: "Platform invocation interface policy decisions"
+    disposition: "POLICY_DIRECTION_RESOLVED; PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; OPTION_C_INVOCATION_DIRECTION_APPROVED; OPTION_A_INDEPENDENT_INPUT_OUTPUT_CONTRACTS_APPROVED; OPTION_A_INDEPENDENT_ERROR_RESULT_CONTRACTS_APPROVED; OPTION_A_PRODUCER_OUTPUT_VALIDATION_HANDOFF_APPROVED; CONCRETE_INTERFACES_PLAN_DERIVED"
+    blocks: []
   -
     id: "G02-GITHUB"
     owner: "INFO"
