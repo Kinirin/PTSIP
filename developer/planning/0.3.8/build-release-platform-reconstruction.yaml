@@ -93,6 +93,24 @@ work_unit:
           - "Separate service identity (GitHub, PyPI), native build target (OS/architecture), artifact format and version projection."
           - "Reject unknown services, missing or ambiguous paths and cross-platform configuration substitution. Do not require shared platform schema or common config."
           - "Use the user-confirmed independent platform configuration paths; keep legacy prohibited roots unused. Derive each invocation interface from effective policy and escalate only unresolved policy decisions under G01."
+        platform_invocation_direction:
+          decision_source: "USER_EXPLICIT_CHAT_2026_12_04_OPTION_C"
+          policy_rule_ref: "MPD-ARCH-5000#R-ID-BFFC918ACFC234D98E3E219B770C407B"
+          model: "PLATFORM_ENTRYPOINT_WITH_RESPONSIBILITY_SCOPED_DATA_TRANSFER"
+          external_config_transfer: "SELECTED_PLATFORM_CONFIG_FILE_PATH"
+          central_router_role: "SELECTION_AND_INVOCATION_ROUTING_ONLY"
+          config_loading_and_validation_owner: "EACH_SELECTED_PLATFORM_ENTRYPOINT"
+          internal_transfer: "STRUCTURED_DATA_REQUIRED_BY_CONSUMING_RESPONSIBILITY_ONLY"
+          execution_owners:
+            build: "developer/build/"
+            verification: "developer/tests/build/"
+            publication_and_api: ".ptsip/engine/developer/Distribution/release/"
+          entrypoint_physical_location: "PLAN_DERIVED"
+          subordinate_decisions:
+            input_output_standardization_scope: "UNRESOLVED"
+            error_and_result_transfer: "UNRESOLVED"
+            validation_and_artifact_handoff: "UNRESOLVED"
+          publication_authority: "UNCHANGED"
         platform_config_contracts:
           generation_authority: "USER_EXPLICIT_CHAT_2026_12_03_AUTOMATIC_PLATFORM_CONFIG_CONTRACT_GENERATION"
           role: "PLAN_LEVEL_SCHEMA_SPECIFICATION_NOT_MATERIALIZED_RUNTIME_CONFIG"
@@ -851,11 +869,11 @@ work_unit:
     gate: "USER_FULL_PLAN_APPROVAL_AND_APPLICABLE_UNRESOLVED_POLICY_GATES"
 baseline:
   repository: "Kinirin/PTSIP"
-  revision: "6834e4965a1541e27ed0de1ffbe107050c899eec"
+  revision: "e42cf3bf1293212c326728eb159b3c6d4ec6c026"
   policy_ref:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    revision: "6834e4965a1541e27ed0de1ffbe107050c899eec"
-    blob_sha: "5a2085fda410df8166bffb722e9f5520de6e900c"
+    revision: "e42cf3bf1293212c326728eb159b3c6d4ec6c026"
+    blob_sha: "9ed1575e1dea52b151bed728db996548f26fee8f"
     status: "APPROVED.provisional"
     rule_refs:
       -
@@ -950,8 +968,8 @@ planning_gates:
     id: "G01"
     owner: "CNTR"
     policy_ref: "SRC-0006"
-    subject: "Platform-specific invocation interfaces"
-    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; INTERFACES_PLAN_DERIVED_WHERE_POLICY_DETERMINATE; USER_DECISION_IF_NEW_POLICY_REQUIRED"
+    subject: "Subordinate platform invocation interface decisions"
+    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; OPTION_C_INVOCATION_DIRECTION_APPROVED; INPUT_OUTPUT_STANDARDIZATION_ERROR_RESULTS_VALIDATION_AND_HANDOFF_PENDING"
     blocks:
       - "S02 unresolved interface-dependent materialization only"
       - "S04 unresolved interface-dependent operations only"
