@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PTSIP PyPI distribution configuration",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "object",
+      "properties": {
+        "name_ref": {
+          "const": "pyproject.toml#project.name"
+        },
+        "requires_python_ref": {
+          "const": "pyproject.toml#project.requires-python"
+        },
+        "version_source": {
+          "const": "src/VERSION#package.version"
+        }
+      },
+      "required": [
+        "name_ref",
+        "requires_python_ref",
+        "version_source"
+      ],
+      "additionalProperties": false
+    },
+    "distributions": {
+      "const": [
+        "wheel"
+      ]
+    },
+    "wheel_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "python_tag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "abi_tag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform_tag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "native_target": {
+            "type": "object",
+            "properties": {
+              "os": {
+                "enum": [
+                  "windows",
+                  "linux"
+                ]
+              },
+              "architecture": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "os",
+              "architecture"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "python_tag",
+          "abi_tag",
+          "platform_tag",
+          "native_target"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "composition": {
+      "type": "object",
+      "properties": {
+        "resource_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+              },
+              "pointer": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^/"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "exclude_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "resource_refs"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "install_smoke_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "install_smoke_checks"
+      ],
+      "additionalProperties": false
+    },
+    "upload": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "enum": [
+            "pypi",
+            "testpypi"
+          ]
+        },
+        "authentication": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "trusted_publishing"
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "const": "api_token"
+                },
+                "secret_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^secrets\\.[A-Z][A-Z0-9_]*$"
+                }
+              },
+              "required": [
+                "method",
+                "secret_ref"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "repository",
+        "authentication"
+      ],
+      "additionalProperties": false
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "api_base_url": {
+          "enum": [
+            "https://pypi.org",
+            "https://test.pypi.org"
+          ]
+        }
+      },
+      "required": [
+        "api_base_url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "project",
+    "distributions",
+    "wheel_targets",
+    "composition",
+    "verification",
+    "upload",
+    "query"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "upload": {
+            "properties": {
+              "repository": {
+                "const": "pypi"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "query": {
+            "properties": {
+              "api_base_url": {
+                "const": "https://pypi.org"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "query": {
+            "properties": {
+              "api_base_url": {
+                "const": "https://test.pypi.org"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

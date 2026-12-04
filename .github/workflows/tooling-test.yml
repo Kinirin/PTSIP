@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Registered verification mode; empty uses registry default
+        description: Test mode, including developer-build-release-contracts and product-contract-history
         type: string
         default: ''
       targets:
@@ -302,8 +302,75 @@ jobs:
           echo "UNRESOLVED: retired Test Mode Registry validation and mode resolution are not available."
           echo "Executing existing ptsip-validation-runtime pytest directory without asserting registry conformance."
           python -m pytest -q src/tests/ptsip/engine_runtime_validation
+  developer-build-release-contracts:
+    name: "Developer Build/Release contracts / ${{ matrix.scope }} / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [github, pypi, build]
+        runner: [windows-2025, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          cache-dependency-path: developer/tests/build/go.sum
+      - name: Verify approved developer contracts at the committed source
+        shell: bash
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          case "$SCOPE" in
+            github)
+              go -C developer/tests/build test -mod=readonly -count=1 ./github/... ./api/github/...
+              go -C developer/tests/build test -mod=readonly -count=1 -run '^TestGitHub' ./verification/...
+              ;;
+            pypi)
+              go -C developer/tests/build test -mod=readonly -count=1 ./pypi/... ./api/pypi/...
+              go -C developer/tests/build test -mod=readonly -count=1 -run '^TestPyPI' ./verification/...
+              ;;
+            build)
+              go -C developer/build test -mod=readonly ./...
+              go -C developer/tests/build test -mod=readonly -count=1 ./router/... ./pipeline/...
+              ;;
+            *) exit 2 ;;
+          esac
+
+  product-contract-history:
+    name: "Product contract history / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache-dependency-path: src/tests/ptsip/go.sum
+      - name: Verify the registered history implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}

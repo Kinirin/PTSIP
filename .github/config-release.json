@@ -1,0 +1,12 @@
+{
+  "platforms": {
+    "github": {
+      "config_path": ".github/release-config/github.json",
+      "entrypoint": "github.CheckConfiguration"
+    },
+    "pypi": {
+      "config_path": ".github/release-config/pypi.json",
+      "entrypoint": "pypi.InspectDistribution"
+    }
+  }
+}

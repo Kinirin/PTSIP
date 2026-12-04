@@ -1,0 +1,16 @@
+{
+  "repository": {"owner": "Kinirin", "repo": "PTSIP"},
+  "version_source": "src/VERSION#package.version",
+  "build": {
+    "targets": [{"os": "windows", "architecture": "amd64"}],
+    "artifact_formats": ["zip"],
+    "composition": {"resource_refs": [{"path": "src/ptsip/engines/index.json"}]}
+  },
+  "verification": {"install_smoke_checks": ["fixture-native-start"]},
+  "release": {
+    "tag_template": "fixture-tag",
+    "asset_name_template": "fixture-name",
+    "credential": {"credential_ref": "secrets.FIXTURE_GITHUB_REF"}
+  },
+  "api": {"base_url": "https://api.github.com", "api_version": "2022-11-28"}
+}

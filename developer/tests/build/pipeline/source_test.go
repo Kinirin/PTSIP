@@ -1,0 +1,66 @@
+package pipeline_test
+
+import (
+	"os/exec"
+	"strings"
+	"testing"
+
+	"github.com/Kinirin/PTSIP/developer/build"
+)
+
+func TestExactSource(t *testing.T) {
+	revision, err := exec.Command("git", "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := build.OpenSource(t.Context(), ".", "HEAD"); err == nil {
+		t.Fatal("accepted symbolic revision in exact-source entry point")
+	}
+	source, err := build.OpenSource(t.Context(), ".", strings.TrimSpace(string(revision)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer source.Close()
+	if source.Versions.PackageVersion == "" || source.Versions.ToolVersion == "" {
+		t.Fatal("canonical versions are empty")
+	}
+	members, err := source.Resources(build.Composition{
+		Resources: []build.ResourceRef{{Path: "src/ptsip/engines/index.json", Pointer: "/official_engine_entries/0"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{
+		"ptsip/VERSION",
+		"ptsip/schemas/config.json",
+		"ptsip/support/policy/index.yaml",
+		"ptsip/engines/index.json",
+		"ptsip/engines/discovery/transport.json",
+		"ptsip/common_contract/registry/manifest.json",
+	} {
+		if len(members[name].Data) == 0 {
+			t.Errorf("missing committed product input %s", name)
+		}
+	}
+	t.Logf("verified %d committed resource members for %s", len(members), source.Revision)
+	if _, err := source.Resources(build.Composition{Excludes: []string{"src/policy/index.yaml"}}); err == nil {
+		t.Fatal("the policy index is an installed resource and cannot be excluded")
+	}
+}
+
+func TestToolchainTargetInventory(t *testing.T) {
+	got := build.Inventory(
+		"linux/amd64\nlinux/loong64\nwindows/amd64\nwindows/arm64\ndarwin/arm64\n",
+		"x86_64-pc-windows-msvc\nx86_64-unknown-linux-gnu\naarch64-pc-windows-msvc\nloongarch64-unknown-linux-gnu\ncsky-unknown-linux-gnuabiv2\naarch64-linux-android\n",
+		"x86_64-pc-windows-msvc\n",
+	)
+	if len(got) != 5 {
+		t.Fatalf("expected Windows/Linux candidates only, got %+v", got)
+	}
+	if got[1].Architecture != "csky" || got[1].Go || len(got[1].RustTargets) != 1 {
+		t.Fatalf("Rust-only target was lost: %+v", got[1])
+	}
+	if got[3].Target != (build.Target{OS: "windows", Architecture: "amd64"}) || len(got[3].RustInstalled) != 1 {
+		t.Fatalf("installed Windows target missing: %+v", got[3])
+	}
+}

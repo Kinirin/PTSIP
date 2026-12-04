@@ -1,0 +1,21 @@
+{
+  "project": {
+    "name_ref": "pyproject.toml#project.name",
+    "requires_python_ref": "pyproject.toml#project.requires-python",
+    "version_source": "src/VERSION#package.version"
+  },
+  "distributions": ["wheel"],
+  "wheel_targets": [{
+    "python_tag": "py3",
+    "abi_tag": "none",
+    "platform_tag": "win_amd64",
+    "native_target": {"os": "windows", "architecture": "amd64"}
+  }],
+  "composition": {"resource_refs": [{"path": "src/ptsip/engines/index.json"}]},
+  "verification": {"install_smoke_checks": ["fixture-wheel-start"]},
+  "upload": {
+    "repository": "testpypi",
+    "authentication": {"method": "api_token", "secret_ref": "secrets.FIXTURE_PYPI_REF"}
+  },
+  "query": {"api_base_url": "https://test.pypi.org"}
+}

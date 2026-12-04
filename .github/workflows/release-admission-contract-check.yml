@@ -26,6 +26,9 @@ on:
       - 'developer/tests/go.sum'
       - '.ptsip/engine/developer/policy/verification/**'
       - '.ptsip/engine/developer/Distribution/release/**'
+      # The independent Build/Release paths use the dedicated tooling-test mode.
+      - '!.ptsip/engine/developer/Distribution/release/dispatch/**'
+      - '!.ptsip/engine/developer/Distribution/release/platforms/**'
       - 'src/build/**'
       - 'src/tests/build/**'
       - 'src/tests/ptsip/dependency*_test.go'
@@ -42,7 +45,6 @@ on:
       - '.ptsip/engine/developer/main.go'
       - '.github/verification-retirement.json'
       - '.github/workflows/tooling-release.yml'
-      - '.github/workflows/release-admission-contract-check.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PTSIP GitHub release configuration",
+  "type": "object",
+  "properties": {
+    "repository": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "const": "Kinirin"
+        },
+        "repo": {
+          "const": "PTSIP"
+        }
+      },
+      "required": [
+        "owner",
+        "repo"
+      ],
+      "additionalProperties": false
+    },
+    "version_source": {
+      "const": "src/VERSION#package.version"
+    },
+    "build": {
+      "type": "object",
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "os": {
+                "enum": [
+                  "windows",
+                  "linux"
+                ]
+              },
+              "architecture": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "os",
+              "architecture"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "artifact_formats": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "composition": {
+          "type": "object",
+          "properties": {
+            "resource_refs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^/"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            },
+            "exclude_paths": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\#]+$"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "resource_refs"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "targets",
+        "artifact_formats",
+        "composition"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "install_smoke_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "install_smoke_checks"
+      ],
+      "additionalProperties": false
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "tag_template": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asset_name_template": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credential": {
+          "type": "object",
+          "properties": {
+            "credential_ref": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?:github\\.token|secrets\\.[A-Z][A-Z0-9_]*)$"
+            }
+          },
+          "required": [
+            "credential_ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "tag_template",
+        "asset_name_template",
+        "credential"
+      ],
+      "additionalProperties": false
+    },
+    "api": {
+      "type": "object",
+      "properties": {
+        "base_url": {
+          "const": "https://api.github.com"
+        },
+        "api_version": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "base_url",
+        "api_version"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "repository",
+    "version_source",
+    "build",
+    "verification",
+    "release",
+    "api"
+  ],
+  "additionalProperties": false
+}

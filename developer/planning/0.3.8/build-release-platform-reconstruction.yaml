@@ -1059,6 +1059,29 @@ planning_gates:
     disposition: "DERIVE_WHERE_DETERMINATE; ESCALATE_NEW_POLICY_DECISIONS; NO_UNRELATED_EVIDENCE_GATE"
     blocks:
       - "affected evidence-dependent operations only"
+implementation_evidence:
+  baseline_revision: "d97d2949378a7c3019853e3d96b5471f803d49a3"
+  local_verification:
+    - "go -C developer/build test -mod=readonly ./..."
+    - "go -C developer/tests/build test -mod=readonly -count=1 ./..."
+    - "go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' ."
+  exact_source_workflow: ".github/workflows/tooling-test.yml"
+  workflow_modes:
+    - "developer-build-release-contracts"
+    - "product-contract-history"
+  observed_scope:
+    S02: "Router, independent settings schemas and selected platform entrypoints. Operational files await required platform values."
+    S03: "Committed source inventory verifies registered resources and Support Policy projection."
+    S04_S05: "Independent GitHub native ZIP and PyPI Wheel builders. Fixture archive tests exercise format, content and source binding. Complete product builds and supported targets require actual package evidence."
+    S06: "Independent archive verification under developer/tests/build. No actual clean installed product result recorded."
+    S07: "Independent read-only GitHub Releases, Actions and tag observations and PyPI version metadata. API fixtures provide lookup evidence only."
+    S08: "Offline platform preparation binds producer output to independent verification. G04 continues to block publication and admission."
+    S09: "Exact registered history leaves and file/anchor verification are implemented by VC-12. Actual publication-to-artifact/source correlation and owner-provided legacy resolution remain open."
+    S10_S11: "Verified replacement, installed parity, effective production configuration and release cutover remain pending."
+  affected_blockers:
+    - "VC-06: the supported Go historical Profile reader still needs two digest-pinned resources with unresolved canonical supply. The Build path rejects incomplete output."
+    - "G02: public PyPI Linux Wheel tags and other Windows/Linux architecture claims require verified native compatibility."
+    - "G04 and G05: publication authority, activation and automatic trigger remain gated."
 scope_exclusions:
   - "New policy lifecycle or status/permission constants"
   - "policy contract or RA/RAC/AEC redesign"
