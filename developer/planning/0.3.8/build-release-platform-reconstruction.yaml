@@ -107,10 +107,20 @@ work_unit:
             publication_and_api: ".ptsip/engine/developer/Distribution/release/"
           entrypoint_physical_location: "PLAN_DERIVED"
           subordinate_decisions:
-            input_output_standardization_scope: "UNRESOLVED"
+            input_output_standardization_scope: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
             error_and_result_transfer: "UNRESOLVED"
             validation_and_artifact_handoff: "UNRESOLVED"
           publication_authority: "UNCHANGED"
+          input_output_contract_model:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_INPUT_OUTPUT_OPTION_A"
+            model: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
+            input_contract_owner: "EACH_PLATFORM_AND_ITS_CONSUMING_RESPONSIBILITIES"
+            output_contract_owner: "EACH_PLATFORM_AND_ITS_PRODUCING_RESPONSIBILITIES"
+            mandatory_cross_platform_input_schema: false
+            mandatory_cross_platform_output_schema: false
+            mandatory_common_data_envelope: false
+            identical_fields_or_public_standards: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
+            external_config_path_routing: "PRESERVE_APPROVED_OPTION_C"
         platform_config_contracts:
           generation_authority: "USER_EXPLICIT_CHAT_2026_12_03_AUTOMATIC_PLATFORM_CONFIG_CONTRACT_GENERATION"
           role: "PLAN_LEVEL_SCHEMA_SPECIFICATION_NOT_MATERIALIZED_RUNTIME_CONFIG"
@@ -869,11 +879,11 @@ work_unit:
     gate: "USER_FULL_PLAN_APPROVAL_AND_APPLICABLE_UNRESOLVED_POLICY_GATES"
 baseline:
   repository: "Kinirin/PTSIP"
-  revision: "e42cf3bf1293212c326728eb159b3c6d4ec6c026"
+  revision: "88fed56d29a2623fe65a2f57a84ca4dba38962c8"
   policy_ref:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    revision: "e42cf3bf1293212c326728eb159b3c6d4ec6c026"
-    blob_sha: "9ed1575e1dea52b151bed728db996548f26fee8f"
+    revision: "88fed56d29a2623fe65a2f57a84ca4dba38962c8"
+    blob_sha: "d1f6a957ac1afbe1b13ecacaf07d97d03f412594"
     status: "APPROVED.provisional"
     rule_refs:
       -
@@ -969,7 +979,7 @@ planning_gates:
     owner: "CNTR"
     policy_ref: "SRC-0006"
     subject: "Subordinate platform invocation interface decisions"
-    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; OPTION_C_INVOCATION_DIRECTION_APPROVED; INPUT_OUTPUT_STANDARDIZATION_ERROR_RESULTS_VALIDATION_AND_HANDOFF_PENDING"
+    disposition: "PHYSICAL_SEPARATION_AND_PATHS_CONFIRMED; INTERNAL_CONFIG_SCHEMAS_GENERATED_UNDER_USER_AUTHORITY; OPTION_C_INVOCATION_DIRECTION_APPROVED; OPTION_A_INDEPENDENT_INPUT_OUTPUT_CONTRACTS_APPROVED; ERROR_RESULTS_VALIDATION_AND_HANDOFF_PENDING"
     blocks:
       - "S02 unresolved interface-dependent materialization only"
       - "S04 unresolved interface-dependent operations only"
