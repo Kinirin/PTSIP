@@ -376,6 +376,28 @@ Policy_Content:
             separate_common_config_required: false
             platform_config_schema_uniformity_required: false
         shared_platform_settings: "FORBIDDEN"
+        platform_invocation_model_20261204:
+          decision_source: "USER_EXPLICIT_CHAT_2026_12_04_OPTION_C"
+          prior_policy_revision: "470d749688a5342366b88f3fcd7ef3fe9546480b"
+          selection: "PLATFORM_ENTRYPOINT_WITH_RESPONSIBILITY_SCOPED_DATA_TRANSFER"
+          external_boundary:
+            config_transfer: "SELECTED_PLATFORM_CONFIG_FILE_PATH"
+            caller_role: "SELECTION_AND_INVOCATION_ROUTING_ONLY"
+            central_platform_config_interpretation: false
+          platform_boundary:
+            entrypoint_owner: "EACH_INDEPENDENT_DISTRIBUTION_PLATFORM"
+            config_loading_and_validation: "SELECTED_PLATFORM_OWNED"
+            internal_transfer: "STRUCTURED_DATA_REQUIRED_BY_CONSUMING_RESPONSIBILITY_ONLY"
+            execution_responsibility: "REMAINS_WITH_BUILD_VERIFICATION_PUBLICATION_AND_API_OWNERS"
+            cross_platform_dependency: false
+            unrelated_credentials_or_config_transfer: false
+            new_engine: false
+          subordinate_decisions:
+            input_output_standardization_scope: "UNRESOLVED"
+            error_and_result_transfer: "UNRESOLVED"
+            validation_and_artifact_handoff: "UNRESOLVED"
+            concrete_cli_and_serialization: "PLAN_DERIVED_AFTER_APPLICABLE_DECISIONS"
+          publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
         platform_specific_contract_and_interface: "PLAN_DERIVED_WHERE_POLICY_DETERMINATE; OTHERWISE_USER_DECISION"
         policy_document_contract_changes: "OUT_OF_SCOPE"
     -
@@ -643,7 +665,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "d6abefa8abd6f8a921d0d61288312063f9c3605ccfc1664ed62b931663c3417d"
+    sha256: "58a260fcbba4d1d3d9bb4bd6bca1d3039db80b6b028cdf11f3c36f991496beb6"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
