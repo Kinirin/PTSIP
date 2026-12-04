@@ -1849,12 +1849,21 @@
         "src/ptsip/specdata/ptsip-source-profile-0.3.4.schema.json",
         "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json"
       ],
-      "readiness": "OWNER_AND_NONCENTRAL_PATH_REVIEW_REQUIRED",
-      "decision": "REJECT_NONEXISTENT_CENTRAL_TARGET;NO_AUTOMATIC_ENGINE_OR_STORAGE_ASSIGNMENT",
+      "readiness": "RETIREMENT_APPROVED_IMPLEMENTATION_PENDING",
+      "decision": "RETIRE_BOTH_DRAFT_SOURCE_PROFILE_CONTRACTS_NO_REPLACEMENT_SCHEMA",
       "previous_provisional_location": "src/ptsip/schemas/storage/profile/source-profile.schema.json",
-      "activation": "FORBIDDEN_UNTIL_OWNER_AND_EXACT_TARGET_APPROVED",
+      "activation": "FORBIDDEN",
       "path_pattern": null,
-      "schema_owner": "PENDING_NON_ENGINE_CONSUMER_AUTHORITY_CLASSIFICATION"
+      "schema_owner": null,
+      "retirement_owner_work_unit": "WU-08",
+      "policy_binding": {
+        "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+        "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+        "source_item": "SRC-0009",
+        "value_pointer": "/legacy_source_profile_retirement",
+        "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+      }
     },
     {
       "path": null,
@@ -2603,12 +2612,21 @@
       "source_size_bytes": 4282,
       "target_path": null,
       "role": "Legacy source profile family",
-      "gate": "PATH_REVIEW_NOT_COMPLETED_NO_SCHEMA_GENERATION",
-      "action": "NO_MOVE_TO_REJECTED_CENTRAL_PATH;SOURCE_ONLY_UNTIL_DUTY_OWNER_AND_TARGET_APPROVED",
-      "target_activation": "DENIED_REEVALUATE_LOCATION",
+      "gate": "WU14_RETAINED_FUNCTION_TRANSFER_AND_ZERO_ACTIVE_CONSUMERS_REQUIRED",
+      "action": "RETIRE_SOURCE_NO_TARGET_OR_REPACKAGING",
+      "target_activation": "FORBIDDEN",
       "previous_provisional_target": "src/ptsip/schemas/storage/profile/source-profile.schema.json",
-      "target_owner": "UNRESOLVED_NON_ENGINE_OWNER",
-      "target_pattern": null
+      "target_owner": null,
+      "target_pattern": null,
+      "retirement_status": "APPROVED_PENDING_IMPLEMENTATION",
+      "policy_binding": {
+        "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+        "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+        "source_item": "SRC-0009",
+        "value_pointer": "/legacy_source_profile_retirement",
+        "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+      }
     },
     {
       "source_path": "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json",
@@ -2616,12 +2634,21 @@
       "source_size_bytes": 6353,
       "target_path": null,
       "role": "Legacy source profile family",
-      "gate": "PATH_REVIEW_NOT_COMPLETED_NO_SCHEMA_GENERATION",
-      "action": "NO_MOVE_TO_REJECTED_CENTRAL_PATH;SOURCE_ONLY_UNTIL_DUTY_OWNER_AND_TARGET_APPROVED",
-      "target_activation": "DENIED_REEVALUATE_LOCATION",
+      "gate": "WU14_RETAINED_FUNCTION_TRANSFER_AND_ZERO_ACTIVE_CONSUMERS_REQUIRED",
+      "action": "RETIRE_SOURCE_NO_TARGET_OR_REPACKAGING",
+      "target_activation": "FORBIDDEN",
       "previous_provisional_target": "src/ptsip/schemas/storage/profile/source-profile.schema.json",
-      "target_owner": "UNRESOLVED_NON_ENGINE_OWNER",
-      "target_pattern": null
+      "target_owner": null,
+      "target_pattern": null,
+      "retirement_status": "APPROVED_PENDING_IMPLEMENTATION",
+      "policy_binding": {
+        "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+        "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+        "source_item": "SRC-0009",
+        "value_pointer": "/legacy_source_profile_retirement",
+        "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+      }
     }
   ],
   "source_relationships": [
@@ -2635,7 +2662,16 @@
     },
     {
       "target": "src/ptsip/schemas/storage/profile/source-profile.schema.json",
-      "resolution": "Keep original source-profile family semantics and historical revision"
+      "resolution": "REJECTED_TARGET_HISTORICAL_ONLY; DRAFT_SUPPORT_RETIRED; NO_REPLACEMENT_SCHEMA",
+      "active": false,
+      "policy_binding": {
+        "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+        "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+        "source_item": "SRC-0009",
+        "value_pointer": "/legacy_source_profile_retirement",
+        "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+      }
     },
     {
       "target": "src/ptsip/schemas/storage/rbac/ra-list.schema.json",
@@ -3137,7 +3173,6 @@
         "src/ptsip/schemas/storage/rbac/aec-list.schema.json",
         "src/ptsip/schemas/storage/profile/project-profile.schema.json",
         "src/ptsip/schemas/history/profile/ptsip-profile-pp-2.00.schema.json",
-        "src/ptsip/schemas/storage/profile/source-profile.schema.json",
         "src/ptsip/schemas/history/profile/project-profile-pp.1.01.schema.json",
         "src/ptsip/schemas/history/profile/project-profile-pp.1.02.schema.json",
         "src/ptsip/profiles/history/pp.1.01/hybrid-python-package.ptsip.yaml",
@@ -3296,7 +3331,8 @@
         "Update engine index, native manifests, execution bindings, registered $id/version/source SHA, Rust resource resolution, and package includes atomically after verified target copies.",
         "Evidence candidate schemas cannot be silently routed to Storage; determine producer/validator/consumer responsibilities before proposing new target paths.",
         "Retain original engine shared source schemas as read-only input until every registered consumer points to validated owner-local schema; remove unused sources and obsolete validators after replacement test pass.",
-        "Do not create schemas/engine/contracts, schemas/engine/discovery, schemas/plan, schemas/storage/evidence, or new schemas/storage target roots."
+        "Do not create schemas/engine/contracts, schemas/engine/discovery, schemas/plan, schemas/storage/evidence, or new schemas/storage target roots.",
+        "For WU-14 verification-read/result handoff reuse existing engine contracts or derive only necessary owner-local Validation schema/operation fields within approved responsibility; verify registration and version obligations. Do not reopen completed 21-schema relocation."
       ],
       "gate": "Native 21 owner-local engine schema migration remains verified; no four-standalone-Evidence target or migration requirement. Actual existing-contract field additions must follow consumer needs and supported validation.",
       "priority": "PARTIAL_ONLY_ENGINE_CONSUMER_PATHS_OTHER_SCHEMA_MIGRATION_DEFERRED",
@@ -3386,11 +3422,12 @@
         "runtime/packaging functional edits",
         "Six-file module retirement dependency graph and replacement-location approval ledger",
         "Six Python source-to-future-selected-Rust-engine responsibility and typed contract mapping",
-        "Distribution manifest no longer includes ptsip.profiles code or *.ptsip.yaml sample directory"
+        "Distribution manifest no longer includes ptsip.profiles code or *.ptsip.yaml sample directory",
+        "Supported consumer closure for retired source_compat imports and Draft-specific branches, referencing WU-14."
       ],
       "actions": [
         "Discontinue use of six src/ptsip/profiles modules; enumerate their exact responsibilities and consumer imports, then rehome only to user-approved source paths",
-        "Preserve exact Profile identity, paths, lifecycle and original schema digests in schemas/config.json; maintain version support under Discovery and direct edges and historical bridges under Validation.",
+        "Preserve exact registered Profile identity, paths, lifecycle and original schema digests in schemas/config.json; preserve supported official Profile transitions and remove only retired Draft-specific bridges under WU-14.",
         "scan all repository consumers for source filenames, $id, importlib resource, runtime schema references",
         "update only code paths approved by user",
         "verify built wheel includes all canonical schema resources",
@@ -3402,7 +3439,8 @@
         "Another session's coding agent analyzes the actual responsibilities, functions and consumers of ALL SIX src/ptsip/profiles Python modules, reads registered Rust engine contracts, assigns owner engine(s) and paths with evidence, records results under profile_rust_engine_assignment.source_modules, applies user's automatic approval and ONLY THEN implements.",
         "PTSIP View derived accountability cache uses policy document RA_id references; RA List stores no policy usage reverse field",
         "Before claiming supported consumer import closure, analyze removed ptsip.repository module/function dependencies and select native Rust engine ownership based on actual function and registered engine responsibilities (Validation/Storage/Discovery/Projection are candidates, not assigned); rewire supported migration consumer imports without Python repository compatibility shims; test normal supported import.",
-        "User-approved 2026-11-20: register exactly context.repository.snapshot; discovery.repository.inspect; discovery.profile.candidates; validation.repository.snapshot; validation.profile.path; validation.profile.transition-state; validation.profile.convergence with typed I/O contracts scoped to the recorded native_operations fields and the selected Rust engine-local schemas. No Storage, Execution or Projection Repository operation; do not invent eighth ID."
+        "User-approved 2026-11-20: register exactly context.repository.snapshot; discovery.repository.inspect; discovery.profile.candidates; validation.repository.snapshot; validation.profile.path; validation.profile.transition-state; validation.profile.convergence with typed I/O contracts scoped to the recorded native_operations fields and the selected Rust engine-local schemas. No Storage, Execution or Projection Repository operation; do not invent eighth ID.",
+        "Rewire active supported Profile callers to WU-14 Validation verification-read and result handoff; preserve seven existing Repository operation IDs and unrelated functionality. No compatibility facade."
       ],
       "gate": "Repository ownership and exact seven Context/Discovery/Validation operation IDs and existing plan typed I/O design are USER APPROVED; no missing user decision for their registration. Supported migration consumer rewiring/native registration/normal import PASS remain IMPLEMENTATION tests. 22-file deletion is not blocked by those post-deletion tests.",
       "execution_status": "SEVEN_REPOSITORY_OPERATIONS_REGISTERED_AND_SCOPED_NORMAL_CONSUMER_VERIFIED",
@@ -3432,14 +3470,15 @@
         "exact evidence of replaced functionality"
       ],
       "actions": [
-        "delete each source file only after new target is semantically validated",
+        "Delete superseded source files after verified semantic replacement; for expressly retired functionality prove zero active required consumers and no replacement obligation before deletion.",
         "delete zero-byte placeholders only if no readers or ownership remain",
         "keep any unresolved source file with BLOCKED status",
         "verify old source location absent from consumers after each removal",
         "Retired Profile Python module removal happens in WU-14 only after the future agent has analyzed all six modules, recorded autoapproved Rust engine owner assignments, and verified all supported replacements. WU-08 removes only unrelated superseded source contracts with zero current consumers.",
         "Do not delete any path under src/ptsip/profiles/: all 22 are retired atomically after semantic closure by WU-14; source schema files elsewhere follow their individual deletion gates",
         "Do not delete src/ptsip/compile_sealed_rbac/{ra,rac,aec}.pp.3.00.schema.json: unchanged pp.3.00.contract.json still points to them. v4 schema creation is independent, not physical removal of historic pp3 contracts.",
-        "If a retired contract is only required by an obsolete validator, validate approved replacement first, isolate that validator and its old tests, then DELETE them and the obsolete contract; never archive deleted contract history."
+        "If a retired contract is only required by an obsolete validator, validate approved replacement first, isolate that validator and its old tests, then DELETE them and the obsolete contract; never archive deleted contract history.",
+        "For the two policy-retired Draft source schemas only, no target or owner supply path is required. Remove after WU-14 retained-function transfer and zero active required consumers; coordinate VC-06 supply exclusion. Preserve official registered Profile contracts and history."
       ],
       "gate": "zero supported consumers per retired schema source, full relevant schema/package tests PASS; exempt Python callers excluded from selected Rust engines/Profile v4 acceptance",
       "dependency": [
@@ -3448,13 +3487,34 @@
         "WU-13"
       ],
       "execution_status": "NATIVE_AND_PROFILE_SOURCE_RETIREMENTS_VERIFIED_OTHER_DELETIONS_GATED",
-      "current_result": "21 superseded native source copies were removed by the verified WU06 relocation. UP-04 relocated the three existing registered Profile history schemas and the unregistered pp.2.00 candidate to schemas/history/profile/ with unchanged bytes. Its resolved candidate basename is ptsip-profile-pp-2.00.schema.json. The two superseded history copies and the rejected pp.2.00 duplicate under specdata were removed after checking current consumers and the selected registered schemas. At 77510354, all nine remaining tracked specdata resources were still selected in pyproject.toml. MANIFEST.in selects three of them for source distribution. The Go source_compat reader, repository Profile, evidence and compatibility tests, and packaged registry account for further references. No remaining file met the approved replacement, zero supported consumers and package acceptance conditions.",
+      "current_result": "21 superseded native source copies were removed by the verified WU06 relocation. UP-04 relocated the three existing registered Profile history schemas and the unregistered pp.2.00 candidate to schemas/history/profile/ with unchanged bytes. Its resolved candidate basename is ptsip-profile-pp-2.00.schema.json. The two superseded history copies and the rejected pp.2.00 duplicate under specdata were removed after checking current consumers and the selected registered schemas. At 77510354, all nine remaining tracked specdata resources were still selected in pyproject.toml. MANIFEST.in selects three of them for source distribution. The Go source_compat reader, repository Profile, evidence and compatibility tests, and packaged registry account for further references. No remaining file met the approved replacement, zero supported consumers and package acceptance conditions.\nCurrent amendment: the two Draft source schemas are approved retirement targets, not unresolved supply targets. Both remain tracked at the amendment baseline; deletion and consumer closure are not yet verified.",
       "implementation_approval": {
         "state": "APPROVED",
         "scope": "ALL_POLICY_COMPLIANT_IN_SCOPE_ACTIONS",
         "preserve_execution_status": true,
         "preserve_action_specific_gates": true,
         "approval_ref": "release_scope/implementation_approval_20261124"
+      },
+      "legacy_source_profile_retirement": {
+        "policy_binding": {
+          "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+          "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+          "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+          "source_item": "SRC-0009",
+          "value_pointer": "/legacy_source_profile_retirement",
+          "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+        },
+        "source_paths": [
+          "src/ptsip/specdata/ptsip-source-profile-0.3.4.schema.json",
+          "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json"
+        ],
+        "dependency": "WU-14 R04 retained-function transfer and active consumer closure; coordinate VC-06 resource exclusion",
+        "state": "APPROVED_IMPLEMENTATION_PENDING",
+        "acceptance": [
+          "No active runtime/import/manifest/registry/package dependency on either retired schema; historical evidence is not an active dependency.",
+          "Both source files absent; neither recreated, renamed, archived as new live schema nor included in either installed artifact.",
+          "Retained official Profile resources and supported behavior independently verified. Final installed parity coordinated with S06; no circular dependency requiring successful Build before removing the obsolete inputs."
+        ]
       }
     },
     {
@@ -3530,7 +3590,7 @@
         "CURRENT USER AUTHORIZED: implement official pp.3.00 core from immutable pp.2.00 history field responsibilities, required component.dependency using exact existing component_dependency_policy contract, DEFAULT mode only and no $comment. User extension/lineage/compression unresolved details remain independent.",
         "LATEST USER 2026-11-26: implement approved flat historical Profile validators/index under src/tests/ptsip/history/profile/ exactly as decisions_0016; preserve 12 Git-source JSON fixture evidence, map each original to its version, reuse registered test entry, validate positive and cross-version negative cases. No per-version directories. No restoration of retired Profile tree."
       ],
-      "acceptance": "Historical pp.1.01/pp.1.02/pp.2.00 exact schema blobs, IDs and version selectors remain unchanged with lookup paths under schemas/history/profile/. New direct official pp.3.00 core and native version support pass focused independent conformance. No pp.1.00 source fabricated. WU14 latest design-trigger exception controls removal of the 22 legacy Profile files; fixture and distribution obligations continue after deletion.",
+      "acceptance": "Historical pp.1.01/pp.1.02/pp.2.00 exact schema blobs, IDs and version selectors remain unchanged with lookup paths under schemas/history/profile/. New direct official pp.3.00 core and native version support pass focused independent conformance. No pp.1.00 source fabricated. WU14 latest design-trigger exception controls removal of the 22 legacy Profile files; fixture and distribution obligations continue after deletion. Preserve official historical Profile contracts independently of retired Draft bridges; retired Draft compatibility schemas are not registered history.",
       "execution_status": "THREE_VERSION_JSON_FIXTURES_MATERIALIZED_AND_VERIFIED",
       "current_result": "The twelve fixture documents from Git revision 0cb9745113ca87de4c59924b9ac8d4f62d1fc21d are materialized in src/tests/ptsip/history/profile/index.json. The registered Go runner verifies each embedded JSON fixture, original path/blob/size, semantic equality with the source YAML, matching schema acceptance, and rejection by both other historical schemas. TestProjectProfileRecordedFixtureEvidence, TestProjectProfileHistoricalContractSelection and TestProjectProfileHistoricalContractsRetainImmutableIdentity passed. The original Profile schema blobs and registered selectors are preserved.",
       "pp300_followup": {
@@ -3757,7 +3817,7 @@
         "No installed wheel asset and import binding to ptsip.profiles",
         "Existing CLI, migration, historical profile version and registry behavior validated without old directory",
         "WU-14 follow-up source-to-consumer graph recorded before any replacement migration module paths are approved",
-        "Go src/build/ product distribution verified before setup.py retirement, with no build/runtime dependency on developer-private .ptsip contracts",
+        "Product requirements delivered to developer/build/ and independently verified by developer/tests/build/ before applicable old build/frontend retirement; no developer-private installed dependency.",
         "Explicit pp.2.00 to pp.3.00 supported-field mapping with before/after trace and separate unsupported-user-field migration diagnostics",
         "Native-engine owned coverage/projection/matching/rewrite+verification proven; five deprecated Python migration files absent; unused evidence path correlation retired"
       ],
@@ -3770,14 +3830,14 @@
         "After deletion, resolve fixture evidence from recorded immutable Git blobs, user-owned new target decisions, central Profile schemas, package manifests and obsolete validators; do not silently synthesize denied targets.",
         "After deletion, verify no tracked paths under src/ptsip/profiles and execute supported consumer, history, native Rust, clean wheel/sdist, installed-smoke and available CI checks; record unresolved failures as defects rather than claiming release readiness.",
         "WU-14 follow-up: trace and register real upstream consumer call graph for five legacy migration analysis/execution files before selecting replacement native owner, operation IDs or leaf file paths; reject importing deleted ptsip.validation or recreating legacy validation facades.",
-        "WU-14 follow-up: implement a Go-owned product distribution builder under src/build/ independent of developer-private .ptsip contracts; retire setup.py and its developer-private build backend after clean wheel/sdist and installed consumer parity, without deciding unapproved Go leaf paths in planning.",
+        "WU-14 follow-up: supply product runtime/resource requirements to plan-BR16 S03-S06 through VC-06; developer/build/ owns new Build and developer/tests/build/ independent verification. Retire old build/frontend only under verified replacement and existing authority; public sdist is not required under current wheel-only policy.",
         "WU-14 follow-up: migrate pp.2.00 to pp.3.00 by explicit field/contract reference mapping and machine-readable change trace for supported fields and recognized user extensions; report unsupported custom field structures for independent migration without silent data loss or enforced user contract names.",
         "WU-14 decision: remove all five deprecated Python migration analysis/direct-rewrite files; drop unused repository-path evidence correlation entirely; transfer four required capabilities to Rust native Projection (coverage, historical source projection, source-target matching) and Execution+Validation (authorized rewrite and post-write verification). Migrate callers first; do not claim completion until typed native contracts and parity tests pass."
       ],
       "gate": "Approved and recorded Rust-native NORMAL migration import design SATISFIED (2026-11-20). Resulting commit deletes all 22 tracked src/ptsip/profiles files and updates this plan atomically. Native runtime registration/implementation, caller rewiring, normal migration import, fixtures, User_Profile and formal distribution conformance are post-deletion obligations, not satisfied by source removal.",
       "priority": "DEPENDENCY_DRIVEN_EXECUTION_WITH_REMAINING_EXPLICIT_DECISION_GATES",
       "execution_status": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN",
-      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.",
+      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.",
       "remaining_blockers": [
         {
           "id": "LEGACY_VALIDATION_CONSUMER_CLOSURE",
@@ -3808,6 +3868,12 @@
           "id": "FORMAL_DISTRIBUTION_ACCEPTANCE",
           "kind": "CLEAN_BUILD_AND_EXTERNAL_INSTALL_GATE",
           "state": "OPEN_YAML_DUPLICATE_KEY_AND_OTHER_INDEPENDENT_BUILD_DEFECTS"
+        },
+        {
+          "id": "LEGACY_SOURCE_PROFILE_RETIREMENT_IMPLEMENTATION",
+          "kind": "APPROVED_PLAN_DERIVED_IMPLEMENTATION_NOT_POLICY_GATE",
+          "state": "PENDING_RETAINED_FUNCTION_TRANSFER_CONSUMER_CLOSURE_AND_INDEPENDENT_VERIFICATION",
+          "ref": "legacy_source_profile_retirement"
         }
       ],
       "delete_trigger_ref": "profile_directory_retirement.user_2026_11_19_retirement_gate_change",
@@ -4259,6 +4325,146 @@
         "decision_ref": "current_user_decisions/Director_Decision/decisions_0016",
         "dependency": "WU-10",
         "state": "WU10_JSON_FIXTURES_MATERIALIZED_AND_VERIFIED"
+      },
+      "legacy_source_profile_retirement": {
+        "policy_binding": {
+          "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+          "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+          "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+          "source_item": "SRC-0009",
+          "value_pointer": "/legacy_source_profile_retirement",
+          "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+        },
+        "approval": {
+          "source": "USER_EXPLICIT_CHAT_2026_12_04",
+          "base_revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+          "scope": "THIS_POLICY_DERIVED_PLAN_AMENDMENT_AND_IN_SCOPE_IMPLEMENTATION",
+          "state": "APPROVED",
+          "plan_mutation_authorized": true,
+          "implementation_authorized": true,
+          "final_plan_detail_decision_authority": "CODING_AGENT_WITHIN_EFFECTIVE_POLICY_AND_APPROVED_PLAN_SCOPE",
+          "additional_approval_for_policy_compliant_plan_details": false,
+          "additional_implementation_approval_for_this_scope": false,
+          "preserve_prior_approvals": true,
+          "policy_mutation_authorized": false,
+          "new_policy_decision_authorized": false,
+          "publication_authorized": false,
+          "branch_creation_authorized": false,
+          "explicit_higher_authority_gates": "PRESERVED",
+          "unresolved_handling": "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
+        },
+        "state": "APPROVED_PENDING_IMPLEMENTATION",
+        "scope": {
+          "retire_module": "src/ptsip/source_compat/",
+          "retire_source_schemas": [
+            "src/ptsip/specdata/ptsip-source-profile-0.3.4.schema.json",
+            "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json"
+          ],
+          "retired_families": [
+            "0.3.4-draft",
+            "0.3.6-draft"
+          ],
+          "preserve_official_contracts": [
+            "pp.1.01",
+            "pp.1.02",
+            "pp.2.00",
+            "pp.3.00"
+          ],
+          "no_new_storage_profile_schema": true,
+          "no_central_result_store_required": true
+        },
+        "ownership": {
+          "discovery": "src/ptsip/engines/discovery/",
+          "validation": "src/ptsip/engines/validation/",
+          "projection": "src/ptsip/engines/projection/",
+          "context": "src/ptsip/engines/context/",
+          "execution": "src/ptsip/engines/execution/",
+          "generic_contract": "src/ptsip/common_contract/",
+          "caller": "src/ptsip/pilot/",
+          "storage": "UNCHANGED",
+          "engine_schema_root": "src/ptsip/engines/<owner>/src/schemas/"
+        },
+        "implementation_tasks": [
+          {
+            "id": "R01",
+            "responsibility": "Exact active dependency and operation inventory",
+            "actions": [
+              "Trace reader.go, model.go, semantics.go, integrity.go, pilot/runner.go and all active callers, typed contracts, registries, tests, package inventories and runtime routes; classify retained common functions, exclusively retired behavior and historical evidence by actual use.",
+              "Inspect profile-transitions.json, profile-support.json and projection.migration.source/coverage/compatibility; remove exclusively retired branches only. Do not infer that pp.0.00 identification or any registered official contract must be removed from a Draft reference.",
+              "Record retained function to existing owner and active consumer mapping; preserve unaffected operations and gates."
+            ],
+            "acceptance": [
+              "Complete active consumer/owner mapping with exact paths and operation references; no unclassified required consumer."
+            ]
+          },
+          {
+            "id": "R02",
+            "responsibility": "Validation independent verification-read contract",
+            "dependencies": [
+              "R01"
+            ],
+            "actions": [
+              "Reuse existing discovery.profile.candidates observation binding and exact registered contract selection. Validation owns independent owner-root path resolution, safe file read, raw content digest match, declared identity/revision and selected registered contract verification; decode and verify the same bytes.",
+              "Derive exact operation ID, typed input/output fields and error/result contract from existing registered owner contracts; extend or create only minimal necessary owner-local capability/schema within approved semantic responsibility. Register and verify dependent bindings, schema IDs, version/source references and dispatch; no central Storage schema or source_compat facade.",
+              "Reject missing/ambiguous contracts, root escape, changed bytes, invalid documents and mismatched binding; preserve applicable error and cancellation semantics."
+            ],
+            "acceptance": [
+              "Positive and negative official Profile cases cover path, stale observation, malformed content, identity/revision/schema mismatch and missing registration."
+            ]
+          },
+          {
+            "id": "R03",
+            "responsibility": "Conditionally reusable Validation result and consumer wiring",
+            "dependencies": [
+              "R02"
+            ],
+            "actions": [
+              "Validation supplies validated data bound to exact content identity, selected contract identity/version/revision and verified scope. Derive exact output fields and consumer checks in existing owner-local typed contracts; no central result store or implicit execution grant.",
+              "Reuse only while content/contract/scope and required freshness match; revalidate affected scope on change. Projection and Context retain own semantics; Execution retains independent authorization, effect and write/rollback checks; product caller orchestrates rather than owning validation.",
+              "Replace pilot/runner.go generic read and all active source_compat imports; remove Draft fallback without coercing retired versions into official pp versions."
+            ],
+            "acceptance": [
+              "Identical valid binding reusable without duplicate validation; changed content/contract/scope, missing/invalid evidence and unauthorized execution rejected or revalidated as appropriate; retained consumer behavior passes."
+            ]
+          },
+          {
+            "id": "R04",
+            "responsibility": "Retire exclusively Draft-specific module, operations and branches",
+            "dependencies": [
+              "R01",
+              "R03"
+            ],
+            "actions": [
+              "Remove entire src/ptsip/source_compat/ after retained-function transfer; remove exact retired historical bridges and exclusive validation/projection paths after shared-use analysis; preserve official transitions and immutable registered history.",
+              "Replace obsolete active Draft compatibility test expectations with unsupported-Draft negative cases; preserve historical evidence and unrelated coverage. Coordinate WU-08 and VC-06 in coherent source transition.",
+              "No legacy src/tests/build/ tool use, no compatibility facade or new central schema, no Git/published history deletion."
+            ],
+            "acceptance": [
+              "Module absent; no active imports or retired-only routes; retired Draft requests fail explicitly; official pp contracts and supported migration regressions pass."
+            ]
+          },
+          {
+            "id": "R05",
+            "responsibility": "Product acceptance and Build handoff",
+            "dependencies": [
+              "R04",
+              "WU-08/legacy_source_profile_retirement"
+            ],
+            "actions": [
+              "Run applicable Go/Rust product tests under src/tests/ptsip and existing engine test roots; provide exact source/registry/consumer evidence to VC-06 and plan-BR16 S03/S06.",
+              "Prepare independent Build/tests in parallel; gate affected artifact acceptance on closed runtime dependencies. Preserve existing native write approval/rollback, user extension and exact version-value gates. No completion claim from source deletion or fixture tests alone."
+            ],
+            "acceptance": [
+              "Applicable local and exact committed HEAD CI tests pass; product handoff recorded; each independent installed product verification recorded before related full acceptance."
+            ]
+          }
+        ],
+        "decision_scope": "Agent finalizes exact functions, operation/field/error contracts, paths under approved owner roots, consumer wiring, removal order, regression coverage and implementation refinements without repeat approval when policy-determined; preserve specific higher authority including exact version confirmation; escalate only genuine new policy/authority gaps.",
+        "distribution_handoff": {
+          "product_supply_plan": "src/planning/0.3.8/ptsip-version-change.plan.json#/user_directed_requirements/5",
+          "developer_plan": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#/work_unit/0",
+          "historical_build_evidence": "Existing src/build and src/tests/build records are historical/retirement inputs, not active new implementation or verification directions."
+        }
       }
     }
   ],
@@ -9349,6 +9555,45 @@
       "no_implementation_performed": true,
       "approval_source": "USER_EXPLICIT_CHAT_2026_11_26",
       "audited_revision": "372394a981d4cc53797ce4d3c240d9678dd77df4"
+    },
+    "policy_derived_plan_amendment": {
+      "approval": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_04",
+        "base_revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "scope": "THIS_POLICY_DERIVED_PLAN_AMENDMENT_AND_IN_SCOPE_IMPLEMENTATION",
+        "state": "APPROVED",
+        "plan_mutation_authorized": true,
+        "implementation_authorized": true,
+        "final_plan_detail_decision_authority": "CODING_AGENT_WITHIN_EFFECTIVE_POLICY_AND_APPROVED_PLAN_SCOPE",
+        "additional_approval_for_policy_compliant_plan_details": false,
+        "additional_implementation_approval_for_this_scope": false,
+        "preserve_prior_approvals": true,
+        "policy_mutation_authorized": false,
+        "new_policy_decision_authorized": false,
+        "publication_authorized": false,
+        "branch_creation_authorized": false,
+        "explicit_higher_authority_gates": "PRESERVED",
+        "unresolved_handling": "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
+      },
+      "policy_binding": {
+        "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+        "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+        "source_item": "SRC-0009",
+        "value_pointer": "/legacy_source_profile_retirement",
+        "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+      },
+      "work_units": [
+        "WU-06",
+        "WU-07",
+        "WU-08",
+        "WU-10",
+        "WU-14"
+      ],
+      "execution": "EXISTING_APPROVED_PLAN_RESUME_WITH_NEW_SCOPE_APPROVAL",
+      "historical_records": "Preserve original approval/source evidence; current retirement record supersedes only conflicting live Draft support/target and old Build ownership instructions. Other PATH-01/SOURCE-01 denials remain effective.",
+      "plan_detail_authority": "WU-14 legacy_source_profile_retirement",
+      "no_new_independent_plan": true
     }
   },
   "planning_provenance": {

@@ -59,7 +59,7 @@ work_unit:
           - "필수 제품 요구사항과 전환 범위 목록"
         actions:
           - "Resolve the exact current MPD-ARCH-5000 rule items and still applicable MPD/SFP obligations; do not inherit retired release policies or use legacy implementation as authority."
-          - "Reconcile WU-14 and VC-03/VC-12 interfaces at the plan boundary; preserve independent product version, registry, contract history and engine responsibilities. Existing product-plan amendments are separately authorized, not performed by this plan creation."
+          - "Consume the approved WU-14 and VC-06 retirement/resource closure and VC-03/VC-12 interfaces; preserve independent product version, registry, history and engine responsibilities. Product-plan amendments are coordinated in this revision."
           - "Identify only external entrypoints, active callers, required shared utilities and product obligations needed for verified cutover. No complete legacy algorithm or historical policy reverse engineering."
           - "Do not invoke legacy src/tests/build/ tools, directly or transitively."
         acceptance:
@@ -594,9 +594,12 @@ work_unit:
           - "Build from an exact source identity; supply explicit service config and OS/architecture target; produce only the requested service artifacts and transient build receipts."
           - "Preserve immutable source provenance, required product completeness and installed runtime independence from developer tree."
           - "No reliance on old Registry or previous published components for 0.3.8; no duplicate SHA6 version authority."
+          - "Consume product WU-14 retained-function transfer and VC-06 authoritative resource closure. Replace hardcoded source_compat reader substring blocker in developer/build/native.go with actual registered-resource and active supported-consumer completeness checks; do not bypass required resource checks or supply retired Draft schemas."
+          - "Prepare independent Build/test changes while product work proceeds; gate affected real package acceptance on exact-source consumer closure, not a resolved supply-policy question."
         acceptance:
           - "Required product components and registered resources are included; developer files not leaked into installed runtime."
           - "Each build is independently invocable, failures scoped to own inputs; no publishing, no cross-platform dependency."
+          - "Retired Draft schemas and source_compat runtime dependency absent; official registered Profile resources present; actual dependency checks reject missing required resources without retired-reader string literals."
       -
         id: "S04"
         name: "GitHub 배포용 Build 구현"
@@ -690,9 +693,11 @@ work_unit:
           - "Only test the Build responsibility here; separate publication admission, API operation checks and unrelated product/developer tests."
           - "Record independent machine-readable pass/fail and transient artifact evidence, not a repository publication history ledger."
           - "Negative tests: missing required component, wrong source/version/hash, invalid format, prohibited developer content, and other-platform failure not blocking own validation."
+          - "Verify actual GitHub ZIP and PyPI Wheel independently on available verified native targets with clean isolated install/extraction and supported Profile read/validation/result handoff smoke. Retired schemas/module absent; official Profile resources preserved; retired Draft support explicitly rejected. Report unsupported/unverified targets. Do not invoke legacy src/tests/build/."
         acceptance:
           - "Each platform test succeeds/fails on its own artifact and required inputs."
           - "No old Build verifier calls, no integrated all-platform verification gate, unrelated tests unchanged."
+          - "Record real artifact count, exact source revision, digest, installed execution results and lane-specific evidence; fixture or policy CI success alone is not actual package acceptance."
       -
         id: "S07"
         name: "플랫폼별 API 조회 및 증거 공급"
@@ -999,12 +1004,12 @@ related_plan_boundaries:
     path: "src/planning/0.3.8/ptsip-schema-centralization.plan.json"
     ref: "/work_units/13"
     scope: "WU-14 builder and verifier ownership"
-    disposition: "RECONCILE_STALE_BUILD_PATHS_AND_REQUIREMENTS_UNDER_SEPARATE_APPROVAL; PRESERVE_PRODUCT_RESPONSIBILITIES"
+    disposition: "RECONCILED_BY_OWNER_APPROVED_PLAN_AMENDMENT; PRESERVE_PRODUCT_RESPONSIBILITIES"
   -
     path: "src/planning/0.3.8/ptsip-version-change.plan.json"
-    ref: "VC-03,VC-12"
-    scope: "canonical version projection and published contract history"
-    disposition: "PRESERVE_PRODUCT_AUTHORITY; REBIND_DEVELOPER_INTEGRATION_ONLY; NO_PRODUCT_PLAN_MUTATION_BY_CREATION"
+    ref: "VC-03,VC-06,VC-12"
+    scope: "canonical version projection, VC-06 resource supply closure and published contract history"
+    disposition: "PRESERVE_PRODUCT_AUTHORITY; REBIND_DEVELOPER_INTEGRATION_ONLY; OWNER_APPROVED_PLAN_AMENDMENT"
 planning_gates:
   -
     id: "G01"
@@ -1088,9 +1093,37 @@ implementation_evidence:
     S09: "Exact registered history leaves and file/anchor verification are implemented by VC-12. Actual publication-to-artifact/source correlation and owner-provided legacy resolution remain open."
     S10_S11: "Verified replacement, installed parity, effective production configuration and release cutover remain pending."
   affected_blockers:
-    - "VC-06: the supported Go historical Profile reader still needs two digest-pinned resources with unresolved canonical supply. The Build path rejects incomplete output."
+    - "WU-14/VC-06: Draft support retirement and owner transfer APPROVED; actual consumer closure, resource removal and exact-source Build verification pending. Implementation dependency, not unresolved policy. Prior real_build_probe remains historical evidence."
     - "G02: public PyPI Linux Wheel tags and other Windows/Linux architecture claims require verified native compatibility."
     - "G04 and G05: publication authority, activation and automatic trigger remain gated."
+policy_derived_plan_amendment:
+  approval:
+    source: "USER_EXPLICIT_CHAT_2026_12_04"
+    base_revision: "56800fa88088ff851b34830465f2b1b2300aeeef"
+    state: "APPROVED"
+    scope: "IN_SCOPE_PLAN_AMENDMENT_AND_IMPLEMENTATION"
+    final_plan_detail_decision_authority: "CODING_AGENT_WITHIN_EFFECTIVE_POLICY_AND_APPROVED_PLAN_SCOPE"
+    additional_approval_for_policy_compliant_plan_details: false
+    additional_implementation_approval_for_this_scope: false
+    preserve_prior_approvals: true
+    policy_mutation_authorized: false
+    new_policy_decision_authorized: false
+    publication_authorized: false
+    branch_creation_authorized: false
+    explicit_higher_authority_gates: "PRESERVED"
+    unresolved_handling: "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
+  product_obligation:
+    policy_ref: "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+    policy_path: "src/policy/CHANGE/SFP-CHANGE-0001.yaml"
+    policy_revision: "56800fa88088ff851b34830465f2b1b2300aeeef"
+    source_item: "SRC-0009"
+    value_pointer: "/legacy_source_profile_retirement"
+    product_runtime_plan: "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/13/legacy_source_profile_retirement"
+    product_supply_plan: "src/planning/0.3.8/ptsip-version-change.plan.json#/user_directed_requirements/5/legacy_source_profile_supply_closure"
+  tasks: ["S01", "S03", "S04", "S05", "S06", "S10", "S11"]
+  state: "APPROVED_PENDING_IMPLEMENTATION_AND_ACTUAL_ARTIFACT_VERIFICATION"
+  decision_scope: "Finalize exact Build input resolution, independent platform invocation, target enumeration, artifact and verification interfaces, legacy reference closure and acceptance within approved policy; no product semantic authority, unauthorized version change, publication or branch creation."
+  evidence: "Preserve prior probe and test evidence; record new exact-source local and CI results separately. No fabricated success; G04-G06 unchanged."
 scope_exclusions:
   - "New policy lifecycle or status/permission constants"
   - "policy contract or RA/RAC/AEC redesign"

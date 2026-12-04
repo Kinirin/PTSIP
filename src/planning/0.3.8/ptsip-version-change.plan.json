@@ -59,6 +59,43 @@
         "VC-12",
         "VC-13"
       ]
+    },
+    "policy_derived_plan_amendment": {
+      "approval": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_04",
+        "base_revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "scope": "THIS_POLICY_DERIVED_PLAN_AMENDMENT_AND_IN_SCOPE_IMPLEMENTATION",
+        "state": "APPROVED",
+        "plan_mutation_authorized": true,
+        "implementation_authorized": true,
+        "final_plan_detail_decision_authority": "CODING_AGENT_WITHIN_EFFECTIVE_POLICY_AND_APPROVED_PLAN_SCOPE",
+        "additional_approval_for_policy_compliant_plan_details": false,
+        "additional_implementation_approval_for_this_scope": false,
+        "preserve_prior_approvals": true,
+        "policy_mutation_authorized": false,
+        "new_policy_decision_authorized": false,
+        "publication_authorized": false,
+        "branch_creation_authorized": false,
+        "explicit_higher_authority_gates": "PRESERVED",
+        "unresolved_handling": "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
+      },
+      "policy_binding": {
+        "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+        "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+        "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+        "source_item": "SRC-0009",
+        "value_pointer": "/legacy_source_profile_retirement",
+        "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+      },
+      "scope": [
+        "VC-06",
+        "affected Build integration references in VC-03/05/08/09/10/13"
+      ],
+      "prior_scope": "UNCHANGED",
+      "effective_build_owner": "developer/build/",
+      "effective_verifier": "developer/tests/build/",
+      "historical_path_disposition": "Existing src/build/ and retired release composition references in previous designs and consumer inventories are audit/retirement inputs, never directions to implement new Build there.",
+      "implementation_decision_authority": "Within approved policy and exact plan scope; no automatic version changes or override of UP-05 exact version confirmation."
     }
   },
   "baseline": {
@@ -220,7 +257,7 @@
       "id": "VC-03",
       "status": "USER_DIRECTED",
       "responsibility": "NATIVE_WHEEL_ENGINE_VERSION_SOURCE",
-      "target": "src/build/wheel.go",
+      "target": "developer/build/pypi/build.go",
       "direction": "SRC_VERSION_CANONICAL_VALUES_PROJECT_TO_ENGINE_INDEX_THEN_SRC_BUILD_WHEEL_GO_ASSEMBLES_NATIVE_ENGINE_WHEEL",
       "index_role": "DERIVED_ENGINE_REGISTRATION_ROUTING_AND_VERSION_BINDING_NOT_INDEPENDENT_VERSION_AUTHORITY",
       "compiled_identity": "INHERITS_SRC_VERSION_AT_BUILD_TIME",
@@ -232,12 +269,12 @@
       "canonical_build_flow": [
         "src/VERSION",
         "src/ptsip/engines/index.json",
-        "src/build/wheel.go",
+        "developer/build/pypi/build.go",
         "NATIVE_ENGINE_WHEEL"
       ],
       "flow_classification": "USER_DIRECTED_TARGET_RESPONSIBILITY_CHAIN_NOT_CLAIM_OF_EXISTING_PHYSICAL_CALL_GRAPH",
       "version_authority": "src/VERSION",
-      "native_assembly_implementation": "src/build/wheel_native.go",
+      "native_assembly_implementation": "developer/build/native.go",
       "native_assembly_role": "SUBORDINATE_IMPLEMENTATION_CALLED_FROM_SRC_BUILD_WHEEL_GO",
       "legacy_installation_plan_relation": {
         "path": "src/ptsip/engines/contracts/installation-plan.json",
@@ -300,7 +337,10 @@
         "src/ptsip/common_contract/versionsource/version.go",
         "src/build/engine_derived.go",
         ".ptsip/contracts/release/Platform/Common/source-composition.json",
-        ".ptsip/contracts/schemas/release/source-composition.schema.json"
+        ".ptsip/contracts/schemas/release/source-composition.schema.json",
+        "developer/build/native.go",
+        "developer/build/source.go",
+        "developer/build/pypi/build.go"
       ],
       "old_layout_dependency_handling": "UPDATE_CONSUMERS_WITH_SECTIONED_SOURCE_PARSE_OR_APPROVED_RETIREMENT_ONLY",
       "parser_change": {
@@ -391,7 +431,8 @@
           "approval_source": "USER_EXPLICIT_CHAT_2026_11_26",
           "audited_revision": "372394a981d4cc53797ce4d3c240d9678dd77df4"
         }
-      }
+      },
+      "build_consumer_disposition": "Prior src/build files are legacy consumer inventory; new implementation under developer/build/."
     },
     {
       "id": "VC-06",
@@ -408,7 +449,7 @@
       "distribution_scope": "NOT_PYPI_ONLY",
       "non_version_packaging_metadata_disposition": "PRESERVE_NON_VERSION_BUILD_AND_DISTRIBUTION_METADATA_IN_CURRENT_CONSUMER_FORMAT_UNTIL_VERIFIED_REPLACEMENT",
       "replacement_asset_inclusion_and_distribution_readiness": "CANONICAL_OWNER_SUPPLY_ONLY;ZERO_SUPPORTED_SPECDATA_DEPENDENCY_IN_INTEGRATED_WHEEL_AND_SOURCE_ARCHIVE;INSTALLED_FUNCTIONAL_PARITY_REQUIRED_BEFORE_COMPLETION_OR_RELEASE",
-      "current_result": "A setuptools base-Wheel comparison from fabaa455 with both tables removed lost six specdata resources, including the legacy registry and its referenced schemas. The current Go assets and candidate build do not establish replacement parity for them. Preserve the tables until each affected runtime resource is covered or retired under WU-08.\nUser explicitly directed immediate removal of the two setuptools declarations. The prior sequencing requirement to retain those tables until parity is superseded for source editing only; the six missing resources remain an open defect and require verified replacement or retirement before completion or release. No successful build is claimed.\n2026-11-27 USER EXPLICIT: supply responsibility must change, not supplement legacy specdata delivery. The prior six absent resources are consumer-closure analysis inputs, not a required legacy file inventory. At f644d9c, nine specdata files remain tracked, source.go broadly admits them, MANIFEST.in selects three, and source_compat/reader.go directly reads two pinned historical inputs. Four evidence schemas and two historical source-profile target locations are explicitly unresolved or denied in the schema-centralization plan; do not revive denied locations or invent a new owner. Integrated artifacts must ultimately contain no specdata domain, with supported functionality verified via approved owners or authorized retirement. No artifact or source deletion verification claimed.\nAt 9ab35217, Go source archive inventory still selected all nine tracked specdata files, and the PEP 517 source manifest still selected three explicitly. Go compatibility consumers and the approved packaging references have not been replaced; the evidence normalization test still consumes its schema. No individual file met WU-08 retirement conditions. The existing Support Policy SFP-CNTR-0009 source digest mismatch independently blocks Wheel asset preparation.",
+      "current_result": "A setuptools base-Wheel comparison from fabaa455 with both tables removed lost six specdata resources, including the legacy registry and its referenced schemas. The current Go assets and candidate build do not establish replacement parity for them. Preserve the tables until each affected runtime resource is covered or retired under WU-08.\nUser explicitly directed immediate removal of the two setuptools declarations. The prior sequencing requirement to retain those tables until parity is superseded for source editing only; the six missing resources remain an open defect and require verified replacement or retirement before completion or release. No successful build is claimed.\n2026-11-27 USER EXPLICIT: supply responsibility must change, not supplement legacy specdata delivery. The prior six absent resources are consumer-closure analysis inputs, not a required legacy file inventory. At f644d9c, nine specdata files remain tracked, source.go broadly admits them, MANIFEST.in selects three, and source_compat/reader.go directly reads two pinned historical inputs. Four evidence schemas and two historical source-profile target locations are explicitly unresolved or denied in the schema-centralization plan; do not revive denied locations or invent a new owner. Integrated artifacts must ultimately contain no specdata domain, with supported functionality verified via approved owners or authorized retirement. No artifact or source deletion verification claimed.\nAt 9ab35217, Go source archive inventory still selected all nine tracked specdata files, and the PEP 517 source manifest still selected three explicitly. Go compatibility consumers and the approved packaging references have not been replaced; the evidence normalization test still consumes its schema. No individual file met WU-08 retirement conditions. The existing Support Policy SFP-CNTR-0009 source digest mismatch independently blocks Wheel asset preparation.\nCurrent amendment: both Draft source-profile schemas and source_compat module are approved for retirement, not missing replacement assets. Actual consumer closure, source removal and installed parity remain pending. Prior results are baseline evidence, not live instructions to retain retired supply.",
       "asset_delivery_design_ref": "#/approved_implementation_design/asset_delivery",
       "implementation_approval": {
         "state": "APPROVED",
@@ -440,6 +481,53 @@
         "source_removal": "AFTER_VERIFIED_CONSUMER_CLOSURE_UNDER_WU08",
         "distinct_auxiliary_packages": "PRESERVE_EXISTING_DISTINCT_DELIVERY_AUTHORITY;RECONCILE_ANY_LEGACY_PATH_CONSUMERS_WITHIN_THEIR_OWN_SCOPE",
         "publication_authorized": false
+      },
+      "legacy_source_profile_supply_closure": {
+        "policy_binding": {
+          "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+          "revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+          "rule_id": "SUP_COMPATIBILITY_ORDER_AND_RETIREMENT",
+          "source_item": "SRC-0009",
+          "value_pointer": "/legacy_source_profile_retirement",
+          "policy_ref": "SFP-CHANGE-0001#SUP_COMPATIBILITY_ORDER_AND_RETIREMENT"
+        },
+        "approval": {
+          "source": "USER_EXPLICIT_CHAT_2026_12_04",
+          "base_revision": "56800fa88088ff851b34830465f2b1b2300aeeef",
+          "scope": "THIS_POLICY_DERIVED_PLAN_AMENDMENT_AND_IN_SCOPE_IMPLEMENTATION",
+          "state": "APPROVED",
+          "plan_mutation_authorized": true,
+          "implementation_authorized": true,
+          "final_plan_detail_decision_authority": "CODING_AGENT_WITHIN_EFFECTIVE_POLICY_AND_APPROVED_PLAN_SCOPE",
+          "additional_approval_for_policy_compliant_plan_details": false,
+          "additional_implementation_approval_for_this_scope": false,
+          "preserve_prior_approvals": true,
+          "policy_mutation_authorized": false,
+          "new_policy_decision_authorized": false,
+          "publication_authorized": false,
+          "branch_creation_authorized": false,
+          "explicit_higher_authority_gates": "PRESERVED",
+          "unresolved_handling": "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
+        },
+        "state": "APPROVED_PENDING_IMPLEMENTATION",
+        "product_runtime_owner_plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/13/legacy_source_profile_retirement",
+        "source_retirement_plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/7/legacy_source_profile_retirement",
+        "build_owner_plan": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#/work_unit/0",
+        "retired_sources": [
+          "src/ptsip/specdata/ptsip-source-profile-0.3.4.schema.json",
+          "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json"
+        ],
+        "actions": [
+          "Derive exact installed resource closure from authoritative registries, owner-local contracts and actual supported consumers; update product manifests, source/archive inventory and active legacy supply references for these two resources after retained-function transfer.",
+          "Do not package/stage retired schemas, invent replacement target or interpret other seven specdata files as automatically retired. Continue existing VC-06 closure independently.",
+          "Supply registered resource requirements and exact-source evidence to developer/build/; developer/tests/build/ independently verifies artifact closure and installed behavior. Public PyPI delivery is wheel-only; internal source inventory/archive is not public sdist."
+        ],
+        "acceptance": [
+          "No active supply/runtime dependency on either retired schema or source_compat; official Profile contracts and required resources preserved.",
+          "No restoration to bypass Build; resource closure, content identities and supported behavior verified in independent GitHub and PyPI lanes.",
+          "Record actual source revision, inventory and test evidence; zero artifact count remains historical evidence until real build."
+        ],
+        "decision_authority": "Agent finalizes exact resource mappings and consumer/manifest changes within approved policy; preserve version-value and publication authority."
       }
     },
     {
@@ -489,8 +577,8 @@
       "source": "src/VERSION#package",
       "scope": "COMPLETE_PACKAGE_DISTRIBUTION_IDENTITY_NOT_ONLY_ENGINE_VERSION",
       "required_targets": [
-        "src/build/wheel_native.go",
-        "src/build/wheel.go",
+        "developer/build/native.go",
+        "developer/build/pypi/build.go",
         "src/build/ptsip_pep517.py",
         "WHEEL_FILENAME",
         "DIST_INFO_METADATA_VERSION",
@@ -506,7 +594,8 @@
         "scope": "POLICY_COMPLIANT_IN_SCOPE_ACTIONS",
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
-      }
+      },
+      "build_consumer_disposition": "src/build/ptsip_pep517.py is legacy frontend retirement review only; no new PyPI implementation there."
     },
     {
       "id": "VC-09",
@@ -518,7 +607,9 @@
         ".ptsip/engine/developer/Distribution/release/controller/composition.go",
         ".ptsip/engine/developer/Distribution/release/version/versiondiff.go",
         "src/build/wheel_native.go",
-        "src/build/inventory.go"
+        "src/build/inventory.go",
+        "developer/build/native.go",
+        "developer/build/source.go"
       ],
       "direction": "CHANGE_ALL_IN_SCOPE_OLD_VERSION_LAYOUT_READERS_TO_APPROVED_SECTIONED_SOURCE",
       "remove_legacy_derived_version_authority": true,
@@ -576,7 +667,8 @@
           "approval_source": "USER_EXPLICIT_CHAT_2026_11_26",
           "audited_revision": "372394a981d4cc53797ce4d3c240d9678dd77df4"
         }
-      }
+      },
+      "build_consumer_disposition": "Old src/build paths are legacy closure inputs, not active new implementation targets."
     },
     {
       "id": "VC-10",
@@ -589,7 +681,7 @@
       "scope_limitation": "DERIVED_SNAPSHOT_REMAINS_NONAUTHORITATIVE_AND_REQUIRED_SOURCE_FRESHNESS_VERIFICATION_CANNOT_BE_BYPASSED",
       "invent_new_derived_snapshot_work_unit": "FORBIDDEN",
       "legacy_snapshot_freshness_requirement": "REQUIRED_PRESERVED",
-      "implementation_target": "src/build/inventory.go#inspectEngines",
+      "implementation_target": "developer/build/ registered-resource consumer checks; preserve product-owned derived-artifact authority",
       "retain_snapshot_as_authority": "NONAUTHORITATIVE_WITH_REQUIRED_VERIFICATION",
       "independent_registered_source_presence": "PRESERVE",
       "authorization": {
@@ -620,7 +712,8 @@
         "scope": "POLICY_COMPLIANT_IN_SCOPE_ACTIONS",
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
-      }
+      },
+      "prior_implementation_target": "src/build/inventory.go#inspectEngines (historical consumer)"
     },
     {
       "id": "VC-11",
@@ -833,7 +926,7 @@
       "source_to_native_wheel_flow": [
         "src/VERSION",
         "src/ptsip/engines/index.json",
-        "src/build/wheel.go",
+        "developer/build/pypi/build.go",
         "NATIVE_ENGINE_WHEEL"
       ],
       "required_responsibilities": [
@@ -853,7 +946,8 @@
         "scope": "POLICY_COMPLIANT_IN_SCOPE_ACTIONS",
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
-      }
+      },
+      "build_consumer_disposition": "Developer plan owns independent platform config/Build and verified legacy composition retirement; retain product version/resource obligations; no second active composition contract."
     }
   ],
   "directory_responsibilities": [
@@ -863,8 +957,8 @@
       "rule": "SRC_VERSION_ONLY"
     },
     {
-      "root": "src/build/",
-      "owner_role": "NATIVE_PRODUCT_BUILD_AND_BUILD_TIME_VERSION_CONSUMPTION",
+      "root": "developer/build/",
+      "owner_role": "DEVELOPER_BUILD_AND_BUILD_TIME_VERSION_CONSUMPTION",
       "required_ref": "src/VERSION"
     },
     {
@@ -1137,10 +1231,10 @@
       }
     },
     "asset_delivery": {
-      "owner": "src/build",
-      "wheel_assembler": "src/build/wheel.go",
-      "asset_staging": "src/build/wheel_assets.go",
-      "contract_and_verifier": ".ptsip/contracts/release/index.json#/build_verification",
+      "owner": "developer/build/",
+      "wheel_assembler": "developer/build/pypi/build.go",
+      "asset_staging": "developer/build/source.go",
+      "contract_and_verifier": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#/work_unit/0; developer/tests/build/",
       "source_archive_inputs": "Exact tracked source allowlist containing approved builder inputs, Go source/modules/embedded assets and Rust sources/locked dependencies plus the same runtime asset reference closure used for the wheel.",
       "binary_build_inputs": "Git-bound source archive or checked-out source of the exact verified final revision; archive verification preserves the source binding.",
       "asset_inventory": [
@@ -1162,10 +1256,10 @@
       "preserve_package_history_semantics": "Integrated product distribution and auxiliary Profile or Tool packages keep their distinct declared inventories; do not widen standalone delivery or activation.",
       "retire_legacy_specdata_when": "TRANSFER_REQUIRED_FUNCTIONALITY_TO_APPROVED_CANONICAL_OWNERS;VERIFY_ZERO_SUPPORTED_CONSUMERS_AND_REMOVE_LEGACY_DOMAIN;DO_NOT_SUPPLEMENT_OR_REPACKAGE_SPECDATA;RESPECT_WU08_INDIVIDUAL_CLOSURE",
       "legacy_domain_supply_transition": {
-        "state": "OWNER_DIRECTION_APPROVED_CONSUMER_AND_TARGET_RECONCILIATION_PENDING",
+        "state": "DRAFT_SOURCE_RETIREMENT_APPROVED; RETAINED_FUNCTION_AND_REMAINING_RESOURCE_CLOSURE_PENDING",
         "inventory_source": "EXACT_TRACKED_TREE_AND_ACTUAL_CONSUMERS",
         "legacy_domain": "src/ptsip/specdata/",
-        "builder_owner": "src/build/",
+        "builder_owner": "developer/build/",
         "target_supply_sources": [
           "src/ptsip/schemas/config.json",
           "src/ptsip/common_contract/registry/manifest.json",
@@ -1174,13 +1268,14 @@
         ],
         "steps": [
           "Trace actual supported producers, readers, validation and release consumers of all nine remaining files; distinguish historical records and excluded Python consumers from active native behavior.",
-          "Replace active consumers with existing approved owner resources where equivalent; resolve denied or missing ownership independently before moving or generating new contracts.",
-          "Rewire integrated wheel and source archive asset selection, MANIFEST.in and build verification to remove the complete specdata supply domain after consumer closure; do not restage missing legacy assets.",
+          "Retire the two Draft source schemas after WU-14 retained-function and consumer closure; no target or supply owner required. Replace other active resources using approved owner resources or resolve genuine policy gaps independently.",
+          "Coordinate resource inventory and MANIFEST.in with developer Build owner; exclude retired resources and later complete specdata domain after verified remaining consumer closure. Do not restage legacy assets.",
           "Verify exact-source asset inventory, installed functionality, and zero legacy-domain members across both artifacts; retire source files per WU-08."
         ],
         "source_tree_retirement": "WU08_VERIFIED_CONSUMER_CLOSURE",
         "release": "NOT_AUTHORIZED"
-      }
+      },
+      "legacy_build_references": "src/build/ and .ptsip/contracts/release/index.json are historical/retirement consumer inputs only, not new execution targets; no reuse of src/tests/build/."
     },
     "release_composition": {
       "owner_route": ".ptsip/contracts/release/index.json#platforms[Common].contracts.composition",
