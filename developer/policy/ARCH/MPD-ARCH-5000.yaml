@@ -393,11 +393,23 @@ Policy_Content:
             unrelated_credentials_or_config_transfer: false
             new_engine: false
           subordinate_decisions:
-            input_output_standardization_scope: "UNRESOLVED"
+            input_output_standardization_scope: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
             error_and_result_transfer: "UNRESOLVED"
             validation_and_artifact_handoff: "UNRESOLVED"
             concrete_cli_and_serialization: "PLAN_DERIVED_AFTER_APPLICABLE_DECISIONS"
           publication_authority: "UNCHANGED_SEPARATE_AUTHORITY_REQUIRED"
+          input_output_contract_model_20261204:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_INPUT_OUTPUT_OPTION_A"
+            prior_policy_revision: "dce352f9666c7727e65a239556ed802cdec5786b"
+            selection: "FULLY_INDEPENDENT_PER_DISTRIBUTION_PLATFORM"
+            input_contract_owner: "EACH_PLATFORM_AND_ITS_CONSUMING_RESPONSIBILITIES"
+            output_contract_owner: "EACH_PLATFORM_AND_ITS_PRODUCING_RESPONSIBILITIES"
+            mandatory_cross_platform_input_schema: false
+            mandatory_cross_platform_output_schema: false
+            mandatory_common_data_envelope: false
+            identical_fields_or_public_standards: "ALLOWED_WITHOUT_SHARED_CONTRACT_AUTHORITY"
+            external_config_path_routing: "PRESERVE_APPROVED_OPTION_C"
+            error_result_transfer_and_validation_handoff: "SEPARATE_UNRESOLVED_DECISIONS"
         platform_specific_contract_and_interface: "PLAN_DERIVED_WHERE_POLICY_DETERMINATE; OTHERWISE_USER_DECISION"
         policy_document_contract_changes: "OUT_OF_SCOPE"
     -
@@ -665,7 +677,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "58a260fcbba4d1d3d9bb4bd6bca1d3039db80b6b028cdf11f3c36f991496beb6"
+    sha256: "6b0fb2cbd5347d555db609b91be48b32827845982f86b6606b88da85517113e0"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
