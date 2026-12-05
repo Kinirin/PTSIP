@@ -5,7 +5,7 @@ purpose: "MPD-ARCH-5000에 따라 개발자 Build 및 독립 배포 환경을 �
 Plan_Identity:
   plan_id: "plan-BR16"
 Plan_lifecycle:
-  status: "Approval.Scheduled_implementation"
+  status: "Approval.In_progress"
   completion_date: null
 policy_refs:
   - "MPD-ARCH-5000#R-ID-B31303E9AF429E30E105EF2AB3C07135"
@@ -1086,15 +1086,14 @@ implementation_evidence:
   observed_scope:
     S02: "Router, independent settings schemas and selected platform entrypoints. Operational files await required platform values."
     S03: "Committed source inventory verifies registered resources and Support Policy projection."
-    S04_S05: "Independent GitHub native ZIP and PyPI Wheel builders. Fixture archive tests exercise format, content and source binding. Complete product builds and supported targets require actual package evidence."
-    S06: "Independent archive verification under developer/tests/build. No actual clean installed product result recorded."
+    S04_S05: "Independent GitHub native ZIP and PyPI Wheel builders. Fixture tests exercise format, content and source binding. The scoped exact-source builds then produced Windows and Linux amd64 archives."
+    S06: "Independent archive verification under developer/tests/build followed by actual isolated ZIP extraction and Wheel installation. All four amd64 platform and artifact combinations passed on the checked implementation revision."
     S07: "Independent read-only GitHub Releases, Actions and tag observations and PyPI version metadata. API fixtures provide lookup evidence only."
     S08: "Offline platform preparation binds producer output to independent verification. G04 continues to block publication and admission."
     S09: "Exact registered history leaves and file/anchor verification are implemented by VC-12. Actual publication-to-artifact/source correlation and owner-provided legacy resolution remain open."
-    S10_S11: "Verified replacement, installed parity, effective production configuration and release cutover remain pending."
+    S10_S11: "Scoped amd64 installation was verified. Remaining architecture evidence, effective production configuration and release cutover remain pending."
   affected_blockers:
-    - "WU-14/VC-06: Draft support retirement and owner transfer APPROVED; actual consumer closure, resource removal and exact-source Build verification pending. Implementation dependency, not unresolved policy. Prior real_build_probe remains historical evidence."
-    - "G02: public PyPI Linux Wheel tags and other Windows/Linux architecture claims require verified native compatibility."
+    - "G02: the Windows amd64 Wheel and Linux amd64 manylinux_2_34 Wheel were verified. The other architecture candidates require installed toolchain, product target and artifact evidence before support can be claimed."
     - "G04 and G05: publication authority, activation and automatic trigger remain gated."
 policy_derived_plan_amendment:
   approval:
@@ -1121,7 +1120,28 @@ policy_derived_plan_amendment:
     product_runtime_plan: "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/13/legacy_source_profile_retirement"
     product_supply_plan: "src/planning/0.3.8/ptsip-version-change.plan.json#/user_directed_requirements/5/legacy_source_profile_supply_closure"
   tasks: ["S01", "S03", "S04", "S05", "S06", "S10", "S11"]
-  state: "APPROVED_PENDING_IMPLEMENTATION_AND_ACTUAL_ARTIFACT_VERIFICATION"
+  state: "PRODUCT_CONSUMER_CLOSURE_AND_AMD64_ARTIFACT_INSTALL_VERIFICATION_COMPLETE; OTHER_TARGETS_AND_RELEASE_GATES_OPEN"
+  implementation_trials:
+    legacy_gate:
+      revision: "fa0d4b6f001a8e0d411bd147a2752793299f78c6"
+      result: "The real go list -deps guard independently rejected both Windows amd64 builds before producing any artifact while the Go product still imported source_compat."
+    retired_source_revision: "b52fd56dcd3f82f14ba450ddf0e0aa8c05796ff8"
+    independent_workflow_revision: "b8e755725e3463dcb3c934e6aed9dcbe2ef4849c"
+    first_clean_install_trial:
+      workflow: "https://github.com/Kinirin/PTSIP/actions/runs/47504985847"
+      result: "Actual archives were generated. The installed CLI exposed omitted federation registries, which are required at runtime."
+    installed_resource_fix_revision: "5b833be8e37f85652f0149019cdcf62421875d46"
+    independent_install_actions:
+      run: "https://github.com/Kinirin/PTSIP/actions/runs/47531973458"
+      result: "SUCCESS"
+      verified_targets:
+        github_zip: ["windows/amd64", "linux/amd64"]
+        pypi_wheel: ["windows/amd64 (win_amd64)", "linux/amd64 (manylinux_2_34_x86_64)"]
+      installed_checks: ["version", "all six official engines", "Common Contract lookup", "registered Profiles and retired Draft rejection"]
+    compiler_candidates: "The installed toolchains listed 5 Windows and 27 Linux architecture candidates. The 30 non-amd64 candidates remain without verified runtime mappings and installation evidence."
+    registered_resource_count: 142
+    installed_resource_closure: "Both official federation registries and the Discovery Profile support catalog are emitted. The Validation operation exposes the owner-local input and output as closed transport schemas. The Linux Wheel producer and verifier independently check the ELF ABI tag against the emitted bytes."
+    retired_verifier_executed: false
   decision_scope: "Finalize exact Build input resolution, independent platform invocation, target enumeration, artifact and verification interfaces, legacy reference closure and acceptance within approved policy; no product semantic authority, unauthorized version change, publication or branch creation."
   evidence: "Preserve prior probe and test evidence; record new exact-source local and CI results separately. No fabricated success; G04-G06 unchanged."
 scope_exclusions:

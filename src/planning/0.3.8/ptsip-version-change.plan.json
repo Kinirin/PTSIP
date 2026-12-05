@@ -3,7 +3,7 @@
   "document_type": "PTSIP_VERSION_CHANGE_PLAN",
   "plan_id": "PTSIP-0.3.8-VERSION-CHANGE",
   "plan_path": "src/planning/0.3.8/ptsip-version-change.plan.json",
-  "status": "Approval.Scheduled_implementation",
+  "status": "Approval.In_progress",
   "authority": {
     "level": "PLAN",
     "precedence": "EFFECTIVE_POLICY_OVER_PLAN",
@@ -509,7 +509,14 @@
           "explicit_higher_authority_gates": "PRESERVED",
           "unresolved_handling": "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
         },
-        "state": "APPROVED_PENDING_IMPLEMENTATION",
+        "state": "COMMITTED_DRAFT_RUNTIME_AND_SUPPLY_CLOSURE; WINDOWS_AND_LINUX_AMD64_INSTALLED_ACCEPTANCE_VERIFIED",
+        "implementation_evidence": {
+          "source_revision": "b52fd56dcd3f82f14ba450ddf0e0aa8c05796ff8",
+          "supply_verification_revision": "5b833be8e37f85652f0149019cdcf62421875d46",
+          "proof": "No compiled Go product imports source_compat. Both retired schemas and former manifest references are absent. The exact-source pipeline includes both official federation registries and Discovery's Profile support data for the installed runtime. Four inspected ZIP/Wheel archives exclude the retired schemas and contain the canonical Policy and Plan components.",
+          "installed_artifacts_workflow": "https://github.com/Kinirin/PTSIP/actions/runs/47531973458",
+          "other_specdata": "Seven remaining files retain independent disposition. compile-sealed-rbac-registry-fields.json remains selected by the old source manifest. Registry fixtures remain verification or historical inputs. The independent registered-resource Build does not use the specdata directory for asset supply."
+        },
         "product_runtime_owner_plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/13/legacy_source_profile_retirement",
         "source_retirement_plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/work_units/7/legacy_source_profile_retirement",
         "build_owner_plan": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#/work_unit/0",
@@ -860,6 +867,7 @@
       },
       "implementation_completion_requirement_20261125": {
         "state": "EXACT_REGISTERED_RESOURCE_BINDINGS_AND_FILE_ANCHOR_VERIFIER_IMPLEMENTED;ACTUAL_PUBLICATION_EVIDENCE_AND_LEGACY_REFERENCE_INTEGRATION_OPEN",
+        "current_verification": "The product Go suite verifies registered inventory, simulated publication evidence, repeat/conflict behavior, exact file/anchor resolution and rejection when the owner resolver is missing. The GitHub and PyPI platform observations do not yet bind accepted published artifacts to exact source and both reference views. No live history files were generated.",
         "owner": "src/ptsip/ptsip_specification/",
         "existing_policy_binding": {
           "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml",

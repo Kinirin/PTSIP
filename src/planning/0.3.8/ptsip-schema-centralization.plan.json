@@ -2,7 +2,7 @@
   "format": "ptsip-schema-centralization-migration-plan/v1",
   "plan_id": "PTSIP-038-SCHEMA-CENTRALIZATION",
   "title": "PTSIP 0.3.8 distributable source: Policy v4, RBAC and schema centralization migration plan",
-  "status": "Approval.Scheduled_implementation",
+  "status": "Approval.In_progress",
   "execution_authorized": true,
   "plan_version": "0.3.8",
   "plan_path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
@@ -3487,7 +3487,12 @@
         "WU-13"
       ],
       "execution_status": "NATIVE_AND_PROFILE_SOURCE_RETIREMENTS_VERIFIED_OTHER_DELETIONS_GATED",
-      "current_result": "21 superseded native source copies were removed by the verified WU06 relocation. UP-04 relocated the three existing registered Profile history schemas and the unregistered pp.2.00 candidate to schemas/history/profile/ with unchanged bytes. Its resolved candidate basename is ptsip-profile-pp-2.00.schema.json. The two superseded history copies and the rejected pp.2.00 duplicate under specdata were removed after checking current consumers and the selected registered schemas. At 77510354, all nine remaining tracked specdata resources were still selected in pyproject.toml. MANIFEST.in selects three of them for source distribution. The Go source_compat reader, repository Profile, evidence and compatibility tests, and packaged registry account for further references. No remaining file met the approved replacement, zero supported consumers and package acceptance conditions.\nCurrent amendment: the two Draft source schemas are approved retirement targets, not unresolved supply targets. Both remain tracked at the amendment baseline; deletion and consumer closure are not yet verified.",
+      "validation_legacy_schema_cleanup": {
+        "source_revision": "802626609322c178667dd3475d29a59b1b04a7b8",
+        "source_selection": "Six exact Validation planning and policy sources in the source migration ledger",
+        "evidence": "The two Planning placeholders were empty with no ownership or readers. The four Policy copies had no registered or supported consumer. The developer Policy copy stays at its separately selected .ptsip path. The product Registry, actual schema tests and the ZIP/Wheel archive inputs retain the canonical Plan and Policy root and component contracts. The superseded Validation paths were absent from all four inspected archives."
+      },
+      "current_result": "21 superseded native source copies were removed by the verified WU06 relocation. UP-04 relocated the three existing registered Profile history schemas and the unregistered pp.2.00 candidate to schemas/history/profile/ with unchanged bytes. Its resolved candidate basename is ptsip-profile-pp-2.00.schema.json. The two superseded history copies and the rejected pp.2.00 duplicate under specdata were removed after checking current consumers and the selected registered schemas. At 77510354, all nine remaining tracked specdata resources were still selected in pyproject.toml. MANIFEST.in selected three of them for source distribution. The Go source_compat reader, repository Profile, evidence and compatibility tests, and packaged registry accounted for further references.\nThe two approved Draft sources have since been removed and their installed absence verified for Windows and Linux amd64. The six Validation placeholders and superseded Policy copies have also been removed after the consumer audit and relevant archive checks.",
       "implementation_approval": {
         "state": "APPROVED",
         "scope": "ALL_POLICY_COMPLIANT_IN_SCOPE_ACTIONS",
@@ -3509,7 +3514,9 @@
           "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json"
         ],
         "dependency": "WU-14 R04 retained-function transfer and active consumer closure; coordinate VC-06 resource exclusion",
-        "state": "APPROVED_IMPLEMENTATION_PENDING",
+        "state": "DRAFT_SCHEMA_SOURCE_AND_ACTIVE_SUPPLY_REFERENCES_REMOVED; WINDOWS_AND_LINUX_AMD64_INSTALLED_ACCEPTANCE_VERIFIED",
+        "implementation_revision": "b52fd56dcd3f82f14ba450ddf0e0aa8c05796ff8",
+        "source_evidence": "Both approved Draft sources are absent from the committed tree and the active MANIFEST. The other specdata sources and all registered official Profile schemas remain present. Archived plans and the retired verifier retain historical evidence.",
         "acceptance": [
           "No active runtime/import/manifest/registry/package dependency on either retired schema; historical evidence is not an active dependency.",
           "Both source files absent; neither recreated, renamed, archived as new live schema nor included in either installed artifact.",
@@ -3872,7 +3879,7 @@
         {
           "id": "LEGACY_SOURCE_PROFILE_RETIREMENT_IMPLEMENTATION",
           "kind": "APPROVED_PLAN_DERIVED_IMPLEMENTATION_NOT_POLICY_GATE",
-          "state": "PENDING_RETAINED_FUNCTION_TRANSFER_CONSUMER_CLOSURE_AND_INDEPENDENT_VERIFICATION",
+          "state": "R01_THROUGH_R04_IMPLEMENTED_AND_LOCALLY_VERIFIED; R05_ACCEPTANCE_VERIFIED_FOR_WINDOWS_AND_LINUX_AMD64",
           "ref": "legacy_source_profile_retirement"
         }
       ],
@@ -4233,6 +4240,7 @@
           "state": "NATIVE_ADMISSION_PRODUCER_OWNER_APPROVED;TYPED_BINDING_IMPLEMENTATION_AND_VERIFICATION_PENDING",
           "current_caller_contract": "IdentityRewriteAuthorization verifies a caller-computable plan digest and authority revision; AuthorityRevisionStore.ensure_head supplies revision equality only.",
           "native_requirement_evidence": "src/ptsip/engines/execution/src/authority.rs",
+          "current_verification": "The native generic execution test invokes registered Context work and verifies actor and artifact rejection. The Profile identity pre-write and post-write tests use caller-written fixtures. No registered Profile write target, native write outcome or rollback receipt was observed.",
           "unresolved": "Implement Projection production of exact native approval evidence from existing admitted owner authority; Discovery lookup, Validation suitability evaluation, Projection-to-Execution transfer, and existing Execution authority checks. Exact request binding and safe rollback remain to be verified.",
           "effect_and_rollback_acceptance": "OPEN;LEGACY_PYTHON_IDENTITY_REWRITE_SOURCE_ALREADY_REMOVED_IN_1863BFF03BA0607574FC57D5F536F9FC66A79FC4;DELETION_IS_NOT_PARITY_EVIDENCE"
         }
@@ -4353,7 +4361,16 @@
           "explicit_higher_authority_gates": "PRESERVED",
           "unresolved_handling": "HOLD_AFFECTED_ACTION_ONLY_CONTINUE_INDEPENDENT_APPROVED_WORK"
         },
-        "state": "APPROVED_PENDING_IMPLEMENTATION",
+        "state": "R01_THROUGH_R04_IMPLEMENTED_AND_LOCALLY_VERIFIED; R05_ACCEPTANCE_VERIFIED_FOR_WINDOWS_AND_LINUX_AMD64",
+        "implementation_evidence": {
+          "revision": "b52fd56dcd3f82f14ba450ddf0e0aa8c05796ff8",
+          "R01": "Pilot was the only production source_compat user. Projection source/coverage/compatibility wire contracts were Draft-only, and the official pp.2.00 template helpers were preserved.",
+          "R02": "Validation owns validation.profile.verify-observation and its engine-local schema. It independently reopens the observed path, checks byte and Profile identity, resolves the registered schema and rejects stale, escaped or unregistered inputs.",
+          "R03": "Pilot obtains the observed bytes binding and exact schema selection from Discovery and accepts Validation evidence only when both roots, complete observation, schema identity and digest, and verified scope match.",
+          "R04": "Removed four Go source_compat files, both Draft source schemas, two Draft-only transition bridges and three Draft-only Projection operations. The four official contracts and the pp.2.00 to pp.3.00 projection remain available.",
+          "local_verification": "Validation 29 Rust tests, Projection 5 Rust tests and the full product Go suite passed. Native integration verified four official Profile inputs, explicit rejection of both Draft families, and no retired Go dependency. Windows omitted the fixture cases requiring directory symlink privileges.",
+          "R05": "Both GitHub ZIPs and both PyPI Wheels passed exact-source clean install acceptance on Windows and Linux amd64 in Actions run 47531973458 for 5b833be8e37f85652f0149019cdcf62421875d46. Installed Discovery found all four official Profile contracts and rejected both Draft families. Actions run 47531890373 separately passed Product Profile retirement and contract history on Windows and Linux. Native write authority and rollback handoff remain separate under WU-14."
+        },
         "scope": {
           "retire_module": "src/ptsip/source_compat/",
           "retire_source_schemas": [
