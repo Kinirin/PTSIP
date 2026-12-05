@@ -233,6 +233,11 @@ type engineIndex struct {
 	Schemas       map[string]string `json:"engine_schema_refs"`
 	Transport     string            `json:"transport_contract_ref"`
 	Engines       []Engine          `json:"official_engine_entries"`
+	Federation    struct {
+		Owner     string `json:"owner_id"`
+		Static    string `json:"static_registry_ref"`
+		Execution string `json:"execution_registry_ref"`
+	} `json:"federation"`
 }
 
 func (s *Source) engineIndex() (engineIndex, error) {
@@ -404,6 +409,9 @@ func (s *Source) engineResources(add func(string, string) error) error {
 	if err != nil {
 		return err
 	}
+	if err := s.engineFederationResources(index, add); err != nil {
+		return err
+	}
 	if err := add(index.Transport, ""); err != nil {
 		return err
 	}
@@ -465,6 +473,59 @@ func (s *Source) engineResources(add func(string, string) error) error {
 		}
 	}
 	return nil
+}
+
+func (s *Source) engineFederationResources(index engineIndex, add func(string, string) error) error {
+	federation := index.Federation
+	if federation.Owner == "" || federation.Static == federation.Execution ||
+		!strings.HasPrefix(federation.Static, productPrefix+"engines/") ||
+		!strings.HasPrefix(federation.Execution, productPrefix+"engines/") {
+		return errors.New("invalid official engine federation references")
+	}
+	type registryRow struct {
+		Engine   string `json:"engine_id"`
+		Manifest string `json:"manifest_ref"`
+		Binding  string `json:"binding_ref"`
+	}
+	type registry struct {
+		Owner      string        `json:"owner_id"`
+		Permission *bool         `json:"execution_permission"`
+		Origin     string        `json:"origin"`
+		Entries    []registryRow `json:"entries"`
+		Bindings   []registryRow `json:"bindings"`
+	}
+	var static, execution registry
+	if err := s.decode(federation.Static, &static); err != nil {
+		return err
+	}
+	if err := s.decode(federation.Execution, &execution); err != nil {
+		return err
+	}
+	if static.Owner != federation.Owner || execution.Owner != federation.Owner || static.Origin != "OFFICIAL" ||
+		static.Permission == nil || *static.Permission || execution.Permission == nil || *execution.Permission ||
+		len(static.Entries) != len(index.Engines) || len(execution.Bindings) != len(index.Engines) {
+		return errors.New("official engine federation owner or composition mismatch")
+	}
+	for _, engine := range index.Engines {
+		manifests, bindings := 0, 0
+		for _, row := range static.Entries {
+			if row.Engine == engine.ID && row.Manifest == engine.Manifest {
+				manifests++
+			}
+		}
+		for _, row := range execution.Bindings {
+			if row.Engine == engine.ID && row.Binding == engine.ExecutionBinding {
+				bindings++
+			}
+		}
+		if manifests != 1 || bindings != 1 {
+			return fmt.Errorf("official federation does not bind %s to its manifest and invocation adapter", engine.Kind)
+		}
+	}
+	if err := add(federation.Static, ""); err != nil {
+		return err
+	}
+	return add(federation.Execution, "")
 }
 
 func (s *Source) supportResources(files Members) error {

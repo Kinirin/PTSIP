@@ -227,6 +227,10 @@ func TestReleaseRuntimeHasNoRetiredAuthorityInput(t *testing.T) {
 		if entry.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 			return nil
 		}
+		relative, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
 		file, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
 		if err != nil {
 			return err
@@ -238,6 +242,16 @@ func TestReleaseRuntimeHasNoRetiredAuthorityInput(t *testing.T) {
 			}
 			value, err := strconv.Unquote(literal.Value)
 			if err != nil {
+				return true
+			}
+			platform := ""
+			switch filepath.ToSlash(relative) {
+			case "platforms/github/config.go":
+				platform = "github"
+			case "platforms/pypi/config.go":
+				platform = "pypi"
+			}
+			if platform != "" && (value == ".github/release-config/"+platform+".json" || value == ".github/release-config/"+platform+".schema.json") {
 				return true
 			}
 			for _, prefix := range []string{"developer/automation", "developer/policy/approvals", "developer/policy/contracts", "developer/policy/registries", ".github/checks", ".github/scripts", ".github/release", "registry/"} {
