@@ -15,8 +15,11 @@ The shared engine index and capability owner map register the Verification opera
 
 Validation and Projection manifest bindings, the derived snapshot and the dependency graph match the updated contract bytes. The operation entrypoint does not change engine versions, capability versions or execution bindings.
 
+The registered transport embeds an inline expansion of the owner-local input and output definitions. This preserves the native Schema pin and satisfies Discovery's closed-schema verification for installed engines.
+
 ## Verification
 
 - `cargo test --locked --manifest-path src/ptsip/engines/validation/Cargo.toml` passed all 29 Rust tests.
 - `go -C src/tests/ptsip test -mod=readonly -count=1 -run '^Test(NativeProfileObservationVerification|NativeProfileIdentityRewriteVerification|ValidationProfileNative|NativeEngineSchemaOwnershipAndImmutableSources)$' .` passed with the Go router and native engine binaries. Tests exercise the four retained Profile versions, exact observation and registered schema identity, malformed input, owner-root escape and stale-file rejection. They preserve the existing read-only identity rewrite verification.
+- `go -C developer/tests test -mod=readonly -count=1 -run '^TestSourceBoundDiscoveryRejectsStalenessAndPreservesIndependentSelection$' ./engines` verified the closed transport and current source bindings through Discovery's native all-engine registry operation.
 - Actual distribution, clean installation and final GitHub Actions are tracked by the product and developer plans with the tested commit.

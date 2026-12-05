@@ -6085,21 +6085,6 @@
             "minLength": 1
           },
           "observation": {
-            "$ref": "#/$defs/observation"
-          },
-          "contract": {
-            "$ref": "#/$defs/contract"
-          }
-        },
-        "required": [
-          "root",
-          "package_root",
-          "observation",
-          "contract"
-        ],
-        "additionalProperties": false,
-        "$defs": {
-          "observation": {
             "type": "object",
             "properties": {
               "path": {
@@ -6167,7 +6152,14 @@
             ],
             "additionalProperties": false
           }
-        }
+        },
+        "required": [
+          "root",
+          "package_root",
+          "observation",
+          "contract"
+        ],
+        "additionalProperties": false
       },
       "typed_output": {
         "oneOf": [
@@ -6186,7 +6178,100 @@
                 "maxItems": 0
               },
               "evidence": {
-                "$ref": "#/$defs/evidence"
+                "type": "object",
+                "properties": {
+                  "owner_root": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "package_root": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "observation": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "declared_version": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "specification_revision": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "specification_source": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "minLength": 1
+                      },
+                      "content_sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "temporary": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "declared_version",
+                      "specification_revision",
+                      "specification_source",
+                      "content_sha256",
+                      "temporary"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "contract": {
+                    "type": "object",
+                    "properties": {
+                      "contract_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "version": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "schema_resource": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "source_sha256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "contract_id",
+                      "version",
+                      "schema_resource",
+                      "source_sha256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "scope": {
+                    "const": "REGISTERED_PROFILE_CONFORMANCE"
+                  },
+                  "profile": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "owner_root",
+                  "package_root",
+                  "observation",
+                  "contract",
+                  "scope",
+                  "profile"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -6221,111 +6306,7 @@
             ],
             "additionalProperties": false
           }
-        ],
-        "$defs": {
-          "observation": {
-            "type": "object",
-            "properties": {
-              "path": {
-                "type": "string",
-                "minLength": 1
-              },
-              "declared_version": {
-                "type": "string",
-                "minLength": 1
-              },
-              "specification_revision": {
-                "type": "string",
-                "minLength": 1
-              },
-              "specification_source": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "minLength": 1
-              },
-              "content_sha256": {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              },
-              "temporary": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "path",
-              "declared_version",
-              "specification_revision",
-              "specification_source",
-              "content_sha256",
-              "temporary"
-            ],
-            "additionalProperties": false
-          },
-          "contract": {
-            "type": "object",
-            "properties": {
-              "contract_id": {
-                "type": "string",
-                "minLength": 1
-              },
-              "version": {
-                "type": "string",
-                "minLength": 1
-              },
-              "schema_resource": {
-                "type": "string",
-                "minLength": 1
-              },
-              "source_sha256": {
-                "type": "string",
-                "pattern": "^[a-f0-9]{64}$"
-              }
-            },
-            "required": [
-              "contract_id",
-              "version",
-              "schema_resource",
-              "source_sha256"
-            ],
-            "additionalProperties": false
-          },
-          "evidence": {
-            "type": "object",
-            "properties": {
-              "owner_root": {
-                "type": "string",
-                "minLength": 1
-              },
-              "package_root": {
-                "type": "string",
-                "minLength": 1
-              },
-              "observation": {
-                "$ref": "#/$defs/observation"
-              },
-              "contract": {
-                "$ref": "#/$defs/contract"
-              },
-              "scope": {
-                "const": "REGISTERED_PROFILE_CONFORMANCE"
-              },
-              "profile": {
-                "type": "object"
-              }
-            },
-            "required": [
-              "owner_root",
-              "package_root",
-              "observation",
-              "contract",
-              "scope",
-              "profile"
-            ],
-            "additionalProperties": false
-          }
-        }
+        ]
       },
       "preconditions": [
         "EXACT_CURRENT_ENGINE_CAPABILITY_CONTRACT_VERSION",
