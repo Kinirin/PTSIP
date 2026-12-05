@@ -138,7 +138,7 @@ func output(ctx context.Context, stdin []byte, program string, args ...string) (
 	cmd.Stderr = &standardErr
 	raw, err := cmd.Output()
 	if err != nil {
-		return nil, fmt.Errorf("%s failed: %w: %s %s", filepath.Base(program), err, standardErr.String(), raw)
+		return raw, fmt.Errorf("%s failed: %w: %s %s", filepath.Base(program), err, standardErr.String(), raw)
 	}
 	return raw, nil
 }
@@ -166,6 +166,8 @@ func checkInstalled(ctx context.Context, keys []string, product, scripts, distri
 			err = checkEngines(ctx, cli, product, scripts, distribution, source)
 		case "common-contract-lookup":
 			err = checkCommonContract(ctx, filepath.Join(product, "common_contract", "ptsip-common-contract"+suffix), source)
+		case "registered-profile-verification":
+			err = checkRegisteredProfile(ctx, cli, product, scripts, source)
 		default:
 			err = fmt.Errorf("installed check %q has no implementation", key)
 		}

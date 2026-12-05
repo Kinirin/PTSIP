@@ -369,6 +369,78 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
 
+  product-profile-retirement:
+    name: "Product Profile retirement / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, ubuntu-24.04]
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache-dependency-path: src/tests/ptsip/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify official Profile contracts and reject retired Draft operations
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' .
+
+  developer-native-build-install:
+    name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: github, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestGitHubNativeBuildAndInstall}
+          - {platform: github, runner: ubuntu-24.04, rust-target: x86_64-unknown-linux-gnu, test: TestGitHubNativeBuildAndInstall}
+          - {platform: pypi, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestPyPINativeBuildAndInstall}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          cache-dependency-path: developer/tests/build/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+      - uses: actions/setup-python@v6
+        if: matrix.platform == 'pypi'
+        with:
+          python-version: '3.12'
+      - name: Build the committed source and verify the isolated installation
+        shell: bash
+        env:
+          PTSIP_NATIVE_BUILD_PLATFORM: ${{ matrix.platform }}
+          PTSIP_NATIVE_BUILD_REVISION: ${{ github.sha }}
+          PTSIP_NATIVE_BUILD_PYTHON: python
+          PTSIP_NATIVE_BUILD_WHEEL_TAG: win_amd64
+          SELECTED_TEST: ${{ matrix.test }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
+
   mode-selection:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' }}
     runs-on: ubuntu-latest
