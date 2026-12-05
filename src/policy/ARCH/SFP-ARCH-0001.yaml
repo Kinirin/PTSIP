@@ -819,10 +819,39 @@ Policy_Content:
             generation_output: UUID4_HEX_LOWERCASE_32_WITH_PROFILES_PREFIX
             uuid_version: 4
             generated_suffix_excludes_hyphens: true
-            uniqueness_scope: UNRESOLVED
-            existing_profile_migration: UNRESOLVED
+            uniqueness_scope: SELECTED_CONSUMER_REPOSITORY
+            cross_repository_equal_id_is_not_local_collision: true
+            cross_repository_reference_requires_exact_repository_and_profile_identity: true
+            existing_profile_migration: PREAPPROVED_CONDITIONAL_INCREMENTAL_TRANSITION
+            existing_profile_migration_policy_ref: SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition
             exact_schema_registration: REQUIRES_INFO_CNTR_CONTRACT_REVIEW
             activation: POLICY_DIRECTION_ONLY_NOT_RUNTIME_ACTIVATED
+          profile_binding_and_selection:
+            decision_source: USER_EXPLICIT_CHAT_WU_02A_2026_12_06
+            scope: CONSUMER_REPOSITORY_PROFILE_BINDING_AND_SELECTION
+            registration_policy_ref: SFP-CNTR-0005#SRC-0010
+            semantic_relation_policy_ref: SFP-CNTR-0009/R-04
+            role_semantics_policy_ref: SFP-INFO-0001#SRC-0008
+            transition_policy_ref: SFP-CHANGE-0001#SRC-0009
+            registration_owner: INDEPENDENT_CONTRACT_OWNER
+            selection_basis: CONSUMER_DECLARED_REQUIRED_RESPONSIBILITY
+            initial_link: PRESERVE_USER_EXPLICIT_NATIVE_CLI_FIRST
+            selection_population: REGISTERED_INDEPENDENTLY_BOUND_VALIDATED_PROFILES
+            candidate_presence_is_selection: false
+            explicit_selection: HONOR_IF_AUTHORIZED_AND_APPLICABLE
+            invalid_explicit_selection: REPORT_CAUSE_NO_IMPLICIT_FALLBACK
+            absent_explicit_selection: APPLY_APPROVED_DETERMINISTIC_SELECTION_CONDITIONS
+            multiple_applicable_candidates:
+              resolution: APPROVED_CONDITIONS_AND_VERIFIED_SEMANTIC_RELATION_AND_RESPONSIBILITY_SCOPE
+              arbitrary_priority_or_origin_preference: FORBIDDEN
+              unresolved: ANALYZE_RELATIONS_CAUSE_AND_AFFECTED_SCOPE_THEN_ESCALATE_IF_OWNER_DECISION_REQUIRED
+              unproven_selection: FAIL_CLOSED_AFFECTED_SELECTION
+              implicit_profile_merge_or_authority_union: FORBIDDEN
+            selection_is_execution_or_write_grant: false
+            existing_official_engine_selector_and_consent: UNCHANGED
+            existing_default_contract_selection: PRESERVED
+            exact_selection_condition_and_binding_serialization: PLAN_AND_REGISTERED_CONTRACT_REVIEW
+            runtime_activation: NOT_GRANTED_BY_THIS_POLICY
         rbac_profile_contract_version:
           selected: pp.3.00
           scope: CONSUMER_RA_RAC_AEC_PROFILE_OUTPUT_CONTRACTS_ONLY

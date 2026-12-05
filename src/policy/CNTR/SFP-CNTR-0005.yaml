@@ -639,6 +639,22 @@ Policy_Content:
           current_repository_policy_catalog_or_ci_subject_registry_mutation: NOT_AUTHORIZED_BY_THIS_POLICY_CHOICE
           active_consumer_and_external_ownership: PRESERVED
           exact_federation_index_schema_namespace_resolution_and_reconciliation: UNRESOLVED_CONTRACT_DESIGN
+          profile_contract_registration:
+            decision_source: USER_EXPLICIT_CHAT_WU_02A_2026_12_06
+            scope: PROFILE_CONTRACT_REGISTRATION_AND_DISCOVERY
+            registration_authority: INDEPENDENT_CONTRACT_OWNER
+            uniqueness_scope: REGISTRATION_AUTHORITY
+            federated_discovery: APPLY_PARENT_REGISTRY_NAMESPACE_AUTHORITY_BOUNDARY
+            identity_resolution: EXACT_OWNER_NAMESPACE_CONTRACT_ID_VERSION_AND_PROVENANCE
+            same_id_distinct_authorities: INDEPENDENT_IDENTITIES_SUBJECT_TO_INTEGRATED_RESOLUTION_COMPATIBILITY_REVIEW
+            shared_resolution_environment_conflicting_resource_ids: NO_AMBIGUOUS_RESOLUTION
+            reserved_official_identity_override: FORBIDDEN
+            cross_authority_relation_review: REQUIRED_FOR_RELATED_OR_JOINTLY_MANAGED_CONTRACTS
+            semantic_relationship_policy_ref: SFP-CNTR-0009/R-04
+            independent_unrelated_contracts: PRESERVE_WHEN_SCOPE_PROVEN
+            derived_discovery_is_authority: false
+            registration_is_execution_permission: false
+            central_authoritative_registry: FORBIDDEN
         engine_registration_and_derived_state_separation:
           selected_option: C_REGISTERED_NORMATIVE_CONTRACT_SEPARATE_FROM_NONAUTHORITATIVE_DERIVED_STATE
           registration_source: CANONICAL_DECLARED_ENGINE_IDENTITY_VERSION_CAPABILITY_CONTRACTS_AND_PROVEN_BINDINGS
