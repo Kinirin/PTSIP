@@ -38,6 +38,7 @@ func TestExactSource(t *testing.T) {
 		"ptsip/engines/contracts/engines_registries/official-static.json",
 		"ptsip/engines/contracts/engines_registries/official-execution.json",
 		"ptsip/engines/discovery/transport.json",
+		"ptsip/engines/discovery/profile-support.json",
 		"ptsip/common_contract/registry/manifest.json",
 	} {
 		if len(members[name].Data) == 0 {

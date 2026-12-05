@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -73,9 +74,28 @@ func Build(ctx context.Context, source *build.Source, settings contract.BuildInp
 	if err != nil {
 		return Output{}, err
 	}
+	var auditedDigest string
+	if target.NativeTarget.OS == "linux" {
+		dir, err := os.MkdirTemp("", "ptsip-wheel-audit-")
+		if err != nil {
+			return Output{}, err
+		}
+		defer os.RemoveAll(dir)
+		candidate, sum, err := build.SaveZIP(dir, name, members)
+		if err != nil {
+			return Output{}, err
+		}
+		if err := AuditLinuxWheel(ctx, candidate, target.PlatformTag); err != nil {
+			return Output{}, err
+		}
+		auditedDigest = sum
+	}
 	file, digest, err := build.SaveZIP(out, name, members)
 	if err != nil {
 		return Output{}, err
+	}
+	if auditedDigest != "" && digest != auditedDigest {
+		return Output{}, errors.Join(errors.New("emitted Wheel differs from the ABI-audited bytes"), os.Remove(file))
 	}
 	contents, err := os.Open(file)
 	if err != nil {
@@ -101,10 +121,12 @@ func wheelTags(target contract.WheelTarget) (string, error) {
 	case contract.NativeTarget{OS: "windows", Architecture: "amd64"}:
 		platform = "win_amd64"
 	case contract.NativeTarget{OS: "linux", Architecture: "amd64"}:
-		return "", fmt.Errorf("PyPI Linux Wheel requires independently established manylinux or musllinux ABI compatibility")
+		if manyLinuxX8664.MatchString(target.PlatformTag) {
+			platform = target.PlatformTag
+		}
 	}
-	// This product supplies scripts with no CPython ABI dependency. Any
-	// stronger Linux compatibility promise needs platform-specific evidence.
+	// This product supplies scripts with no CPython ABI dependency. The Linux
+	// tag remains a family selection until the actual Wheel passes the ABI audit.
 	if platform == "" || target.PlatformTag != platform || target.PythonTag != "py3" || target.ABITag != "none" {
 		return "", fmt.Errorf("no compatible Wheel tags have been established for %+v", target)
 	}

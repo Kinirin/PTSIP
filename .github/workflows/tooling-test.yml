@@ -441,6 +441,36 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
 
+  developer-linux-wheel-install:
+    name: "Build and install / pypi / Debian Bookworm amd64"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Audit the native Wheel and verify the isolated installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm --platform linux/amd64 --volume "$GITHUB_WORKSPACE:/repo:ro" --workdir /repo \
+            --env PTSIP_NATIVE_BUILD_PLATFORM=pypi --env PTSIP_NATIVE_BUILD_REVISION="$GITHUB_SHA" \
+            --env PTSIP_NATIVE_BUILD_PYTHON=python3 --env PTSIP_NATIVE_BUILD_WHEEL_TAG=manylinux_2_34_x86_64 \
+            golang@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 bash -ec '
+              git config --global --add safe.directory /repo
+              test "$(git rev-parse HEAD)" = "$PTSIP_NATIVE_BUILD_REVISION"
+              apt-get update -qq
+              apt-get install -qq --no-install-recommends python3-venv
+              python3 -m venv /tmp/wheel-auditor
+              /tmp/wheel-auditor/bin/pip install --disable-pip-version-check --no-cache-dir auditwheel==6.8.1
+              curl --proto "=https" --tlsv1.2 -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh
+              sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.100.1
+              export PATH="/tmp/wheel-auditor/bin:/root/.cargo/bin:$PATH"
+              go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^TestPyPINativeBuildAndInstall$" ./verification
+            '
+
   mode-selection:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' }}
     runs-on: ubuntu-latest

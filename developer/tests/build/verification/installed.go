@@ -65,7 +65,7 @@ func GitHubInstalled(ctx context.Context, artifact string, request github.Verifi
 // venv. This verifies the local wheel and installed native entrypoints without
 // contacting a package index or changing the caller's Python environment.
 func PyPIInstalled(ctx context.Context, artifact, python string, request pypi.WheelVerificationInput, source *build.Source, composition build.Composition) (pypi.IndependentlyCheckedWheel, error) {
-	result, err := PyPI(artifact, request, source, composition)
+	result, err := PyPI(ctx, artifact, request, source, composition)
 	if err != nil {
 		return result, err
 	}

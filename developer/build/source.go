@@ -296,6 +296,9 @@ func (s *Source) Resources(selection Composition) (Members, error) {
 		versionsource.Path,
 		productPrefix + "schemas/config.json",
 		productPrefix + "engines/index.json",
+		// Discovery selects, and Validation independently reads, this exact
+		// owner-local table to determine supported installed Profile operations.
+		productPrefix + "engines/discovery/profile-support.json",
 		productPrefix + "common_contract/registry/manifest.json",
 		productPrefix + "common_contract/cmd/ptsip-common-contract/protocol.json",
 	} {

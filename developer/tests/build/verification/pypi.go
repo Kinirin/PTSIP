@@ -2,11 +2,15 @@ package verification
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/csv"
 	"fmt"
 	"net/mail"
+	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -16,8 +20,11 @@ import (
 	wheelbuild "github.com/Kinirin/PTSIP/developer/build/pypi"
 )
 
-// PyPI independently verifies the Wheel format, RECORD, and source inputs.
-func PyPI(artifact string, requested platform.WheelVerificationInput, source *build.Source, selection build.Composition) (platform.IndependentlyCheckedWheel, error) {
+var manyLinuxX8664 = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_x86_64$`)
+
+// PyPI independently verifies the Wheel format, RECORD, source inputs, and
+// the native ABI claim in a selected manylinux tag.
+func PyPI(ctx context.Context, artifact string, requested platform.WheelVerificationInput, source *build.Source, selection build.Composition) (platform.IndependentlyCheckedWheel, error) {
 	candidate := requested.Wheel
 	if candidate.Revision != source.Revision || candidate.Version != source.Versions.DistributionVersion() {
 		return platform.IndependentlyCheckedWheel{}, fmt.Errorf("Wheel coordinates differ from the selected source")
@@ -34,7 +41,9 @@ func PyPI(artifact string, requested platform.WheelVerificationInput, source *bu
 	case build.Target{OS: "windows", Architecture: "amd64"}:
 		platformTag = "win_amd64"
 	case build.Target{OS: "linux", Architecture: "amd64"}:
-		return platform.IndependentlyCheckedWheel{}, fmt.Errorf("public Linux Wheel ABI compatibility has no independent evidence")
+		if manyLinuxX8664.MatchString(candidate.Compatibility.PlatformTag) {
+			platformTag = candidate.Compatibility.PlatformTag
+		}
 	}
 	tag := "py3-none-" + platformTag
 	if platformTag == "" || candidate.Compatibility.PythonTag != "py3" || candidate.Compatibility.ABITag != "none" ||
@@ -139,5 +148,26 @@ func PyPI(artifact string, requested platform.WheelVerificationInput, source *bu
 	if err != nil {
 		return platform.IndependentlyCheckedWheel{}, err
 	}
+	if target.OS == "linux" {
+		if err := verifyLinuxABI(ctx, artifact, candidate); err != nil {
+			return platform.IndependentlyCheckedWheel{}, err
+		}
+	}
 	return platform.IndependentlyCheckedWheel{Wheel: candidate, MeasuredSize: size, ContentsPassed: true}, nil
+}
+
+func verifyLinuxABI(ctx context.Context, artifact string, candidate platform.WheelFile) error {
+	dir, err := os.MkdirTemp("", "ptsip-wheel-verify-abi-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	verified := filepath.Join(dir, candidate.Filename)
+	if err := copyFile(artifact, verified); err != nil {
+		return err
+	}
+	if _, err := inspectZIP(verified, candidate.Filename, candidate.BytesSHA256, func(files) error { return nil }); err != nil {
+		return err
+	}
+	return wheelbuild.AuditLinuxWheel(ctx, verified, candidate.Compatibility.PlatformTag)
 }

@@ -162,7 +162,7 @@ func TestPyPIWheelComposition(t *testing.T) {
 		req := pypi.WheelVerificationInput{Wheel: pypi.WheelFile{
 			Filename: name, Compatibility: target, Revision: source.Revision, Version: version, BytesSHA256: checksum,
 		}}
-		result, err := PyPI(artifact, req, source, build.Composition{})
+		result, err := PyPI(t.Context(), artifact, req, source, build.Composition{})
 		if err == nil && (!result.ContentsPassed || result.MeasuredSize == 0 || len(result.InstallResults) != 0) {
 			t.Fatalf("incorrect scoped result: %+v", result)
 		}
