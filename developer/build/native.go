@@ -53,21 +53,6 @@ func (s *Source) Native(ctx context.Context, target Target, composition Composit
 	if len(product.License) == 0 {
 		return product, errors.New("missing committed product licenses")
 	}
-	// These are installed runtime dependencies of the current Go Profile reader.
-	// The package cannot omit supported readers' immutable input contracts.
-	profileReader, err := s.Read(productPrefix + "source_compat/reader.go")
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return product, err
-	}
-	var missing []string
-	for _, dependency := range []string{"specdata/ptsip-source-profile-0.3.4.schema.json", "specdata/ptsip-source-profile-0.3.6.schema.json"} {
-		if strings.Contains(string(profileReader), `"`+dependency+`"`) {
-			missing = append(missing, dependency)
-		}
-	}
-	if len(missing) != 0 {
-		return product, fmt.Errorf("installed Profile reader still requires resources without approved distribution supply: %s", strings.Join(missing, ", "))
-	}
 	targets, err := ToolchainInventory(ctx)
 	if err != nil {
 		return product, err
@@ -101,6 +86,13 @@ func (s *Source) Native(ctx context.Context, target Target, composition Composit
 		cmd := exec.CommandContext(ctx, "go", "build", "-mod=readonly", "-trimpath", "-buildvcs=false", "-ldflags", build.flags, "-o", out, build.pkg)
 		cmd.Dir = filepath.Join(s.root, filepath.FromSlash(build.dir))
 		cmd.Env = append(os.Environ(), "GOOS="+target.OS, "GOARCH="+target.Architecture, "CGO_ENABLED=0", "GOWORK=off")
+		// Check the selected target's actual compiled dependency graph, not
+		// the contents or mere presence of a legacy source file.
+		deps := exec.CommandContext(ctx, "go", "list", "-mod=readonly", "-deps", "-f", "{{.ImportPath}}", build.pkg)
+		deps.Dir, deps.Env = cmd.Dir, cmd.Env
+		if err := verifyNativeGoDependencies(deps); err != nil {
+			return product, err
+		}
 		if err := run(cmd); err != nil {
 			return product, err
 		}
@@ -151,6 +143,23 @@ func (s *Source) Native(ctx context.Context, target Target, composition Composit
 	product.EngineOrigins, err = jsonBytes(map[string]any{"schema_version": "ptsip-bundled-engine-origins/v1",
 		"engines": origins, "package_version": s.Versions.DistributionVersion(), "platform": platform, "execution_authorized": false})
 	return product, err
+}
+
+// verifyNativeGoDependencies enforces the approved source compatibility
+// retirement on actual Go package dependencies. Registered resource supply
+// remains independently verified by Source.Resources.
+func verifyNativeGoDependencies(cmd *exec.Cmd) error {
+	output, err := cmd.Output()
+	if err != nil {
+		return fmt.Errorf("resolve native Go dependencies in %s: %w", cmd.Dir, err)
+	}
+	const retired = "github.com/Kinirin/PTSIP/src/ptsip/source_compat"
+	for _, dependency := range strings.Fields(string(output)) {
+		if dependency == retired || strings.HasPrefix(dependency, retired+"/") {
+			return fmt.Errorf("native product imports retired Profile compatibility package %s; complete WU-14 consumer closure before packaging", dependency)
+		}
+	}
+	return nil
 }
 
 func run(cmd *exec.Cmd) error {
