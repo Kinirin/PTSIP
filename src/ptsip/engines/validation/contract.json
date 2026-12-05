@@ -6070,6 +6070,297 @@
         "algorithm": "VERIFY_IDENTITY_ONLY_PROFILE_REWRITE_AGAINST_REGISTERED_TARGET_SCHEMA",
         "normative_authority_from_runtime_result": false
       }
+    },
+    {
+      "operation_id": "validation.profile.verify-observation",
+      "typed_input": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "package_root": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observation": {
+            "$ref": "#/$defs/observation"
+          },
+          "contract": {
+            "$ref": "#/$defs/contract"
+          }
+        },
+        "required": [
+          "root",
+          "package_root",
+          "observation",
+          "contract"
+        ],
+        "additionalProperties": false,
+        "$defs": {
+          "observation": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "declared_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "specification_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "specification_source": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "content_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "temporary": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "declared_version",
+              "specification_revision",
+              "specification_source",
+              "content_sha256",
+              "temporary"
+            ],
+            "additionalProperties": false
+          },
+          "contract": {
+            "type": "object",
+            "properties": {
+              "contract_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schema_resource": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "contract_id",
+              "version",
+              "schema_resource",
+              "source_sha256"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "typed_output": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "const": true
+              },
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 0
+              },
+              "evidence": {
+                "$ref": "#/$defs/evidence"
+              }
+            },
+            "required": [
+              "valid",
+              "diagnostics",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "valid": {
+                "const": false
+              },
+              "diagnostics": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "evidence": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "valid",
+              "diagnostics",
+              "evidence"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "$defs": {
+          "observation": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "declared_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "specification_revision": {
+                "type": "string",
+                "minLength": 1
+              },
+              "specification_source": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "content_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "temporary": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path",
+              "declared_version",
+              "specification_revision",
+              "specification_source",
+              "content_sha256",
+              "temporary"
+            ],
+            "additionalProperties": false
+          },
+          "contract": {
+            "type": "object",
+            "properties": {
+              "contract_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schema_resource": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "contract_id",
+              "version",
+              "schema_resource",
+              "source_sha256"
+            ],
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "owner_root": {
+                "type": "string",
+                "minLength": 1
+              },
+              "package_root": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observation": {
+                "$ref": "#/$defs/observation"
+              },
+              "contract": {
+                "$ref": "#/$defs/contract"
+              },
+              "scope": {
+                "const": "REGISTERED_PROFILE_CONFORMANCE"
+              },
+              "profile": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "owner_root",
+              "package_root",
+              "observation",
+              "contract",
+              "scope",
+              "profile"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "preconditions": [
+        "EXACT_CURRENT_ENGINE_CAPABILITY_CONTRACT_VERSION",
+        "SCHEMA_VALID_INPUT"
+      ],
+      "postconditions": [
+        "SCHEMA_VALID_OUTPUT",
+        "NO_NEW_NORMATIVE_AUTHORITY_OR_PERMISSION",
+        "NO_PROJECT_MUTATION"
+      ],
+      "side_effects": [],
+      "declared_permission_requirements": [],
+      "failure_semantics": {
+        "unknown_operation": "UNSUPPORTED_OPERATION",
+        "invalid_input": "INPUT_CONTRACT_INVALID",
+        "missing_or_ambiguous_source": "FAIL_CLOSED"
+      },
+      "verification_evidence": {
+        "required": "NATIVE_RUST_AND_GO_INSTALLED_ROUTER_CONFORMANCE",
+        "input_schema_ref": {
+          "id": "urn:ptsip:engine:validation:profile-observation:v1",
+          "version": "1.0.0",
+          "path": "src/ptsip/engines/validation/src/schemas/profile-observation.schema.json#/$defs/input",
+          "sha256": "d472e425143caeba516157eaf586770d6f96edbeede40baef8b2a2702894eacf"
+        },
+        "output_schema_ref": "src/ptsip/engines/validation/src/schemas/profile-observation.schema.json#/$defs/output"
+      },
+      "compatibility": {
+        "contract_version": "4.5.0",
+        "legacy_public_api": "UNCHANGED_NO_IMPLICIT_EQUIVALENCE"
+      },
+      "machine_semantics": {
+        "algorithm": "INDEPENDENTLY_READ_AND_VERIFY_DISCOVERED_PROFILE_AGAINST_REGISTERED_CONTRACT",
+        "normative_authority_from_runtime_result": false
+      }
     }
   ]
 }

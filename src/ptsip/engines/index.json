@@ -37,7 +37,7 @@
     "validation-repository": "src/ptsip/engines/validation/src/schemas/repository.schema.json",
     "validation-profile-path": "src/ptsip/engines/validation/src/schemas/profile-path.schema.json",
     "validation-profile-state": "src/ptsip/engines/validation/src/schemas/profile-state.schema.json",
-    "projection-migration": "src/ptsip/engines/projection/src/schemas/migration.schema.json",
+    "validation-profile-observation": "src/ptsip/engines/validation/src/schemas/profile-observation.schema.json",
     "validation-profile-identity-rewrite": "src/ptsip/engines/validation/src/schemas/profile-identity-rewrite.schema.json",
     "projection-pp200-to-pp300": "src/ptsip/engines/projection/src/schemas/pp200-to-pp300.schema.json"
   },
@@ -116,7 +116,8 @@
         "validation.profile.path",
         "validation.profile.transition-state",
         "validation.profile.convergence",
-        "validation.profile.identity-rewrite"
+        "validation.profile.identity-rewrite",
+        "validation.profile.verify-observation"
       ],
       "capability_id": "urn:uuid:450659b1-1e89-4138-91d3-8dcbf6d6dc1a",
       "previous_candidate_contract_ref": "src/ptsip/engines/validation/contracts/2.0.0.json"
@@ -178,9 +179,6 @@
         "projection.select",
         "projection.render",
         "projection.profile.metadata",
-        "projection.migration.source",
-        "projection.migration.coverage",
-        "projection.migration.compatibility",
         "projection.migration.pp200-to-pp300"
       ],
       "capability_id": "urn:uuid:6a4077b3-184f-4975-bb6b-425c02584d45",

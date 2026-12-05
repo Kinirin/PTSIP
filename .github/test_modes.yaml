@@ -20,7 +20,6 @@ groups:
     - ptsip-evidence
     - ptsip-migration
     - ptsip-remediation
-    - ptsip-source-compat
     - vpms
     - vpms-contract-plane
   DEVELOPER:
@@ -100,11 +99,6 @@ modes:
     execution:
       pytest:
         - src/tests/ptsip/remediation
-  - id: ptsip-source-compat
-    component_ref: ptsip-source-compat-verification
-    execution:
-      pytest:
-        - src/tests/ptsip/source_compat
   - id: vpms
     component_ref: vpms-verification
     execution:

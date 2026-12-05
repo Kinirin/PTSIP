@@ -92,6 +92,13 @@ fn validate_bindings(input: &Value) -> Result<Vec<Value>, String> {
 fn draft_binding(binding: &Value, temporary: bool) -> Result<(DraftVersion, Value), Value> {
     let declared = binding["declared_version"].as_str().unwrap_or("");
     let path = binding["path"].as_str();
+    if profile::is_retired_source(declared) {
+        return Err(issue(
+            "UNSUPPORTED_SOURCE_FAMILY",
+            "This Draft Profile has been retired",
+            path,
+        ));
+    }
     let version = DraftVersion::parse(declared).ok_or_else(|| {
         issue(
             "INVALID_PROFILE_VERSION",
@@ -122,6 +129,13 @@ pub fn transition_state(input: &Value) -> Result<Value, String> {
     // treating a label parse as an observation of a repository.
     if input["root"].is_null() {
         let declared = source::text(&input["source"], "declared_version")?;
+        if profile::is_retired_source(declared) {
+            return Ok(invalid(vec![issue(
+                "UNSUPPORTED_SOURCE_FAMILY",
+                "This Draft Profile has been retired",
+                None,
+            )]));
+        }
         return Ok(match DraftVersion::parse(declared) {
             Some(version) => valid(version.value()),
             None => invalid(vec![issue(
@@ -204,6 +218,21 @@ pub fn convergence(input: &Value) -> Result<Value, String> {
     let source = &input["source"];
     let declared = source::text(source, "declared_version")?;
     let path = source::text(source, "path")?;
+    let candidates = input["candidates"]
+        .as_array()
+        .ok_or("candidate bindings required")?;
+    for binding in std::iter::once(source).chain(candidates) {
+        if binding["declared_version"]
+            .as_str()
+            .is_some_and(profile::is_retired_source)
+        {
+            return Ok(invalid(vec![issue(
+                "UNSUPPORTED_SOURCE_FAMILY",
+                "This Draft Profile has been retired",
+                binding["path"].as_str(),
+            )]));
+        }
+    }
     let version = source::text(&input["selected_contract"], "version")?;
     let selected = profile::identity(&json!({"version":version,"operation":"ANALYZE",
         "selected_contract":input["selected_contract"]}))?;
@@ -214,9 +243,6 @@ pub fn convergence(input: &Value) -> Result<Value, String> {
             Some(path),
         )]));
     }
-    let candidates = input["candidates"]
-        .as_array()
-        .ok_or("candidate bindings required")?;
     if declared == version {
         if !candidates.is_empty() {
             return Ok(invalid(

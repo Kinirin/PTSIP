@@ -128,6 +128,13 @@ pub(crate) fn owned_transition_catalog() -> Result<Value, String> {
 /// Match a direct edge or a historical bridge from the engine catalog or explicit input.
 pub fn transition(input: &Value) -> Result<Value, String> {
     check(SCHEMA, "transition_input", input)?;
+    let source_version = source::text(input, "source_contract_version")?;
+    if is_retired_source(source_version) {
+        return Ok(
+            json!({"allowed":false,"transition_kind":null,"evidence_refs":[],
+            "intermediate_materialization_allowed":false,"legacy_target_filename":null}),
+        );
+    }
     let owned_catalog;
     let catalog = if input.get("transitions").is_some() {
         input
@@ -135,7 +142,6 @@ pub fn transition(input: &Value) -> Result<Value, String> {
         owned_catalog = owned_transition_catalog()?;
         &owned_catalog
     };
-    let source_version = source::text(input, "source_contract_version")?;
     let target_version = source::text(input, "target_contract_version")?;
     version(target_version, false)?;
     let mut edges = BTreeSet::new();
@@ -196,4 +202,8 @@ pub fn transition(input: &Value) -> Result<Value, String> {
     });
     check(SCHEMA, "transition_output", &output)?;
     Ok(output)
+}
+
+pub(crate) fn is_retired_source(version: &str) -> bool {
+    matches!(version.trim(), "0.3.4-draft" | "0.3.6-draft")
 }

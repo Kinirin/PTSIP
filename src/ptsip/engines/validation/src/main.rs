@@ -16,7 +16,9 @@ mod cli;
 mod user_contracts;
 mod profile;
 mod profile_identity_rewrite;
+mod profile_observation;
 mod profile_path;
+mod profile_source;
 mod profile_state;
 mod profile_yaml;
 mod repository;
@@ -26,6 +28,7 @@ fn evaluate(operation: &str, input: &Value) -> Result<Value, String> {
     match operation {
         "validation.profile.identity" => return profile::identity(input),
         "validation.profile.identity-rewrite" => return profile_identity_rewrite::verify(input),
+        "validation.profile.verify-observation" => return profile_observation::verify(input),
         "validation.profile.transition" => return profile::transition(input),
         "validation.profile.rules" => return rule_records::validate(input),
         "validation.profile.path" => return profile_path::resolve(input),
@@ -97,6 +100,7 @@ fn dispatch(request: &Value) -> Result<Value, String> {
     let algorithm = match operation {
         "validation.profile.identity" => "VALIDATE_EXPLICIT_SELECTED_PROFILE_IDENTITY_REVISION_AND_OPERATION_SUPPORT",
         "validation.profile.identity-rewrite" => profile_identity_rewrite::ALGORITHM,
+        "validation.profile.verify-observation" => profile_observation::ALGORITHM,
         "validation.profile.transition" => "VERIFY_EXACT_REGISTERED_PROFILE_TRANSITION_WITHOUT_INTERMEDIATE_MATERIALIZATION",
         "validation.profile.rules" => "VALIDATE_OPAQUE_RULE_RECORD_IDS_AND_EXPLICIT_RELATION_GRAPH",
         "validation.profile.path" => profile_path::ALGORITHM,

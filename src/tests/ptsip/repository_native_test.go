@@ -206,14 +206,24 @@ func TestRepositoryNativeProfileBindings(t *testing.T) {
 	}
 	input := object{"root": root, "source": observed["source"], "candidates": observed["candidates"], "snapshot": snapshot}
 	state := repositoryOperation(t, "validation", "validation.profile.transition-state", input)
-	if state["valid"] != true || state["state"].(object)["mode"] != "SIMPLE" || state["state"].(object)["final_point"].(object)["path"] != "ptsip_0.3.6.yaml" {
-		t.Fatalf("historical draft transition mismatch: %v", state)
+	if state["valid"] != false || state["diagnostics"].(array)[0].(object)["code"] != "UNSUPPORTED_SOURCE_FAMILY" {
+		t.Fatalf("retired Draft transition gained support from Discovery observation: %v", state)
 	}
 	invalid := repositoryOperation(t, "discovery", "discovery.profile.candidates", object{"root": root, "candidate_paths": array{"malformed.yaml", "sub//ptsip_0.3.6.yaml"}})
 	if len(invalid["diagnostics"].(array)) != 2 || len(invalid["candidates"].(array)) != 0 {
 		t.Fatalf("ambiguous paths or malformed YAML accepted: %v", invalid)
 	}
-	duplicate := repositoryOperation(t, "discovery", "discovery.profile.candidates", object{"root": root, "candidate_paths": array{"ptsip_0.3.6.yaml", "sub/ptsip_0.3.6.yaml"}})
+	writeRepositoryFixture(t, root, "ptsip.yaml", source("0.3.7-draft"))
+	writeRepositoryFixture(t, root, "ptsip_0.3.8.yaml", source("0.3.8-draft"))
+	writeRepositoryFixture(t, root, "sub/ptsip_0.3.8.yaml", source("0.3.8-draft"))
+	observed = repositoryOperation(t, "discovery", "discovery.profile.candidates", object{"root": root, "candidate_paths": array{"ptsip_0.3.8.yaml"}})
+	input["source"], input["candidates"] = observed["source"], observed["candidates"]
+	input["snapshot"] = repositoryOperation(t, "context", "context.repository.snapshot", object{"root": root})
+	state = repositoryOperation(t, "validation", "validation.profile.transition-state", input)
+	if state["valid"] != true || state["state"].(object)["mode"] != "SIMPLE" || state["state"].(object)["final_point"].(object)["path"] != "ptsip_0.3.8.yaml" {
+		t.Fatalf("generic Draft transition classification changed: %v", state)
+	}
+	duplicate := repositoryOperation(t, "discovery", "discovery.profile.candidates", object{"root": root, "candidate_paths": array{"ptsip_0.3.8.yaml", "sub/ptsip_0.3.8.yaml"}})
 	input["candidates"] = duplicate["candidates"]
 	state = repositoryOperation(t, "validation", "validation.profile.transition-state", input)
 	if state["valid"] != false || state["diagnostics"].(array)[0].(object)["code"] != "DUPLICATE_TARGET_IDENTITY" {

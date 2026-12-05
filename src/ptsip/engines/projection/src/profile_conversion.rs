@@ -1,4 +1,4 @@
-use crate::migration::{merge_template_rows, resolve_historical_template};
+use crate::historical_templates::{merge_template_rows, resolve_historical_template};
 use crate::source::{self, Root};
 use jsonschema::error::{ValidationError, ValidationErrorKind};
 use serde_json::{json, Value};

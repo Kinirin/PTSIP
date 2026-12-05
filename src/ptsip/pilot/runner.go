@@ -2,7 +2,6 @@
 package pilot
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -11,13 +10,13 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"time"
 
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/source"
 	"github.com/Kinirin/PTSIP/src/ptsip/inspection"
 	"github.com/Kinirin/PTSIP/src/ptsip/internal/enginerouter"
-	sourcecompat "github.com/Kinirin/PTSIP/src/ptsip/source_compat"
 )
 
 type Runner struct {
@@ -110,12 +109,40 @@ type Report struct {
 	repositoryRoot string
 }
 
-type selectedContract struct {
+type profileContract struct {
 	ID       string `json:"contract_id"`
 	Version  string `json:"version"`
 	Resource string `json:"schema_resource"`
 	Digest   string `json:"source_sha256"`
-	Allowed  bool   `json:"allowed"`
+}
+
+type selectedContract struct {
+	profileContract
+	Allowed bool `json:"allowed"`
+}
+
+type profileObservation struct {
+	Path                  string  `json:"path"`
+	DeclaredVersion       string  `json:"declared_version"`
+	SpecificationRevision string  `json:"specification_revision"`
+	SpecificationSource   *string `json:"specification_source"`
+	ContentSHA256         string  `json:"content_sha256"`
+	Temporary             bool    `json:"temporary"`
+}
+
+type profileVerificationEvidence struct {
+	OwnerRoot   string                     `json:"owner_root"`
+	PackageRoot string                     `json:"package_root"`
+	Observation profileObservation         `json:"observation"`
+	Contract    profileContract            `json:"contract"`
+	Scope       string                     `json:"scope"`
+	Profile     map[string]json.RawMessage `json:"profile"`
+}
+
+func (e *profileVerificationEvidence) matches(root, packageRoot string, observation profileObservation, contract profileContract) bool {
+	return e != nil && e.Scope == "REGISTERED_PROFILE_CONFORMANCE" && e.Profile != nil &&
+		e.OwnerRoot == root && e.PackageRoot == packageRoot &&
+		reflect.DeepEqual(e.Observation, observation) && e.Contract == contract
 }
 
 // Run orchestrates read-only observations and leaves report persistence to the
@@ -151,7 +178,7 @@ func (r Runner) Run(ctx context.Context, path string) (Report, error) {
 		return report, err
 	}
 	var observed struct {
-		Source      *sourcecompat.ObservedBinding `json:"source"`
+		Source      *profileObservation `json:"source"`
 		Diagnostics []struct {
 			Code    string `json:"code"`
 			Message string `json:"message"`
@@ -175,7 +202,7 @@ func (r Runner) Run(ctx context.Context, path string) (Report, error) {
 	unavailable := BoundaryEvaluation{Status: "BLOCKED", Reason: "NO_PROFILE",
 		DependencyCoverageComplete: report.Dependencies.CoverageComplete}
 	if observed.Source != nil {
-		profile, coverage, err := r.assessProfile(ctx, where.Root, *observed.Source, report.Repository)
+		profile, err := r.assessProfile(ctx, where.Root, *observed.Source)
 		if err != nil {
 			return report, err
 		}
@@ -184,10 +211,6 @@ func (r Runner) Run(ctx context.Context, path string) (Report, error) {
 		if profile.Valid {
 			unavailable.Reason = "DECLARED_BOUNDARY_EVALUATOR_UNAVAILABLE"
 			report.Classification.Status = "DECLARATION_AVAILABLE"
-			if coverage != nil {
-				report.Components.Status = "DECLARED_AND_CANDIDATES"
-				report.Components.DeclaredPartition = coverage
-			}
 		}
 	} else {
 		for _, diagnostic := range observed.Diagnostics {
@@ -213,7 +236,7 @@ func (r Runner) Run(ctx context.Context, path string) (Report, error) {
 		return report, err
 	}
 	report.Format, report.GeneratedAt, report.Tool = "ptsip-pilot-report/v2", time.Now().UTC(), map[string]string{"version": version}
-	report.Specification = Specification{Name: "PTSIP", Version: active.Version, Revision: active.Digest, Source: sourcecompat.SpecificationSource}
+	report.Specification = Specification{Name: "PTSIP", Version: active.Version, Revision: active.Digest, Source: "https://github.com/Kinirin/PTSIP"}
 	report.NonIntrusion = NonIntrusion{Status: report.observationStatus(), AnalysisReadOnlyByDesign: true,
 		Methods: []string{"git-head-before-after", "git-status-fingerprint-before-after", "tracked-content-fingerprint-before-after"}}
 	report.Artifacts = Procedure{Status: "NOT_INSPECTED", Reason: "no explicit Product Artifact evidence"}
@@ -236,78 +259,31 @@ func (report Report) observationStatus() string {
 	}
 }
 
-func (r Runner) assessProfile(ctx context.Context, root string, binding sourcecompat.ObservedBinding, repository json.RawMessage) (ProfileEvidence, json.RawMessage, error) {
+func (r Runner) assessProfile(ctx context.Context, root string, binding profileObservation) (ProfileEvidence, error) {
 	result := ProfileEvidence{Path: binding.Path, Version: binding.DeclaredVersion, Diagnostics: []string{}}
-	for _, family := range sourcecompat.SupportedSourceFamilies() {
-		if family.Version == binding.DeclaredVersion {
-			return r.assessHistorical(ctx, root, binding, repository, result)
-		}
-	}
-	doc, failure := sourcecompat.ReadObservedProfile(ctx, r.caller, root, binding)
-	if failure != nil {
-		result.Diagnostics = append(result.Diagnostics, failure.Code+": "+failure.Message)
-		return result, nil, nil
-	}
 	contract, err := r.selectProfile(ctx, binding.DeclaredVersion)
 	if err != nil {
 		if ctx.Err() != nil {
-			return result, nil, ctx.Err()
+			return result, ctx.Err()
 		}
 		result.Diagnostics = append(result.Diagnostics, err.Error())
-		return result, nil, nil
-	}
-	schema, err := r.readSchema(contract)
-	if err != nil {
-		return result, nil, err
+		return result, nil
 	}
 	var checked struct {
-		Valid       bool     `json:"valid"`
-		Diagnostics []string `json:"diagnostics"`
+		Valid       bool                         `json:"valid"`
+		Diagnostics []string                     `json:"diagnostics"`
+		Evidence    *profileVerificationEvidence `json:"evidence"`
 	}
-	if err := r.caller.Invoke(ctx, "validation.schema", map[string]any{"schema": schema, "instance": doc}, &checked); err != nil {
-		return result, nil, err
+	input := map[string]any{"root": root, "package_root": r.packageRoot, "observation": binding, "contract": contract.profileContract}
+	if err := r.caller.Invoke(ctx, "validation.profile.verify-observation", input, &checked); err != nil {
+		return result, err
 	}
-	result.Valid, result.Diagnostics = checked.Valid, checked.Diagnostics
-	return result, nil, nil
-}
-
-func (r Runner) assessHistorical(ctx context.Context, root string, binding sourcecompat.ObservedBinding, repository json.RawMessage, result ProfileEvidence) (ProfileEvidence, json.RawMessage, error) {
-	read := sourcecompat.NewReader(r.caller, os.DirFS(r.packageRoot)).ReadSourceProfile(ctx, root, binding)
-	if err := ctx.Err(); err != nil {
-		return result, nil, err
+	result.Diagnostics = append(result.Diagnostics, checked.Diagnostics...)
+	if checked.Valid && !checked.Evidence.matches(root, r.packageRoot, binding, contract.profileContract) {
+		return result, fmt.Errorf("validation did not return evidence for the selected Profile observation and contract")
 	}
-	for _, issue := range read.Issues {
-		result.Diagnostics = append(result.Diagnostics, issue.Code+": "+issue.Message)
-	}
-	if !read.Complete {
-		return result, nil, nil
-	}
-	result.Valid = true
-	var projected struct {
-		Coverages json.RawMessage `json:"coverages"`
-		Issues    []struct {
-			Code    string `json:"code"`
-			Message string `json:"message"`
-		} `json:"issues"`
-	}
-	if err := r.caller.Invoke(ctx, "projection.migration.source", read.Profile.ProjectionInput(), &projected); err != nil {
-		return result, nil, err
-	}
-	for _, issue := range projected.Issues {
-		result.Diagnostics = append(result.Diagnostics, issue.Code+": "+issue.Message)
-	}
-	if len(projected.Issues) != 0 {
-		return result, nil, nil
-	}
-	var observed struct {
-		Files []string `json:"files"`
-	}
-	if err := json.Unmarshal(repository, &observed); err != nil {
-		return result, nil, err
-	}
-	var coverage json.RawMessage
-	err := r.caller.Invoke(ctx, "projection.migration.coverage", map[string]any{"paths": observed.Files, "coverages": projected.Coverages}, &coverage)
-	return result, coverage, err
+	result.Valid = checked.Valid
+	return result, nil
 }
 
 func (r Runner) selectProfile(ctx context.Context, version string) (selectedContract, error) {
@@ -342,7 +318,7 @@ func (r Runner) readSchema(selected selectedContract) (json.RawMessage, error) {
 	if err != nil {
 		return nil, err
 	}
-	if len(data) > source.MaxBytes || fmt.Sprintf("%x", sha256.Sum256(bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n")))) != selected.Digest {
+	if len(data) > source.MaxBytes || fmt.Sprintf("%x", sha256.Sum256(data)) != selected.Digest {
 		return nil, fmt.Errorf("selected Profile schema differs from its registered digest: %s", selected.Resource)
 	}
 	return data, nil

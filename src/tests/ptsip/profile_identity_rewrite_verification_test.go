@@ -39,6 +39,7 @@ func TestNativeProfileIdentityRewriteVerification(t *testing.T) {
 	sha := func(text string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(text))) }
 	for _, edge := range []struct{ from, to, specification string }{
 		{"pp.1.02", "pp.2.00", strings.Repeat("1", 40)},
+		{"0.3.4-draft", "pp.1.01", "b5b17dd16667cc1afaf1d23054b6e5dd773e3f5e"},
 		{"0.3.6-draft", "pp.1.01", "d6995ed232e845b88d8235b851e80ab54b7804ea"},
 	} {
 		t.Run(edge.from, func(t *testing.T) {
@@ -71,6 +72,12 @@ func TestNativeProfileIdentityRewriteVerification(t *testing.T) {
 				"before_content": before, "after_content": after, "after_sha256": sha(after),
 			}
 			result := nativeProfileOutput(t, profileIdentityRewriteVerification, input)
+			if edge.to == "pp.1.01" {
+				if result["valid"] != false {
+					t.Fatalf("retired Draft identity rewrite was accepted: %v", result)
+				}
+				return
+			}
 			if result["valid"] != true || result["observed_sha256"] != sha(before) {
 				t.Fatalf("exact candidate failed independent validation: %v", result)
 			}

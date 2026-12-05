@@ -218,14 +218,6 @@ components:
     shipped: true
     executable: false
 
-  - id: ptsip-source-compat
-    classification: PRODUCT
-    include:
-      - "src/ptsip/source_compat/**"
-    purpose: revision_bound_source_profile_compatibility_runtime
-    shipped: true
-    executable: false
-
   - id: ptsip-migration
     classification: PRODUCT
     include:
@@ -493,20 +485,6 @@ components:
       - "src/ptsip/evidence/**"
       - "schemas/ptsip-normalized-evidence.schema.json"
 
-  - id: ptsip-source-compat-verification
-    classification: PRODUCT
-    include:
-      - "src/tests/ptsip/source_compat/**"
-    purpose: product_owned_source_compatibility_verification
-    shipped: false
-    executable: true
-    analysis_inputs:
-      - "src/tests/ptsip/conftest.py"
-      - "src/tests/ptsip/_test_support.py"
-      - "src/ptsip/source_compat/**"
-      - "src/ptsip/specdata/ptsip-source-profile-0.3.4.schema.json"
-      - "src/ptsip/specdata/ptsip-source-profile-0.3.6.schema.json"
-
   - id: ptsip-migration-verification
     classification: PRODUCT
     include:
@@ -519,7 +497,6 @@ components:
       - "src/tests/ptsip/_test_support.py"
       - "src/ptsip/migration/**"
       - "src/ptsip/evidence/**"
-      - "src/ptsip/source_compat/**"
 
   - id: ptsip-remediation-verification
     classification: PRODUCT
@@ -1051,16 +1028,6 @@ relationships:
     to: ptsip-core
     type: IMPORTS
 
-  - id: source-compat-imports-core
-    from: ptsip-source-compat
-    to: ptsip-core
-    type: IMPORTS
-
-  - id: source-compat-reads-embedded-contracts
-    from: ptsip-source-compat
-    to: ptsip-embedded-contracts
-    type: READS
-
   - id: migration-imports-core
     from: ptsip-migration
     to: ptsip-core
@@ -1069,11 +1036,6 @@ relationships:
   - id: migration-imports-evidence
     from: ptsip-migration
     to: ptsip-evidence
-    type: IMPORTS
-
-  - id: migration-imports-source-compat
-    from: ptsip-migration
-    to: ptsip-source-compat
     type: IMPORTS
 
   - id: remediation-imports-core
@@ -1094,11 +1056,6 @@ relationships:
   - id: canonical-specifies-evidence
     from: ptsip-canonical-contracts
     to: ptsip-evidence
-    type: SPECIFIES
-
-  - id: canonical-specifies-source-compat
-    from: ptsip-canonical-contracts
-    to: ptsip-source-compat
     type: SPECIFIES
 
   - id: canonical-specifies-migration
@@ -1134,11 +1091,6 @@ relationships:
   - id: ptsip-evidence-verification-verifies-evidence
     from: ptsip-evidence-verification
     to: ptsip-evidence
-    type: VERIFIES
-
-  - id: ptsip-source-compat-verification-verifies-source-compat
-    from: ptsip-source-compat-verification
-    to: ptsip-source-compat
     type: VERIFIES
 
   - id: ptsip-migration-verification-verifies-migration

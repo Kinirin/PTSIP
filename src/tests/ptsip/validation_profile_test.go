@@ -145,22 +145,29 @@ func TestNativeProfileValidationResponsibilities(t *testing.T) {
 	t.Run("historical_transition_requires_exact_revision", func(t *testing.T) {
 		revision := strings.Repeat("b", 40)
 		input := object{
-			"source_contract_version": "0.3.4-draft", "source_revision": revision,
+			"source_contract_version": "0.3.7-draft", "source_revision": revision,
 			"target_contract_version": "pp.1.01", "transitions": []any{},
 			"historical_bridges": []any{object{
-				"declared_version": "0.3.4-draft", "specification_revision": revision,
+				"declared_version": "0.3.7-draft", "specification_revision": revision,
 				"target_contract": "pp.1.01", "transition_kind": "SEMANTIC_MIGRATION",
-				"legacy_target_filename": "ptsip_0.3.6.yaml",
+				"legacy_target_filename": "ptsip_0.3.7.yaml",
 			}},
 		}
 		output := nativeProfileOutput(t, "validation.profile.transition", input)
-		if output["allowed"] != true || output["legacy_target_filename"] != "ptsip_0.3.6.yaml" ||
+		if output["allowed"] != true || output["legacy_target_filename"] != "ptsip_0.3.7.yaml" ||
 			!reflect.DeepEqual(output["evidence_refs"], []any{revision}) {
 			t.Fatalf("historical source evidence was lost: %#v", output)
 		}
 		input["source_revision"] = strings.Repeat("c", 40)
 		if output := nativeProfileOutput(t, "validation.profile.transition", input); output["allowed"] != false {
 			t.Fatalf("historical revision mismatch was accepted: %#v", output)
+		}
+		for _, version := range []string{"0.3.4-draft", "0.3.6-draft"} {
+			input["source_contract_version"], input["source_revision"] = version, revision
+			input["historical_bridges"].([]any)[0].(object)["declared_version"] = version
+			if output := nativeProfileOutput(t, "validation.profile.transition", input); output["allowed"] != false {
+				t.Fatalf("caller supplied a bridge for retired %s: %#v", version, output)
+			}
 		}
 	})
 	t.Run("duplicate_transition_binding_rejected", func(t *testing.T) {

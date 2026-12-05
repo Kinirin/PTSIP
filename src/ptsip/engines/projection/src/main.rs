@@ -7,13 +7,10 @@ mod cli;
 mod source;
 mod profile;
 mod profile_conversion;
-mod migration;
+mod historical_templates;
 fn evaluate(operation: &str, input: &Value) -> Result<Value, String> {
     match operation {
         "projection.migration.pp200-to-pp300" => return profile_conversion::project(input),
-        "projection.migration.source" => return migration::project_source(input),
-        "projection.migration.coverage" => return migration::project_coverage(input),
-        "projection.migration.compatibility" => return migration::project_compatibility(input),
         _ => {}
     }
     if operation == "projection.profile.metadata" {
@@ -67,9 +64,6 @@ fn dispatch(request: &Value) -> Result<Value, String> {
         .map_err(|e| e.to_string())?;
     let algorithm = match operation {
         "projection.migration.pp200-to-pp300" => profile_conversion::ALGORITHM,
-        "projection.migration.source" => migration::SOURCE,
-        "projection.migration.coverage" => migration::COVERAGE,
-        "projection.migration.compatibility" => migration::COMPATIBILITY,
 "projection.profile.metadata" => "PROJECT_EXPLICIT_PROFILE_AND_SPECIFICATION_METADATA_WITHOUT_SOURCE_MUTATION",
 "projection.render" => "VERIFY_CURRENT_CONTEXT_SNAPSHOT_AND_SOURCE_THEN_APPLY_REGISTERED_PROJECTION_FIELDS_AND_OUTPUT_SCHEMA",
 
@@ -96,6 +90,16 @@ mod tests {
         let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
         let c: Value = serde_json::from_str(CONTRACT).unwrap();
         json!({"engine_id":manifest["engine_id"],"engine_version":manifest["implementation_version"],"contract_id":c["contract_id"],"contract_version":c["version"],"operation_id":operation,"input":input})
+    }
+    #[test]
+    fn draft_profile_operations_are_no_longer_registered() {
+        for operation in [
+            "projection.migration.source",
+            "projection.migration.coverage",
+            "projection.migration.compatibility",
+        ] {
+            assert_eq!(dispatch(&request(json!({}), operation)).unwrap_err(), "unsupported operation");
+        }
     }
     #[test]
     fn unknown_and_wrong_identity_fail_closed() {

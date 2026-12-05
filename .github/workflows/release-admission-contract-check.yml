@@ -13,7 +13,6 @@ on:
       - 'src/ptsip/internal/**'
       - 'src/ptsip/pilot/**'
       - 'src/ptsip/remediation/**'
-      - 'src/ptsip/source_compat/**'
       - 'src/ptsip/CLI.go'
       - 'src/ptsip/pilot_cli.go'
       - 'src/ptsip/go.mod'
@@ -33,7 +32,7 @@ on:
       - 'src/tests/build/**'
       - 'src/tests/ptsip/dependency*_test.go'
       - 'src/tests/ptsip/app_control_plane_test.go'
-      - 'src/tests/ptsip/go_source_compat_pilot_test.go'
+      - 'src/tests/ptsip/pilot_profile_verification_test.go'
       - 'src/tests/ptsip/remediation_test.go'
       - 'src/ptsip/schemas/**'
       - 'src/ptsip/common_contract/**'
@@ -184,7 +183,7 @@ jobs:
         run: |
           set -euo pipefail
           go -C developer/tests test ./engines -run '^(TestRegisteredManifestContractBindingAndIndependentOwnerClosure|TestWithdrawnCTRLReleaseAdmissionPolicyAbsent)$' -count=1
-          go -C src/tests/build test -mod=readonly ./... -count=1
+          go -C developer/tests/build test -mod=readonly -count=1 ./pipeline/... ./verification/...
           go -C src/ptsip/common_contract test -mod=readonly ./... -count=1
   native-engine-contract-smoke:
     name: "Native contract / ${{ matrix.engine }}"
