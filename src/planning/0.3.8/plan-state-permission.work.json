@@ -327,8 +327,38 @@
       "SP-04": "USER_APPROVED_STATUS_AND_PERMISSION_SEMANTICS_AND_RM01_THROUGH_RM06; ACTUAL_USAGE_AND_CONSUMER_VALIDATION_DEFERRED_TO_SP07",
       "SP-05": "COMPLETE_USER_APPROVED_0_3_8_CATALOG_AND_NORMALIZED_PURPOSE_RESPONSIBILITY",
       "SP-06": "COMPLETE_TEMPORARY_CATALOG_STATIC_CONSISTENCY_VALIDATION; SP07_CONSUMER_AND_EFFECTIVE_TARGET_SCOPE_VALIDATION_PENDING; OFFICIAL_CREATION_PROHIBITED",
-      "SP-07": "FOLLOW_ON_ANALYSIS_PENDING",
+      "SP-07": "CURRENT_CONSUMER_AND_SCOPE_ANALYSIS_RECORDED; OFFICIAL_RUNTIME_CUTOVER_REQUIRES_SEPARATE_APPROVAL",
       "normalization": "COMPLETE_TEMPORARY_DECISION_OBJECT_AND_VALUE_PRESERVATION; SP05_APPROVED; SEPARATE_CUTOVER_NOT_APPROVED"
+    },
+    "sp07_consumer_analysis": {
+      "source_revision": "fa0d4b6f001a8e0d411bd147a2752793299f78c6",
+      "scope": "CURRENT_TRACKED_PRODUCT_RUNTIME_AND_PACKAGING, ACTIVE_PLAN_RECORDS, CONSUMER_VERIFICATION",
+      "state_vocabulary": {
+        "resource": "src/ptsip/schemas/plan/plan-lifecycle.schema.json#/properties/status/enum",
+        "current_status_count": 7,
+        "candidate_status_count": 9,
+        "active_to_migrate": "Draft.Under_coordination occurs in the active lifecycle enum and its developer regression expectation. No active product Plan instance or separately hard-coded runtime action was found using the exact legacy status or case/serialization variants.",
+        "candidate_boundary": "SP-05 and SP-06 are complete for the temporary catalog. Candidate permissions and effective target scopes are not evaluated by the current installed lifecycle validator."
+      },
+      "consumers": {
+        "common_contract": [
+          "src/ptsip/common_contract/registry/manifest.json pins Plan_Lifecycle for inspect-resource and the Plan root remains its public entry point.",
+          "src/ptsip/common_contract/registry/registry.go::PlanDependencies and Reference resolve the three Plan children by exact identity and registered resource.",
+          "src/ptsip/common_contract/validator/validator.go::Compile and ValidateInstance use the resolved schema for vocabulary and date-time checks. The validator does not use lifecycle status as an execution permission."
+        ],
+        "product_supply": "developer/build/source.go consumes the existing schema configuration and Common Contract manifest, including diagnostic resources. No registered or tracked product plan-state-permission.json or runtime URL/entrypoint to that artifact was found.",
+        "verification": [
+          "developer/tests/policy/verification/ProductContracts_test.go::TestPlanDraftDiagnosticBindingsAndVocabulary directly asserts the current enum and diagnostic binding.",
+          "src/ptsip/common_contract/cmd/ptsip-common-contract/inspect_test.go verifies source ownership and Plan schema behavior.",
+          "src/ptsip/engines/validation/src/main.rs exercises the registered lifecycle schema, and src/tests/ptsip/contracts/wheel_smoke.py inspects a lifecycle instance through installed Common Contract."
+        ],
+        "unmigrated_independent_authorities": "Policy, release, branch, developer-plan and consumer-owned contracts have their own scope and approval paths. A shared label does not place any of those authorities under the candidate."
+      },
+      "verified": [
+        "go -C src/ptsip/common_contract test -mod=readonly -count=1 ./...",
+        "go -C developer/tests test -mod=readonly -count=1 -run '^TestPlanDraftDiagnosticBindingsAndVocabulary$' ./policy/verification"
+      ],
+      "remaining": "At separately approved atomic cutover, bind the candidate to the official scope resolver and validate each actual target decision, switch the lifecycle schema, owner registration and package pins, and update Common Contract, Rust and installation tests together. Current observations do not activate UC-02 through UC-04."
     },
     "decisions": {
       "plan_status_constants": {
