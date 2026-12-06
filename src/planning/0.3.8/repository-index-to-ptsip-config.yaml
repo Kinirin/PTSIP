@@ -6,7 +6,10 @@
       "src/policy/ARCH/SFP-ARCH-0001.yaml",
       "src/policy/CTRL/SFP-CTRL-0002.yaml",
       "src/policy/ARCH/SFP-ARCH-0004.yaml",
-      "src/policy/CNTR/SFP-CNTR-0005.yaml"
+      "src/policy/CNTR/SFP-CNTR-0005.yaml",
+      "src/policy/CNTR/SFP-CNTR-0009.yaml",
+      "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+      "src/policy/CTRL/SFP-CTRL-0001.yaml"
     ],
     "supporting": [
       "src/policy/INFO/SFP-INFO-0001.yaml",
@@ -76,7 +79,29 @@
       }
     ],
     "python_retirement_authority": "EXPLICIT_USER_2026_11_09_SCOPE_CONSUMER_PROFILE_SETUP_CLI_RBAC_PLAN;VERSIONED_CONTRACT_HANDOFF_AND_MACHINE_VERIFICATION_STILL_REQUIRED",
-    "policy_rule_r_id_migration": "KEEP_LATEST_MANUAL_ONLY_NO_AUTOMATED_SOURCE_ID_REWRITE"
+    "policy_rule_r_id_migration": "KEEP_LATEST_MANUAL_ONLY_NO_AUTOMATED_SOURCE_ID_REWRITE",
+    "latest_wu02a_policy_sync": {
+      "commit": "19599c2d5b62b638624b2a6151fa00ad17e69083",
+      "verified_commit": "4551563be62627215a9e447004906485d3c4aff5",
+      "policy_contract_guard": {
+        "run_id": 47613889252,
+        "result": "SUCCESS"
+      },
+      "refs": {
+        "registration": "src/policy/CNTR/SFP-CNTR-0005.yaml#SRC-0010",
+        "selection": "src/policy/ARCH/SFP-ARCH-0001.yaml#SRC-0039",
+        "semantics": "src/policy/INFO/SFP-INFO-0001.yaml#SRC-0008",
+        "compatibility": "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0008",
+        "transition": "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009",
+        "write": "src/policy/CNTR/SFP-CNTR-0005.yaml#SRC-0010",
+        "freshness": "src/policy/CTRL/SFP-CTRL-0001.yaml#SRC-0008",
+        "stale": "src/policy/CTRL/SFP-CTRL-0001.yaml#SRC-0009",
+        "activation": "src/policy/CTRL/SFP-CTRL-0002.yaml",
+        "engine_structure": "src/policy/ARCH/SFP-ARCH-0004.yaml"
+      },
+      "scope": "APPROVED_PROFILE_CONTRACT_GOVERNANCE_ONLY",
+      "does_not_grant": "NEW_SCHEMA_OPERATION_VERSION_ACTIVATION_OR_PROFILE_WRITE"
+    }
   },
   "identity": {
     "plan_id": "REPOSITORY-INDEX-TO-PTSIP-CONFIG-MIGRATION",
@@ -86,8 +111,8 @@
     "planning_domain": "PTSIP_CONSUMER_PRODUCT",
     "plan_path": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
     "plan_version": "0.3.8",
-    "revision": "Rev.0009",
-    "review_status": "USER_AUDITED_AND_APPROVED_REV_0008",
+    "revision": "Rev.0010",
+    "review_status": "REV_0009_APPROVAL_PRESERVED_WU_02A_REV_0010_DELTA_AUDIT_PENDING",
     "approval": {
       "status": "APPROVED",
       "scope": "THIS_IMPLEMENTATION_PLAN_ONLY",
@@ -106,6 +131,24 @@
       "execution_started": true,
       "execution_deferred": false,
       "unresolved_policy_gates": "MUST_BE_RESOLVED_BEFORE_AFFECTED_WORK_UNITS"
+    },
+    "revision_0010_review": {
+      "source": "USER_EXPLICIT_CHAT_2026_12_06_START_PLAN_AND_IMPLEMENTATION_PHASE",
+      "baseline": "4551563be62627215a9e447004906485d3c4aff5",
+      "policy_approval_commit": "19599c2d5b62b638624b2a6151fa00ad17e69083",
+      "policy_verified_commit": "4551563be62627215a9e447004906485d3c4aff5",
+      "scope": [
+        "WU-02A",
+        "WU-03/WU-04/WU-07_DEPENDENT_PROFILE_BINDING_OBLIGATIONS",
+        "WU-08_RELATED_VERIFICATION"
+      ],
+      "state": "PLAN_DELTA_PREPARED_FOR_USER_AUDIT",
+      "prior_approved_scope_unchanged": true,
+      "read_only_preflight": "STARTED_AND_RECORDED",
+      "new_contract_registration_activation_or_version_changes_authorized": false,
+      "implementation_of_new_delta": "SUBJECT_TO_USER_AUDIT_AND_EXISTING_EXACT_CONTRACT_VERSION_AND_WRITE_GATES",
+      "publication_authorized": false,
+      "branch_creation_authorized": false
     }
   },
   "correction": {
@@ -173,7 +216,36 @@
       "main.ptsip.yaml",
       "workflows.ptsip.yaml",
       "RA-list.yaml"
-    ]
+    ],
+    "wu02a_20261206": {
+      "approved": {
+        "P01": "INDEPENDENT_CONTRACT_OWNER_REGISTRATION",
+        "P02": "FEDERATED_NONAUTHORITATIVE_DISCOVERY",
+        "P03": "INDEPENDENT_SEMANTIC_DOMAIN_ROLE_OWNERSHIP",
+        "P04": "PREAPPROVED_CONDITIONAL_VERSION_TRANSITION",
+        "P05_1": "AUTHORITY_LOCAL_CONTRACT_ID_UNIQUENESS_AND_SEMANTIC_RELATION_BASED_INTEGRATED_MANAGEMENT",
+        "P05_2": "REPOSITORY_LOCAL_PROFILE_DECLARATION_ID_UNIQUENESS",
+        "P06": "CONSUMER_REQUIRED_RESPONSIBILITY_SELECTION",
+        "S01": "APPROVED_OFFICIAL_MEANING_CONDITIONS_AND_USER_DECLARED_RELATION_MACHINE_PROOF",
+        "S02": "VALID_EXPLICIT_SELECTION_OR_APPROVED_CONDITIONS_AND_VERIFIED_RELATION",
+        "S03": "PREAPPROVED_CONDITIONAL_INCREMENTAL_ID_TRANSITION",
+        "S04": "PRESERVE_APPROVED_MAPPINGS_ESCALATE_NEW_SEMANTIC_REMOVAL_REPLACEMENT_ONLY_IF_REQUIRED"
+      },
+      "refs": {
+        "registration": "src/policy/CNTR/SFP-CNTR-0005.yaml#SRC-0010",
+        "selection": "src/policy/ARCH/SFP-ARCH-0001.yaml#SRC-0039",
+        "semantics": "src/policy/INFO/SFP-INFO-0001.yaml#SRC-0008",
+        "compatibility": "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0008",
+        "transition": "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009",
+        "write": "src/policy/CNTR/SFP-CNTR-0005.yaml#SRC-0010",
+        "freshness": "src/policy/CTRL/SFP-CTRL-0001.yaml#SRC-0008",
+        "stale": "src/policy/CTRL/SFP-CTRL-0001.yaml#SRC-0009",
+        "activation": "src/policy/CTRL/SFP-CTRL-0002.yaml",
+        "engine_structure": "src/policy/ARCH/SFP-ARCH-0004.yaml"
+      },
+      "policy_verified_commit": "4551563be62627215a9e447004906485d3c4aff5",
+      "scope": "PROFILE_BINDING_SELECTION_RELATIONS_AND_TRANSITIONS"
+    }
   },
   "execution_boundaries": {
     "product_repo_changes": [
@@ -224,7 +296,10 @@
     "src/ptsip/engines/index.json": "PRESERVE EXISTING OFFICIAL ENGINE REGISTRY ENTRIES AND REGISTERED AUTHORITY; ANY NEW OPERATION REGISTRATION MUST FOLLOW SEPARATE EXACT CONTRACT/ENGINE GOVERNANCE; NO SILENT DELETION",
     "src/ptsip/engine_installation.py": "PRESERVE_ENGINE_REGISTRY_READER_AND_ADAPT_ONLY_TO_VERSIONED_NATIVE_CAPABILITY_IF_REQUIRED",
     "setup.py + pyproject.toml + MANIFEST.in": "PACKAGE_NATIVE_BINARIES_NEUTRAL_CONTRACTS_AND_CONSUMER_PATCH_CAPABILITY",
-    ".github/test_modes.yaml + .github/workflows/tooling-test.yml": "CHANGE_SCOPED_NATIVE_AND_CROSS_REPOSITORY_E2E_TESTS_WITH_STABLE_EXECUTOR"
+    ".github/test_modes.yaml + .github/workflows/tooling-test.yml": "CHANGE_SCOPED_NATIVE_AND_CROSS_REPOSITORY_E2E_TESTS_WITH_STABLE_EXECUTOR",
+    "src/ptsip/schemas/config.json + src/ptsip/schemas/storage/profile/ + src/ptsip/schemas/history/profile/": "CURRENT_OFFICIAL_PROFILE_REGISTRATION_AND_SCHEMA_RESOURCES; PRESERVE_EXISTING_CONTRACTS_AND_HISTORY; EXACT_NEW_REGISTRATION_REVIEW_REQUIRED; WU02A_DETAIL_OWNS_ROUTE_REVIEW",
+    "src/ptsip/common_contract/{registry,user_contracts,compatibility,resolver}/": "REUSE_REGISTERED_CONTRACT_FOUNDATION_FOR_EXACT_OWNER_SCOPED_RESOLUTION_AND_PROVEN_SEMANTIC_RELATION; GO_RUST_PARITY; NO_GLOBAL_AUTHORITATIVE_REGISTRY",
+    "src/ptsip/engines/execution/src/": "EXISTING_FINAL_AUTHORITY_CHECK_AND_AUTHORIZED_WRITE_EFFECTS; WU14_NATIVE_HANDOFF_DEPENDENCY; NO_NEW_WRITE_AUTHORITY"
   },
   "consumer_artifact_outputs": {
     "config": {
@@ -394,14 +469,13 @@
     {
       "id": "PROFILE_SELECTOR_DETAILS",
       "domain": "PROFILE_INDEPENDENT_DISCOVERY",
-      "status": "CLI_FIRST_DIRECTION_APPROVED_EXACT_BINDING_STILL_OPEN",
+      "status": "POLICY_DIRECTION_RESOLVED_EXACT_CONTRACT_REVIEW_AND_REGISTRATION_OPEN",
       "unresolved": [
-        "EXACT_DEFAULT_PROFILE_SELECTION",
-        "ROLE_BINDING_FIELDS_AND_USER_SCHEMA_ITEMS",
-        "PROFILE_ID_COLLISION_SCOPE_AND_EXISTING_ID_MAPPING",
-        "CURRENT_PP200_USER_CUSTOM_PROFILE_ID_ROLE_CONTRACT_INCOMPATIBILITY_AND_EXPLICIT_USER_PROFILE_SCHEMA_ROUTE",
-        "EXACT_NATIVE_CLI_COMMAND_AND_BINDING_PERSISTENCE_CONTRACT",
-        "PROFILE_VERSION_PP200_AND_PTSIP_ID_CONFLICT_MUST_BE_RESOLVED_BY_REGISTERED_SCHEMA"
+        "EXACT_NEW_PROFILE_CONTRACT_ID_VERSION_OWNER_REGISTRATION_AND_SCHEMA_ROUTE",
+        "EXACT_IN_FILE_BINDING_FIELDS_AND_ROLE_DOMAIN_MAPPING_CONTRACT",
+        "APPROVED_CONSUMER_SELECTION_CONDITION_DECLARATION_AND_SERIALIZATION",
+        "EXISTING_PROFILE_ID_MAPPING_AND_REGISTERED_TRANSITION_PROOF",
+        "EXACT_CLI_TYPED_IO_AND_PERSISTENCE_CONTRACT"
       ],
       "blocking_units": [
         "WU-03",
@@ -409,8 +483,20 @@
       ],
       "approved": {
         "link_strategy": "CLI_FIRST",
-        "candidate_only_until_schema_resolved": true
-      }
+        "candidate_only_until_schema_resolved": true,
+        "policy_direction_ref": "#/approved_policy_inputs/wu02a_20261206",
+        "collision_scope": "SELECTED_CONSUMER_REPOSITORY",
+        "selection": "CONSUMER_RESPONSIBILITY_AND_EXPLICIT_OR_APPROVED_CONDITIONS",
+        "identity_transition": "PREAPPROVED_CONDITIONAL_INCREMENTAL"
+      },
+      "prior_unresolved_at_rev0009": [
+        "EXACT_DEFAULT_PROFILE_SELECTION",
+        "ROLE_BINDING_FIELDS_AND_USER_SCHEMA_ITEMS",
+        "PROFILE_ID_COLLISION_SCOPE_AND_EXISTING_ID_MAPPING",
+        "CURRENT_PP200_USER_CUSTOM_PROFILE_ID_ROLE_CONTRACT_INCOMPATIBILITY_AND_EXPLICIT_USER_PROFILE_SCHEMA_ROUTE",
+        "EXACT_NATIVE_CLI_COMMAND_AND_BINDING_PERSISTENCE_CONTRACT",
+        "PROFILE_VERSION_PP200_AND_PTSIP_ID_CONFLICT_MUST_BE_RESOLVED_BY_REGISTERED_SCHEMA"
+      ]
     },
     {
       "id": "INSTALL_PATCH_CONSENT_DETAILS",
@@ -493,18 +579,28 @@
     {
       "id": "USER_PROFILE_CLI_LINK_CONTRACT",
       "domain": "CUSTOM_USER_PROFILE_LINKING",
-      "status": "CLI_FIRST_APPROVED_EXACT_MECHANISM_OPEN",
+      "status": "DIRECTION_APPROVED_EXACT_CONTRACT_DESIGN_AND_ADMISSION_OPEN",
       "approved": "EXPLICIT_NATIVE_CLI_FIRST_REGISTERED_BINDING",
       "unresolved": [
+        "EXACT_REGISTERED_OPERATION_ID_AND_TYPED_INPUT_OUTPUT",
+        "IN_FILE_PROFILES_METADATA_EXACT_FIELD_CONTRACT_WITH_PTSIP_ID_SEPARATE",
+        "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_CONTRACT_ID_VERSION_AND_SCHEMA_ROUTE",
+        "USER_CONTRACT_OWNER_NAMESPACE_REGISTRATION_AND_SEMANTIC_RELATION_PROOF",
+        "AUTHORITY_BOUND_NATIVE_WRITE_HANDOFF_AND_ROLLBACK_PROOF"
+      ],
+      "blocking_units": [
+        "WU-03",
+        "WU-07"
+      ],
+      "prior_unresolved_at_rev0009": [
         "EXACT_COMMAND_FORMAT",
         "WHERE_PERSISTENT_BINDING_IS_SAVED",
         "CONTRACT_IDENTITY_ROLE_AND_PROFILE_SELECTION",
         "USER_CUSTOM_SCHEMA_REGISTRATION"
       ],
-      "blocking_units": [
-        "WU-03",
-        "WU-07"
-      ]
+      "approved_direction_ref": "#/approved_policy_inputs/wu02a_20261206",
+      "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
+      "user_selected_persistence": "IN_FILE_PROFILES_METADATA"
     }
   ],
   "user_supplied_rbac_shape_candidate": {
@@ -665,20 +761,379 @@
       "outputs": [
         "USER_PROFILE_LINK_TYPED_IO_SCHEMA",
         "PER_FILE_IDENTITY_AND_REGISTERED_CONTRACT_BINDING",
-        "NATIVE_CLI_LINK_CONTRACT_TEST_VECTORS"
+        "NATIVE_CLI_LINK_CONTRACT_TEST_VECTORS",
+        "EXACT_CONTRACT_OWNER_NAMESPACE_VERSION_AND_RESOURCE_BINDING_MATRIX",
+        "SEMANTIC_RELATION_AND_SELECTION_CONDITION_CONTRACT_REUSE_GAP_ANALYSIS",
+        "APPROVED_TRANSITION_ID_MAPPING_AND_WRITE_HANDOFF_DESIGN",
+        "SHARED_POSITIVE_NEGATIVE_AND_STALENESS_FIXTURES",
+        "EXACT_VERSION_IMPACT_AND_APPROVAL_RECORD"
       ],
       "actions": [
         "REVIEW_EXISTING_PP200_GENERAL_PROFILE_SCHEMA_NO_PTSIP_ID_FIELD_AND_DO_NOT_REINTERPRET_AS_NEW_ID_CONTRACT",
         "CHOOSE_AND_REGISTER_EXACT_USER_PROFILE_PER_FILE_BINDING_SOURCE_AND_CLI_OPERATION_CONTRACT_BEFORE_IMPLEMENTATION",
         "DEFINE_FILE_ID_ROLE_VERSION_REGISTERED_CONTRACT_ID_AND_SELECTION_BEHAVIOR_WITHOUT_CENTRAL_PER_FILE_ALLOWLIST",
         "BUILD_GO_TYPED_VALIDATION_AND_MATCHING_RUST_VALIDATION_TEST_VECTORS",
-        "EXACT_USER_PROFILE_LINK_CLI_INPUT_AND_PERSISTENCE_REMAIN_POLICY_GATE_UNTIL_APPROVED"
+        "EXACT_USER_PROFILE_LINK_CLI_INPUT_AND_PERSISTENCE_REMAIN_POLICY_GATE_UNTIL_APPROVED",
+        "EXECUTE_REV_0010_DETAILED_STEPS_AFTER_APPLICABLE_GATES",
+        "DO_NOT_REOPEN_APPROVED_DIRECTION_AS_NEW_POLICY",
+        "DO_NOT_TREAT_CONTRACT_DESIGN_OR_PLAN_APPROVAL_AS_RUNTIME_ACTIVATION"
       ],
       "exit": [
         "APPROVED_USER_PROFILE_BINDING_CONTRACT_REGISTERED",
         "GO_RUST_VALIDATION_CONFORMANCE",
-        "NO_IMPLICIT_AUTHORIZATION_FROM_LINK"
-      ]
+        "NO_IMPLICIT_AUTHORIZATION_FROM_LINK",
+        "ALL_WU02A_DETAIL_STEPS_AND_EXACT_CONTRACT_REVIEW_COMPLETE",
+        "ALL_APPLICABLE_ENGINE_SCHEMA_VERSION_GATES_CLOSED",
+        "NO_UNPROVEN_ROLE_MAPPING_OR_IMPLICIT_SELECTION_OR_WRITE_GRANT"
+      ],
+      "rev_0010_detail": {
+        "baseline": "4551563be62627215a9e447004906485d3c4aff5",
+        "policy_decisions_ref": "#/approved_policy_inputs/wu02a_20261206",
+        "scope": "PREPARE_AND_IMPLEMENT_EXACT_PROFILE_LINK_BINDING_CONTRACTS_AND_SHARED_CONFORMANCE; WU03_OWNS_NATIVE_DISCOVERY_LINK_CONSUMER_INTEGRATION",
+        "existing_owner_boundaries": {
+          "src/ptsip/schemas/config.json": "OFFICIAL_REGISTERED_SCHEMA_ROUTE; PRESERVE_EXISTING_REGISTRATIONS; EXACT_NEW_REGISTRATION_REQUIRES_REVIEW",
+          "src/ptsip/schemas/storage/profile/": "OFFICIAL_PROFILE_SCHEMA_RESOURCE; VERIFY_NEW_CONTRACT_PLACEMENT_WITH_EXISTING_OWNER; NEVER_MUTATE_PP300_IN_PLACE_WITHOUT_APPROVAL",
+          "src/ptsip/schemas/history/profile/": "IMMUTABLE_EXISTING_REGISTERED_HISTORY; VC12_PUBLISHED_HISTORY_RULES",
+          "src/ptsip/common_contract/registry/": "EXACT_REGISTRATION_IDENTITY_LOOKUP",
+          "src/ptsip/common_contract/user_contracts/": "EXISTING_SCHEMA_CATALOG_COMPILATION_AND_USER_CONTRACT_LOOKUP; NO_GLOBAL_FLATTENING_OF_OWNER_LOCAL_KEYS",
+          "src/ptsip/common_contract/resolver/": "EXACT_VERSIONED_REFERENCE_RESOLUTION; REUSE_EXISTING_SUPPORTED_GRAPH",
+          "src/ptsip/common_contract/compatibility/": "MACHINE_COMPARISON_WITHIN_PROVEN_SCOPE; UNSUPPORTED_COMPARISON_UNRESOLVED",
+          "src/ptsip/engines/discovery/src/": "OBSERVE_CANDIDATES_AND_REGISTERED_CONTRACT_SOURCES; NO_WRITE_OR_VALIDATION_GRANT",
+          "src/ptsip/engines/validation/src/": "INDEPENDENT_READ_AND_CONFORMANCE; VERIFY_ID_RELATIONS_SELECTION_TRANSITION_AND_RESULT_SCOPE",
+          "src/ptsip/engines/projection/src/": "SUPPORTED_TRANSFORMATION_AND_EXISTING_APPROVAL_EVIDENCE_PRODUCTION; NO_DIRECT_WRITE",
+          "src/ptsip/engines/execution/src/": "EXACT_AUTHORITY_BOUND_WRITE_AND_EFFECTS; NO_NEW_GRANT_FROM_LINK",
+          "src/ptsip/compile_sealed_rbac/": "KEEP_RA_RAC_AEC_ROLE_AND_VERSION_SCOPE_INDEPENDENT",
+          ".ptsip/ptsip_config.json": "RUNTIME_SELECTED_CONSUMER_REGISTRATION_ENTRYPOINT; NO_MUTATION_OF_DEVELOPMENT_REPO_AS_PRODUCT_COMPLETION",
+          ".ptsip/profiles/": "RUNTIME_SELECTED_CONSUMER_DECLARATIONS",
+          ".github/test_modes.yaml": "CHANGE_SCOPED_TEST_SELECTION_IF_NEEDED; STABLE_WORKFLOW_EXECUTOR_PRESERVED"
+        },
+        "observed_preflight": {
+          "status": "COMPLETE_BOUNDED_READ_ONLY_AT_BASELINE",
+          "official_profile": {
+            "registry": "src/ptsip/schemas/config.json",
+            "key": "ptsip.project-profile",
+            "id": "urn:ptsip:storage:contract:profile:official",
+            "version": "pp.3.00",
+            "resource": "storage/profile/project-profile.schema.json",
+            "new_ptsip_id_supported": false,
+            "closed_ptsip_object": true,
+            "historical_pp200_new_ptsip_id_supported": false
+          },
+          "existing_operations": {
+            "discovery": [
+              "discovery.profile.contract",
+              "discovery.profile.catalog",
+              "discovery.profile.candidates"
+            ],
+            "validation": [
+              "validation.profile.identity",
+              "validation.profile.transition",
+              "validation.profile.identity-rewrite",
+              "validation.profile.verify-observation"
+            ],
+            "projection": [
+              "projection.profile.metadata",
+              "projection.migration.pp200-to-pp300"
+            ],
+            "execution": [
+              "execution.invoke"
+            ]
+          },
+          "gaps": [
+            "CURRENT_CATALOG_DEPENDS_ON_RETIRED_TARGET_INDEX_AND_DEFAULT_PROFILE",
+            "CURRENT_CANDIDATE_OBSERVATION_DOES_NOT_PROVE_PER_FILE_ID_ROLE_CONTRACT_BINDING",
+            "CURRENT_REGISTERED_CONTRACT_LOOKUP_IS_NOT_PROOF_OF_PROFILE_FEDERATION",
+            "CURRENT_CONTRACT_RELATION_SCHEMA_HAS_EXACT_REFS_AND_RELATION_KIND_BUT_NOT_PROOF_OF_FIELD_SCOPE_SEMANTIC_VALIDATION",
+            "CURRENT_PROFILE_TRANSITIONS_REGISTER_PP101_TO_PP102_AND_PP102_TO_PP200_ONLY",
+            "EXISTING_PROJECTION_DOES_NOT_ADMIT_DIRECT_TRANSITION_OR_NATIVE_WRITE",
+            "WU14_NATIVE_WRITE_AND_ROLLBACK_REMAIN_SEPARATE",
+            "CURRENT_OFFICIAL_PROJECT_AND_RBAC_ROLE_MEANINGS_ARE_INDEPENDENT"
+          ],
+          "current_engine_versions": {
+            "discovery": "3.6.0",
+            "validation": "4.5.0",
+            "projection": "2.5.0",
+            "execution": "3.0.0"
+          },
+          "version_source": "src/VERSION"
+        },
+        "logical_binding_requirements": {
+          "status": "PLAN_DESIGN_INPUT_NOT_FINAL_SCHEMA_OR_REGISTERED_OPERATION",
+          "cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
+          "persisted_metadata": "IN_FILE_PROFILES_METADATA_PER_PRIOR_USER_SELECTION; EXACT_FIELD_LAYOUT_SUBJECT_TO_NEW_REGISTERED_CONTRACT",
+          "declaration_id": {
+            "field": "ptsip.id",
+            "format": "^profiles-[0-9a-f]{32}$",
+            "generation": "UUID4_HEX_LOWERCASE",
+            "uniqueness": "SELECTED_CONSUMER_REPOSITORY",
+            "preserve_valid_id": true
+          },
+          "exact_contract_ref_required_roles": [
+            "REGISTRATION_OWNER",
+            "NAMESPACE",
+            "ORIGIN",
+            "CONTRACT_ID",
+            "EXACT_VERSION",
+            "SOURCE_REVISION",
+            "RESOURCE_LOCATOR",
+            "CONTENT_DIGEST"
+          ],
+          "role_binding_required_roles": [
+            "SEMANTIC_DOMAIN",
+            "DECLARED_ROLE",
+            "EXACT_ROLE_CONTRACT",
+            "VERIFIED_RELATION_WHERE_OFFICIAL_FUNCTION_CLAIMED"
+          ],
+          "distinct_semantic_axes": [
+            "PROFILE_DECLARATION_ID",
+            "PROFILE_CONTRACT_VERSION",
+            "USER_PROFILE_LINEAGE_REVISION",
+            "SPECIFICATION_SOURCE_AND_REVISION",
+            "ROLE",
+            "CLASSIFICATION",
+            "RELATIONSHIP",
+            "EVIDENCE"
+          ],
+          "new_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA; CURRENT_PP300_AND_PP200_NOT_REINTERPRETED; EXACT_ID_VERSION_RESOURCE_REVIEW_REQUIRED",
+          "no_implicit_authority": true
+        },
+        "steps": [
+          {
+            "id": "A01",
+            "depends_on": [],
+            "state": "READ_ONLY_PREFLIGHT_RECORDED",
+            "owner": "PLAN_AND_COMMON_CONTRACT",
+            "inputs": [
+              "src/policy/ARCH/SFP-ARCH-0001.yaml#SRC-0039",
+              "src/policy/CNTR/SFP-CNTR-0005.yaml#SRC-0010",
+              "src/ptsip/schemas/config.json",
+              "src/ptsip/engines/index.json"
+            ],
+            "deliverables": [
+              "EXACT_RESOURCE_AND_OPERATION_GAP_MATRIX",
+              "REGISTERED_VS_CANDIDATE_ROLE_CONTRACTS",
+              "REVIEW_CURRENT_PRODUCT_AND_CONSUMER_CATALOG_READERS_AND_BUILD_CONSUMERS"
+            ],
+            "exit": [
+              "NO_ASSUMED_FIELD_SEMANTICS",
+              "PINNED_HEAD_AND_EXACT_SOURCE_PROVENANCE"
+            ]
+          },
+          {
+            "id": "A02",
+            "depends_on": [
+              "A01"
+            ],
+            "state": "PENDING_EXACT_CONTRACT_DESIGN_REVIEW",
+            "owner": "GO_COMMON_CONTRACT_WITH_RESPECTIVE_PROFILE_CONTRACT_OWNER",
+            "actions": [
+              "DESIGN_NEW_DEFAULT_PROFILE_SCHEMA_FROM_CURRENT_REGISTERED_FIELD_RESPONSIBILITIES",
+              "DETERMINE_EXACT_ID_VERSION_OWNER_AND_RESOURCE_ROUTE_WITH_SCHEMA_HISTORY_AND_VERSION_POLICY",
+              "RECONCILE_EXISTING_PTSIP_METADATA_WITH_USER_SELECTED_PROFILES_METADATA_WITHOUT_SILENT_FIELD_ROLE_REDEFINITION",
+              "DESIGN_USER_CONTRACT_REGISTRATION_AND_PER_FILE_BINDING_WITH_OWNER_LOCAL_IDENTITY",
+              "DEFINE_TYPED_IO_AND_ERROR_DIAGNOSTICS_FOR_EXPLICIT_CLI_LINK_AND_SELECTION",
+              "REVIEW_EXISTING_ROLE_ITEMS_SEMANTICS_AND_EXACT_SCOPE_MAPPING"
+            ],
+            "exit": [
+              "OWNER_REVIEWED_EXACT_CONTRACTS_AND_REGISTRATION_BINDINGS",
+              "NO_ACTIVE_SCHEMA_OR_TRANSITION_MUTATION_UNTIL_ADMITTED"
+            ],
+            "gate": "EXACT_CONTRACT_REVIEW"
+          },
+          {
+            "id": "A03",
+            "depends_on": [
+              "A02"
+            ],
+            "state": "PENDING",
+            "owner": "GO_COMMON_CONTRACT_AND_RUST_DISCOVERY_VALIDATION",
+            "actions": [
+              "RESOLVE_OWNER_NAMESPACE_ORIGIN_ID_VERSION_PROVENANCE_WITH_EXACT_REGISTRATION",
+              "KEEP_SOURCE_REGISTRIES_CANONICAL_AND_DERIVED_FEDERATION_NONAUTHORITATIVE",
+              "PROVE_OWNER_LOCAL_UNIQUENESS_AND_SHARED_RESOURCE_URI_COMPATIBILITY",
+              "REPORT_BOTH_CONTRACT_IDENTITIES_CAUSE_AND_AFFECTED_SCOPE_ON_CONFLICT",
+              "REUSE_CURRENT_FEDERATED_SOURCE_CONTRACT_ONLY_IF_APPLICABILITY_PROVEN",
+              "REJECT_UNSAFE_PATH_UNKNOWN_STALE_AMBIGUOUS_OR_CONFLICTING_BINDING"
+            ],
+            "exit": [
+              "POSITIVE_NEGATIVE_PARITY_FOR_EXACT_FEDERATED_BINDINGS",
+              "NO_CENTRAL_AUTHORITATIVE_REGISTRY_OR_FILE_ALLOWLIST"
+            ]
+          },
+          {
+            "id": "A04",
+            "depends_on": [
+              "A02",
+              "A03"
+            ],
+            "state": "PENDING",
+            "owner": "GO_COMPATIBILITY_AND_RUST_VALIDATION",
+            "actions": [
+              "EXACT_BASE_VERSION_AND_DECLARED_EXTENSION_RELATION_FOR_DERIVED_USER_CONTRACT; INDEPENDENT_CONTRACT_NOT_FORCED_DERIVED",
+              "COMPARE_COMMON_MEANINGS_EXTENSION_SPECIALIZATION_CONSTRAINTS_AND_INTEGRATED_MANAGEMENT_ELIGIBILITY",
+              "VERIFY_APPROVED_OFFICIAL_MEANING_CONDITIONS_FOR_USER_DECLARED_ROLE_RELATIONS_WITH_SCOPE",
+              "REUSE_EXISTING_CONTRACT_RELATION_SCHEMA_AND_COMPATIBILITY_ONLY_WHEN_FIELD_SCOPE_AND_SEMANTICS_PROVEN",
+              "SEPARATE_STRUCTURAL_PASS_FROM_SEMANTIC_PROOF; UNSUPPORTED_CASE_UNRESOLVED",
+              "BIND_VERIFIED_RELATION_TO_EXACT_CURRENT_CONTENT_CONTRACT_DEPENDENCIES_AND_SCOPE; REVERIFY_AFFECTED_ONLY"
+            ],
+            "exit": [
+              "MACHINE_READABLE_RELATION_AND_DIAGNOSTIC_CONTRACT",
+              "GO_RUST_SAME_VECTORS",
+              "NO_NAME_BASED_EQUIVALENCE_OR_EXECUTION_GRANT"
+            ]
+          },
+          {
+            "id": "A05",
+            "depends_on": [
+              "A03",
+              "A04"
+            ],
+            "state": "PENDING",
+            "owner": "GO_CONTRACT_AND_RUST_DISCOVERY_VALIDATION",
+            "actions": [
+              "DEFINE_APPROVED_SELECTION_CONDITION_DECLARATION_AND_PERSISTENCE_CONTRACT",
+              "VALIDATE_EXPLICIT_REQUESTED_ID_WITHOUT_IMPLICIT_FALLBACK",
+              "EVALUATE_CONSUMER_DECLARED_REQUIRED_RESPONSIBILITY_AND_APPROVED_CONDITIONS_IF_NO_EXPLICIT_SELECTION",
+              "COMPARE_MULTIPLE_APPLICABLE_CANDIDATES_USING_VERIFIED_RELATIONS_AND_SCOPE; NO_ARBITRARY_ORIGIN_PRIORITY",
+              "REPORT_UNRESOLVED_CAUSE_RELATION_SCOPE_AND_OWNER_DECISION_NEED; BLOCK_AFFECTED_SELECTION_ONLY",
+              "SEPARATE_OBSERVATION_CONFORMANCE_SELECTION_AND_RUNTIME_AUTHORITY"
+            ],
+            "exit": [
+              "DETERMINISTIC_SELECTION_AND_AMBIGUITY_TESTS",
+              "EXACT_BINDING_AND_NO_AUTOMATIC_PROFILE_MERGE"
+            ]
+          },
+          {
+            "id": "A06",
+            "depends_on": [
+              "A02",
+              "A03"
+            ],
+            "state": "PENDING",
+            "owner": "GO_CONTRACT_AND_RUST_VALIDATION_PROJECTION",
+            "actions": [
+              "INVENTORY_EXISTING_PROFILE_IDS_AND_REFERENCE_LOCATORS_WITHIN_SELECTED_REPOSITORY",
+              "PRESERVE_VALID_UNIQUE_ID; ASSIGN_MISSING_ID_ONLY_UNDER_APPROVED_TARGET_CONTRACT_AND_REGISTERED_TRANSITION",
+              "ANALYZE_DUPLICATE_OR_MALFORMED_ID_AND_REFERENCES_BEFORE_AUTHORIZED_CORRECTION",
+              "BIND_TRANSITION_CONDITIONS_TO_EXACT_SOURCE_TARGET_AND_REFERENCE_MAPPING; NO_INFERRED_HOP",
+              "PRESERVE_OLD_CONTRACT_BYTES_AND_RETIRED_DRAFT_REFUSAL",
+              "RECORD_NATIVE_WRITE_HANDOFF_PREREQUISITES; WU14_PROJECTION_APPROVAL_EVIDENCE_AND_EXECUTION_FINAL_AUTHORITY_RECHECK_NOT_DUPLICATED"
+            ],
+            "exit": [
+              "ID_STABILITY_AND_REPOSITORY_SCOPED_COLLISION_VECTORS",
+              "NO_UNAPPROVED_REFERENCE_REWRITE_OR_DIRECT_TRANSITION_ACTIVATION"
+            ],
+            "gate": "EXACT_TRANSITION_AND_WRITE_AUTHORITY_BEFORE_MUTATION"
+          },
+          {
+            "id": "A07",
+            "depends_on": [
+              "A02",
+              "A03",
+              "A04",
+              "A05",
+              "A06"
+            ],
+            "state": "PENDING",
+            "owner": "GO_COMMON_CONTRACT_AND_RUST_NATIVE_VALIDATION",
+            "actions": [
+              "REGISTER_ONLY_OWNER_APPROVED_EXACT_CONTRACTS_AND_OPERATION_BINDINGS",
+              "IMPLEMENT_LANGUAGE_NEUTRAL_TYPED_CONTRACT_AND_GO_RUST_MATCHING_CONFORMANCE",
+              "VERIFY_VERSION_CLASSIFICATION_AND_EXACT_APPROVAL_BEFORE_AFFECTED_SOURCE_CHANGE",
+              "USE_EXISTING_ENGINE_INDEX_COMPATIBILITY_BINDINGS_AND_VERSION_SYNC_NO_UNAUTHORIZED_ENGINE_REMOVAL",
+              "RUN_SHARED_POSITIVE_NEGATIVE_VECTORS_AND_REGISTRY_REFERENCE_CLOSURE"
+            ],
+            "exit": [
+              "APPROVED_EXACT_REGISTRATION_AND_GO_RUST_CONFORMANCE",
+              "NO_NEW_WRITE_AUTHORITY",
+              "WU03_NATIVE_INTEGRATION_HANDOFF_WITH_PINNED_CONTRACT_AND_EVIDENCE"
+            ],
+            "gate": "EXACT_REGISTRATION_AND_VERSION_ADMISSION"
+          }
+        ],
+        "gates": [
+          {
+            "id": "EXACT_CONTRACT_REVIEW",
+            "state": "OPEN",
+            "requirements": [
+              "EXACT_NEW_SCHEMA_ID_VERSION_OWNER_PATH_AND_REGISTERED_REF",
+              "EXACT_PERSISTENCE_FIELDS_ROLE_DOMAIN_AND_SELECTION_CONDITION_CONTRACT",
+              "EXACT_CLI_OPERATION_ID_TYPED_IO_AND_FAILURE_CONTRACT"
+            ],
+            "blocks": "A02_EXIT_AND_DEPENDENT_SOURCE_MUTATION"
+          },
+          {
+            "id": "EXACT_REGISTRATION_AND_VERSION_ADMISSION",
+            "state": "OPEN",
+            "requirements": [
+              "AFFECTED_ENGINE_AND_SCHEMA_OWNER_REVIEW",
+              "LAST_ACTUAL_PUBLICATION_BASELINE_AND_HIGHEST_APPLICABLE_TRIGGER",
+              "EXACT_TARGET_VERSION_CONFIRMATION_WHEN_REQUIRED",
+              "BREAKING_CONTRACT_SPECIFIC_REQUIREMENTS_DECISION_WHEN_REQUIRED",
+              "PRESERVE_EXISTING_COMPATIBILITY_AND_VERSION_SOURCE"
+            ],
+            "blocks": "AFFECTED_CONTRACT_AND_ENGINE_SOURCE_CHANGES"
+          },
+          {
+            "id": "EXACT_TRANSITION_AND_WRITE_AUTHORITY_BEFORE_MUTATION",
+            "state": "OPEN",
+            "requirements": [
+              "REGISTERED_SOURCE_TARGET_TRANSITION",
+              "WU14_NATIVE_WRITE_APPROVAL_EVIDENCE_AND_ROLLBACK_CONTRACT_ADMISSION",
+              "EXACT_REQUEST_OWNER_AUTHORITY_AND_CURRENT_RECHECK"
+            ],
+            "blocks": "PROFILE_MUTATING_OPERATIONS_ONLY"
+          },
+          {
+            "id": "USER_AUDITED_REV0010_PLAN_DELTA",
+            "state": "PENDING",
+            "blocks": "IMPLEMENTATION_OF_NEW_DELTA; PRIOR_APPROVED_UNCHANGED_SCOPE_PRESERVED"
+          }
+        ],
+        "shared_test_vectors": [
+          "OFFICIAL_DEFAULT_REGISTERED_EXACT_ROLE_VERSION",
+          "USER_DERIVED_CONTRACT_WITH_PRESERVED_COMMON_SEMANTICS_AND_VALID_SPECIALIZATION",
+          "INDEPENDENT_USER_CONTRACT_NOT_ASSUMED_DERIVED",
+          "SAME_LOCAL_KEY_DIFFERENT_AUTHORITY_EXACT_RESOLUTION_AND_COLLIDING_CANONICAL_URI_REJECTION",
+          "UNREGISTERED_STALE_DIGEST_OR_AMBIGUOUS_OWNER_REJECTION_WITH_AFFECTED_SCOPE",
+          "STRUCTURAL_PASS_BUT_MEANING_CONFLICT_OR_UNPROVEN_SCOPE",
+          "ROLE_NAME_EQUAL_BUT_MEANING_DIFFERENT",
+          "PARTIAL_ROLE_NOT_FULL_OFFICIAL_RESPONSIBILITY",
+          "EXPLICIT_VALID_SELECTION_AND_INVALID_EXPLICIT_NO_FALLBACK",
+          "NO_EXPLICIT_SELECTION_DETERMINISTIC_APPROVED_CONDITIONS",
+          "MULTIPLE_APPLICABLE_UNRESOLVED_NO_ARBITRARY_CHOICE",
+          "SAME_ID_TWO_REPOSITORIES_INDEPENDENT_LOCAL_UNIQUENESS",
+          "DUPLICATE_ID_SAME_REPOSITORY_FAIL_CLOSED",
+          "FILENAME_CONTENT_VERSION_CHANGE_PRESERVES_VALID_ID",
+          "MISSING_ID_OLD_CONTRACT_REQUIRES_REGISTERED_TRANSITION",
+          "MALFORMED_ID_REFERENCE_MAPPING_NO_IMPLICIT_REASSIGNMENT",
+          "UNKNOWN_OR_RETIRED_DRAFT_TRANSITION_REJECT",
+          "PATH_TRAVERSAL_SYMLINK_UNSAFE_ROOT_REJECT",
+          "VALIDATION_INDEPENDENT_REREAD_AND_STALE_OBSERVATION_REJECT",
+          "REUSE_ONLY_EXACT_VERIFIED_SCOPE_WITH_CONSUMER_SPECIFIC_CHECKS",
+          "LINK_SUCCESS_DOES_NOT_GRANT_WRITE_OR_RUNTIME_ACTIVATION",
+          "NATIVE_WRITE_STALE_OR_MISSING_AUTHORITY_ROLLBACK_AND_EFFECT_EVIDENCE_AFTER_SEPARATE_ADMISSION"
+        ],
+        "verification": {
+          "local": [
+            "go -C src/ptsip/common_contract test -mod=readonly ./... -count=1",
+            "cargo test --manifest-path src/ptsip/engines/discovery/Cargo.toml --locked",
+            "cargo test --manifest-path src/ptsip/engines/validation/Cargo.toml --locked",
+            "AFFECTED_PROJECTION_EXECUTION_TESTS_IF_IMPLEMENTED",
+            "SHARED_CONFORMANCE_VECTORS_AND_EXACT_REGISTRY_CLOSURE",
+            "INSTALLED_NATIVE_EXTERNAL_REPOSITORY_E2E_IN_WU03_WU04_WU07_WU08"
+          ],
+          "remote": [
+            "POLICY_CONTRACT_GUARD",
+            "REGISTERED_PTSIP_COMMON_CONTRACT_AND_PTSIP_VALIDATION_RUNTIME_MODES",
+            "REQUIRED_VERSION_SYNC_AND_EXACT_SOURCE_EVIDENCE_WHEN_VERSION_CHANGE_APPROVED",
+            "INDEPENDENT_REQUIRED_JOBS_PARALLEL_WHERE_APPLICABLE"
+          ],
+          "workflow_executor": "PRESERVE_MINIMAL_CHANGES_PREFER_TEST_MODES_YAML",
+          "logs": "TEMP_FILE_OUTPUT_NOT_COMMITTED_REMOVE_AFTER_REPORT",
+          "acceptance": "NO_FALSE_PASS_FROM_PLAN_OR_SCHEMA_ONLY; REPORT_UNVERIFIED_TARGETS"
+        }
+      }
     },
     {
       "id": "WU-03",
@@ -711,7 +1166,10 @@
         "LINK_USER_FILE_ONLY_AFTER_REGISTERED_CONTRACT_RESOLUTION_AND_GO_RUST_PARITY;DO_NOT_INFER_SCHEMA_FROM_FILENAME",
         "IMPLEMENT_CANDIDATE_LIST_AND_VALIDATE_SEPARATELY_FROM_AUTHORITY_OR_DEFAULT_PROFILE_SELECTION",
         "CLI_SYNTAX_AND_BINDING_PERSISTENCE_REQUIRE_FINAL_APPROVED_USER_PROFILE_CONTRACT",
-        "PHASE_ONE_NATIVE_LINK_CLI_OWN_OPERATION_VERIFIED_BEFORE_FULL_RBAC_GENERATOR_INTEGRATION"
+        "PHASE_ONE_NATIVE_LINK_CLI_OWN_OPERATION_VERIFIED_BEFORE_FULL_RBAC_GENERATOR_INTEGRATION",
+        "CONSUME_APPROVED_WU02A_EXACT_FEDERATED_REGISTRATION_RELATION_SELECTION_AND_OBSERVATION_CONTRACTS",
+        "PRESERVE_EXPLICIT_CLI_FIRST; NO_IMPLICIT_FALLBACK_OR_PROFILE_MERGE",
+        "VALIDATION_INDEPENDENT_READ_AND_EXACT_EVIDENCE; WRITE_ONLY_VIA_ADMITTED_EXECUTION_HANDOFF"
       ],
       "exit": [
         "CUSTOM_PROFILE_NAME_WORKS",
@@ -745,7 +1203,9 @@
         "DEFINE_MIGRATED_PROFILE_IDENTIFIER_REFERENCE_REWRITE_FOR_APPROVED_CASES",
         "IMPLEMENT_RUST_GO_PROFILE_CREATION_INDEPENDENT_OF_LEGACY_PYTHON_CODE;REMOVE_SCOPED_PYTHON_ONLY_AT_VERIFIED_PUBLIC_API_HANDOFF",
         "GENERATE_PP300_RBAC_PROFILE_HEADER_WHEN_RA_RAC_AEC_ROLE_SELECTED;KEEP_GENERAL_PROJECT_PP_CONTRACT_VERSION_INDEPENDENT",
-        "GENERATE_PTSIP_ID_SEPARATELY_FROM_PROFILES_VERSION_REVISION_AND_ROLE"
+        "GENERATE_PTSIP_ID_SEPARATELY_FROM_PROFILES_VERSION_REVISION_AND_ROLE",
+        "PRESERVE_REPOSITORY_LOCAL_VALID_DECLARATION_IDS_AND_APPROVED_TRANSITION_MAPPING",
+        "NO_PROFILE_WRITE_UNTIL_WU14_NATIVE_APPROVAL_EVIDENCE_AND_ROLLBACK_ADMISSION_PROVEN"
       ],
       "exit": [
         "PROFILE_CREATION_IN_EXTERNAL_REPO_WITH_INSTALLED_NATIVE_BINARY",
@@ -868,7 +1328,8 @@
         "KEEP_SRC_PTSIP_ENGINES_INDEX_JSON_UNMODIFIED_AS_AUTHORITY_ROUTE",
         "VERIFY_NO_TEMP_SPECDATA_RBAC_DEPENDENCY_FOR_NEW_CONTRACTS",
         "BUNDLE_PP300_RA_RAC_AEC_VERSIONED_SCHEMA_AND_TYPED_OPERATION_RESOLUTION_WITHOUT_CHANGING_GENERAL_PP_CONTRACT_REGISTRY",
-        "SHIP_RBAC_USER_CHOICE_SETUP_AND_NATIVE_TRUE_FALSE_PROJECTION_NO_IMPLICIT_DEFAULT"
+        "SHIP_RBAC_USER_CHOICE_SETUP_AND_NATIVE_TRUE_FALSE_PROJECTION_NO_IMPLICIT_DEFAULT",
+        "PACKAGE_EXACT_OWNER_REGISTERED_PROFILE_BINDING_CONTRACTS_AND_NATIVE_OPERATIONS_WITHOUT_LEGACY_FALLBACK"
       ],
       "exit": [
         "INSTALLED_PACKAGE_RUNS_WITHOUT_CHECKOUT",
@@ -931,7 +1392,8 @@
         "VERIFY_GITHUB_ACTIONS_BY_CHANGE_SCOPED_TEST_MODE",
         "LOG_TO_TEMP_FILES_NOT_COMMITTED_REMOVE_AFTER_REPORT",
         "TEST_PP300_ONLY_FOR_ALL_THREE_NEW_RBAC_HEADERS_AND_REJECT_MISMATCHED_PP201_WITHOUT_APPROVED_UPGRADE",
-        "TEST_EXISTING_RBAC_PP300_CANDIDATES_STAY_UNREGISTERED_WHILE_NEW_CONTRACT_VERSION_IS_SELECTED"
+        "TEST_EXISTING_RBAC_PP300_CANDIDATES_STAY_UNREGISTERED_WHILE_NEW_CONTRACT_VERSION_IS_SELECTED",
+        "RUN_WU02A_SHARED_TEST_VECTORS_AND_INSTALLED_NATIVE_EXTERNAL_REPO_EVIDENCE; NO_RUNTIME_AUTHORITY_FROM_LINK"
       ],
       "exit": [
         "NATIVE_BUILD_AND_CONTRACT_CASES_PASS",
@@ -971,7 +1433,8 @@
     "execution_started": true,
     "execution_state": "PARTIAL_WITH_OPEN_POLICY_GATES",
     "work_units_completed": 1,
-    "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES"
+    "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
+    "wu02a_rev0010": "POLICY_DIRECTION_CLOSED_PLAN_DELTA_PREPARED; EXACT_CONTRACT_ADMISSION_AND_NEW_DELTA_AUDIT_PENDING; NO_NEW_RUNTIME_IMPLEMENTATION"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -1925,7 +2388,12 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT"
+        "pending": "EXACT_CONTRACT_DESIGN_REVIEW_AND_REGISTRATION_VERSION_ADMISSION; REV0010_DELTA_AUDIT",
+        "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
+        "policy_direction": "APPROVED_AND_SYNCED",
+        "policy_verified_commit": "4551563be62627215a9e447004906485d3c4aff5",
+        "read_only_preflight": "RECORDED",
+        "detail_ref": "#/work_units/2/rev_0010_detail"
       },
       "WU-03": {
         "state": "PARTIAL",
@@ -2000,7 +2468,14 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU-02A_AFTER_ARCH_SOURCE_CORRECTION_AND_EXACT_PROFILE_REGISTRATION_DECISION"
+    "next_work_unit": "WU-02A_A02_EXACT_CONTRACT_DESIGN_REVIEW_THEN_ELIGIBLE_IMPLEMENTATION_AFTER_GATES",
+    "current_policy_guard": {
+      "head": "4551563be62627215a9e447004906485d3c4aff5",
+      "run_id": 47613889252,
+      "result": "SUCCESS",
+      "scope": "POLICY_CONTRACT_GUARD",
+      "historical_source_blockers": "PRIOR_CHECKPOINT_RETAINED_AS_HISTORICAL; CURRENT_POLICY_GUARD_PASS; NO_WHEEL_OR_OTHER_PRIOR_TEST_RESULT_RECLASSIFIED"
+    }
   },
   "plan_state_permission_record_responsibility_20261201": {
     "source": "USER_EXPLICIT_CHAT_2026_12_01",
