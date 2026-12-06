@@ -3,6 +3,7 @@ param([switch]$Push)
 $ErrorActionPreference = 'Stop'
 $baseline = '2bb1d45d98bfd82078cc8141401d1c61242ed1d1'
 $scriptPath = 'developer/Temporary_Record/tools/apply-wu02a-direct-reference-transition.ps1'
+$previousScriptCommit = '4b8c2636e80683238b3baa2b061607075e81a4e2'
 $paths = @(
     'src/policy/CHANGE/SFP-CHANGE-0001.yaml',
     'src/policy/CNTR/SFP-CNTR-0009.yaml'
@@ -30,10 +31,11 @@ try {
     New-Item -ItemType Directory -Path $temp | Out-Null
     Run-Native 'git' @('-C',$root,'fetch','origin','main')
     $head = Git-Text @('-C',$root,'rev-parse','FETCH_HEAD')
-    if ($head -ne $baseline) {
-        if ((Git-Text @('-C',$root,'rev-parse',"$head^")) -ne $baseline) { throw 'Remote HEAD changed; review exact policy baseline again.' }
-        if ((Git-Text @('-C',$root,'diff','--name-status',$baseline,$head)) -ne ("A" + [char]9 + $scriptPath)) { throw 'Unexpected successor changes.' }
-    }
+    if ((Git-Text @('-C',$root,'rev-parse',"$head^")) -ne $previousScriptCommit) { throw 'Remote HEAD changed; review exact policy baseline again.' }
+    if ((Git-Text @('-C',$root,'rev-parse',"$previousScriptCommit^")) -ne $baseline) { throw 'Unexpected original script parent.' }
+    if ((Git-Text @('-C',$root,'diff','--name-status',$baseline,$previousScriptCommit)) -ne ("A" + [char]9 + $scriptPath)) { throw 'Unexpected original script delta.' }
+    if ((Git-Text @('-C',$root,'diff','--name-status',$previousScriptCommit,$head)) -ne ("M" + [char]9 + $scriptPath)) { throw 'Unexpected script correction delta.' }
+    if ((Git-Text @('-C',$root,'diff','--name-status',$baseline,$head)) -ne ("A" + [char]9 + $scriptPath)) { throw 'Unexpected total successor changes.' }
     Run-Native 'git' @('-C',$root,'worktree','add','--detach',$work,$head)
     $created = $true
     $helper = Join-Path $temp 'apply.go'
@@ -157,27 +159,39 @@ func main() {
     Run-Native 'go' @('-C',(Join-Path $work 'src/ptsip/common_contract'),'test','-mod=readonly','./...','-count=1')
     Run-Native 'go' @('-C',(Join-Path $work 'developer/tests'),'test','-mod=readonly','./policy/applicability/...','-count=1')
     Run-Native 'go' @('-C',(Join-Path $work 'developer/tests'),'test','-mod=readonly','./policy/contract/...','./policy/verification/...','./policy/review/...','./responsibility_authority','-count=1')
+    if ((Git-Text @('-C',$work,'diff','--no-ext-diff','--binary')) -ne $verifiedDiff) { throw 'Verification changed policy content.' }
+    if (Git-Text @('-C',$work,'diff','--cached','--name-only')) { throw 'Unexpected staged files.' }
+    Run-Native 'git' (@('-C',$work,'add','--') + $paths)
+    Run-Native 'git' @('-C',$work,'diff','--cached','--check')
+    if ((Git-Text @('-C',$work,'diff','--cached','--no-ext-diff','--binary')) -ne $verifiedDiff) { throw 'Staged content differs from verified policy delta.' }
+    # Snapshot validation binds to a clean, committed HEAD. Commit only in the
+    # isolated detached worktree; do not update any remote ref before tests pass.
+    Run-Native 'git' @('-C',$work,'commit','-m','Approve direct official Profile reference transition without runtime chains')
+    $result = Git-Text @('-C',$work,'rev-parse','HEAD')
+    function Assert-Candidate {
+        if ((Git-Text @('-C',$work,'rev-parse','HEAD')) -ne $result) { throw 'Candidate HEAD changed.' }
+        if ((Git-Text @('-C',$work,'rev-parse',"$result^")) -ne $head) { throw 'Unexpected candidate parent.' }
+        if ((Git-Text @('-C',$work,'diff','--no-ext-diff','--binary',$head,$result)) -ne $verifiedDiff) { throw 'Committed delta differs from verified content.' }
+        if (Git-Text @('-C',$work,'status','--porcelain=v1','--untracked-files=all')) { throw 'Candidate checkout is not clean.' }
+    }
+    Assert-Candidate
+    Write-Host "LOCAL_CANDIDATE $result"
     $inputFile = Join-Path $temp 'applicability-input.json'
     $outputFile = Join-Path $temp 'applicability-result.json'
     $snapshot = & go -C $engine run -mod=readonly ./policy/applicability/cmd/policy-applicability --snapshot --root $work
     if ($LASTEXITCODE -ne 0) { throw 'Applicability snapshot failed.' }
     [IO.File]::WriteAllText($inputFile,($snapshot -join [char]10),[Text.UTF8Encoding]::new($false))
     Run-Native 'go' @('-C',$engine,'run','-mod=readonly','./policy/applicability/cmd/policy-applicability','--input',$inputFile,'--output',$outputFile,'--summary')
-    if ((Git-Text @('-C',$work,'diff','--no-ext-diff','--binary')) -ne $verifiedDiff) { throw 'Verification changed policy content.' }
-    if (Git-Text @('-C',$work,'diff','--cached','--name-only')) { throw 'Unexpected staged files.' }
-    Run-Native 'git' (@('-C',$work,'add','--') + $paths)
-    Run-Native 'git' @('-C',$work,'diff','--cached','--check')
-    if ((Git-Text @('-C',$work,'diff','--cached','--no-ext-diff','--binary')) -ne $verifiedDiff) { throw 'Staged content differs from verified policy delta.' }
+    Assert-Candidate
+    Write-Host "VERIFIED_SNAPSHOT_COMMIT $result"
     if ($Push) {
         Run-Native 'git' @('-C',$root,'fetch','origin','main')
         if ((Git-Text @('-C',$root,'rev-parse','FETCH_HEAD')) -ne $head) { throw 'Remote main changed; no push.' }
-        Run-Native 'git' @('-C',$work,'commit','-m','Approve direct official Profile reference transition without runtime chains')
-        $result = Git-Text @('-C',$work,'rev-parse','HEAD')
-        if ((Git-Text @('-C',$work,'diff','--no-ext-diff','--binary',$head,$result)) -ne $verifiedDiff) { throw 'Committed delta differs from verified content.' }
-        Run-Native 'git' @('-C',$work,'push','origin','HEAD:refs/heads/main')
+        Assert-Candidate
+        Run-Native 'git' @('-C',$work,'push','origin',"${result}:refs/heads/main")
         Write-Host "PUSHED $result"
     } else {
-        Write-Host 'VERIFIED ONLY; no commit or push. Run with -Push to apply.'
+        Write-Host 'VERIFIED ONLY; detached local candidate commit; no remote push. Run with -Push to apply.'
     }
 } finally {
     if ($created) {
