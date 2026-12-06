@@ -4283,18 +4283,40 @@
             },
             "identity_format": {
               "prefixes": {
-                "FIELD_OBJECT": "field",
-                "VERSIONED_DEFINITION": "definition",
-                "CHANGE_EVENT": "event",
-                "ASSURANCE_SCOPE": "scope",
-                "DERIVED_RESULT": "result",
-                "VALIDATION_EVIDENCE": "evidence"
+                "FIELD_OBJECT": "field-object",
+                "VERSIONED_DEFINITION": "versioned-definition",
+                "CHANGE_EVENT": "change-event",
+                "ASSURANCE_SCOPE": "assurance-scope",
+                "DERIVED_RESULT": "derived-result",
+                "VALIDATION_EVIDENCE": "validation-evidence"
               },
-              "uuid_body": "32 lowercase hex digits; RFC UUID4 version and variant bits",
+              "uuid_body": "36-character canonical lowercase hyphenated UUID v4 (8-4-4-4-12), RFC variant",
               "prefix_delimiter": "-",
               "generator": "CSPRNG_UUID4",
               "existing_profile_id": "UNCHANGED",
-              "format_is_not_ownership_or_collision_proof": true
+              "format_is_not_ownership_or_collision_proof": true,
+              "uuid_body_pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "serialization": "CANONICAL_LOWERCASE_HYPHENATED_UUID4_8_4_4_4_12",
+              "object_id_patterns": {
+                "FIELD_OBJECT": "^field-object-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "VERSIONED_DEFINITION": "^versioned-definition-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "CHANGE_EVENT": "^change-event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "ASSURANCE_SCOPE": "^assurance-scope-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "DERIVED_RESULT": "^derived-result-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "VALIDATION_EVIDENCE": "^validation-evidence-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "status": "USER_APPROVED_EXACT_REPRESENTATION_ADMISSION_PENDING",
+              "design_pattern_check": {
+                "status": "PASS_JS_REGEX_POSITIVE_NEGATIVE_VECTORS_ONLY",
+                "types": 6,
+                "negative_checks": [
+                  "WRONG_VERSION",
+                  "WRONG_VARIANT",
+                  "UNHYPHENATED_UUID",
+                  "UPPERCASE"
+                ],
+                "schema_compilation": "NOT_RUN"
+              }
             },
             "candidate_schema_bundle": {
               "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4420,7 +4442,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^(?:field|definition|event|scope|result|evidence)-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^(?:field-object|versioned-definition|change-event|assurance-scope|derived-result|validation-evidence)-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "enum": [
@@ -4445,7 +4467,123 @@
                     "contract",
                     "artifact"
                   ],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "information_type": {
+                            "const": "FIELD_OBJECT"
+                          }
+                        },
+                        "required": [
+                          "information_type"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "id": {
+                            "pattern": "^field-object-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "information_type": {
+                            "const": "VERSIONED_DEFINITION"
+                          }
+                        },
+                        "required": [
+                          "information_type"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "id": {
+                            "pattern": "^versioned-definition-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "information_type": {
+                            "const": "CHANGE_EVENT"
+                          }
+                        },
+                        "required": [
+                          "information_type"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "id": {
+                            "pattern": "^change-event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "information_type": {
+                            "const": "ASSURANCE_SCOPE"
+                          }
+                        },
+                        "required": [
+                          "information_type"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "id": {
+                            "pattern": "^assurance-scope-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "information_type": {
+                            "const": "DERIVED_RESULT"
+                          }
+                        },
+                        "required": [
+                          "information_type"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "id": {
+                            "pattern": "^derived-result-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "information_type": {
+                            "const": "VALIDATION_EVIDENCE"
+                          }
+                        },
+                        "required": [
+                          "information_type"
+                        ]
+                      },
+                      "then": {
+                        "properties": {
+                          "id": {
+                            "pattern": "^validation-evidence-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                          }
+                        }
+                      }
+                    }
+                  ]
                 },
                 "field_coordinate": {
                   "type": "object",
@@ -4568,7 +4706,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^field-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^field-object-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "const": "FIELD_OBJECT"
@@ -4597,7 +4735,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^definition-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^versioned-definition-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "const": "VERSIONED_DEFINITION"
@@ -4726,7 +4864,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^event-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^change-event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "const": "CHANGE_EVENT"
@@ -4792,7 +4930,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^scope-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^assurance-scope-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "const": "ASSURANCE_SCOPE"
@@ -4853,7 +4991,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^result-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^derived-result-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "const": "DERIVED_RESULT"
@@ -4959,7 +5097,7 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "pattern": "^evidence-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                      "pattern": "^validation-evidence-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
                     },
                     "information_type": {
                       "const": "VALIDATION_EVIDENCE"
@@ -5394,12 +5532,59 @@
               {
                 "id": "CD02-A",
                 "topic": "EXACT_PREFIX_VOCABULARY_AND_UUID4_SERIALIZATION",
-                "state": "OPEN_NEXT_DECISION"
+                "state": "USER_APPROVED_EXACT_REPRESENTATION_ADMISSION_OPEN",
+                "decision": {
+                  "id": "CD02-A",
+                  "source": "USER_EXPLICIT_CHAT_CD02_A_1_OPTION_B_CD02_A_2_OPTION_B",
+                  "prefix_model": "FULL_INFORMATION_RESPONSIBILITY_NAME",
+                  "prefixes": {
+                    "FIELD_OBJECT": "field-object",
+                    "VERSIONED_DEFINITION": "versioned-definition",
+                    "CHANGE_EVENT": "change-event",
+                    "ASSURANCE_SCOPE": "assurance-scope",
+                    "DERIVED_RESULT": "derived-result",
+                    "VALIDATION_EVIDENCE": "validation-evidence"
+                  },
+                  "uuid_serialization": "CANONICAL_LOWERCASE_HYPHENATED_UUID4_8_4_4_4_12",
+                  "uuid_body_pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "delimiter": "-",
+                  "generator": "INDEPENDENT_CSPRNG_UUID4",
+                  "object_id_patterns": {
+                    "FIELD_OBJECT": "^field-object-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "VERSIONED_DEFINITION": "^versioned-definition-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "CHANGE_EVENT": "^change-event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "ASSURANCE_SCOPE": "^assurance-scope-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "DERIVED_RESULT": "^derived-result-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "VALIDATION_EVIDENCE": "^validation-evidence-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                  },
+                  "common_id_pattern": "^(?:field-object|versioned-definition|change-event|assurance-scope|derived-result|validation-evidence)-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "validation": [
+                    "FULL_STRING_CANONICAL_MATCH",
+                    "UUID_VERSION_4_AND_RFC_VARIANT_BITS",
+                    "EXPLICIT_DECLARED_INFORMATION_TYPE_PREFIX_MATCH",
+                    "EXISTING_FEDERATED_SCOPE_COLLISION_AND_CONTINUITY_POLICY"
+                  ],
+                  "prefix_alone_proves_authority_or_collision": false,
+                  "existing_profile_declaration_id": "UNCHANGED_EXISTING_PROFILES_PREFIX_32_LOWERCASE_HEX",
+                  "scope": "SIX_D04_INFORMATION_OBJECT_TYPES_ONLY",
+                  "state": "USER_APPROVED_EXACT_IDENTIFIER_REPRESENTATION_CONTRACT_ADMISSION_PENDING",
+                  "implementation_authorized_by_this_decision": false
+                }
               },
               {
                 "id": "CD02-B",
                 "topic": "COMMON_REFERENCE_AND_VERSION_PROVENANCE_STRUCTURE",
-                "state": "OPEN"
+                "state": "OPEN_NEXT_DECISION",
+                "review_basis": [
+                  "EXACT_REGISTERED_OWNER_NAMESPACE_ORIGIN_ID_VERSION_AND_PROVENANCE",
+                  "SELF_CONTAINED_INFORMATION_PRESERVES_SOURCE_AUTHORITY",
+                  "IMMUTABLE_EVIDENCE_BASIS_AND_CURRENT_APPLICABILITY",
+                  "DISTINGUISH_SCHEMA_RESOURCE_OBJECT_ID_AND_ARTIFACT_LOCATOR"
+                ],
+                "independent_decisions": [
+                  "REFERENCE_STRUCTURE",
+                  "EVIDENCE_BASIS_PACKAGING"
+                ]
               },
               {
                 "id": "CD02-C",
@@ -5464,6 +5649,43 @@
                   "EXACT_REGISTRATION_KEY_AND_RESOURCE_REFERENCE_CONTRACT",
                   "EXACT_ROLE_AND_OPERATION_BINDING"
                 ],
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-A",
+                "source": "USER_EXPLICIT_CHAT_CD02_A_1_OPTION_B_CD02_A_2_OPTION_B",
+                "prefix_model": "FULL_INFORMATION_RESPONSIBILITY_NAME",
+                "prefixes": {
+                  "FIELD_OBJECT": "field-object",
+                  "VERSIONED_DEFINITION": "versioned-definition",
+                  "CHANGE_EVENT": "change-event",
+                  "ASSURANCE_SCOPE": "assurance-scope",
+                  "DERIVED_RESULT": "derived-result",
+                  "VALIDATION_EVIDENCE": "validation-evidence"
+                },
+                "uuid_serialization": "CANONICAL_LOWERCASE_HYPHENATED_UUID4_8_4_4_4_12",
+                "uuid_body_pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "delimiter": "-",
+                "generator": "INDEPENDENT_CSPRNG_UUID4",
+                "object_id_patterns": {
+                  "FIELD_OBJECT": "^field-object-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "VERSIONED_DEFINITION": "^versioned-definition-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "CHANGE_EVENT": "^change-event-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "ASSURANCE_SCOPE": "^assurance-scope-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "DERIVED_RESULT": "^derived-result-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                  "VALIDATION_EVIDENCE": "^validation-evidence-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                },
+                "common_id_pattern": "^(?:field-object|versioned-definition|change-event|assurance-scope|derived-result|validation-evidence)-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "validation": [
+                  "FULL_STRING_CANONICAL_MATCH",
+                  "UUID_VERSION_4_AND_RFC_VARIANT_BITS",
+                  "EXPLICIT_DECLARED_INFORMATION_TYPE_PREFIX_MATCH",
+                  "EXISTING_FEDERATED_SCOPE_COLLISION_AND_CONTINUITY_POLICY"
+                ],
+                "prefix_alone_proves_authority_or_collision": false,
+                "existing_profile_declaration_id": "UNCHANGED_EXISTING_PROFILES_PREFIX_32_LOWERCASE_HEX",
+                "scope": "SIX_D04_INFORMATION_OBJECT_TYPES_ONLY",
+                "state": "USER_APPROVED_EXACT_IDENTIFIER_REPRESENTATION_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -7466,7 +7688,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_A_EXACT_PREFIX_VOCABULARY_UUID4_SERIALIZATION_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_B_COMMON_REFERENCE_AND_IMMUTABLE_EVIDENCE_BASIS_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
