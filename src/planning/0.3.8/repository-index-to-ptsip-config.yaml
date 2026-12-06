@@ -4200,6 +4200,1058 @@
               "disposition": "KEEP_APPROVED_EXECUTION_SCOPE_OPEN; EXECUTE_EXISTING_TASK_IN_NETWORK_ENABLED_REPOSITORY_ENVIRONMENT; DO_NOT_REPLACE_REGISTERED_VALIDATION_OR_WIDEN_WU15_DELEGATION"
             }
           },
+          "exact_contract_design_candidate": {
+            "task_id": "WU-02A-T01-T02-EXACT-CONTRACT-DESIGN",
+            "state": "DRAFT_EXACT_CONTRACT_CANDIDATE_PENDING_OWNER_AUDIT_AND_ADMISSION",
+            "source": "USER_REQUESTED_POLICY_VERIFICATION_CONTRACT_DESIGN_AND_PLAN_CONTINUATION",
+            "baseline_head": "7065b27144709035b7f07e02eac0977c0185bf3b",
+            "verified_policy_commit": "e66031cd68b271a74de4667a363f07139a7d6f9b",
+            "verified_policy_guard": {
+              "run_id": 47670978571,
+              "conclusion": "success"
+            },
+            "source_inventory": {
+              "registry": "fa5a8b2218f337f258b57ebf22cf4ecd149a80d0",
+              "profile_schema": "882853a75410895b0630b185e4ee9582f66079d5",
+              "transition_registry": "9194ba61ccf0785982ef1762a25688ce7ccadf66",
+              "relation_schema": "7b84e4a382ae6bf661557a7289639309c28fcc8a",
+              "federated_source": "c88283ebf60dc38999a0e2101a64a003590bd2ce",
+              "registry_snapshot": "6667c10d42696a43865388d5d4fb34a14ff07fed",
+              "go_registry": "f90a43355ece3d859e8dcd5e4e417578194a03e1",
+              "compatibility": "3b894b48eedd992f140c5eb941e6666b8f58c0a0",
+              "version": "a73ded9347205a4e2bbfc2fcc136cbe48a21b27e"
+            },
+            "candidate_registration": {
+              "official_owner_id": "Kinirin/PTSIP_OFFICIAL_PRODUCT_SCHEMAS",
+              "namespace": "profile",
+              "information_namespace": "profile.information",
+              "status": "PROPOSED_NOT_REGISTERED",
+              "origin": "OFFICIAL",
+              "existing_registry": "src/ptsip/schemas/config.json",
+              "existing_family": "ptsip.project-profile",
+              "existing_resource_id": "urn:ptsip:storage:contract:profile:official",
+              "existing_engine_owner": "UNCHANGED",
+              "consumer_and_external": "EXPLICIT_INDEPENDENT_OWNER_DECLARATION_NO_INFERRED_OWNER_OR_GLOBAL_FLATTENING",
+              "resource_path_candidate": "src/ptsip/schemas/storage/profile/information/",
+              "schema_resources": [
+                {
+                  "type": "FIELD_OBJECT",
+                  "filename": "field-object.schema.json",
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:field-object"
+                },
+                {
+                  "type": "VERSIONED_DEFINITION",
+                  "filename": "versioned-definition.schema.json",
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:versioned-definition"
+                },
+                {
+                  "type": "CHANGE_EVENT",
+                  "filename": "change-event.schema.json",
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:change-event"
+                },
+                {
+                  "type": "ASSURANCE_SCOPE",
+                  "filename": "assurance-scope.schema.json",
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:assurance-scope"
+                },
+                {
+                  "type": "DERIVED_RESULT",
+                  "filename": "derived-result.schema.json",
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:derived-result"
+                },
+                {
+                  "type": "VALIDATION_EVIDENCE",
+                  "filename": "validation-evidence.schema.json",
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:validation-evidence"
+                }
+              ],
+              "version": "NOT_ADMITTED; USE_EXISTING_VERSION_POLICY_AND_OWNER_CONFIRMED_TARGET_ONLY_AFTER_COMPATIBILITY_AND_PUBLICATION_REVIEW"
+            },
+            "identity_format": {
+              "prefixes": {
+                "FIELD_OBJECT": "field",
+                "VERSIONED_DEFINITION": "definition",
+                "CHANGE_EVENT": "event",
+                "ASSURANCE_SCOPE": "scope",
+                "DERIVED_RESULT": "result",
+                "VALIDATION_EVIDENCE": "evidence"
+              },
+              "uuid_body": "32 lowercase hex digits; RFC UUID4 version and variant bits",
+              "prefix_delimiter": "-",
+              "generator": "CSPRNG_UUID4",
+              "existing_profile_id": "UNCHANGED",
+              "format_is_not_ownership_or_collision_proof": true
+            },
+            "candidate_schema_bundle": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$defs": {
+                "exact_contract_ref": {
+                  "type": "object",
+                  "properties": {
+                    "owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "namespace": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "origin": {
+                      "enum": [
+                        "OFFICIAL",
+                        "CONSUMER",
+                        "EXTERNAL"
+                      ]
+                    },
+                    "registry_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "registration_key": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "contract_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_revision": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "resource_path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "schema_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "owner_id",
+                    "namespace",
+                    "origin",
+                    "registry_id",
+                    "registration_key",
+                    "contract_id",
+                    "version",
+                    "source_revision",
+                    "resource_path",
+                    "schema_sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "exact_role_ref": {
+                  "type": "object",
+                  "properties": {
+                    "semantic_domain": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "role_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "role_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    }
+                  },
+                  "required": [
+                    "semantic_domain",
+                    "role_id",
+                    "role_contract"
+                  ],
+                  "additionalProperties": false
+                },
+                "artifact_ref": {
+                  "type": "object",
+                  "properties": {
+                    "owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_revision": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "resource_path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "owner_id",
+                    "source_id",
+                    "source_revision",
+                    "resource_path",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "object_ref": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^(?:field|definition|event|scope|result|evidence)-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "enum": [
+                        "FIELD_OBJECT",
+                        "VERSIONED_DEFINITION",
+                        "CHANGE_EVENT",
+                        "ASSURANCE_SCOPE",
+                        "DERIVED_RESULT",
+                        "VALIDATION_EVIDENCE"
+                      ]
+                    },
+                    "contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "artifact": {
+                      "$ref": "#/$defs/artifact_ref"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "contract",
+                    "artifact"
+                  ],
+                  "additionalProperties": false
+                },
+                "field_coordinate": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "$ref": "#/$defs/object_ref"
+                    },
+                    "definition": {
+                      "$ref": "#/$defs/object_ref"
+                    },
+                    "schema_pointer": {
+                      "type": "string",
+                      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "definition",
+                    "schema_pointer"
+                  ],
+                  "additionalProperties": false
+                },
+                "transition_scope": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "target": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "field_refs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "target",
+                    "field_refs"
+                  ],
+                  "additionalProperties": false
+                },
+                "diagnostic": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "affected_scope": {
+                      "$ref": "#/$defs/transition_scope"
+                    },
+                    "evidence_refs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/artifact_ref"
+                      },
+                      "minItems": 0
+                    },
+                    "responsible_owner": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "affected_scope",
+                    "evidence_refs",
+                    "responsible_owner",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                },
+                "basis": {
+                  "type": "object",
+                  "properties": {
+                    "source_artifacts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/artifact_ref"
+                      },
+                      "minItems": 1
+                    },
+                    "object_refs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 0
+                    },
+                    "rule_contracts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/exact_contract_ref"
+                      },
+                      "minItems": 1
+                    },
+                    "scope": {
+                      "$ref": "#/$defs/transition_scope"
+                    }
+                  },
+                  "required": [
+                    "source_artifacts",
+                    "object_refs",
+                    "rule_contracts",
+                    "scope"
+                  ],
+                  "additionalProperties": false
+                },
+                "field_object": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^field-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "const": "FIELD_OBJECT"
+                    },
+                    "semantic_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "information_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "creation_event_ref": {
+                      "$ref": "#/$defs/object_ref"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "semantic_owner_id",
+                    "information_contract"
+                  ],
+                  "additionalProperties": false
+                },
+                "versioned_definition": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^definition-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "const": "VERSIONED_DEFINITION"
+                    },
+                    "semantic_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "information_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "field_ref": {
+                      "$ref": "#/$defs/object_ref"
+                    },
+                    "profile_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "schema_pointer": {
+                      "type": "string",
+                      "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+                    },
+                    "definition_snapshot": {
+                      "type": "object"
+                    },
+                    "meaning_ref": {
+                      "$ref": "#/$defs/artifact_ref"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "semantic_owner_id",
+                    "information_contract",
+                    "field_ref",
+                    "profile_contract",
+                    "schema_pointer",
+                    "definition_snapshot",
+                    "meaning_ref"
+                  ],
+                  "additionalProperties": false
+                },
+                "lifecycle_change": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "CREATE",
+                        "CONTINUE",
+                        "REMOVE",
+                        "RETIRE"
+                      ]
+                    },
+                    "before": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/field_coordinate"
+                      },
+                      "minItems": 0
+                    },
+                    "after": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/field_coordinate"
+                      },
+                      "minItems": 0
+                    },
+                    "continuity_evidence": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/artifact_ref"
+                      },
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "before",
+                    "after",
+                    "continuity_evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                "semantic_relation": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "REPLACEMENT",
+                        "SPLIT",
+                        "MERGE",
+                        "RESPONSIBILITY_TRANSITION"
+                      ]
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/field_coordinate"
+                      },
+                      "minItems": 1
+                    },
+                    "targets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/field_coordinate"
+                      },
+                      "minItems": 1
+                    },
+                    "meaning_evidence": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/artifact_ref"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "sources",
+                    "targets",
+                    "meaning_evidence"
+                  ],
+                  "additionalProperties": false
+                },
+                "change_event": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^event-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "const": "CHANGE_EVENT"
+                    },
+                    "semantic_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "information_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "source_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "target_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "predecessors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 0
+                    },
+                    "lifecycle_changes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/lifecycle_change"
+                      },
+                      "minItems": 0
+                    },
+                    "semantic_relations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/semantic_relation"
+                      },
+                      "minItems": 0
+                    },
+                    "basis": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/artifact_ref"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "semantic_owner_id",
+                    "information_contract",
+                    "source_contract",
+                    "target_contract",
+                    "predecessors",
+                    "lifecycle_changes",
+                    "semantic_relations",
+                    "basis"
+                  ],
+                  "additionalProperties": false
+                },
+                "assurance_scope": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^scope-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "const": "ASSURANCE_SCOPE"
+                    },
+                    "semantic_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "information_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "scope": {
+                      "$ref": "#/$defs/transition_scope"
+                    },
+                    "event_refs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 0
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 0
+                    },
+                    "claim": {
+                      "enum": [
+                        "COMPLETE_CHANGE_HISTORY",
+                        "VERIFIED_NO_CHANGE"
+                      ]
+                    },
+                    "basis": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/artifact_ref"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "semantic_owner_id",
+                    "information_contract",
+                    "scope",
+                    "event_refs",
+                    "dependencies",
+                    "claim",
+                    "basis"
+                  ],
+                  "additionalProperties": false
+                },
+                "derived_result": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^result-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "const": "DERIVED_RESULT"
+                    },
+                    "semantic_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "information_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "basis": {
+                      "$ref": "#/$defs/basis"
+                    },
+                    "assurance_refs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 1
+                    },
+                    "target_fields": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/field_coordinate"
+                      },
+                      "minItems": 0
+                    },
+                    "removed_fields": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 0
+                    },
+                    "relations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/semantic_relation"
+                      },
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "semantic_owner_id",
+                    "information_contract",
+                    "basis",
+                    "assurance_refs",
+                    "target_fields",
+                    "removed_fields",
+                    "relations"
+                  ],
+                  "additionalProperties": false
+                },
+                "axis_result": {
+                  "type": "object",
+                  "properties": {
+                    "axis": {
+                      "enum": [
+                        "IDENTITY",
+                        "DISCOVERY",
+                        "REGISTRATION",
+                        "LIFECYCLE",
+                        "COVERAGE_AND_COMPLETENESS",
+                        "CONSISTENCY",
+                        "COMPATIBILITY",
+                        "CONSUMER_DECISION",
+                        "AUTHORIZATION"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "PASS",
+                        "FAIL",
+                        "UNRESOLVED",
+                        "NOT_EVALUATED",
+                        "NOT_APPLICABLE"
+                      ]
+                    },
+                    "basis": {
+                      "$ref": "#/$defs/basis"
+                    },
+                    "diagnostics": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/diagnostic"
+                      },
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "axis",
+                    "status",
+                    "basis",
+                    "diagnostics"
+                  ],
+                  "additionalProperties": false
+                },
+                "validation_evidence": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^evidence-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                    },
+                    "information_type": {
+                      "const": "VALIDATION_EVIDENCE"
+                    },
+                    "semantic_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "information_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "basis": {
+                      "$ref": "#/$defs/basis"
+                    },
+                    "verifier_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/axis_result"
+                      },
+                      "minItems": 1
+                    },
+                    "observed_revision": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "information_type",
+                    "semantic_owner_id",
+                    "information_contract",
+                    "basis",
+                    "verifier_contract",
+                    "results",
+                    "observed_revision"
+                  ],
+                  "additionalProperties": false
+                },
+                "consumer_decision": {
+                  "type": "object",
+                  "properties": {
+                    "consumer_owner_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "consumer_contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "scope": {
+                      "$ref": "#/$defs/transition_scope"
+                    },
+                    "consumer_field": {
+                      "$ref": "#/$defs/object_ref"
+                    },
+                    "selected_target_fields": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/field_coordinate"
+                      },
+                      "minItems": 1
+                    },
+                    "decision_artifact": {
+                      "$ref": "#/$defs/artifact_ref"
+                    },
+                    "basis": {
+                      "$ref": "#/$defs/basis"
+                    }
+                  },
+                  "required": [
+                    "consumer_owner_id",
+                    "consumer_contract",
+                    "scope",
+                    "consumer_field",
+                    "selected_target_fields",
+                    "decision_artifact",
+                    "basis"
+                  ],
+                  "additionalProperties": false
+                },
+                "readiness_result": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "$ref": "#/$defs/transition_scope"
+                    },
+                    "required_axes": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "IDENTITY",
+                          "DISCOVERY",
+                          "REGISTRATION",
+                          "LIFECYCLE",
+                          "COVERAGE_AND_COMPLETENESS",
+                          "CONSISTENCY",
+                          "COMPATIBILITY",
+                          "CONSUMER_DECISION",
+                          "AUTHORIZATION"
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    "evidence_refs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/object_ref"
+                      },
+                      "minItems": 1
+                    },
+                    "status": {
+                      "enum": [
+                        "READY",
+                        "BLOCKED",
+                        "UNRESOLVED"
+                      ]
+                    },
+                    "diagnostics": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/diagnostic"
+                      },
+                      "minItems": 0
+                    },
+                    "mutation_authorized": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "required_axes",
+                    "evidence_refs",
+                    "status",
+                    "diagnostics",
+                    "mutation_authorized",
+                    "execution_authorized"
+                  ],
+                  "additionalProperties": false
+                },
+                "profile_binding": {
+                  "type": "object",
+                  "properties": {
+                    "contract": {
+                      "$ref": "#/$defs/exact_contract_ref"
+                    },
+                    "role": {
+                      "$ref": "#/$defs/exact_role_ref"
+                    }
+                  },
+                  "required": [
+                    "contract",
+                    "role"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "description": "Plan-local draft definitions only; no registered schema identity or runtime authority"
+            },
+            "profile_evolution": {
+              "preserve_family_and_existing_contract_semantics": true,
+              "base_schema_blob": "882853a75410895b0630b185e4ee9582f66079d5",
+              "candidate_fields": {
+                "ptsip.id": {
+                  "type": "string",
+                  "pattern": "^profiles-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}$"
+                },
+                "profiles.binding": {
+                  "$ref": "#/$defs/profile_binding"
+                }
+              },
+              "historical_pp300": "PRESERVE_EXACT_SUPPORTED_BYTES; NO_OVERWRITE_OR_VERSION_CHANGE_UNTIL_EXISTING_VERSION_ADMISSION_PROVEN",
+              "old_linked_candidate": "WITHHELD_DO_NOT_APPLY",
+              "role_contract": "EXACT_DECLARED_DOMAIN_ROLE_AND_OWNER; EXISTING PROJECT/DISTRIBUTED_EXAMPLE BOUNDARY AND RA/RAC/AEC SEPARATE; EXACT ROLE REGISTRATION TO BE PROVEN",
+              "cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>"
+            },
+            "cross_contract_checks": [
+              "UUID4_FORMAT_PREFIX_TYPE_CONSISTENCY_AND_REGISTERED_OWNER_PROVENANCE; NO_AUTO_COLLISION_FROM_EQUAL_BODY_DIFFERENT_PREFIX",
+              "DISTINCT_SUBSTANTIVE_RESPONSIBILITY_OR_CONFIRMED_REMOVAL_REINTRODUCTION_REQUIRES_NEW_ID; REPRESENTATION_ONLY_CONTINUITY_REQUIRES_PROOF",
+              "EXACT_FIELD_COORDINATE_BINDING_RECHECK_SCHEMA_POINTER_SNAPSHOT_AND_MEANING; DO_NOT_INFER_FIELD_ID_FROM_PATH",
+              "SOURCE_TARGET_SUPPORT_ADMISSION_INDEPENDENT_OF_EVENT_EXISTENCE; NO MISSING HOP INFERENCE",
+              "EVENT_PREDECESSOR_GRAPH_CLOSED_ACYCLIC; VALIDATE_CONFLICTING_ORDER; INDEPENDENT_EVENTS_NO_TOTAL_ORDER_REQUIREMENT",
+              "LIFECYCLE_CARDINALITY_AND_CONTINUITY_CONSISTENCY; REPLACEMENT_SPLIT_MERGE_SEMANTIC_RELATION_INDEPENDENT_OF_LIFECYCLE; EXACT EVENT KIND ADMISSION REQUIRED",
+              "ASSURANCE_SCOPE_COVERAGE_COMPLETENESS_GAPS_OVERLAPS_AND_CROSS_SCOPE_DEPENDENCIES; NO_CHANGE_REQUIRES_POSITIVE_EVIDENCE",
+              "DERIVED_RESULT_BASIS_IMMUTABLE_SOURCE_REFS; INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE; CORRUPT_OR_ERRONEOUS_ORIGINAL_BASIS_REEVALUATION",
+              "COMPARE_RECONSTRUCTION_WITH_EXACT_OFFICIAL_DEFINITION; CONFLICT_BLOCKS_AFFECTED_SCOPE; NO_AUTOMATIC_PRECEDENCE",
+              "CONSUMER_DECISION_ORIGINAL_EXPLICIT_OWNER_AND_CURRENT_SCOPE_PROOF; NO_BLANKET_OR_EXECUTION_GRANT",
+              "INDEPENDENT_AXES_AND_REQUEST_POLICY_AGGREGATION; REQUIRED_NOT_EVALUATED_OR_UNKNOWN_NOT_PASS; NOT_APPLICABLE_REQUIRES_POLICY_BASIS; NO_GENERAL_ASSURE_OR_AUTHORITY_SUBSTITUTION",
+              "NO_INTERMEDIATE_INSTALL_OR_COMPLETED_TRANSITION_RUNTIME_BRIDGE; HISTORICAL_EVIDENCE_PRESERVED"
+            ],
+            "directory_responsibilities": {
+              "src/ptsip/schemas/": "REGISTERED_PRODUCT_SCHEMA_STRUCTURE_AND_HISTORY_PRESERVATION",
+              "src/ptsip/common_contract/": "SHARED_IDENTITY_REFERENCE_AND_CONTRACT_RESOLUTION_PRIMITIVES; REUSE_NOT_INFER_GENERAL_PROFILE_SUPPORT_FROM_EXISTING_POLICY_REGISTRY",
+              "src/ptsip/engines/discovery/": "SOURCE_AND_CANDIDATE_DISCOVERY_ONLY",
+              "src/ptsip/engines/validation/": "INDEPENDENT_CONSISTENCY_COVERAGE_COMPATIBILITY_AND_EVIDENCE_VERIFICATION",
+              "src/ptsip/engines/projection/": "RECONSTRUCT_VERIFIED_CHANGE_RELATIONS_AND_PREPARE_REFERENCE_DELTA_WITHOUT_WRITE",
+              "src/ptsip/engines/execution/": "EXISTING_NATIVE_AUTHORITY_WRITE_AND_ROLLBACK_ONLY_AFTER_WU14_ADMISSION",
+              "src/tests/": "SHARED_GO_RUST_CONFORMANCE_AND_NEGATIVE_FIXTURES",
+              ".github/test_modes.yaml": "SELECT_REQUIRED_TESTS_IF_NEEDED_WITH_EXISTING_WORKFLOW_PRESERVED"
+            },
+            "implementation_work_sequence": [
+              {
+                "id": "CD01",
+                "depends_on": [],
+                "owner": "OFFICIAL_PROFILE_AND_COMMON_CONTRACT",
+                "deliverable": "EXACT_REGISTRATION_AND_VERSION_ADMISSION; OWNER_ROLE_CONTRACT_REFERENCE_AND_PROFILE_EVOLUTION_RECONCILIATION",
+                "gate": "USER_AUDITED_EXACT_CONTRACT_AND_VERSION_COMPATIBILITY"
+              },
+              {
+                "id": "CD02",
+                "depends_on": [
+                  "CD01"
+                ],
+                "owner": "COMMON_CONTRACT_AND_SEMANTIC_OWNERS",
+                "deliverable": "CLOSED_LANGUAGE_NEUTRAL_SCHEMA_DEFINITIONS_AND_REGISTRY_REFERENCE_TESTS",
+                "gate": "EXACT_SCHEMA_CONTRACT_ADMISSION"
+              },
+              {
+                "id": "CD03",
+                "depends_on": [
+                  "CD02"
+                ],
+                "owner": "DISCOVERY_AND_VALIDATION",
+                "deliverable": "FEDERATED_RESOLUTION_IDENTITY_LIFECYCLE_EVENT_DEPENDENCY_COVERAGE_AND_EVIDENCE_VERIFICATION",
+                "gate": "REGISTERED_OPERATION_AND_RA_RAC_AEC_BINDING_PROVEN"
+              },
+              {
+                "id": "CD04",
+                "depends_on": [
+                  "CD03"
+                ],
+                "owner": "PROJECTION_WITH_VALIDATION",
+                "deliverable": "DIRECT_RECONSTRUCTION_AND_TRANSITION_CANDIDATE; CONSUMER_DECISION_REUSE; NO_WRITE",
+                "gate": "SUPPORTED_SOURCE_TARGET_TRANSITION_ADMISSION_AND_SHARED_VECTORS"
+              },
+              {
+                "id": "CD05",
+                "depends_on": [
+                  "CD04"
+                ],
+                "owner": "EXISTING_EXECUTION",
+                "deliverable": "NATIVE_WRITE_AND_ROLLBACK_HANDOFF_ONLY_WHERE_ADMITTED",
+                "gate": "WU14_CURRENT_AUTHORITY_EXACT_REQUEST_AND_WRITE_GATES"
+              },
+              {
+                "id": "CD06",
+                "depends_on": [
+                  "CD02",
+                  "CD03",
+                  "CD04",
+                  "CD05"
+                ],
+                "owner": "VALIDATION_AND_EXISTING_RELEASE_VERIFICATION",
+                "deliverable": "GO_RUST_PARITY_PACKAGE_AND_EXTERNAL_CONSUMER_ACCEPTANCE",
+                "gate": "EXACT_TEST_MODE_AND_VERSION_POLICY"
+              }
+            ],
+            "acceptance_vectors": [
+              "RENAME_MOVE_SAME_ID",
+              "REMOVE_AND_REINTRODUCE_NEW_ID",
+              "SUBSTANTIVE_RESPONSIBILITY_CHANGE_NEW_ID",
+              "PREFIX_ONLY_VERIFIED_CONTINUITY",
+              "UNKNOWN_FUTURE_ID_NOT_INVALID",
+              "DUPLICATE_CANDIDATE_REGENERATE_ONLY_IF_UNREGISTERED_UNREFERENCED",
+              "REGISTERED_COLLISION_OWNER_RESOLUTION",
+              "CROSS_OWNER_AMBIGUOUS_RESOLUTION",
+              "DEPENDENCY_MISSING_CYCLE_AND_CONFLICT",
+              "COVERAGE_GAP_AND_VERIFIED_NO_CHANGE",
+              "DEFINITION_EVENT_CONFLICT",
+              "SPLIT_MERGE_WITH_RETAINED_OBJECT_AND_NEW_OBJECT",
+              "DERIVED_EVIDENCE_STALE_AND_CORRUPT_ORIGINAL",
+              "CONSUMER_DECISION_EXPLICIT_AND_REUSE_OUT_OF_SCOPE",
+              "LOOKUP_SUCCESS_NOT_COMPATIBILITY",
+              "READINESS_NOT_WRITE_AUTHORIZATION",
+              "DIRECT_3_00_TO_3_09_ILLUSTRATIVE_NO_INTERMEDIATE_INSTALL",
+              "PRESERVE_HISTORICAL_AND_INDEPENDENT_CONTRACTS",
+              "STALE_WRITE_ROLLBACK_WU14"
+            ],
+            "open_exact_admission": [
+              "PROVE_OFFICIAL_OWNER_ID_NAMESPACE_AND_ROLE_REGISTRY_BINDING; CANDIDATE LITERALS NOT AUTHORITY",
+              "DETERMINE_EXACT_PROFILE_VERSION_RESOURCE_AND_PRESERVE_EXISTING_SUPPORTED_PP300; NO AUTOMATIC VERSION CHANGE",
+              "VERIFY EXISTING FEDERATED SOURCE AND REGISTRY CONTRACT EXTENSION WITHOUT_ENGINE_OWNERSHIP_MERGE",
+              "FINALIZE_EXACT_EVENT_CONDITIONAL_SCHEMA_AND_CONSUMER_DECISION_SCOPE_EVIDENCE",
+              "PROVE_EXACT_RA_RAC_AEC_AND_OPERATION_ADMISSION; EXISTING POLICY SNAPSHOT HAS UNRESOLVED BINDINGS",
+              "OWNER_AUDIT_AND_FULL_PLAN_APPROVAL_REQUIRED_BEFORE_IMPLEMENTATION"
+            ],
+            "verification": {
+              "status": "DRAFT_STRUCTURAL_REVIEW_ONLY",
+              "schema_compilation": "NOT_RUN",
+              "local_go_rust_tests": "NOT_RUN",
+              "commands": "DERIVE_FROM_EXISTING_REGISTERED_TEST_MODES_AND_EXACT_TARGETS_AFTER_AUDIT",
+              "no_test_result_claim": true
+            },
+            "authorization": {
+              "policy_source_change": false,
+              "schema_or_registry_mutation": false,
+              "runtime_implementation": false,
+              "version_change": false,
+              "plan_audit": "REQUIRED"
+            },
+            "historical_checkpoint_note": "Earlier USER_HOLD and pending next_work_unit strings are historical/stale following verified policy sync; do not treat them as current normative authority."
+          },
           "field_identity_event_direction": {
             "state": "USER_APPROVED_PARENT_DIRECTION_SUBORDINATE_POLICY_REVIEW_OPEN_CANONICAL_SYNC_HELD",
             "approval": {
@@ -6198,7 +7250,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_T01_D01_D04_IR_POLICY_SYNC_AUTHORIZED_LOCAL_VERIFIED_EXECUTION_PENDING",
+    "next_work_unit": "WU_02A_T01_T02_EXACT_CONTRACT_DESIGN_CANDIDATE_OWNER_AUDIT_AND_ADMISSION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
