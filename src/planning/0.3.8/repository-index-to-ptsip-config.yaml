@@ -1243,6 +1243,17 @@
               "audited_commit": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
               "approved_revision": "Rev.0011"
             }
+          },
+          {
+            "id": "D01_COMMON_OFFICIAL_OWNER_POLICY_SYNC",
+            "state": "OPEN_USER_APPROVED_CANONICAL_SYNC_PENDING",
+            "requirements": [
+              "EXACT_APPROVED_POLICY_DELTA_AND_CANONICAL_DIGEST",
+              "REGISTERED_CONTRACT_AND_LOCAL_TESTS_COMMITTED_SNAPSHOT",
+              "REMOTE_MAIN_READBACK_AND_POLICY_CONTRACT_GUARD_SUCCESS"
+            ],
+            "blocks": "AFFECTED_OWNER_NAMESPACE_CONTRACT_ADMISSION_AND_DEPENDENT_MUTATION",
+            "task_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership"
           }
         ],
         "shared_test_vectors": [
@@ -2140,7 +2151,7 @@
                 "EXACT_OWNER_NAMESPACE_AND_ROLE_REGISTRATION_REVIEW"
               ],
               "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED",
-              "state": "READ_ONLY_FIELD_INVENTORY_AND_REUSE_GAP_ANALYSIS_RECORDED_EXACT_REVIEW_OPEN",
+              "state": "FIELD_ANALYSIS_RECORDED_D01_COMMON_OWNER_APPROVED_POLICY_SYNC_PENDING",
               "evidence_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis"
             },
             {
@@ -2226,7 +2237,7 @@
             },
             {
               "topic": "OFFICIAL_AND_CONSUMER_REGISTRATION_OWNER_NAMESPACE",
-              "state": "OPEN",
+              "state": "COMMON_OFFICIAL_OWNER_DIRECTION_APPROVED_EXACT_IDENTIFIERS_AND_CONSUMER_REGISTRATION_REVIEW_OPEN_AFTER_POLICY_SYNC",
               "rule": "NO_INFERENCE_FROM_EXISTING_ENGINE_OWNER_OR_FOLDER"
             },
             {
@@ -2933,7 +2944,201 @@
               "engine_owner_not_profile_owner_proof": true,
               "consumer_registry_entrypoint": ".ptsip/contracts/index.json",
               "consumer_profile_registration_route": "GENERAL_PROFILE_REGISTRATION_NOT_DECLARED_IN_INSPECTED_INDEX",
-              "status": "OPEN"
+              "status": "COMMON_OFFICIAL_REGISTRATION_OWNER_DIRECTION_USER_APPROVED_CANONICAL_POLICY_SYNC_PENDING_EXACT_IDENTIFIERS_OPEN",
+              "approved_common_ownership": {
+                "task_id": "WU-02A-T01-D01-POLICY-SYNC",
+                "state": "AUTHORIZED_POLICY_SYNC_REQUIRED_BEFORE_AFFECTED_CONTRACT_DESIGN_OR_MUTATION",
+                "user_decision": {
+                  "source": "USER_EXPLICIT_CHAT_2026_12_06_OPTION_A",
+                  "approved_option": "A_COMMON_OFFICIAL_PRODUCT_SCHEMA_REGISTRATION_OWNER",
+                  "scope": "OFFICIAL_PRODUCT_SCHEMA_REGISTRATION_AUTHORITY_AND_DOMAIN_NAMESPACE_DIRECTION",
+                  "not_approved": [
+                    "EXACT_OWNER_ID_LITERAL",
+                    "EXACT_NAMESPACE_TAXONOMY_OR_VALUES",
+                    "SCHEMA_REGISTRY_SERIALIZATION",
+                    "ENGINE_AUTHORITY_MERGE",
+                    "LINKED_PROFILE_RESOURCE",
+                    "NEW_VERSION_OR_ACTIVATION_OR_RUNTIME_WRITE"
+                  ]
+                },
+                "policy_application": {
+                  "authority": "DIRECT_USER_POLICY_APPROVAL_NOT_PLAN_DERIVED_MUTATION_AUTHORITY",
+                  "target": "src/policy/CNTR/SFP-CNTR-0005.yaml",
+                  "policy_id": "SFP-CNTR-0005",
+                  "expected_lifecycle": "APPROVED.Applying",
+                  "source_item_id": "SRC-0010",
+                  "source_value_parent_pointer": "/approved_decisions/registry_namespace_authority_and_derived_discovery",
+                  "operation": "ADD_IF_ABSENT",
+                  "key": "official_product_schema_registration_ownership",
+                  "value": {
+                    "decision_source": "USER_EXPLICIT_CHAT_WU_02A_2026_12_06_OPTION_A",
+                    "scope": "PTSIP_OFFICIAL_PRODUCT_SCHEMA_REGISTRATIONS",
+                    "registration_owner_unit": "SINGLE_COMMON_PTSIP_OFFICIAL_PRODUCT_SCHEMA_REGISTRATION_AUTHORITY",
+                    "namespace_role": "LOGICAL_CONTRACT_DOMAIN_DISCRIMINATION_WITHIN_OFFICIAL_REGISTRATION_AUTHORITY",
+                    "namespace_does_not_create_independent_registration_authority": true,
+                    "respective_semantic_and_schema_responsibility_owners": "PRESERVED",
+                    "independent_consumer_and_external_registration_authorities": "PRESERVED",
+                    "existing_engine_operation_and_capability_registration_authorities": "PRESERVED",
+                    "global_cross_origin_single_authority_registry": "FORBIDDEN",
+                    "registry_physical_layout": "NOT_IMPLIED_BY_OWNERSHIP_OR_NAMESPACE",
+                    "exact_owner_id_namespace_values_and_registration_contract": "EXACT_CONTRACT_REVIEW_REQUIRED",
+                    "registration_or_policy_choice_is_execution_or_write_grant": false
+                  },
+                  "baseline_commit": "a673743b89863cd5843c0977c557293b2d3f58b8",
+                  "expected_target_blob_sha": "cae7abff7a465b19865ee64d5fa4ce4086ea73f6",
+                  "expected_source_digest": "0659305277a490835052d1d5b3453130bf7a95257e337a4852853f699c6585ee",
+                  "expected_existing_fields": {
+                    "registry_ownership": "OFFICIAL_CONSUMER_EXTERNAL_EACH_RETAINS_OWN_CANONICAL_SOURCE",
+                    "global_single_owner_registry": "FORBIDDEN",
+                    "source_or_namespace_inference_from_folder": "FORBIDDEN"
+                  },
+                  "preserve_all_existing_fields": true,
+                  "expected_new_digest": "COMPUTE_USING_EXISTING_CANONICAL_SOURCE_RECONSTRUCTION; DO_NOT_INFER_OR_REIMPLEMENT",
+                  "conflict_handling": "STOP_AND_PRESENT_POLICY_CONFLICT_IF_CURRENT_POLICY_OR_AUTHORITY_DIFFERS",
+                  "normative_effect": "CANONICAL_POLICY_SYNC_AND_VERIFICATION_PENDING"
+                },
+                "plan_routing": {
+                  "source": "USER_DECLARED_CURRENT_PLAN_SET_2026_12_06",
+                  "documents": [
+                    "src/planning/0.3.8/plan-state-permission.work.json",
+                    "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+                    "src/planning/0.3.8/ptsip-version-change.plan.json",
+                    "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
+                    "src/planning/index.yaml",
+                    "developer/planning/0.3.8/go-policy-source-digest-sync.plan.json",
+                    "developer/planning/0.3.8/index.yaml",
+                    "developer/planning/0.3.8/build-release-platform-reconstruction.plan.json"
+                  ],
+                  "primary_plan": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
+                  "execution_locator": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership",
+                  "related_responsibilities": [
+                    {
+                      "path": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+                      "scope": "EXISTING_PRODUCT_SCHEMA_REGISTRY_LAYOUT_AND_NATIVE_SCHEMA_CENTRALIZATION; PRESERVE_EXISTING_RESOURCE_BOUNDARIES"
+                    },
+                    {
+                      "path": "src/planning/0.3.8/ptsip-version-change.plan.json",
+                      "scope": "VERSION_AND_PUBLICATION_HISTORY; NO_VERSION_CHANGE"
+                    },
+                    {
+                      "path": "developer/planning/0.3.8/go-policy-source-digest-sync.plan.json",
+                      "scope": "REUSE_EXISTING_GO_AUTHORIZED_POLICY_UPDATE_AND_CANONICAL_DIGEST_FUNCTIONS; NO_EXPANSION_OF_HISTORICAL_WU15_DELEGATION"
+                    },
+                    {
+                      "path": "src/planning/0.3.8/plan-state-permission.work.json",
+                      "scope": "PLAN_STATE_PERMISSION; NO_STATUS_OR_AUTHORITY_MODEL_MUTATION"
+                    },
+                    {
+                      "path": "developer/planning/0.3.8/build-release-platform-reconstruction.plan.json",
+                      "scope": "DEVELOPER_BUILD_RELEASE; NO_BUILD_OR_RELEASE_MUTATION"
+                    }
+                  ],
+                  "index_discrepancies": [
+                    {
+                      "path": "src/planning/index.yaml",
+                      "observed": "INDEX_LISTS_STATE_PERMISSION_AND_VERSION_CHANGE_ONLY; DOES_NOT_LIST_SCHEMA_CENTRALIZATION_OR_THIS_PLAN",
+                      "disposition": "RECORD_LOOKUP_GAP; NO_INDEX_REWRITE_IN_THIS_TASK"
+                    },
+                    {
+                      "path": "developer/planning/0.3.8/index.yaml",
+                      "observed": "INDEX_POINTS_TO_BUILD_RELEASE_PLATFORM_RECONSTRUCTION.YAML_PLAN_BR16_APPROVAL_IN_PROGRESS; USER_LISTED_PLAN_JSON_EXISTS_DRAFT_PROPOSED",
+                      "disposition": "PRESERVE_BOTH; DO_NOT_TREAT_USER_LIST_AS_LIFECYCLE_CHANGE_OR_REACTIVATE_DRAFT; SEPARATE_RECONCILIATION_IF_NEEDED"
+                    }
+                  ],
+                  "no_new_plan_file": true
+                },
+                "execution": {
+                  "mode": "LOCAL_AGENT_PLAN_DRIVEN",
+                  "branch": "main",
+                  "branch_creation": false,
+                  "force_push": false,
+                  "source_mutation_scope": [
+                    "src/policy/CNTR/SFP-CNTR-0005.yaml"
+                  ],
+                  "prerequisites": [
+                    "READ_AGENTS_AND_CURRENT_POLICY_LIFECYCLE_AND_LEGACY_GUARD",
+                    "VERIFY_LATEST_MAIN_AND_EXACT_AUTHORIZED_POLICY_BASELINE_BLOB_DIGEST",
+                    "VERIFY_APPROVED_COMMON_OWNER_SCOPE_DOES_NOT_MERGE_ENGINE_OR_CONSUMER_AUTHORITIES",
+                    "CHECK_EXISTING_GO_POLICY_UPDATE_ADMISSION_AND_REUSE_ONLY_WITHIN_AUTHORITY; IF_NOT_ADMITTED_USE_EXISTING_CANONICAL_GO_SOURCE_AND_CHECK_FUNCTIONS_IN_ISOLATED_LOCAL_WORKTREE_AS_PREVIOUS_VERIFIED_DIRECT_TRANSITION_TASK; DO_NOT_EXPAND_WU15_DELEGATION"
+                  ],
+                  "steps": [
+                    {
+                      "id": "D01-E01",
+                      "action": "READ_THIS_TASK_AND_CURRENT_POLICY_SOURCE; VERIFY_EXACT_BASELINE_AND_NO_CONFLICT"
+                    },
+                    {
+                      "id": "D01-E02",
+                      "action": "APPLY_ONLY_APPROVED_SOURCE_ITEM_ADDITION_AND_ATOMIC_SOURCE_DIGEST_UPDATE_USING_EXISTING_GO_SOURCE_OWNER; PRESERVE ALL OTHER_POLICY_CONTENT"
+                    },
+                    {
+                      "id": "D01-E03",
+                      "action": "VERIFY_BASELINE_AND_CHANGED_SOURCE_RESTORE_PROJECT_SUPPORT_REGISTERED_CONTRACT_CHECK_AND_EXACT_SEMANTIC_DIFF; VALIDATE_NO_OTHER_SOURCE_OR_POLICY_CHANGE"
+                    },
+                    {
+                      "id": "D01-E04",
+                      "action": "RUN_EXISTING_GO_COMMON_CONTRACT_AND_POLICY_CONTRACT_APPLICABILITY_VERIFICATION_REVIEW_RESPONSIBILITY_AUTHORITY_TESTS"
+                    },
+                    {
+                      "id": "D01-E05",
+                      "action": "CREATE_LOCAL_DETACHED_CANDIDATE_COMMIT_WITH_ONLY_AUTHORIZED_POLICY_FILE; VERIFY_CLEAN_WORKTREE_EXACT_PARENT_AND_DIFF_BEFORE_APPLICABILITY_SNAPSHOT"
+                    },
+                    {
+                      "id": "D01-E06",
+                      "action": "RUN_EXISTING_COMMITTED_HEAD_APPLICABILITY_SNAPSHOT_AND_ASSESSMENT; RECHECK_CLEAN_HEAD_AND_EXACT_DIFF; FAIL_CLOSED_ON_ERROR"
+                    },
+                    {
+                      "id": "D01-E07",
+                      "action": "VERIFY_REMOTE_MAIN_UNCHANGED_AND_PUSH_EXACT_VERIFIED_CANDIDATE_NON_FORCE; VERIFY_REMOTE_POLICY_SOURCE_DIGEST_AND_POLICY_CONTRACT_GUARD"
+                    },
+                    {
+                      "id": "D01-E08",
+                      "action": "RECORD_ACTUAL_POLICY_COMMIT_DIGEST_AND_CI_RESULT_IN_THIS_EXISTING_PLAN_TASK_AND_AUTHORITY_CHECKPOINT_ONLY; CLOSE_POLICY_SYNC_GATE_ONLY_AFTER_VERIFIED_SUCCESS; KEEP_EXACT_OWNER_ID_NAMESPACE_RESOURCE_REVIEW_OPEN"
+                    }
+                  ],
+                  "validation_commands": [
+                    "go -C .ptsip/engine/developer run -mod=readonly . --validator contract-entry --root ../../.. --target src/policy/CNTR/SFP-CNTR-0005.yaml",
+                    "go -C src/ptsip/common_contract test -mod=readonly ./... -count=1",
+                    "go -C developer/tests test -mod=readonly ./policy/applicability/... ./policy/contract/... ./policy/verification/... ./policy/review/... ./responsibility_authority -count=1"
+                  ],
+                  "snapshot": "USE_EXISTING_POLICY_APPLICABILITY_SNAPSHOT_ON_CLEAN_COMMITTED_CANDIDATE; ASSESS_WITH_EXISTING_TOOL; NEVER_BYPASS_SOURCE_SNAPSHOT_DIRTY",
+                  "limits": [
+                    "NO_SCHEMA_OR_REGISTRY_RESOURCE_MUTATION",
+                    "NO_RUNTIME_IMPLEMENTATION",
+                    "NO_VERSION_OR_PUBLICATION_CHANGE",
+                    "NO_NEW_POLICY_SEMANTICS",
+                    "NO_NEW_PERSISTENT_SCRIPT_OR_PLAN_FILE",
+                    "NO_UNRELATED_PLAN_OR_INDEX_MUTATION",
+                    "PRESERVE_USER_WORKTREE",
+                    "LOG_TO_SYSTEM_TEMP_NOT_COMMITTED_REMOVE_AFTER_DELIVERY"
+                  ],
+                  "failure": "STOP_AND_RECORD_BLOCKER; DO_NOT_DOWNGRADE_VALIDATION_OR_REPORT_UNVERIFIED_SUCCESS",
+                  "completion": [
+                    "EXACT_POLICY_ADDITION_AND_CANONICAL_DIGEST_VERIFIED",
+                    "REGISTERED_POLICY_VALID",
+                    "LOCAL_TESTS_AND_COMMITTED_SNAPSHOT_PASS",
+                    "REMOTE_MAIN_READBACK_AND_POLICY_GUARD_SUCCESS",
+                    "PLAN_EVIDENCE_SYNCED_WITH_ACTUAL_COMMIT_AND_DIGEST",
+                    "EXACT_OWNER_ID_NAMESPACE_AND_RESOURCE_REVIEW_REMAINS_OPEN"
+                  ],
+                  "result_fields": [
+                    "status",
+                    "policy_commit",
+                    "old_source_digest",
+                    "new_source_digest",
+                    "changed_files",
+                    "local_validation",
+                    "snapshot_commit",
+                    "github_actions_run_id",
+                    "github_actions_conclusion",
+                    "remote_head",
+                    "log_path",
+                    "blockers",
+                    "deviations",
+                    "unverified_items"
+                  ]
+                },
+                "result": null
+              }
             },
             "resource_choice_review": {
               "existing_approved_direction": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_CONTRACT_DIRECTION_PRESERVED",
@@ -3275,7 +3480,7 @@
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
     "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE",
-    "wu02a_rev0011": "POLICY_AND_PLAN_APPROVED; T01_READ_ONLY_INVENTORY_RECORDED; EXACT_CONTRACT_REVIEW_OPEN; LINKED_CANDIDATE_WITHHELD; NO_RUNTIME_SOURCE_CHANGE"
+    "wu02a_rev0011": "REV0011_APPROVED_T01_INVENTORY_RECORDED; D01_COMMON_OFFICIAL_OWNER_DIRECTION_USER_APPROVED_CANONICAL_POLICY_SYNC_PENDING; EXACT_CONTRACT_REVIEW_OPEN"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -4229,17 +4434,18 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "EXACT_CONTRACT_REVIEW; EXISTING_VERSION_AND_WRITE_GATES",
+        "pending": "D01_CANONICAL_POLICY_SYNC; EXACT_OWNER_ID_NAMESPACE_RESOURCE_AND_FIELD_RELATION_REVIEW; EXISTING_VERSION_AND_WRITE_GATES",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED_INCLUDING_DIRECT_REFERENCE_TRANSITION",
         "policy_verified_commit": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0011_APPROVED",
-        "a02": "T01_READ_ONLY_INVENTORY_RECORDED_EXACT_RESOURCE_OWNER_NAMESPACE_ROLE_AND_FIELD_RELATION_REVIEW_OPEN",
+        "a02": "T01_D01_COMMON_OFFICIAL_OWNER_DIRECTION_APPROVED_POLICY_SYNC_PENDING",
         "approval_baseline": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
         "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE",
-        "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition"
+        "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition",
+        "local_agent_task_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership"
       },
       "WU-03": {
         "state": "PARTIAL",
@@ -4314,7 +4520,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU02A_T01_EXACT_OWNER_NAMESPACE_AND_RESOURCE_ADMISSION_REVIEW_BEFORE_T02",
+    "next_work_unit": "WU-02A-T01-D01-POLICY-SYNC",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
