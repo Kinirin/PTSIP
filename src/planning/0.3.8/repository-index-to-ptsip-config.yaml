@@ -2173,7 +2173,7 @@
                 "EXACT_OWNER_NAMESPACE_AND_ROLE_REGISTRATION_REVIEW"
               ],
               "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED",
-              "state": "D04_EVENT_MODEL_UUID4_AND_RECONSTRUCTION_DIRECTION_APPROVED_SUBORDINATE_REVIEW_OPEN_USER_HOLD",
+              "state": "D04_EVENT_MODEL_UUID4_RECONSTRUCTION_AND_DEPENDENCY_ORDER_DIRECTIONS_APPROVED_SUBORDINATE_REVIEW_OPEN_USER_HOLD",
               "evidence_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis"
             },
             {
@@ -3522,7 +3522,7 @@
               {
                 "id": "D04-2",
                 "topic": "EVENT_AUTHORITY_ORDER_COVERAGE_AND_CURRENT_STATE_RECONSTRUCTION",
-                "state": "RECONSTRUCTION_DIRECTION_USER_APPROVED_ORDER_COVERAGE_AND_REUSE_VALIDITY_REVIEW_OPEN"
+                "state": "RECONSTRUCTION_AND_DEPENDENCY_ORDER_DIRECTIONS_USER_APPROVED_COVERAGE_AND_REUSE_VALIDITY_REVIEW_OPEN"
               },
               {
                 "id": "D04-3",
@@ -3579,9 +3579,30 @@
               "scope": "RECONSTRUCTION_DIRECTION_ONLY",
               "state": "USER_APPROVED_DIRECTION_CANONICAL_POLICY_SYNC_HELD",
               "unresolved": [
-                "EVENT_ORDER_AND_SUPPORTED_TRANSITION_COVERAGE",
+                "EXACT_EVENT_DEPENDENCY_CONTRACT_AND_SUPPORTED_TRANSITION_COVERAGE",
                 "EXACT_DERIVED_RESULT_VALIDITY_AND_INVALIDATION_CONTRACT",
                 "EVENT_AND_DERIVED_RESULT_STORAGE_AND_REGISTRATION"
+              ],
+              "no_execution_release": true
+            },
+            "event_dependency_ordering_decision": {
+              "source": "USER_EXPLICIT_CHAT_D04_2_A_OPTION_D",
+              "approved_model": "CHANGE_DEPENDENCY_CENTERED_ORDERING",
+              "ordering_basis": "EXPLICIT_SEMANTIC_PREDECESSOR_RELATION",
+              "independent_events": "NO_MANDATORY_GLOBAL_TOTAL_ORDER",
+              "field_identity_and_contract_version": "INDEPENDENT_OF_EVENT_ORDERING",
+              "cross_field_dependency": "SUPPORTED_WHEN_EXPLICITLY_DECLARED",
+              "validation_obligations": [
+                "DETECT_MISSING_REQUIRED_DEPENDENCY",
+                "DETECT_CYCLIC_DEPENDENCY",
+                "DETECT_CONFLICTING_CHANGE_ORDER"
+              ],
+              "coverage_is_proven_by_dependency_declaration_alone": false,
+              "scope": "EVENT_ORDERING_DIRECTION_ONLY",
+              "state": "USER_APPROVED_DIRECTION_CANONICAL_POLICY_SYNC_HELD",
+              "unresolved": [
+                "EXACT_DEPENDENCY_DECLARATION_AND_ORDER_RESOLUTION_CONTRACT",
+                "CHANGE_HISTORY_COMPLETENESS_AND_SUPPORTED_TRANSITION_COVERAGE"
               ],
               "no_execution_release": true
             }
@@ -3893,7 +3914,7 @@
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
     "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE",
-    "wu02a_rev0011": "D01_D02_D03_APPROVALS_PRESERVED; D04_EVENT_MODEL_UUID4_GENERATION_AND_RECONSTRUCTION_DIRECTION_APPROVED; POLICY_SYNC_HELD_PENDING_SUBORDINATE_DECISIONS"
+    "wu02a_rev0011": "D01_D02_D03_APPROVALS_PRESERVED; D04_EVENT_MODEL_UUID4_GENERATION_RECONSTRUCTION_AND_DEPENDENCY_ORDER_DIRECTIONS_APPROVED; POLICY_SYNC_HELD_PENDING_SUBORDINATE_DECISIONS"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -4847,14 +4868,14 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "D04_1_EXACT_SERIALIZATION_COLLISION_AUTHORITY; D04_2_EVENT_ORDER_COVERAGE_AND_REUSE_VALIDITY; D04_3_ATTRIBUTES; D04_4_LIFECYCLE; D04_5_VALIDITY; EXPLICIT_HOLD_RELEASE; EXACT_CONTRACT_GATES",
+        "pending": "D04_1_EXACT_SERIALIZATION_COLLISION_AUTHORITY; D04_2_EXACT_DEPENDENCY_CONTRACT_COVERAGE_AND_REUSE_VALIDITY; D04_3_ATTRIBUTES; D04_4_LIFECYCLE; D04_5_VALIDITY; EXPLICIT_HOLD_RELEASE; EXACT_CONTRACT_GATES",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED_INCLUDING_DIRECT_REFERENCE_TRANSITION",
         "policy_verified_commit": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0011_APPROVED",
-        "a02": "D04_EVENT_CENTERED_UUID4_AND_RECONSTRUCTION_DIRECTION_APPROVED_USER_HOLD",
+        "a02": "D04_EVENT_CENTERED_UUID4_RECONSTRUCTION_AND_DEPENDENCY_ORDER_DIRECTIONS_APPROVED_USER_HOLD",
         "approval_baseline": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
         "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE",
         "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition",
@@ -4939,7 +4960,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "USER_DECISION_REQUIRED_D04_2_EVENT_ORDER_AND_COVERAGE",
+    "next_work_unit": "USER_DECISION_REQUIRED_D04_2_B_CHANGE_HISTORY_COMPLETENESS_AND_COVERAGE",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
