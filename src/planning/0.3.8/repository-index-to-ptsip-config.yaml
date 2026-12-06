@@ -4691,13 +4691,18 @@
                     },
                     "scope": {
                       "$ref": "#/$defs/transition_scope"
+                    },
+                    "basis_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
                     }
                   },
                   "required": [
                     "source_artifacts",
                     "object_refs",
                     "rule_contracts",
-                    "scope"
+                    "scope",
+                    "basis_sha256"
                   ],
                   "additionalProperties": false
                 },
@@ -5402,7 +5407,14 @@
               "version_change": false,
               "plan_audit": "REQUIRED"
             },
-            "historical_checkpoint_note": "Earlier USER_HOLD and pending next_work_unit strings are historical/stale following verified policy sync; do not treat them as current normative authority."
+            "historical_checkpoint_note": "Earlier USER_HOLD and pending next_work_unit strings are historical/stale following verified policy sync; do not treat them as current normative authority.",
+            "reference_and_basis_design_status": {
+              "reference_structure": "OPEN_CD02_B_1; EXISTING_ALL_REQUIRED_REFERENCE_DEFINITIONS_ARE_UNAPPROVED_DRAFTS_NOT_FINAL_REQUIREMENTS",
+              "basis_packaging": "CD02_B_2_USER_APPROVED",
+              "basis_fields": "PROVISIONAL_PENDING_CD02_B_1_AND_SCOPE_REQUIREMENTS",
+              "canonical_digest": "EXACT_NORMALIZATION_ORDERING_AND_CROSS_LANGUAGE_VECTORS_OPEN",
+              "basis_sha256_schema": "DESIGN_ONLY_NOT_COMPILED"
+            }
           },
           "exact_contract_design_constraints": {
             "source": "USER_EXPLICIT_CHAT_PP300_IMMUTABLE_EXISTING_PLANS_ONLY",
@@ -5574,7 +5586,7 @@
               {
                 "id": "CD02-B",
                 "topic": "COMMON_REFERENCE_AND_VERSION_PROVENANCE_STRUCTURE",
-                "state": "OPEN_NEXT_DECISION",
+                "state": "PARTIALLY_APPROVED_B2_B1_CONTEXT_REQUIREMENTS_OPEN",
                 "review_basis": [
                   "EXACT_REGISTERED_OWNER_NAMESPACE_ORIGIN_ID_VERSION_AND_PROVENANCE",
                   "SELF_CONTAINED_INFORMATION_PRESERVES_SOURCE_AUTHORITY",
@@ -5584,6 +5596,63 @@
                 "independent_decisions": [
                   "REFERENCE_STRUCTURE",
                   "EVIDENCE_BASIS_PACKAGING"
+                ],
+                "subdecisions": [
+                  {
+                    "id": "CD02-B-1",
+                    "source": "USER_EXPLICIT_CHAT_CD02_B_1_CUSTOM_QUESTION",
+                    "user_statement": "지나치게 많은 필드를 가지면서 이에 대한 검증이나 확인이 너무 많아질 수도 있습니다 상황에 따라 필요한 필드만 사용하게 할 수는 없나요",
+                    "state": "UNRESOLVED_USER_REQUEST_FOR_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS",
+                    "review_basis": {
+                      "info": "SFP-INFO-0001#SRC-0008.profile_field_information_identity.self_contained_information",
+                      "cntr": "SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery",
+                      "change": "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.profile_field_event_transition"
+                    },
+                    "finding": "SELF_CONTAINED_INFORMATION_REQUIRES_RESPONSIBILITY_SUFFICIENT_INFORMATION_NOT_ALL_FIELDS_FOR_ALL_REQUESTS; REQUIRED_EXACT_REGISTRATION_AND_EVIDENCE_MUST_REMAIN_VERIFIABLE",
+                    "options": [
+                      {
+                        "id": "A",
+                        "model": "COMMON_REFERENCE_WITH_FIXED_CONTEXT_CONDITIONAL_REQUIRED_FIELDS"
+                      },
+                      {
+                        "id": "B",
+                        "model": "INDEPENDENT_TYPED_REFERENCE_CONTRACTS_BY_REFERENCE_PURPOSE"
+                      },
+                      {
+                        "id": "C",
+                        "model": "COMPOSABLE_REFERENCE_COMPONENTS_WITH_REGISTERED_REQUEST_REQUIREMENT_MATRIX"
+                      }
+                    ],
+                    "recommendation": "C",
+                    "constraints": [
+                      "NO_ARBITRARY_OPTIONALIZATION_OF_REQUIRED_AUTHORITY_OR_PROVENANCE",
+                      "NO_CALLER_CONTROLLED_DOWNGRADE_OF_REQUIRED_EVIDENCE",
+                      "NO_INFERENCE_OF_OWNER_OR_VERSION_FROM_ID_PATH_OR_NAME",
+                      "NO_LOOKUP_RESULT_AS_VALIDITY_OR_WRITE_AUTHORITY",
+                      "MISSING_REQUIRED_EVIDENCE_FAIL_CLOSED_AFFECTED_SCOPE",
+                      "REUSE_VERIFIED_EVIDENCE_ONLY_UNDER_EXISTING_APPLICABILITY_RULES"
+                    ],
+                    "no_new_policy_decision": true
+                  },
+                  {
+                    "id": "CD02-B-2",
+                    "source": "USER_EXPLICIT_CHAT_CD02_B_2_OPTION_C",
+                    "approved_model": "DIRECT_DECLARED_EVIDENCE_WITH_AGGREGATE_BASIS_DIGEST",
+                    "basis_contents": "DIRECTLY_INCLUDE_ALL_APPLICABLE_REQUIRED_EVIDENCE_REFERENCES_SUBJECT_TO_CD02_B_1_AND_EXACT_SCOPE_CONTRACT",
+                    "individual_evidence_integrity": "PRESERVE_EXACT_SOURCE_REVISION_PROVENANCE_AND_DIGEST",
+                    "aggregate_digest": {
+                      "field": "basis_sha256",
+                      "algorithm": "SHA256",
+                      "self_digest_field_excluded": true,
+                      "canonicalization": "OPEN_EXACT_CROSS_LANGUAGE_SERIALIZATION_AND_ORDERING_CONTRACT"
+                    },
+                    "digest_is_object_identity": false,
+                    "digest_equality_alone_proves_authority_validity_or_current_applicability": false,
+                    "missing_required_evidence": "FAIL_CLOSED_AFFECTED_REQUEST_UNDER_EXISTING_POLICY",
+                    "historical_evidence_and_source_authority": "PRESERVED",
+                    "state": "USER_APPROVED_EVIDENCE_PACKAGING_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                    "implementation_authorized_by_this_decision": false
+                  }
                 ]
               },
               {
@@ -5686,6 +5755,25 @@
                 "existing_profile_declaration_id": "UNCHANGED_EXISTING_PROFILES_PREFIX_32_LOWERCASE_HEX",
                 "scope": "SIX_D04_INFORMATION_OBJECT_TYPES_ONLY",
                 "state": "USER_APPROVED_EXACT_IDENTIFIER_REPRESENTATION_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-B-2",
+                "source": "USER_EXPLICIT_CHAT_CD02_B_2_OPTION_C",
+                "approved_model": "DIRECT_DECLARED_EVIDENCE_WITH_AGGREGATE_BASIS_DIGEST",
+                "basis_contents": "DIRECTLY_INCLUDE_ALL_APPLICABLE_REQUIRED_EVIDENCE_REFERENCES_SUBJECT_TO_CD02_B_1_AND_EXACT_SCOPE_CONTRACT",
+                "individual_evidence_integrity": "PRESERVE_EXACT_SOURCE_REVISION_PROVENANCE_AND_DIGEST",
+                "aggregate_digest": {
+                  "field": "basis_sha256",
+                  "algorithm": "SHA256",
+                  "self_digest_field_excluded": true,
+                  "canonicalization": "OPEN_EXACT_CROSS_LANGUAGE_SERIALIZATION_AND_ORDERING_CONTRACT"
+                },
+                "digest_is_object_identity": false,
+                "digest_equality_alone_proves_authority_validity_or_current_applicability": false,
+                "missing_required_evidence": "FAIL_CLOSED_AFFECTED_REQUEST_UNDER_EXISTING_POLICY",
+                "historical_evidence_and_source_authority": "PRESERVED",
+                "state": "USER_APPROVED_EVIDENCE_PACKAGING_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -7688,7 +7776,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_B_COMMON_REFERENCE_AND_IMMUTABLE_EVIDENCE_BASIS_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_B_1_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
