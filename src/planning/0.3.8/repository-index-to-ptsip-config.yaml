@@ -2173,7 +2173,7 @@
                 "EXACT_OWNER_NAMESPACE_AND_ROLE_REGISTRATION_REVIEW"
               ],
               "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED",
-              "state": "FIELD_ANALYSIS_RECORDED_D01_D02_D03_DIRECTIONS_APPROVED_POLICY_SYNC_PENDING_EXACT_CONTRACT_REVIEW_OPEN",
+              "state": "FIELD_ANALYSIS_RECORDED_USER_HOLD_PENDING_SUBORDINATE_FIELD_IDENTITY_POLICY",
               "evidence_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis"
             },
             {
@@ -3159,7 +3159,12 @@
                     "unverified_items"
                   ]
                 },
-                "result": null
+                "result": null,
+                "execution_hold": {
+                  "state": "HELD_USER_EXPLICIT",
+                  "batch_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/policy_sync_batch/execution_hold",
+                  "prior_authorization": "PRESERVED"
+                }
               }
             },
             "resource_choice_review": {
@@ -3285,7 +3290,12 @@
                     "unverified_items"
                   ]
                 },
-                "result": null
+                "result": null,
+                "execution_hold": {
+                  "state": "HELD_USER_EXPLICIT",
+                  "batch_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/policy_sync_batch/execution_hold",
+                  "prior_authorization": "PRESERVED"
+                }
               }
             },
             "validation_limit": "READ_ONLY_SOURCE_INSPECTION_SCHEMA_DOCUMENT_COMPARISON; NO_GO_RUST_COMPILATION_OR_INSTANCE_VALIDATION_EXECUTED",
@@ -3397,7 +3407,12 @@
                     "unverified_items"
                   ]
                 },
-                "result": null
+                "result": null,
+                "execution_hold": {
+                  "state": "HELD_USER_EXPLICIT",
+                  "batch_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/policy_sync_batch/execution_hold",
+                  "prior_authorization": "PRESERVED"
+                }
               },
               "remaining_exact_review": [
                 "EXACT_CONTRACT_AND_FIELD_LOCATOR_IDENTITY",
@@ -3409,7 +3424,7 @@
           },
           "policy_sync_batch": {
             "task_id": "WU-02A-T01-D01-D03-POLICY-SYNC",
-            "state": "AUTHORIZED_POLICY_SYNC_PENDING",
+            "state": "HELD_USER_EXPLICIT",
             "scope": "APPLY_ONLY_THREE_INDEPENDENT_EXPLICITLY_APPROVED_POLICY_DELTAS",
             "task_refs": [
               "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership",
@@ -3430,7 +3445,17 @@
               "RECORD_EACH_ACTUAL_VERIFIED_RESULT_IN_EXISTING_PLAN",
               "DO_NOT_PROCEED_TO_SCHEMA_OR_RUNTIME_IMPLEMENTATION"
             ],
-            "completion": "ALL_THREE_POLICY_SYNC_GATES_VERIFIED_AND_RESULT_EVIDENCE_RECORDED; EXACT_CONTRACT_REVIEW_REMAINS_OPEN"
+            "completion": "ALL_THREE_POLICY_SYNC_GATES_VERIFIED_AND_RESULT_EVIDENCE_RECORDED; EXACT_CONTRACT_REVIEW_REMAINS_OPEN",
+            "previous_state": "AUTHORIZED_POLICY_SYNC_PENDING",
+            "execution_hold": {
+              "state": "HELD_USER_EXPLICIT_PENDING_SUBORDINATE_POLICY_DECISIONS",
+              "source": "USER_EXPLICIT_CHAT_2026_12_06",
+              "scope": "D01_D02_D03_LOCAL_AGENT_POLICY_SYNC_BATCH_AND_INDIVIDUAL_TASK_EXECUTION",
+              "reason": "FIELD_OBJECT_IDENTITY_GENERATION_VERSIONED_DEFINITION_AND_VALIDATION_SEMANTICS_NOT_FINALIZED",
+              "prior_user_approvals": "PRESERVED_NOT_REVOKED",
+              "release": "USER_EXPLICIT_RELEASE_AFTER_REQUIRED_POLICY_DECISIONS",
+              "new_policy_direction": "UNRESOLVED_PROPOSAL_NOT_AUTHORITY"
+            }
           }
         }
       }
@@ -3739,7 +3764,7 @@
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
     "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE",
-    "wu02a_rev0011": "REV0011_APPROVED_T01_INVENTORY_RECORDED; D01_D02_D03_DIRECTIONS_USER_APPROVED_CANONICAL_POLICY_SYNC_PENDING; EXACT_CONTRACT_REVIEW_OPEN"
+    "wu02a_rev0011": "D01_D02_D03_DIRECTION_APPROVALS_PRESERVED; LOCAL_AGENT_POLICY_SYNC_HELD_BY_USER_PENDING_SUBORDINATE_FIELD_IDENTITY_POLICY; EXACT_CONTRACT_REVIEW_OPEN"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -4693,14 +4718,14 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "D01_D02_D03_CANONICAL_POLICY_SYNC; EXACT_OWNER_ID_NAMESPACE_RESOURCE_FIELD_LOCATOR_RELATION_CONTRACT_REVIEW; EXISTING_VERSION_AND_WRITE_GATES",
+        "pending": "FIELD_OBJECT_IDENTITY_GENERATION_VERSIONED_DEFINITION_AND_VALIDATION_SEMANTICS; EXPLICIT_RELEASE_OF_POLICY_SYNC_HOLD; EXISTING_EXACT_CONTRACT_GATES",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED_INCLUDING_DIRECT_REFERENCE_TRANSITION",
         "policy_verified_commit": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0011_APPROVED",
-        "a02": "T01_D01_D02_D03_DIRECTIONS_APPROVED_CANONICAL_POLICY_SYNC_PENDING_EXACT_CONTRACT_REVIEW_OPEN",
+        "a02": "USER_HOLD_PENDING_SUBORDINATE_POLICY_DECISIONS",
         "approval_baseline": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
         "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE",
         "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition",
@@ -4785,7 +4810,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU-02A-T01-D01-D03-POLICY-SYNC",
+    "next_work_unit": "USER_DECISION_REQUIRED_FIELD_OBJECT_IDENTITY_POLICY",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
