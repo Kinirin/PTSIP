@@ -130,28 +130,43 @@
     "plan_path": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
     "plan_version": "0.3.8",
     "revision": "Rev.0011",
-    "review_status": "REV_0010_APPROVAL_PRESERVED_REV_0011_POLICY_DERIVED_DELTA_AUDIT_PENDING",
+    "review_status": "USER_AUDITED_AND_APPROVED_REV_0011",
     "approval": {
       "status": "APPROVED",
       "scope": "THIS_IMPLEMENTATION_PLAN_ONLY",
       "inherited_from_withdrawn_plan": false,
       "approval_source": "USER_EXPLICIT",
       "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
-      "approved_revision": "Rev.0010",
-      "effective_revision": "Rev.0010",
+      "approved_revision": "Rev.0011",
+      "effective_revision": "Rev.0011",
       "prior_approval_preserved": {
         "status": "APPROVED",
         "scope": "THIS_IMPLEMENTATION_PLAN_ONLY",
         "inherited_from_withdrawn_plan": false,
         "approval_source": "USER_EXPLICIT",
         "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
-        "approved_revision": "Rev.0008",
-        "effective_revision": "Rev.0009"
+        "approved_revision": "Rev.0010",
+        "effective_revision": "Rev.0010",
+        "prior_approval_preserved": {
+          "status": "APPROVED",
+          "scope": "THIS_IMPLEMENTATION_PLAN_ONLY",
+          "inherited_from_withdrawn_plan": false,
+          "approval_source": "USER_EXPLICIT",
+          "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
+          "approved_revision": "Rev.0008",
+          "effective_revision": "Rev.0009"
+        },
+        "approval_evidence": {
+          "source": "USER_EXPLICIT_CHAT_2026_12_06",
+          "audited_commit": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
+          "scope": "FULL_REV_0010_PLAN",
+          "existing_contract_and_version_gates": "PRESERVED"
+        }
       },
       "approval_evidence": {
         "source": "USER_EXPLICIT_CHAT_2026_12_06",
-        "audited_commit": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
-        "scope": "FULL_REV_0010_PLAN",
+        "audited_commit": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
+        "scope": "REV0011_POLICY_DERIVED_PLAN_DELTA",
         "existing_contract_and_version_gates": "PRESERVED"
       }
     },
@@ -159,8 +174,8 @@
       "status": "AUTHORIZED",
       "authorization_source": "USER_EXPLICIT",
       "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
-      "authorized_plan_revision": "Rev.0010",
-      "scope": "APPROVED_REPOSITORY_INDEX_TO_PTSIP_CONFIG_PLAN_REV0010",
+      "authorized_plan_revision": "Rev.0011",
+      "scope": "APPROVED_REPOSITORY_INDEX_TO_PTSIP_CONFIG_PLAN_REV0011",
       "execution_started": true,
       "execution_deferred": false,
       "unresolved_policy_gates": "MUST_BE_RESOLVED_BEFORE_AFFECTED_WORK_UNITS",
@@ -192,7 +207,7 @@
       }
     },
     "revision_0011_review": {
-      "state": "PLAN_DELTA_PREPARED_FOR_USER_AUDIT",
+      "state": "USER_AUDITED_DELTA_APPROVED_IMPLEMENTATION_AUTHORIZED_SUBJECT_TO_GATES",
       "baseline": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "previous_approved_revision": "Rev.0010",
       "policy_authorization": "USER_EXPLICIT_CHAT_2026_12_06_DIRECT_REFERENCE_TRANSITION",
@@ -209,10 +224,17 @@
         "WU03_WU04_WU07_WU08_DEPENDENT_INTEGRATION"
       ],
       "prior_approved_scope_unchanged": true,
-      "new_delta_implementation": "PENDING_USER_AUDIT_AND_EXISTING_GATES",
+      "new_delta_implementation": "AUTHORIZED_WHERE_EXISTING_CONTRACT_VERSION_AND_WRITE_GATES_ALLOW",
       "linked_contract_registration_authorized": false,
       "version_change_authorized": false,
-      "publication_authorized": false
+      "publication_authorized": false,
+      "approved_revision": "Rev.0011",
+      "audited_commit": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
+      "approval_source": "USER_EXPLICIT_CHAT_2026_12_06",
+      "plan_guard": {
+        "run_id": 47633898239,
+        "result": "SUCCESS"
+      }
     }
   },
   "correction": {
@@ -1015,7 +1037,7 @@
             "depends_on": [
               "A01"
             ],
-            "state": "REASSESSMENT_REQUIRED_LINKED_CANDIDATE_WITHHELD_EXACT_CONTRACT_REVIEW_OPEN",
+            "state": "IN_PROGRESS_T01_READ_ONLY_ANALYSIS_RECORDED_EXACT_REVIEW_OPEN",
             "owner": "GO_COMMON_CONTRACT_WITH_RESPECTIVE_PROFILE_CONTRACT_OWNER",
             "actions": [
               "REASSESS_CURRENT_REGISTERED_FIELD_RESPONSIBILITIES_AND_APPROVED_DEFAULT_PROFILE_CONTRACT_DIRECTION_BEFORE_CHOOSING_EXACT_RESOURCE",
@@ -1214,8 +1236,13 @@
           },
           {
             "id": "USER_AUDITED_REV0011_POLICY_DERIVED_DELTA",
-            "state": "PENDING",
-            "blocks": "NEW_REV0011_IMPLEMENTATION_DELTA_ONLY; PRESERVE_PRIOR_APPROVED_SCOPE_AND_ALL_EXISTING_GATES"
+            "state": "SATISFIED_USER_EXPLICIT_APPROVAL",
+            "blocks": "NEW_REV0011_IMPLEMENTATION_DELTA_ONLY; PRESERVE_PRIOR_APPROVED_SCOPE_AND_ALL_EXISTING_GATES",
+            "evidence": {
+              "source": "USER_EXPLICIT_CHAT_2026_12_06",
+              "audited_commit": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
+              "approved_revision": "Rev.0011"
+            }
           }
         ],
         "shared_test_vectors": [
@@ -2051,7 +2078,7 @@
           }
         },
         "rev_0011_direct_reference_transition": {
-          "state": "POLICY_DERIVED_EXECUTION_SPECIFICATION_PENDING_DELTA_AUDIT",
+          "state": "REV0011_APPROVED_T01_READ_ONLY_ANALYSIS_RECORDED_EXACT_CONTRACT_REVIEW_OPEN",
           "policy_refs": [
             "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009.profile_contract_and_identity_transition.derived_contract_reference_transition",
             "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0008.profile_semantic_relationship_management.official_version_reference_transition"
@@ -2112,7 +2139,9 @@
                 "REUSE_GAP_AND_RESOURCE_CHOICE_REVIEW",
                 "EXACT_OWNER_NAMESPACE_AND_ROLE_REGISTRATION_REVIEW"
               ],
-              "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED"
+              "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED",
+              "state": "READ_ONLY_FIELD_INVENTORY_AND_REUSE_GAP_ANALYSIS_RECORDED_EXACT_REVIEW_OPEN",
+              "evidence_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis"
             },
             {
               "id": "T02",
@@ -2213,7 +2242,732 @@
           ],
           "acceptance": "DIRECT_REFERENCE_AFTER_COMPLETED_APPROVED_TRANSITION; HISTORICAL_EVIDENCE_RETAINED; NO_TRANSITION_ONLY_RUNTIME_CHAIN; EXACT_TARGET_CONFORMANCE; USER_FIELDS_UNCHANGED; UNRELATED_AND_NON_TRANSITIONED_SUPPORTED_CONTRACTS_PRESERVED",
           "version_target_ref": "#/work_units/2/rev_0010_detail/a02_candidate_design/version_review/owner_confirmed_current_source_targets",
-          "version_rule": "USE_USER_CONFIRMED_CURRENT_SRC_VERSION_VALUES; NO_AUTOMATIC_INCREMENT_OR_DOWNGRADE; NO_SEPARATE_RESOURCE_APPROVAL_INFERRED"
+          "version_rule": "USE_USER_CONFIRMED_CURRENT_SRC_VERSION_VALUES; NO_AUTOMATIC_INCREMENT_OR_DOWNGRADE; NO_SEPARATE_RESOURCE_APPROVAL_INFERRED",
+          "t01_analysis": {
+            "state": "READ_ONLY_FIELD_INVENTORY_AND_REUSE_GAP_ANALYSIS_RECORDED_EXACT_REVIEW_OPEN",
+            "analyzed_head": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
+            "authority": "NONAUTHORITATIVE_PLAN_EVIDENCE",
+            "source_blobs": {
+              "src/ptsip/schemas/config.json": "fa5a8b2218f337f258b57ebf22cf4ecd149a80d0",
+              "src/ptsip/engines/discovery/src/profile.rs": "b6476b9b520b2549ee9dc407a96378ef9f821e49",
+              "src/ptsip/engines/discovery/src/rule_records.rs": "a2306a98d19b944b2ba26c6d13c8eb55e1fc0bac",
+              "src/ptsip/engines/validation/src/rule_records.rs": "816528c2f643d0ff2e91efd9e90e320cf4d2fbf8",
+              "src/ptsip/engines/projection/src/profile_conversion.rs": "fd1dbb7c225e3b1d86e6dc20f12deb4601ac8e37",
+              "src/ptsip/common_contract/registry/registry.go": "f90a43355ece3d859e8dcd5e4e417578194a03e1",
+              "src/ptsip/common_contract/user_contracts/catalog.go": "e79b782147450c8f0fcf97d62f24a0d952f4112e",
+              "src/ptsip/common_contract/resolver/resolver.go": "d78f6052a94608cf8e7cb2fa4931739d619a7930"
+            },
+            "registered_contracts": {
+              "pp.1.01": {
+                "registration_key": "ptsip.project-profile.pp.1.01",
+                "resource": "src/ptsip/schemas/history/profile/project-profile-pp.1.01.schema.json",
+                "resource_id": "https://raw.githubusercontent.com/Kinirin/PTSIP/main/schemas/ptsip-profile-pp-1.01.schema.json",
+                "schema_blob_sha": "e8379e2d16f2a3c30b7c192c663fa45dc4ee7fec",
+                "schema_sha256": "0d528747105ea437805df001d785178480e7cec355598de6f05860b6e8981cd6",
+                "lifecycle": "DEPRECATED",
+                "root_required": [
+                  "ptsip",
+                  "responsibility_map",
+                  "policies"
+                ],
+                "header_required": [
+                  "version",
+                  "specification"
+                ],
+                "root_additional_properties": false,
+                "header_additional_properties": false
+              },
+              "pp.1.02": {
+                "registration_key": "ptsip.project-profile.pp.1.02",
+                "resource": "src/ptsip/schemas/history/profile/project-profile-pp.1.02.schema.json",
+                "resource_id": "https://raw.githubusercontent.com/Kinirin/PTSIP/main/schemas/ptsip-profile-pp-1.02.schema.json",
+                "schema_blob_sha": "07fbfe8a5aa9dacc56f7b76e9ceaa3474c5599f2",
+                "schema_sha256": "bfd67f05a8de0a3001b76f222d1df7d63bb3126aa9709c88431fbbf8422e477f",
+                "lifecycle": "DEPRECATED",
+                "root_required": [
+                  "ptsip",
+                  "responsibility_map",
+                  "policies"
+                ],
+                "header_required": [
+                  "version",
+                  "revision",
+                  "profile_role",
+                  "specification"
+                ],
+                "root_additional_properties": false,
+                "header_additional_properties": false
+              },
+              "pp.2.00": {
+                "registration_key": "ptsip.project-profile.pp.2.00",
+                "resource": "src/ptsip/schemas/history/profile/project-profile-pp.2.00.schema.json",
+                "resource_id": "https://raw.githubusercontent.com/Kinirin/PTSIP/main/schemas/ptsip-profile-pp-2.00.schema.json",
+                "schema_blob_sha": "14d47e469e5f12ae65d721f64b17bdc35de861d8",
+                "schema_sha256": "53420b98df6e9acb379ef35a88d4280b064fd3e8e2184925b2b4d607d743c6ad",
+                "lifecycle": "DEPRECATED",
+                "root_required": [
+                  "ptsip",
+                  "responsibility_map",
+                  "policies"
+                ],
+                "header_required": [
+                  "version",
+                  "revision",
+                  "profile_role",
+                  "specification"
+                ],
+                "root_additional_properties": false,
+                "header_additional_properties": false
+              },
+              "pp.3.00": {
+                "registration_key": "ptsip.project-profile",
+                "resource": "src/ptsip/schemas/storage/profile/project-profile.schema.json",
+                "resource_id": "urn:ptsip:storage:contract:profile:official",
+                "schema_blob_sha": "882853a75410895b0630b185e4ee9582f66079d5",
+                "schema_sha256": "cf6defad601cdc946619d61ffb5e53e43c5895343513982b2f1df1a2972645bb",
+                "lifecycle": "ACTIVE",
+                "root_required": [
+                  "ptsip",
+                  "responsibility_map",
+                  "policies",
+                  "components"
+                ],
+                "header_required": [
+                  "version",
+                  "revision",
+                  "profile_role",
+                  "specification"
+                ],
+                "root_additional_properties": false,
+                "header_additional_properties": false
+              }
+            },
+            "inventory_method": "DECLARED_SCHEMA_PROPERTIES_DEFINITIONS_AND_CONDITIONAL_BRANCHES_INDEXED_BY_RFC6901_SCHEMA_POINTER; LOCAL_REQUIRED_FLAG_NOT_GLOBAL_INSTANCE_REQUIRED; ABSENCE_AT_POINTER_NOT_SEMANTIC_DELETION_PROOF",
+            "schema_pointer_inventory": {
+              "/$defs/associatedArtifact/properties/anchor": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/associatedArtifact/properties/exclude": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/associatedArtifact/properties/id": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/associatedArtifact/properties/include": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/associatedArtifact/properties/purpose": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/allOf/0/if/properties/classification": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/allOf/0/then/properties/runtime_required": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/allOf/0/then/properties/shipped": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/allOf/1/if/properties/classification": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/allOf/1/then/properties/executable": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/properties/analysis_inputs": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/classification": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/properties/compatibility_owner": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/consumers": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/dependency": {
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/properties/exclude": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/executable": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/id": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/properties/include": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/properties/manifests": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/purpose": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/component/properties/release_owner": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/roles": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/runtime_required": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/component/properties/shipped": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/componentDependencyPolicy/properties/allow": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/componentDependencyPolicy/properties/default": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/componentDependencyPolicy/properties/deny": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/componentDependencyRelation/properties/from": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/componentDependencyRelation/properties/to": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/hybridOverrides/properties/associated_artifacts": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/hybridOverrides/properties/components": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/hybridOverrides/properties/relationships": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/hybridOverrides/properties/remove_associated_artifact_ids": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/hybridOverrides/properties/remove_component_ids": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/hybridOverrides/properties/remove_relationship_ids": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/$defs/relationship/properties/from": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/relationship/properties/id": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/relationship/properties/to": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/relationship/properties/type": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/oneOf/0/properties/mode": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/oneOf/1/properties/mode": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/oneOf/1/properties/template": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/oneOf/2/properties/mode": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/oneOf/2/properties/overrides": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/oneOf/2/properties/template": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/responsibilityMap/properties/mode": {
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/templateRef/properties/id": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/$defs/templateRef/properties/revision": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/allOf/0/if/properties/responsibility_map": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/allOf/0/if/properties/responsibility_map/properties/mode": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/allOf/1/if/properties/responsibility_map": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/allOf/1/if/properties/responsibility_map/properties/mode": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/allOf/2/then/properties/responsibility_map": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/allOf/2/then/properties/responsibility_map/properties/mode": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/associated_artifacts": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/properties/component_dependency_policy": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/properties/components": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/policies": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/policies/properties/independent_build_resolution": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/policies/properties/neutral_contract_sharing": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/properties/policies/properties/nonproduct_in_product_package": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/policies/properties/product_to_nonproduct_runtime_dependency": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/policies/properties/shared_executable_cross_lifecycle": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/properties/ptsip": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/profile_role": {
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/revision": {
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/rule_profile": {
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/properties/ptsip/properties/specification": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/specification/properties/family": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/specification/properties/revision": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/specification/properties/source": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/ptsip/properties/version": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              },
+              "/properties/relationships": {
+                "pp.1.01": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.1.02": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.2.00": "DECLARED_NOT_LOCALLY_REQUIRED",
+                "pp.3.00": "DECLARED_NOT_LOCALLY_REQUIRED"
+              },
+              "/properties/responsibility_map": {
+                "pp.1.01": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.1.02": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.2.00": "REQUIRED_IN_DECLARING_OBJECT",
+                "pp.3.00": "REQUIRED_IN_DECLARING_OBJECT"
+              }
+            },
+            "structural_comparison": {
+              "pp101_to_pp102": {
+                "added_header_fields": [
+                  "revision",
+                  "profile_role",
+                  "rule_profile"
+                ],
+                "note": "REVISION_ROLE_REQUIRED_RULE_PROFILE_OPTIONAL"
+              },
+              "pp102_to_pp200": {
+                "normalized_schema_equal": true,
+                "ignored": [
+                  "$id",
+                  "title",
+                  "$comment",
+                  "/properties/ptsip/properties/version/const"
+                ],
+                "registered_transition_kind": "IDENTITY_ONLY",
+                "annotation_discrepancy": {
+                  "path": "/$comment",
+                  "observed": "FIELD_REVIEW_CANDIDATE: created by explicit user instruction on 2026-11-01. Not registered for active selection; no policy migration, evaluator, execution permission, or semantic conformance is implied. Field names and constraints await review.",
+                  "disposition": "HISTORICAL_CANDIDATE_ANNOTATION_DOES_NOT_OVERRIDE_CURRENT_DEPRECATED_REGISTRY; PRESERVE_BYTES; VERIFY_ADMISSION_EVIDENCE_IF_NEEDED"
+                }
+              },
+              "pp200_to_pp300": {
+                "removed": [
+                  "/component_dependency_policy",
+                  "/responsibility_map/template",
+                  "/responsibility_map/overrides"
+                ],
+                "added_required": [
+                  "/components/*/dependency"
+                ],
+                "changed": [
+                  "/responsibility_map/mode",
+                  "/ptsip/revision",
+                  "/components"
+                ],
+                "note": "STRUCTURAL_DIFF_NOT_FULL_SEMANTIC_PROOF"
+              }
+            },
+            "responsibility_findings": [
+              {
+                "field": "ptsip.version",
+                "meaning": "OFFICIAL_PROFILE_CONTRACT_VERSION",
+                "evidence": "discovery/profile.rs contract selection",
+                "reuse": "PRESERVE; NOT_CONSUMER_LINEAGE_OR_OWNER_ID"
+              },
+              {
+                "field": "ptsip.revision",
+                "meaning": "USER_FIELD_CONTRACT_LINEAGE",
+                "evidence": "schema description; validation/profile.rs identity; projection/profile_conversion.rs LINEAGE_UNMAPPED",
+                "reuse": "PRESERVE; NOT_EXACT_USER_SCHEMA_LOCATOR"
+              },
+              {
+                "field": "ptsip.specification.source / revision",
+                "meaning": "SPECIFICATION_SOURCE_AND_GIT_REVISION",
+                "evidence": "schema description; discovery/profile_candidates.rs",
+                "reuse": "PRESERVE; NOT_CONSUMER_SCHEMA_ID"
+              },
+              {
+                "field": "ptsip.profile_role",
+                "meaning": "PROJECT_OR_DISTRIBUTED_EXAMPLE_BOUNDARY",
+                "evidence": "schema enum/description; validation/profile.rs identity",
+                "reuse": "NOT_GENERIC_CONSUMER_ROLE"
+              },
+              {
+                "field": "ptsip.rule_profile",
+                "meaning": "OPTIONAL_LOCAL_NONAUTHORITATIVE_RULE_RECORD_LINK",
+                "evidence": "discovery/rule_records.rs requires rules.ptsip.yaml and catalog",
+                "reuse": "GENERALIZED_PROFILE_BINDING_NOT_PROVEN"
+              },
+              {
+                "field": "rules[].ID / parent_id",
+                "meaning": "OPAQUE_RECORD_ID_AND_PARENT_GRAPH",
+                "evidence": "validation/rule_records.rs duplicate/missing-parent/cycle checks",
+                "reuse": "NOT_GENERAL_SCHEMA_POINTER"
+              },
+              {
+                "field": "rules[].rule_value",
+                "meaning": "OPAQUE_VALUE_WITH_ROOT_ID_CHILD_CHECK",
+                "evidence": "rule-records.schema.json; validation/rule_records.rs",
+                "reuse": "FLEXIBLE_STRUCTURE_NOT_SEMANTIC_MAPPING_PROOF"
+              },
+              {
+                "field": "responsibility_map.mode / template / overrides",
+                "meaning": "RESPONSIBILITY_MAP_MATERIALIZATION",
+                "evidence": "registered schemas; projection/profile_conversion.rs",
+                "reuse": "PP300_DEFAULT_MATERIALIZED_ROWS; NOT_SCHEMA_LINK"
+              },
+              {
+                "field": "components[].id",
+                "meaning": "COMPONENT_ID_USED_FOR_DEPENDENCY_RESOLUTION",
+                "evidence": "projection/profile_conversion.rs component owners map",
+                "reuse": "NOT_PROFILE_DECLARATION_ID"
+              },
+              {
+                "field": "component_dependency_policy / components[].dependency",
+                "meaning": "COMPONENT_DEPENDENCY_CONSTRAINTS",
+                "evidence": "registered schemas; projection/profile_conversion.rs",
+                "reuse": "REUSE_EXISTING_RELOCATION_TRACE_AS_T02_EVIDENCE_NOT_GENERIC_MAPPING_REGISTRY"
+              },
+              {
+                "field": "associated_artifacts[].anchor / relationships[].from / to",
+                "meaning": "DECLARED_COMPONENT_OR_RELATION_ENDPOINTS",
+                "evidence": "schema definitions; projection/profile_conversion.rs check_reference_identity",
+                "reuse": "NOT_SCHEMA_FIELD_MAPPING"
+              },
+              {
+                "field": "components[].consumers / analysis_inputs",
+                "meaning": "DESCRIPTIVE_ANALYSIS_METADATA",
+                "evidence": "schema descriptions",
+                "reuse": "NOT_TYPED_RESPONSIBILITY_MAP_EDGE"
+              },
+              {
+                "field": "components[].release_owner / compatibility_owner",
+                "meaning": "COMPONENT_LOCAL_DECLARATIONS",
+                "evidence": "schema placement and constraints",
+                "reuse": "PROFILE_REGISTRY_OWNERSHIP_NOT_PROVEN"
+              }
+            ],
+            "reuse_existing": [
+              {
+                "source": "src/ptsip/engines/discovery/src/profile.rs",
+                "gap": "OFFICIAL_VERSION_SELECTION_ONLY_NO_OWNER_SCOPED_CONSUMER_RESOLUTION"
+              },
+              {
+                "source": "src/ptsip/common_contract/user_contracts/catalog.go",
+                "gap": "COLLECT_REGISTRATIONS_FLATTENS_KEYS; NEW_COMPILES_POLICY_PLAN_RBAC_NOT_PROFILE_GROUP"
+              },
+              {
+                "source": "src/ptsip/common_contract/registry/registry.go",
+                "gap": "ADMISSION_RESTRICTED_POLICY_PLAN_NOT_GENERIC_PROFILE_OWNER_NAMESPACE"
+              },
+              {
+                "source": "src/ptsip/common_contract/resolver/resolver.go",
+                "gap": "EXACT_POINTER_GRAPH_REUSABLE_WITHIN_SUPPORTED_SCOPE; PROFILE_ADMISSION_AND_SEMANTIC_MAPPING_UNPROVEN"
+              },
+              {
+                "source": "src/ptsip/common_contract/compatibility/compatibility.go",
+                "gap": "SUPPORTED_OBJECT_PROPERTY_SCOPE_ONLY_NOT_GENERAL_NESTED_RENAME_MOVE_SPLIT_MERGE"
+              },
+              {
+                "source": "src/ptsip/engines/validation/src/schemas/contract-relation.schema.json",
+                "gap": "EXACT_RESOURCE_REFS_CARDINALITY_EVIDENCE_RUNTIME_BRIDGE_FALSE; NO_FIELD_LOCATOR_OR_FIELD_VALIDITY_PROOF"
+              },
+              {
+                "source": "src/ptsip/engines/discovery/src/schemas/federated-source.schema.json",
+                "gap": "SOURCE_ID_OWNER_ID_ORIGIN_REVISION_RESOURCE_REFS_EXIST_NO_NAMESPACE_FIELD; PROFILE_ADMISSION_UNPROVEN"
+              },
+              {
+                "source": "src/ptsip/engines/projection/src/profile_conversion.rs",
+                "gap": "PP200_TO_PP300_OFFICIAL_BASE_REV0001_ONLY; CUSTOM_LINEAGE_UNMAPPED; CHANGES_TRACE_NOT_GENERIC_REGISTERED_MAPPING"
+              },
+              {
+                "source": "src/ptsip/engines/validation/profile-transitions.json",
+                "gap": "ONLY_REGISTERED_PP101_PP102_PP200_EDGES; PP200_PP300_ADMISSION_OPEN"
+              }
+            ],
+            "official_owner_namespace_review": {
+              "policy": "SFP-CNTR-0005#SRC-0010.profile_contract_registration",
+              "authority": "RESPECTIVE_INDEPENDENT_CONTRACT_OWNER",
+              "registration_key": "ptsip.project-profile",
+              "group": "storage.profile",
+              "resource_id": "urn:ptsip:storage:contract:profile:official",
+              "exact_profile_owner_id": null,
+              "exact_profile_namespace": null,
+              "existing_engine_registry_owner": "Kinirin/PTSIP_OFFICIAL_ENGINE_CONTRACTS",
+              "engine_owner_not_profile_owner_proof": true,
+              "consumer_registry_entrypoint": ".ptsip/contracts/index.json",
+              "consumer_profile_registration_route": "GENERAL_PROFILE_REGISTRATION_NOT_DECLARED_IN_INSPECTED_INDEX",
+              "status": "OPEN"
+            },
+            "resource_choice_review": {
+              "existing_approved_direction": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_CONTRACT_DIRECTION_PRESERVED",
+              "linked_candidate": "WITHHELD",
+              "existing_pp300_gap": [
+                "NO_PTSIP_ID",
+                "NO_GENERIC_EXACT_PROFILE_CONTRACT_REFERENCE",
+                "NO_GENERIC_FIELD_RELATION_MAPPING",
+                "CLOSED_ROOT_AND_PTSIP_OBJECTS"
+              ],
+              "options": [
+                {
+                  "id": "REUSE_EXISTING_OFFICIAL_PROFILE_WITH_SEPARATE_RELATION_DATA",
+                  "condition": "IN_FILE_BINDING_AND_DECLARATION_ID_REQUIREMENTS_STILL_MUST_BE_SATISFIED"
+                },
+                {
+                  "id": "EVOLVE_EXISTING_OFFICIAL_PROFILE_CONTRACT",
+                  "condition": "EXACT_RESOURCE_COMPATIBILITY_AND_VERSION_ADMISSION_NO_PUBLISHED_HISTORY_MUTATION"
+                },
+                {
+                  "id": "DISTINCT_NEW_PROFILE_CONTRACT",
+                  "condition": "PROVEN_DISTINCT_RESPONSIBILITY_AND_EXACT_ADMISSION; LINKED_NOT_APPROVED"
+                }
+              ],
+              "decision": "UNRESOLVED_NO_AUTOMATIC_RESOURCE_SELECTION",
+              "boundary": "FIELD_RELATION_AND_PROFILE_DOCUMENT_STRUCTURE_DISTINCT; NO_SEPARATE_PROFILE_REQUIRED_SOLELY_FOR_TRANSITION"
+            },
+            "validation_limit": "READ_ONLY_SOURCE_INSPECTION_SCHEMA_DOCUMENT_COMPARISON; NO_GO_RUST_COMPILATION_OR_INSTANCE_VALIDATION_EXECUTED",
+            "open_exit": [
+              "EXACT_OFFICIAL_AND_CONSUMER_OWNER_NAMESPACE",
+              "EXACT_DEFAULT_RESOURCE_AND_IN_FILE_BINDING_ADMISSION",
+              "EXACT_FIELD_RELATION_AND_ROLE_CONTRACT_REVIEW"
+            ]
+          }
         }
       }
     },
@@ -2521,7 +3275,7 @@
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
     "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE",
-    "wu02a_rev0011": "DIRECT_REFERENCE_POLICY_SYNC_VERIFIED; PLAN_DELTA_PREPARED; LINKED_CANDIDATE_WITHHELD; EXACT_CONTRACT_AND_WRITE_GATES_PRESERVED; NO_RUNTIME_IMPLEMENTATION"
+    "wu02a_rev0011": "POLICY_AND_PLAN_APPROVED; T01_READ_ONLY_INVENTORY_RECORDED; EXACT_CONTRACT_REVIEW_OPEN; LINKED_CANDIDATE_WITHHELD; NO_RUNTIME_SOURCE_CHANGE"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -3475,15 +4229,15 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "REV0011_DELTA_AUDIT; EXACT_CONTRACT_OWNER_NAMESPACE_FIELD_RELATION_AND_REGISTRATION_REVIEW; EXISTING_VERSION_AND_WRITE_GATES",
+        "pending": "EXACT_CONTRACT_REVIEW; EXISTING_VERSION_AND_WRITE_GATES",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED_INCLUDING_DIRECT_REFERENCE_TRANSITION",
         "policy_verified_commit": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
-        "plan_approval": "USER_AUDITED_REV0010_APPROVED",
-        "a02": "REASSESS_EXISTING_FIELDS_AND_EXACT_CONTRACT_ROUTE_LINKED_CANDIDATE_WITHHELD",
-        "approval_baseline": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
+        "plan_approval": "USER_AUDITED_REV0011_APPROVED",
+        "a02": "T01_READ_ONLY_INVENTORY_RECORDED_EXACT_RESOURCE_OWNER_NAMESPACE_ROLE_AND_FIELD_RELATION_REVIEW_OPEN",
+        "approval_baseline": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
         "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE",
         "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition"
       },
@@ -3560,7 +4314,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU02A_REV0011_DELTA_AUDIT_THEN_A02_T01_EXACT_EXISTING_FIELD_AND_CONTRACT_ROUTE_REVIEW",
+    "next_work_unit": "WU02A_T01_EXACT_OWNER_NAMESPACE_AND_RESOURCE_ADMISSION_REVIEW_BEFORE_T02",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
