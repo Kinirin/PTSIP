@@ -5409,11 +5409,39 @@
             },
             "historical_checkpoint_note": "Earlier USER_HOLD and pending next_work_unit strings are historical/stale following verified policy sync; do not treat them as current normative authority.",
             "reference_and_basis_design_status": {
-              "reference_structure": "OPEN_CD02_B_1; EXISTING_ALL_REQUIRED_REFERENCE_DEFINITIONS_ARE_UNAPPROVED_DRAFTS_NOT_FINAL_REQUIREMENTS",
+              "reference_structure": "CD02_B_1_USER_APPROVED_COMPOSABLE_REFERENCE_COMPONENTS_AND_REQUIREMENT_MATRIX",
               "basis_packaging": "CD02_B_2_USER_APPROVED",
-              "basis_fields": "PROVISIONAL_PENDING_CD02_B_1_AND_SCOPE_REQUIREMENTS",
+              "basis_fields": "PROVISIONAL_PENDING_EXACT_COMPONENT_MATRIX_AND_SCOPE_REQUIREMENTS",
               "canonical_digest": "EXACT_NORMALIZATION_ORDERING_AND_CROSS_LANGUAGE_VECTORS_OPEN",
-              "basis_sha256_schema": "DESIGN_ONLY_NOT_COMPILED"
+              "basis_sha256_schema": "DESIGN_ONLY_NOT_COMPILED",
+              "existing_reference_schema_disposition": "HISTORICAL_ALL_REQUIRED_DRAFTS_NOT_FINAL_OR_IMPLEMENTABLE; REVISE_REFERENCE_USE_SITES_WITH_EXACT_REQUIREMENT_MATRIX_BEFORE_ADMISSION"
+            },
+            "reference_composition_design": {
+              "state": "APPROVED_DIRECTION_PENDING_EXACT_SCHEMA_AND_MATRIX_DESIGN",
+              "decision_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_constraints/approved_contract_decisions/4",
+              "component_roles": {
+                "IDENTITY": "IDENTIFY_INFORMATION_OBJECT_NOT_AUTHORITY_OR_VALIDITY",
+                "REGISTRATION": "EXACT_REGISTERED_AUTHORITY_ORIGIN_NAMESPACE_AND_BINDING",
+                "CONTRACT": "EXACT_CONTRACT_RESOURCE_AND_VERSION",
+                "ARTIFACT": "EXACT_SOURCE_LOCATOR_REVISION_PROVENANCE_AND_INTEGRITY",
+                "SCOPE": "APPLICABLE_SUBJECT_AND_RESPONSIBILITY_SCOPE",
+                "EVIDENCE": "EXACT_REQUIRED_PROOF_AND_BASIS_REFERENCES"
+              },
+              "requirements": {
+                "required_components": "DERIVE_MECHANICALLY_FROM_ADMITTED_REQUIREMENT_CONTRACT_NOT_CALLER_DISCRETION",
+                "unneeded_components": "NOT_MANDATORY_FOR_UNRELATED_OPERATION",
+                "supplied_components": "STRUCTURAL_VALIDATION_AND_APPLICABLE_CONSISTENCY_CHECKS; NO_SILENT_CONFLICT_ACCEPTANCE",
+                "missing_required_component_or_evidence": "UNRESOLVED_FAIL_CLOSED_AFFECTED_SCOPE",
+                "unknown_requirement_binding": "UNRESOLVED_NO_DEFAULT_WEAKENING",
+                "independent_evidence_reuse": "EXISTING_INTEGRITY_PROVENANCE_APPLICABILITY_CONTINUING_ASSURANCE_GATES",
+                "reference_completion": "ONLY_FROM_VERIFIED_REGISTERED_SOURCE_WITH_PROVENANCE_NOT_NAME_PATH_OR_UUID_INFERENCE",
+                "full_reference_at_authoritative_boundary": "PRESERVE_EXACT_REGISTERED_OWNER_NAMESPACE_ORIGIN_CONTRACT_ID_VERSION_AND_PROVENANCE_OBLIGATIONS",
+                "lookup_or_reference_resolution_is_execution_or_write_grant": false
+              },
+              "basis_constraint": "PRESERVE_APPROVED_CD02_B_2_DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256; REDUCED_REFERENCE_CANNOT_SUBSTITUTE_REQUIRED_EXACT_BASIS",
+              "exact_rows": "NOT_FIXED; EXAMPLES_FROM_CHAT_NONAUTHORITATIVE",
+              "previous_flat_exact_contract_ref_and_object_ref": "PRESERVE_AS_DRAFT_INPUT_UNTIL_EXACT_COMPONENT_SCHEMA_REPLACEMENT; NOT_APPROVED_AS_UNIVERSALLY_REQUIRED",
+              "no_schema_or_registry_mutation": true
             }
           },
           "exact_contract_design_constraints": {
@@ -5586,7 +5614,7 @@
               {
                 "id": "CD02-B",
                 "topic": "COMMON_REFERENCE_AND_VERSION_PROVENANCE_STRUCTURE",
-                "state": "PARTIALLY_APPROVED_B2_B1_CONTEXT_REQUIREMENTS_OPEN",
+                "state": "BOTH_SUBDECISIONS_USER_APPROVED_EXACT_CONTRACTS_OPEN",
                 "review_basis": [
                   "EXACT_REGISTERED_OWNER_NAMESPACE_ORIGIN_ID_VERSION_AND_PROVENANCE",
                   "SELF_CONTAINED_INFORMATION_PRESERVES_SOURCE_AUTHORITY",
@@ -5602,7 +5630,7 @@
                     "id": "CD02-B-1",
                     "source": "USER_EXPLICIT_CHAT_CD02_B_1_CUSTOM_QUESTION",
                     "user_statement": "지나치게 많은 필드를 가지면서 이에 대한 검증이나 확인이 너무 많아질 수도 있습니다 상황에 따라 필요한 필드만 사용하게 할 수는 없나요",
-                    "state": "UNRESOLVED_USER_REQUEST_FOR_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS",
+                    "state": "USER_APPROVED_REFERENCE_COMPOSITION_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                     "review_basis": {
                       "info": "SFP-INFO-0001#SRC-0008.profile_field_information_identity.self_contained_information",
                       "cntr": "SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery",
@@ -5632,7 +5660,42 @@
                       "MISSING_REQUIRED_EVIDENCE_FAIL_CLOSED_AFFECTED_SCOPE",
                       "REUSE_VERIFIED_EVIDENCE_ONLY_UNDER_EXISTING_APPLICABILITY_RULES"
                     ],
-                    "no_new_policy_decision": true
+                    "no_new_policy_decision": true,
+                    "decision": {
+                      "id": "CD02-B-1",
+                      "source": "USER_EXPLICIT_CHAT_CD02_B_1_REVISED_OPTION_C",
+                      "approved_model": "COMPOSABLE_REFERENCE_COMPONENTS_WITH_REGISTERED_REQUEST_REQUIREMENT_MATRIX",
+                      "reference_requirements": "DETERMINE_REQUIRED_COMPONENTS_AND_FIELDS_FROM_APPLICABLE_REGISTERED_OPERATION_AND_REFERENCE_USE_CONTEXT",
+                      "component_roles": {
+                        "IDENTITY": "IDENTIFY_INFORMATION_OBJECT_NOT_AUTHORITY_OR_VALIDITY",
+                        "REGISTRATION": "EXACT_REGISTERED_AUTHORITY_ORIGIN_NAMESPACE_AND_BINDING",
+                        "CONTRACT": "EXACT_CONTRACT_RESOURCE_AND_VERSION",
+                        "ARTIFACT": "EXACT_SOURCE_LOCATOR_REVISION_PROVENANCE_AND_INTEGRITY",
+                        "SCOPE": "APPLICABLE_SUBJECT_AND_RESPONSIBILITY_SCOPE",
+                        "EVIDENCE": "EXACT_REQUIRED_PROOF_AND_BASIS_REFERENCES"
+                      },
+                      "component_roles_status": "APPROVED_DESIGN_DIRECTION_EXACT_COMPONENT_FIELDS_AND_MATRIX_ROWS_OPEN",
+                      "evaluation": {
+                        "required_components": "DERIVE_MECHANICALLY_FROM_ADMITTED_REQUIREMENT_CONTRACT_NOT_CALLER_DISCRETION",
+                        "unneeded_components": "NOT_MANDATORY_FOR_UNRELATED_OPERATION",
+                        "supplied_components": "STRUCTURAL_VALIDATION_AND_APPLICABLE_CONSISTENCY_CHECKS; NO_SILENT_CONFLICT_ACCEPTANCE",
+                        "missing_required_component_or_evidence": "UNRESOLVED_FAIL_CLOSED_AFFECTED_SCOPE",
+                        "unknown_requirement_binding": "UNRESOLVED_NO_DEFAULT_WEAKENING",
+                        "independent_evidence_reuse": "EXISTING_INTEGRITY_PROVENANCE_APPLICABILITY_CONTINUING_ASSURANCE_GATES",
+                        "reference_completion": "ONLY_FROM_VERIFIED_REGISTERED_SOURCE_WITH_PROVENANCE_NOT_NAME_PATH_OR_UUID_INFERENCE",
+                        "full_reference_at_authoritative_boundary": "PRESERVE_EXACT_REGISTERED_OWNER_NAMESPACE_ORIGIN_CONTRACT_ID_VERSION_AND_PROVENANCE_OBLIGATIONS",
+                        "lookup_or_reference_resolution_is_execution_or_write_grant": false
+                      },
+                      "basis_contract": "PRESERVE_APPROVED_CD02_B_2_DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256; REDUCED_REFERENCE_CANNOT_SUBSTITUTE_REQUIRED_EXACT_BASIS",
+                      "state": "USER_APPROVED_REFERENCE_COMPOSITION_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                      "unresolved": [
+                        "EXACT_COMPONENT_SCHEMA_FIELDS_AND_REQUIRED_CONDITIONAL_ATTRIBUTES",
+                        "REGISTERED_OPERATION_AND_REFERENCE_POSITION_REQUIREMENT_MATRIX_ROWS",
+                        "EXACT_MATRIX_REVISION_PROVENANCE_AND_ADMISSION",
+                        "EXACT_BASIS_CANONICALIZATION_ORDERING_AND_CROSS_LANGUAGE_VECTORS"
+                      ],
+                      "implementation_authorized_by_this_decision": false
+                    }
                   },
                   {
                     "id": "CD02-B-2",
@@ -5658,7 +5721,18 @@
               {
                 "id": "CD02-C",
                 "topic": "SIX_INFORMATION_CONTRACT_REQUIRED_CONDITIONAL_ATTRIBUTES_AND_PACKAGING",
-                "state": "OPEN"
+                "state": "OPEN_NEXT_DECISION",
+                "review_basis": [
+                  "INDEPENDENT_SIX_INFORMATION_RESPONSIBILITIES",
+                  "SELF_CONTAINED_RESPONSIBILITY_SUFFICIENT_INFORMATION",
+                  "COMPOSABLE_REFERENCE_REQUIREMENTS",
+                  "DIRECT_IMMUTABLE_EVIDENCE_BASIS_AND_DIGEST",
+                  "PP300_UNCHANGED"
+                ],
+                "independent_decisions": [
+                  "INFORMATION_ATTRIBUTE_REQUIREMENTS",
+                  "PHYSICAL_SCHEMA_PACKAGING"
+                ]
               },
               {
                 "id": "CD02-D",
@@ -5774,6 +5848,41 @@
                 "missing_required_evidence": "FAIL_CLOSED_AFFECTED_REQUEST_UNDER_EXISTING_POLICY",
                 "historical_evidence_and_source_authority": "PRESERVED",
                 "state": "USER_APPROVED_EVIDENCE_PACKAGING_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-B-1",
+                "source": "USER_EXPLICIT_CHAT_CD02_B_1_REVISED_OPTION_C",
+                "approved_model": "COMPOSABLE_REFERENCE_COMPONENTS_WITH_REGISTERED_REQUEST_REQUIREMENT_MATRIX",
+                "reference_requirements": "DETERMINE_REQUIRED_COMPONENTS_AND_FIELDS_FROM_APPLICABLE_REGISTERED_OPERATION_AND_REFERENCE_USE_CONTEXT",
+                "component_roles": {
+                  "IDENTITY": "IDENTIFY_INFORMATION_OBJECT_NOT_AUTHORITY_OR_VALIDITY",
+                  "REGISTRATION": "EXACT_REGISTERED_AUTHORITY_ORIGIN_NAMESPACE_AND_BINDING",
+                  "CONTRACT": "EXACT_CONTRACT_RESOURCE_AND_VERSION",
+                  "ARTIFACT": "EXACT_SOURCE_LOCATOR_REVISION_PROVENANCE_AND_INTEGRITY",
+                  "SCOPE": "APPLICABLE_SUBJECT_AND_RESPONSIBILITY_SCOPE",
+                  "EVIDENCE": "EXACT_REQUIRED_PROOF_AND_BASIS_REFERENCES"
+                },
+                "component_roles_status": "APPROVED_DESIGN_DIRECTION_EXACT_COMPONENT_FIELDS_AND_MATRIX_ROWS_OPEN",
+                "evaluation": {
+                  "required_components": "DERIVE_MECHANICALLY_FROM_ADMITTED_REQUIREMENT_CONTRACT_NOT_CALLER_DISCRETION",
+                  "unneeded_components": "NOT_MANDATORY_FOR_UNRELATED_OPERATION",
+                  "supplied_components": "STRUCTURAL_VALIDATION_AND_APPLICABLE_CONSISTENCY_CHECKS; NO_SILENT_CONFLICT_ACCEPTANCE",
+                  "missing_required_component_or_evidence": "UNRESOLVED_FAIL_CLOSED_AFFECTED_SCOPE",
+                  "unknown_requirement_binding": "UNRESOLVED_NO_DEFAULT_WEAKENING",
+                  "independent_evidence_reuse": "EXISTING_INTEGRITY_PROVENANCE_APPLICABILITY_CONTINUING_ASSURANCE_GATES",
+                  "reference_completion": "ONLY_FROM_VERIFIED_REGISTERED_SOURCE_WITH_PROVENANCE_NOT_NAME_PATH_OR_UUID_INFERENCE",
+                  "full_reference_at_authoritative_boundary": "PRESERVE_EXACT_REGISTERED_OWNER_NAMESPACE_ORIGIN_CONTRACT_ID_VERSION_AND_PROVENANCE_OBLIGATIONS",
+                  "lookup_or_reference_resolution_is_execution_or_write_grant": false
+                },
+                "basis_contract": "PRESERVE_APPROVED_CD02_B_2_DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256; REDUCED_REFERENCE_CANNOT_SUBSTITUTE_REQUIRED_EXACT_BASIS",
+                "state": "USER_APPROVED_REFERENCE_COMPOSITION_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "unresolved": [
+                  "EXACT_COMPONENT_SCHEMA_FIELDS_AND_REQUIRED_CONDITIONAL_ATTRIBUTES",
+                  "REGISTERED_OPERATION_AND_REFERENCE_POSITION_REQUIREMENT_MATRIX_ROWS",
+                  "EXACT_MATRIX_REVISION_PROVENANCE_AND_ADMISSION",
+                  "EXACT_BASIS_CANONICALIZATION_ORDERING_AND_CROSS_LANGUAGE_VECTORS"
+                ],
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -7776,7 +7885,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_B_1_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_C_INFORMATION_CONTRACT_ATTRIBUTES_AND_PACKAGING_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
