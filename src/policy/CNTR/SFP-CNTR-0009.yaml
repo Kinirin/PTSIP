@@ -499,6 +499,16 @@ Policy_Content:
           relation_or_compatibility_is_execution_grant: false
           field_removal_or_replacement_semantics: "PRESERVE_EXISTING_APPROVED_MAPPINGS;ESCALATE_NEW_UNRESOLVED_SEMANTIC_CHANGE"
           exact_relation_taxonomy_schema_storage_and_validation: "PLAN_AND_REGISTERED_CONTRACT_REVIEW"
+          official_version_reference_transition:
+            decision_source: "USER_EXPLICIT_CHAT_2026_12_06"
+            transition_policy_ref: "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.derived_contract_reference_transition"
+            completed_transition_relation: "DIRECT_VERIFIED_TARGET_OFFICIAL_CONTRACT_REFERENCE"
+            intermediate_version_runtime_chain_solely_for_completed_transition: "FORBIDDEN"
+            historical_transition_evidence: "PRESERVED_NOT_RUNTIME_BRIDGE"
+            consumer_semantic_and_registration_ownership: "PRESERVED"
+            affected_mapping_and_target_contract_conformance: "MACHINE_VERIFIED"
+            unresolved_semantic_change: "EXISTING_ESCALATION_REQUIRED"
+            reference_transition_is_write_grant: false
           new_central_authoritative_relation_registry: false
     -
       id: "SRC-0009"
@@ -563,7 +573,7 @@ Policy_Content:
           no_release_or_deployment_authority_implied: true
   source_document:
     path: "src/policy/CNTR/SFP-CNTR-0009.yaml"
-    sha256: "67ec0f2b552540134e56917261d6c0f28502222e477d6ce385ee97531bd18966"
+    sha256: "dff89e230243cd9957af3895127b43ddb5838e7c49dba8142a70440752390113"
 Policy_Migration:
   baseline_head: "b8a830a58598ac1e72a1f5efba98b153f39ba43f"
   source_format: "ptsip-support-native-contract/v1"

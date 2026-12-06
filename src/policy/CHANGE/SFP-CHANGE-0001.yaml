@@ -1405,6 +1405,19 @@ Policy_Content:
         historical_contracts_and_retired_draft_support_boundary: PRESERVED
         current_registered_schema_mutation_or_new_transition_activation: NOT_AUTHORIZED_BY_THIS_POLICY
         exact_mapping_operation_and_transport: PLAN_AND_REGISTERED_CONTRACT_REVIEW
+        derived_contract_reference_transition:
+          decision_source: "USER_EXPLICIT_CHAT_2026_12_06"
+          scope: "CONSUMER_CONTRACTS_WITH_VERIFIED_OFFICIAL_PROFILE_DERIVATION"
+          official_field_transition_mapping_owner: "RESPECTIVE_OFFICIAL_CONTRACT_OWNER"
+          version_transition_reference_update: "DIRECT_VERIFIED_TARGET_OFFICIAL_CONTRACT_REFERENCE"
+          update_basis: "APPROVED_REGISTERED_SOURCE_TARGET_TRANSITIONS_AND_VERIFIED_FIELD_SEMANTIC_MAPPING"
+          consumer_owned_field_identity_structure_and_meaning: "PRESERVE"
+          intermediate_runtime_dependencies_solely_for_completed_reference_transition: "FORBIDDEN"
+          transition_history_and_evidence: "PRESERVE"
+          unresolved_or_lossy_mapping: "FAIL_CLOSED_AFFECTED_TRANSITION"
+          non_transitioned_supported_contracts: "PRESERVE_EXISTING_SUPPORT"
+          write_authority_and_approval: "EXISTING_GATES_PRESERVED"
+          exact_mapping_operation_and_transport: "PLAN_AND_REGISTERED_CONTRACT_REVIEW"
       legacy_source_profile_retirement:
         decision_source: "USER_EXPLICIT_CHAT_2026_12_04"
         base_revision: "3d8dcef6270239932b074e42224cf30675c1b7c5"
@@ -1898,7 +1911,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/CHANGE/SFP-CHANGE-0001.yaml
-    sha256: 06db976163040be27fe828e3e5eca3055f2d410f909320000ca75c7725d6be42
+    sha256: 80c3e0d2ef4f8a6a4a5c1beb1f63908f7ce3d8395ca3bee65fed9f9859c009e9
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
