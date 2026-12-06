@@ -5475,6 +5475,16 @@
               },
               "exact_field_sets": "PROVISIONAL_REVIEW_BY_RESPONSIBILITY_AND_EVENT_SCOPE; DO_NOT_PROMOTE_EXISTING_DRAFT_UNREVIEWED",
               "exact_logical_resource_addressing": "OPEN_EMBEDDED_RESOURCE_ID_OR_EXACT_FRAGMENT_ADMISSION_REVIEW_REQUIRED"
+            },
+            "change_event_design": {
+              "state": "USER_APPROVED_EVENT_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
+              "approved_model": "CHANGE_COMMAND_CENTERED_EVENT_REPRESENTATION",
+              "decision_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_constraints/approved_contract_decisions/7",
+              "command_contract": "DESIGN_TYPED_COMMAND_LIST_WITH_EXACT_AFFECTED_OBJECT_DEFINITION_REFERENCES_AND_NECESSARY_OPERANDS; FIXED_OUTER_FIELDS; NO_GENERAL_PURPOSE_ARBITRARY_PATCH_AUTHORITY",
+              "existing_draft": "CHANGE_EVENT_SCHEMA_REQUIRES_REVISION_FOR_COMMAND_REPRESENTATION; DO_NOT_IMPLEMENT_UNREVIEWED",
+              "preserve_lifecycle_and_relations": true,
+              "exact_command_schema": "OPEN",
+              "source_and_target_snapshot_duplication": "NOT_REQUIRED_AS_DEFAULT"
             }
           },
           "exact_contract_design_constraints": {
@@ -5801,7 +5811,7 @@
               {
                 "id": "CD02-D",
                 "topic": "EVENT_SCOPE_EVIDENCE_CONSUMER_DECISION_AND_READINESS_CONTRACTS",
-                "state": "OPEN_NEXT_DECISION",
+                "state": "PARTIALLY_APPROVED_D1_D2_D3_D4_OPEN",
                 "review_basis": [
                   "EVENT_DEPENDENCY_ORDERING",
                   "INDEPENDENT_LIFECYCLE_AND_SEMANTIC_RELATION",
@@ -5816,7 +5826,56 @@
                   "CONSUMER_DECISION_EVIDENCE",
                   "READINESS_RESULT_AND_MATRIX_BINDING"
                 ],
-                "next_subdecision": "CHANGE_EVENT_REPRESENTATION"
+                "next_subdecision": "ASSURANCE_SCOPE_DECLARATION",
+                "subdecisions": [
+                  {
+                    "id": "CD02-D-1",
+                    "source": "USER_EXPLICIT_CHAT_CD02_D_1_OPTION_B",
+                    "approved_model": "CHANGE_COMMAND_CENTERED_EVENT_REPRESENTATION",
+                    "command_semantics": "EXPLICIT_TYPED_CHANGE_FACT_AND_CHANGED_VALUES_OR_REQUIRED_OPERANDS; NOT_AN_EXECUTION_OR_WRITE_GRANT",
+                    "full_before_after_state_duplication": "NOT_REQUIRED_AS_DEFAULT_EVENT_REPRESENTATION",
+                    "reconstruction": "RECONSTRUCT_FROM_EXACT_REGISTERED_DEFINITION_AND_VERIFIED_COMMAND_HISTORY_IN_EXPLICIT_SEMANTIC_DEPENDENCY_ORDER",
+                    "unchanged_information": "RESOLVE_FROM_EXACT_APPLICABLE_VERSIONED_DEFINITION_OR_VERIFIED_RECONSTRUCTION_BASIS_NOT_INFERRED_FROM_NAMES",
+                    "source_authority": "OFFICIAL_SEMANTIC_OWNER_DECLARES_EVENT; VERSIONED_DEFINITION_RETAINS_INDEPENDENT_AUTHORITY",
+                    "consistency": "VERIFY_COMMAND_PRECONDITIONS_AND_RESULT_AGAINST_EXACT_OFFICIAL_DEFINITION; MISSING_OR_CONFLICTING_SOURCE_BLOCKS_AFFECTED_TRANSITION",
+                    "lifecycle_semantic_relation": "KEEP_EXPLICIT_LIFECYCLE_AND_SEMANTIC_RELATION_DECLARATIONS_INDEPENDENT; NO_IMPLICIT_CONTINUITY_OR_IDENTITY_INHERITANCE",
+                    "ordering": "PRESERVE_EXPLICIT_EVENT_PREDECESSORS; NO_MANDATORY_GLOBAL_TOTAL_ORDER",
+                    "reference_and_attributes": "PRESERVE_CD02_B_CONTEXT_REQUIRED_REFERENCES_AND_CD02_C_FIXED_RESPONSIBILITY_FIELDS",
+                    "exact_command_taxonomy_operand_cardinality_and_validation": "OPEN_EXACT_CONTRACT_DESIGN_AND_AUDIT; EXAMPLES_RENAME_RELOCATE_NOT_FINAL_ENUM",
+                    "state": "USER_APPROVED_EVENT_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
+                    "implementation_authorized_by_this_decision": false
+                  },
+                  {
+                    "id": "CD02-D-2",
+                    "state": "OPEN_NEXT_DECISION",
+                    "topic": "ASSURANCE_SCOPE_SUBJECT_DECLARATION",
+                    "policy_basis": "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.profile_field_event_transition.coverage",
+                    "options": [
+                      {
+                        "id": "A",
+                        "model": "EXPLICIT_SCOPE_MEMBER_ENUMERATION"
+                      },
+                      {
+                        "id": "B",
+                        "model": "VERSION_PINNED_DECLARED_SELECTOR_WITH_VERIFIABLE_RESOLUTION"
+                      },
+                      {
+                        "id": "C",
+                        "model": "EXPLICIT_MEMBERS_OR_PINNED_SELECTOR_WITH_VERIFIED_MATERIALIZED_MEMBERSHIP"
+                      }
+                    ],
+                    "recommendation": "C",
+                    "constraints": [
+                      "RESPECTIVE_OFFICIAL_CONTRACT_OWNER_DECLARES_SCOPE",
+                      "EXACT_SOURCE_TARGET_CONTRACTS_AND_SUPPORTED_TRANSITION_ADMISSION_REQUIRED",
+                      "COVERAGE_COMPLETENESS_AND_COMPATIBILITY_DISTINCT",
+                      "EXACT_SCOPE_MEMBERSHIP_AND_GAPS_OVERLAPS_CROSS_SCOPE_DEPENDENCIES_VERIFIED",
+                      "INDEPENDENT_SCOPE_REUSE_SUBJECT_TO_INTEGRITY_PROVENANCE_APPLICABILITY_CONTINUING_ASSURANCE",
+                      "ABSENCE_OF_EVENT_IS_NOT_NO_CHANGE_PROOF",
+                      "NO_CONSUMER_OFFICIAL_HISTORY_MANAGEMENT_OBLIGATION"
+                    ]
+                  }
+                ]
               },
               {
                 "id": "CD03-A",
@@ -5991,6 +6050,23 @@
                 "pp300": "PRESERVE_EXACT_EXISTING_SCHEMA_VERSION_AND_REGISTRATION",
                 "plan_format": "NO_NEW_PLAN_OR_PLAN_SCHEMA",
                 "state": "USER_APPROVED_PHYSICAL_PACKAGING_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-1",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_1_OPTION_B",
+                "approved_model": "CHANGE_COMMAND_CENTERED_EVENT_REPRESENTATION",
+                "command_semantics": "EXPLICIT_TYPED_CHANGE_FACT_AND_CHANGED_VALUES_OR_REQUIRED_OPERANDS; NOT_AN_EXECUTION_OR_WRITE_GRANT",
+                "full_before_after_state_duplication": "NOT_REQUIRED_AS_DEFAULT_EVENT_REPRESENTATION",
+                "reconstruction": "RECONSTRUCT_FROM_EXACT_REGISTERED_DEFINITION_AND_VERIFIED_COMMAND_HISTORY_IN_EXPLICIT_SEMANTIC_DEPENDENCY_ORDER",
+                "unchanged_information": "RESOLVE_FROM_EXACT_APPLICABLE_VERSIONED_DEFINITION_OR_VERIFIED_RECONSTRUCTION_BASIS_NOT_INFERRED_FROM_NAMES",
+                "source_authority": "OFFICIAL_SEMANTIC_OWNER_DECLARES_EVENT; VERSIONED_DEFINITION_RETAINS_INDEPENDENT_AUTHORITY",
+                "consistency": "VERIFY_COMMAND_PRECONDITIONS_AND_RESULT_AGAINST_EXACT_OFFICIAL_DEFINITION; MISSING_OR_CONFLICTING_SOURCE_BLOCKS_AFFECTED_TRANSITION",
+                "lifecycle_semantic_relation": "KEEP_EXPLICIT_LIFECYCLE_AND_SEMANTIC_RELATION_DECLARATIONS_INDEPENDENT; NO_IMPLICIT_CONTINUITY_OR_IDENTITY_INHERITANCE",
+                "ordering": "PRESERVE_EXPLICIT_EVENT_PREDECESSORS; NO_MANDATORY_GLOBAL_TOTAL_ORDER",
+                "reference_and_attributes": "PRESERVE_CD02_B_CONTEXT_REQUIRED_REFERENCES_AND_CD02_C_FIXED_RESPONSIBILITY_FIELDS",
+                "exact_command_taxonomy_operand_cardinality_and_validation": "OPEN_EXACT_CONTRACT_DESIGN_AND_AUDIT; EXAMPLES_RENAME_RELOCATE_NOT_FINAL_ENUM",
+                "state": "USER_APPROVED_EVENT_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -7993,7 +8069,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_D_1_CHANGE_EVENT_REPRESENTATION_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_D_2_ASSURANCE_SCOPE_DECLARATION_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
