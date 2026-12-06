@@ -4222,10 +4222,10 @@
               "version": "a73ded9347205a4e2bbfc2fcc136cbe48a21b27e"
             },
             "candidate_registration": {
-              "official_owner_id": "Kinirin/PTSIP_OFFICIAL_PRODUCT_SCHEMAS",
+              "official_owner_id": "urn:ptsip:owner:official-product-schemas",
               "namespace": "profile",
-              "information_namespace": "profile.information",
-              "status": "PROPOSED_NOT_REGISTERED",
+              "information_namespace": "PER_INFORMATION_RESPONSIBILITY_SEE_INFORMATION_NAMESPACES",
+              "status": "OWNER_ID_AND_NAMESPACE_USER_APPROVED_OTHER_REGISTRATION_DETAILS_NOT_ADMITTED",
               "origin": "OFFICIAL",
               "existing_registry": "src/ptsip/schemas/config.json",
               "existing_family": "ptsip.project-profile",
@@ -4237,35 +4237,49 @@
                 {
                   "type": "FIELD_OBJECT",
                   "filename": "field-object.schema.json",
-                  "resource_id": "urn:ptsip:storage:contract:profile:information:field-object"
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:field-object",
+                  "namespace": "profile.information.field-object"
                 },
                 {
                   "type": "VERSIONED_DEFINITION",
                   "filename": "versioned-definition.schema.json",
-                  "resource_id": "urn:ptsip:storage:contract:profile:information:versioned-definition"
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:versioned-definition",
+                  "namespace": "profile.information.versioned-definition"
                 },
                 {
                   "type": "CHANGE_EVENT",
                   "filename": "change-event.schema.json",
-                  "resource_id": "urn:ptsip:storage:contract:profile:information:change-event"
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:change-event",
+                  "namespace": "profile.information.change-event"
                 },
                 {
                   "type": "ASSURANCE_SCOPE",
                   "filename": "assurance-scope.schema.json",
-                  "resource_id": "urn:ptsip:storage:contract:profile:information:assurance-scope"
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:assurance-scope",
+                  "namespace": "profile.information.assurance-scope"
                 },
                 {
                   "type": "DERIVED_RESULT",
                   "filename": "derived-result.schema.json",
-                  "resource_id": "urn:ptsip:storage:contract:profile:information:derived-result"
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:derived-result",
+                  "namespace": "profile.information.derived-result"
                 },
                 {
                   "type": "VALIDATION_EVIDENCE",
                   "filename": "validation-evidence.schema.json",
-                  "resource_id": "urn:ptsip:storage:contract:profile:information:validation-evidence"
+                  "resource_id": "urn:ptsip:storage:contract:profile:information:validation-evidence",
+                  "namespace": "profile.information.validation-evidence"
                 }
               ],
-              "version": "NOT_ADMITTED; USE_EXISTING_VERSION_POLICY_AND_OWNER_CONFIRMED_TARGET_ONLY_AFTER_COMPATIBILITY_AND_PUBLICATION_REVIEW"
+              "version": "NOT_ADMITTED; USE_EXISTING_VERSION_POLICY_AND_OWNER_CONFIRMED_TARGET_ONLY_AFTER_COMPATIBILITY_AND_PUBLICATION_REVIEW",
+              "information_namespaces": {
+                "FIELD_OBJECT": "profile.information.field-object",
+                "VERSIONED_DEFINITION": "profile.information.versioned-definition",
+                "CHANGE_EVENT": "profile.information.change-event",
+                "ASSURANCE_SCOPE": "profile.information.assurance-scope",
+                "DERIVED_RESULT": "profile.information.derived-result",
+                "VALIDATION_EVIDENCE": "profile.information.validation-evidence"
+              }
             },
             "identity_format": {
               "prefixes": {
@@ -5329,7 +5343,7 @@
               {
                 "id": "CD01-B",
                 "topic": "OFFICIAL_COMMON_REGISTRATION_OWNER_ID_AND_NAMESPACE",
-                "state": "OPEN_NEXT_DECISION",
+                "state": "USER_APPROVED_OWNER_ID_AND_NAMESPACE_ADMISSION_OPEN",
                 "owner_literal_options": [
                   "Kinirin/PTSIP_OFFICIAL_PRODUCT_SCHEMAS",
                   "urn:ptsip:owner:official-product-schemas",
@@ -5347,12 +5361,40 @@
                   "existing_pp300_entry": "PRESERVE_UNCHANGED",
                   "federated_source_owner_id": "NONEMPTY_STRING_EXISTING_ENGINE_SCOPED_CONTRACT_DOES_NOT_ESTABLISH_PRODUCT_ADMISSION",
                   "namespace": "EXACT_PRODUCT_REGISTRATION_CONTRACT_REVIEW_REQUIRED"
+                },
+                "decision": {
+                  "id": "CD01-B",
+                  "source": "USER_EXPLICIT_CHAT_CD01_B_1_OPTION_B_CD01_B_2_OPTION_C",
+                  "official_product_registration_owner_id": "urn:ptsip:owner:official-product-schemas",
+                  "owner_id_representation": "URN",
+                  "namespace_model": "INDEPENDENT_NAMESPACE_PER_INFORMATION_RESPONSIBILITY_UNDER_COMMON_OFFICIAL_OWNER",
+                  "profile_document_namespace": "profile",
+                  "information_namespaces": {
+                    "FIELD_OBJECT": "profile.information.field-object",
+                    "VERSIONED_DEFINITION": "profile.information.versioned-definition",
+                    "CHANGE_EVENT": "profile.information.change-event",
+                    "ASSURANCE_SCOPE": "profile.information.assurance-scope",
+                    "DERIVED_RESULT": "profile.information.derived-result",
+                    "VALIDATION_EVIDENCE": "profile.information.validation-evidence"
+                  },
+                  "namespace_is_logical_domain_not_separate_owner_or_physical_path": true,
+                  "existing_engine_registration_owner": "PRESERVE_UNCHANGED",
+                  "consumer_external_registration_authorities": "PRESERVE_INDEPENDENT_EXPLICIT_OWNERS",
+                  "semantic_ownership": "PRESERVE_RESPECTIVE_CONTRACT_SEMANTIC_OWNERS",
+                  "existing_pp300_registration": "PRESERVE_EXACT_ENTRY_AND_SCHEMA_BYTES_VERSION; LOGICAL_NAMESPACE_SELECTION_DOES_NOT_AUTHORIZE_MUTATION",
+                  "state": "USER_APPROVED_EXACT_OWNER_ID_AND_NAMESPACE_DIRECTION_ADMISSION_PENDING",
+                  "unresolved": [
+                    "EXACT_PRODUCT_REGISTRATION_CONTRACT_AND_VERSION_ADMISSION",
+                    "EXACT_REGISTRATION_KEY_AND_RESOURCE_REFERENCE_CONTRACT",
+                    "EXACT_ROLE_AND_OPERATION_BINDING"
+                  ],
+                  "implementation_authorized_by_this_decision": false
                 }
               },
               {
                 "id": "CD02-A",
                 "topic": "EXACT_PREFIX_VOCABULARY_AND_UUID4_SERIALIZATION",
-                "state": "OPEN"
+                "state": "OPEN_NEXT_DECISION"
               },
               {
                 "id": "CD02-B",
@@ -5394,6 +5436,34 @@
                 "pp300_candidate_field_additions": "NOT_IN_SCOPE",
                 "exact_owner_namespace_role_reference_and_admission": "OPEN",
                 "state": "USER_APPROVED_CONTRACT_DIRECTION_EXACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD01-B",
+                "source": "USER_EXPLICIT_CHAT_CD01_B_1_OPTION_B_CD01_B_2_OPTION_C",
+                "official_product_registration_owner_id": "urn:ptsip:owner:official-product-schemas",
+                "owner_id_representation": "URN",
+                "namespace_model": "INDEPENDENT_NAMESPACE_PER_INFORMATION_RESPONSIBILITY_UNDER_COMMON_OFFICIAL_OWNER",
+                "profile_document_namespace": "profile",
+                "information_namespaces": {
+                  "FIELD_OBJECT": "profile.information.field-object",
+                  "VERSIONED_DEFINITION": "profile.information.versioned-definition",
+                  "CHANGE_EVENT": "profile.information.change-event",
+                  "ASSURANCE_SCOPE": "profile.information.assurance-scope",
+                  "DERIVED_RESULT": "profile.information.derived-result",
+                  "VALIDATION_EVIDENCE": "profile.information.validation-evidence"
+                },
+                "namespace_is_logical_domain_not_separate_owner_or_physical_path": true,
+                "existing_engine_registration_owner": "PRESERVE_UNCHANGED",
+                "consumer_external_registration_authorities": "PRESERVE_INDEPENDENT_EXPLICIT_OWNERS",
+                "semantic_ownership": "PRESERVE_RESPECTIVE_CONTRACT_SEMANTIC_OWNERS",
+                "existing_pp300_registration": "PRESERVE_EXACT_ENTRY_AND_SCHEMA_BYTES_VERSION; LOGICAL_NAMESPACE_SELECTION_DOES_NOT_AUTHORIZE_MUTATION",
+                "state": "USER_APPROVED_EXACT_OWNER_ID_AND_NAMESPACE_DIRECTION_ADMISSION_PENDING",
+                "unresolved": [
+                  "EXACT_PRODUCT_REGISTRATION_CONTRACT_AND_VERSION_ADMISSION",
+                  "EXACT_REGISTRATION_KEY_AND_RESOURCE_REFERENCE_CONTRACT",
+                  "EXACT_ROLE_AND_OPERATION_BINDING"
+                ],
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -7396,7 +7466,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD01_B_OFFICIAL_PRODUCT_REGISTRATION_OWNER_AND_NAMESPACE_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_A_EXACT_PREFIX_VOCABULARY_UUID4_SERIALIZATION_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
