@@ -4236,39 +4236,51 @@
               "schema_resources": [
                 {
                   "type": "FIELD_OBJECT",
-                  "filename": "field-object.schema.json",
                   "resource_id": "urn:ptsip:storage:contract:profile:information:field-object",
-                  "namespace": "profile.information.field-object"
+                  "namespace": "profile.information.field-object",
+                  "physical_file_candidate": "profile-information.schema.json",
+                  "definition_candidate": "#/$defs/field_object",
+                  "resource_binding_status": "EXACT_SUBRESOURCE_ID_OR_FRAGMENT_AND_REGISTRATION_ADMISSION_OPEN"
                 },
                 {
                   "type": "VERSIONED_DEFINITION",
-                  "filename": "versioned-definition.schema.json",
                   "resource_id": "urn:ptsip:storage:contract:profile:information:versioned-definition",
-                  "namespace": "profile.information.versioned-definition"
+                  "namespace": "profile.information.versioned-definition",
+                  "physical_file_candidate": "profile-information.schema.json",
+                  "definition_candidate": "#/$defs/versioned_definition",
+                  "resource_binding_status": "EXACT_SUBRESOURCE_ID_OR_FRAGMENT_AND_REGISTRATION_ADMISSION_OPEN"
                 },
                 {
                   "type": "CHANGE_EVENT",
-                  "filename": "change-event.schema.json",
                   "resource_id": "urn:ptsip:storage:contract:profile:information:change-event",
-                  "namespace": "profile.information.change-event"
+                  "namespace": "profile.information.change-event",
+                  "physical_file_candidate": "profile-information.schema.json",
+                  "definition_candidate": "#/$defs/change_event",
+                  "resource_binding_status": "EXACT_SUBRESOURCE_ID_OR_FRAGMENT_AND_REGISTRATION_ADMISSION_OPEN"
                 },
                 {
                   "type": "ASSURANCE_SCOPE",
-                  "filename": "assurance-scope.schema.json",
                   "resource_id": "urn:ptsip:storage:contract:profile:information:assurance-scope",
-                  "namespace": "profile.information.assurance-scope"
+                  "namespace": "profile.information.assurance-scope",
+                  "physical_file_candidate": "profile-information.schema.json",
+                  "definition_candidate": "#/$defs/assurance_scope",
+                  "resource_binding_status": "EXACT_SUBRESOURCE_ID_OR_FRAGMENT_AND_REGISTRATION_ADMISSION_OPEN"
                 },
                 {
                   "type": "DERIVED_RESULT",
-                  "filename": "derived-result.schema.json",
                   "resource_id": "urn:ptsip:storage:contract:profile:information:derived-result",
-                  "namespace": "profile.information.derived-result"
+                  "namespace": "profile.information.derived-result",
+                  "physical_file_candidate": "profile-information.schema.json",
+                  "definition_candidate": "#/$defs/derived_result",
+                  "resource_binding_status": "EXACT_SUBRESOURCE_ID_OR_FRAGMENT_AND_REGISTRATION_ADMISSION_OPEN"
                 },
                 {
                   "type": "VALIDATION_EVIDENCE",
-                  "filename": "validation-evidence.schema.json",
                   "resource_id": "urn:ptsip:storage:contract:profile:information:validation-evidence",
-                  "namespace": "profile.information.validation-evidence"
+                  "namespace": "profile.information.validation-evidence",
+                  "physical_file_candidate": "profile-information.schema.json",
+                  "definition_candidate": "#/$defs/validation_evidence",
+                  "resource_binding_status": "EXACT_SUBRESOURCE_ID_OR_FRAGMENT_AND_REGISTRATION_ADMISSION_OPEN"
                 }
               ],
               "version": "NOT_ADMITTED; USE_EXISTING_VERSION_POLICY_AND_OWNER_CONFIRMED_TARGET_ONLY_AFTER_COMPATIBILITY_AND_PUBLICATION_REVIEW",
@@ -4279,7 +4291,11 @@
                 "ASSURANCE_SCOPE": "profile.information.assurance-scope",
                 "DERIVED_RESULT": "profile.information.derived-result",
                 "VALIDATION_EVIDENCE": "profile.information.validation-evidence"
-              }
+              },
+              "physical_packaging": "SINGLE_INTEGRATED_SCHEMA",
+              "integrated_schema_path_candidate": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json",
+              "physical_path_status": "CANDIDATE_NOT_REGISTERED",
+              "prior_independent_schema_file_layout": "SUPERSEDED_BY_CD02_C_2"
             },
             "identity_format": {
               "prefixes": {
@@ -5264,7 +5280,7 @@
                   "additionalProperties": false
                 }
               },
-              "description": "Plan-local draft definitions only; no registered schema identity or runtime authority"
+              "description": "Plan-local integrated schema draft; six logically independent information contracts. Fixed required field sets, component reference use sites and embedded resource registration remain subject to exact review; no registered schema identity or runtime authority."
             },
             "profile_evolution": {
               "preserve_family_and_existing_contract_semantics": true,
@@ -5442,6 +5458,23 @@
               "exact_rows": "NOT_FIXED; EXAMPLES_FROM_CHAT_NONAUTHORITATIVE",
               "previous_flat_exact_contract_ref_and_object_ref": "PRESERVE_AS_DRAFT_INPUT_UNTIL_EXACT_COMPONENT_SCHEMA_REPLACEMENT; NOT_APPROVED_AS_UNIVERSALLY_REQUIRED",
               "no_schema_or_registry_mutation": true
+            },
+            "information_contract_design": {
+              "state": "CD02_C_BOTH_MODELS_USER_APPROVED_EXACT_FIELDS_AND_SUBRESOURCE_ADMISSION_OPEN",
+              "attribute_model": "FIXED_REQUIRED_ATTRIBUTES_PER_INFORMATION_RESPONSIBILITY",
+              "packaging_model": "SINGLE_PHYSICAL_INTEGRATED_SCHEMA_WITH_INDEPENDENT_INFORMATION_DEFINITIONS",
+              "reference_boundary": "PRESERVE_CD02_B_1_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS_INSIDE_REFERENCES; FIXED_OBJECT_FIELDS_DO_NOT_IMPLY_ALL_REFERENCE_COMPONENTS_REQUIRED",
+              "physical_schema_candidate": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json",
+              "logical_definitions": {
+                "FIELD_OBJECT": "field_object",
+                "VERSIONED_DEFINITION": "versioned_definition",
+                "CHANGE_EVENT": "change_event",
+                "ASSURANCE_SCOPE": "assurance_scope",
+                "DERIVED_RESULT": "derived_result",
+                "VALIDATION_EVIDENCE": "validation_evidence"
+              },
+              "exact_field_sets": "PROVISIONAL_REVIEW_BY_RESPONSIBILITY_AND_EVENT_SCOPE; DO_NOT_PROMOTE_EXISTING_DRAFT_UNREVIEWED",
+              "exact_logical_resource_addressing": "OPEN_EMBEDDED_RESOURCE_ID_OR_EXACT_FRAGMENT_ADMISSION_REVIEW_REQUIRED"
             }
           },
           "exact_contract_design_constraints": {
@@ -5721,7 +5754,7 @@
               {
                 "id": "CD02-C",
                 "topic": "SIX_INFORMATION_CONTRACT_REQUIRED_CONDITIONAL_ATTRIBUTES_AND_PACKAGING",
-                "state": "OPEN_NEXT_DECISION",
+                "state": "BOTH_SUBDECISIONS_USER_APPROVED_EXACT_CONTRACTS_OPEN",
                 "review_basis": [
                   "INDEPENDENT_SIX_INFORMATION_RESPONSIBILITIES",
                   "SELF_CONTAINED_RESPONSIBILITY_SUFFICIENT_INFORMATION",
@@ -5732,12 +5765,58 @@
                 "independent_decisions": [
                   "INFORMATION_ATTRIBUTE_REQUIREMENTS",
                   "PHYSICAL_SCHEMA_PACKAGING"
+                ],
+                "subdecisions": [
+                  {
+                    "id": "CD02-C-1",
+                    "source": "USER_EXPLICIT_CHAT_CD02_C_1_OPTION_A",
+                    "approved_model": "FIXED_REQUIRED_ATTRIBUTES_PER_INFORMATION_RESPONSIBILITY",
+                    "required_attributes": "EACH_INFORMATION_CONTRACT_DECLARES_FIXED_REQUIRED_FIELDS_SUFFICIENT_FOR_ITS_OWN_RESPONSIBILITY",
+                    "reference_components": "PRESERVE_CD02_B_1_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS_INSIDE_REFERENCES; FIXED_OBJECT_FIELDS_DO_NOT_IMPLY_ALL_REFERENCE_COMPONENTS_REQUIRED",
+                    "semantic_source_authority": "PRESERVE_INDEPENDENT_SIX_INFORMATION_RESPONSIBILITIES",
+                    "empty_or_absent_value": "NO_FABRICATED_DATA_OR_EMPTY_PLACEHOLDER_AS_SUBSTITUTE_FOR_REQUIRED_EVIDENCE; EXACT_CARDINALITY_AND_APPLICABILITY_RULES_OPEN",
+                    "exact_required_field_sets": "OPEN_EXACT_DESIGN_AND_AUDIT; EXISTING_DRAFT_REQUIRED_LISTS_NOT_AUTOMATICALLY_APPROVED",
+                    "state": "USER_APPROVED_ATTRIBUTE_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
+                    "implementation_authorized_by_this_decision": false
+                  },
+                  {
+                    "id": "CD02-C-2",
+                    "source": "USER_EXPLICIT_CHAT_CD02_C_2_OPTION_A",
+                    "approved_model": "SINGLE_PHYSICAL_INTEGRATED_SCHEMA_WITH_INDEPENDENT_INFORMATION_DEFINITIONS",
+                    "physical_package": "ONE_SCHEMA_DOCUMENT_FOR_SIX_INFORMATION_CONTRACTS_AND_SHARED_DEFINITIONS",
+                    "logical_contracts": "PRESERVE_INDEPENDENT_INFORMATION_RESPONSIBILITIES_EXPLICIT_REFERENCES_AND_SEMANTIC_OWNERS",
+                    "namespace": "PRESERVE_CD01_B_PER_INFORMATION_RESPONSIBILITY_NAMESPACES",
+                    "registration_owner": "urn:ptsip:owner:official-product-schemas",
+                    "registration": "EXACT_SUBRESOURCE_ID_REFERENCE_AND_REGISTRY_ADMISSION_REQUIRED; SINGLE_PHYSICAL_FILE_DOES_NOT_COLLAPSE_LOGICAL_CONTRACT_IDENTITIES",
+                    "path_candidate": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json",
+                    "path_status": "PLAN_CANDIDATE_NOT_FINAL_ADMISSION",
+                    "prior_six_physical_files_candidate": "SUPERSEDED_DO_NOT_MATERIALIZE",
+                    "pp300": "PRESERVE_EXACT_EXISTING_SCHEMA_VERSION_AND_REGISTRATION",
+                    "plan_format": "NO_NEW_PLAN_OR_PLAN_SCHEMA",
+                    "state": "USER_APPROVED_PHYSICAL_PACKAGING_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
+                    "implementation_authorized_by_this_decision": false
+                  }
                 ]
               },
               {
                 "id": "CD02-D",
                 "topic": "EVENT_SCOPE_EVIDENCE_CONSUMER_DECISION_AND_READINESS_CONTRACTS",
-                "state": "OPEN"
+                "state": "OPEN_NEXT_DECISION",
+                "review_basis": [
+                  "EVENT_DEPENDENCY_ORDERING",
+                  "INDEPENDENT_LIFECYCLE_AND_SEMANTIC_RELATION",
+                  "COMPOSABLE_ASSURANCE_SCOPE",
+                  "IMMUTABLE_BASIS",
+                  "EXPLICIT_CONSUMER_DECISION_REUSE",
+                  "INDEPENDENT_REQUEST_BASED_VERDICT"
+                ],
+                "independent_decisions": [
+                  "CHANGE_EVENT_REPRESENTATION",
+                  "ASSURANCE_SCOPE_DECLARATION",
+                  "CONSUMER_DECISION_EVIDENCE",
+                  "READINESS_RESULT_AND_MATRIX_BINDING"
+                ],
+                "next_subdecision": "CHANGE_EVENT_REPRESENTATION"
               },
               {
                 "id": "CD03-A",
@@ -5883,6 +5962,35 @@
                   "EXACT_MATRIX_REVISION_PROVENANCE_AND_ADMISSION",
                   "EXACT_BASIS_CANONICALIZATION_ORDERING_AND_CROSS_LANGUAGE_VECTORS"
                 ],
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-C-1",
+                "source": "USER_EXPLICIT_CHAT_CD02_C_1_OPTION_A",
+                "approved_model": "FIXED_REQUIRED_ATTRIBUTES_PER_INFORMATION_RESPONSIBILITY",
+                "required_attributes": "EACH_INFORMATION_CONTRACT_DECLARES_FIXED_REQUIRED_FIELDS_SUFFICIENT_FOR_ITS_OWN_RESPONSIBILITY",
+                "reference_components": "PRESERVE_CD02_B_1_CONTEXT_DEPENDENT_REFERENCE_REQUIREMENTS_INSIDE_REFERENCES; FIXED_OBJECT_FIELDS_DO_NOT_IMPLY_ALL_REFERENCE_COMPONENTS_REQUIRED",
+                "semantic_source_authority": "PRESERVE_INDEPENDENT_SIX_INFORMATION_RESPONSIBILITIES",
+                "empty_or_absent_value": "NO_FABRICATED_DATA_OR_EMPTY_PLACEHOLDER_AS_SUBSTITUTE_FOR_REQUIRED_EVIDENCE; EXACT_CARDINALITY_AND_APPLICABILITY_RULES_OPEN",
+                "exact_required_field_sets": "OPEN_EXACT_DESIGN_AND_AUDIT; EXISTING_DRAFT_REQUIRED_LISTS_NOT_AUTOMATICALLY_APPROVED",
+                "state": "USER_APPROVED_ATTRIBUTE_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-C-2",
+                "source": "USER_EXPLICIT_CHAT_CD02_C_2_OPTION_A",
+                "approved_model": "SINGLE_PHYSICAL_INTEGRATED_SCHEMA_WITH_INDEPENDENT_INFORMATION_DEFINITIONS",
+                "physical_package": "ONE_SCHEMA_DOCUMENT_FOR_SIX_INFORMATION_CONTRACTS_AND_SHARED_DEFINITIONS",
+                "logical_contracts": "PRESERVE_INDEPENDENT_INFORMATION_RESPONSIBILITIES_EXPLICIT_REFERENCES_AND_SEMANTIC_OWNERS",
+                "namespace": "PRESERVE_CD01_B_PER_INFORMATION_RESPONSIBILITY_NAMESPACES",
+                "registration_owner": "urn:ptsip:owner:official-product-schemas",
+                "registration": "EXACT_SUBRESOURCE_ID_REFERENCE_AND_REGISTRY_ADMISSION_REQUIRED; SINGLE_PHYSICAL_FILE_DOES_NOT_COLLAPSE_LOGICAL_CONTRACT_IDENTITIES",
+                "path_candidate": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json",
+                "path_status": "PLAN_CANDIDATE_NOT_FINAL_ADMISSION",
+                "prior_six_physical_files_candidate": "SUPERSEDED_DO_NOT_MATERIALIZE",
+                "pp300": "PRESERVE_EXACT_EXISTING_SCHEMA_VERSION_AND_REGISTRATION",
+                "plan_format": "NO_NEW_PLAN_OR_PLAN_SCHEMA",
+                "state": "USER_APPROVED_PHYSICAL_PACKAGING_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -7885,7 +7993,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_C_INFORMATION_CONTRACT_ATTRIBUTES_AND_PACKAGING_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_D_1_CHANGE_EVENT_REPRESENTATION_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
