@@ -5285,13 +5285,13 @@
                 "PREVIOUS_IN_FILE_BINDING_AND_DECLARATION_ID_DESIGN_NOT_REVOKED"
               ],
               "boundary": "NO_IMPLICIT_POLICY_CHANGE; PP300_FREEZE_LIMITS_CURRENT_IMPLEMENTATION; IN_FILE_BINDING_ADMISSION_REQUIRES_EXACT_COMPATIBLE_CONTRACT; EXTERNAL_BINDING_SUBSTITUTION_REQUIRES_EXPLICIT_REVIEW_OF_PRIOR_DECISION",
-              "open": "DETERMINE_CURRENT_BINDING_SCOPE_WITHOUT_PP300_MUTATION"
+              "open": "CD01_A_APPROVED_PP300_UNCHANGED_USER_OWNED_CONTRACTS_ONLY_EXACT_ADMISSION_OPEN"
             },
             "decision_queue": [
               {
                 "id": "CD01-A",
                 "topic": "PROFILE_BINDING_SCOPE_UNDER_PP300_FREEZE",
-                "state": "OPEN",
+                "state": "USER_APPROVED_DIRECTION_EXACT_ADMISSION_OPEN",
                 "options": [
                   {
                     "id": "A",
@@ -5306,12 +5306,30 @@
                     "direction": "REVIEW_EXTERNAL_PER_FILE_BINDING_CONTRACT_FOR_PP300_WITHOUT_PAYLOAD_CHANGE; NOT_ADMISSIBLE_UNDER_PRIOR_IN_FILE_DECISION_WITHOUT_EXPLICIT_POLICY_OR_DECISION_RECONCILIATION"
                   }
                 ],
-                "recommendation": "A_SUBJECT_TO_EXACT_ADMISSION; NO_NEW_OFFICIAL_LINKED_PROFILE_FAMILY"
+                "recommendation": "A_SUBJECT_TO_EXACT_ADMISSION; NO_NEW_OFFICIAL_LINKED_PROFILE_FAMILY",
+                "decision": {
+                  "id": "CD01-A",
+                  "source": "USER_EXPLICIT_CHAT_CD01_A_OPTION_A",
+                  "approved_model": "PRESERVE_OFFICIAL_PROFILE_AND_INDEPENDENT_CONSUMER_CONTRACT_EXTENSION",
+                  "official_pp300": "PRESERVE_EXACT_SCHEMA_BYTES_VERSION_EXISTING_REGISTRATION_AND_SEMANTICS",
+                  "official_default_selection": "PRESERVE_EXISTING_BOUNDARY",
+                  "new_profile_declaration_identity_and_in_file_binding": "APPLY_ONLY_TO_SEPARATELY_ADMITTED_USER_OWNED_CONTRACTS_IN_CURRENT_SCOPE",
+                  "official_field_information_contracts": "INDEPENDENT_INFORMATION_RESPONSIBILITIES_OUTSIDE_PP300_PAYLOAD",
+                  "consumer_contract_authority": "INDEPENDENT_EXPLICIT_OWNER_AND_EXACT_REGISTERED_COMPATIBILITY_REQUIRED",
+                  "consumer_extension_does_not_imply_weakening_or_override": true,
+                  "existing_profile_declaration_identity_policy": "PRESERVED_NOT_ACTIVATED_FOR_PP300",
+                  "external_binding_substitution": false,
+                  "new_linked_official_profile_family": false,
+                  "pp300_candidate_field_additions": "NOT_IN_SCOPE",
+                  "exact_owner_namespace_role_reference_and_admission": "OPEN",
+                  "state": "USER_APPROVED_CONTRACT_DIRECTION_EXACT_ADMISSION_PENDING",
+                  "implementation_authorized_by_this_decision": false
+                }
               },
               {
                 "id": "CD01-B",
                 "topic": "OFFICIAL_COMMON_REGISTRATION_OWNER_ID_AND_NAMESPACE",
-                "state": "OPEN",
+                "state": "OPEN_NEXT_DECISION",
                 "owner_literal_options": [
                   "Kinirin/PTSIP_OFFICIAL_PRODUCT_SCHEMAS",
                   "urn:ptsip:owner:official-product-schemas",
@@ -5322,7 +5340,14 @@
                   "profile_WITH_TYPE_SPECIFIC_REGISTRATION_KEYS",
                   "profile.information.<information-type>"
                 ],
-                "rule": "INDEPENDENT_OWNER_ID_AND_NAMESPACE_DECISIONS; CHECK_ACTUAL_REGISTRATION_GRAMMAR; NO_OWNER_INFERENCE_FROM_ENGINE_REGISTRY"
+                "rule": "INDEPENDENT_OWNER_ID_AND_NAMESPACE_DECISIONS; CHECK_ACTUAL_REGISTRATION_GRAMMAR; NO_OWNER_INFERENCE_FROM_ENGINE_REGISTRY",
+                "registration_review": {
+                  "existing_engine_owner": "SEPARATE_DO_NOT_REUSE_OR_INFER",
+                  "existing_product_registry": "src/ptsip/schemas/config.json",
+                  "existing_pp300_entry": "PRESERVE_UNCHANGED",
+                  "federated_source_owner_id": "NONEMPTY_STRING_EXISTING_ENGINE_SCOPED_CONTRACT_DOES_NOT_ESTABLISH_PRODUCT_ADMISSION",
+                  "namespace": "EXACT_PRODUCT_REGISTRATION_CONTRACT_REVIEW_REQUIRED"
+                }
               },
               {
                 "id": "CD02-A",
@@ -5351,7 +5376,27 @@
               }
             ],
             "no_schema_registry_runtime_version_mutation": true,
-            "no_new_policy_semantics": true
+            "no_new_policy_semantics": true,
+            "approved_contract_decisions": [
+              {
+                "id": "CD01-A",
+                "source": "USER_EXPLICIT_CHAT_CD01_A_OPTION_A",
+                "approved_model": "PRESERVE_OFFICIAL_PROFILE_AND_INDEPENDENT_CONSUMER_CONTRACT_EXTENSION",
+                "official_pp300": "PRESERVE_EXACT_SCHEMA_BYTES_VERSION_EXISTING_REGISTRATION_AND_SEMANTICS",
+                "official_default_selection": "PRESERVE_EXISTING_BOUNDARY",
+                "new_profile_declaration_identity_and_in_file_binding": "APPLY_ONLY_TO_SEPARATELY_ADMITTED_USER_OWNED_CONTRACTS_IN_CURRENT_SCOPE",
+                "official_field_information_contracts": "INDEPENDENT_INFORMATION_RESPONSIBILITIES_OUTSIDE_PP300_PAYLOAD",
+                "consumer_contract_authority": "INDEPENDENT_EXPLICIT_OWNER_AND_EXACT_REGISTERED_COMPATIBILITY_REQUIRED",
+                "consumer_extension_does_not_imply_weakening_or_override": true,
+                "existing_profile_declaration_identity_policy": "PRESERVED_NOT_ACTIVATED_FOR_PP300",
+                "external_binding_substitution": false,
+                "new_linked_official_profile_family": false,
+                "pp300_candidate_field_additions": "NOT_IN_SCOPE",
+                "exact_owner_namespace_role_reference_and_admission": "OPEN",
+                "state": "USER_APPROVED_CONTRACT_DIRECTION_EXACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              }
+            ]
           },
           "field_identity_event_direction": {
             "state": "USER_APPROVED_PARENT_DIRECTION_SUBORDINATE_POLICY_REVIEW_OPEN_CANONICAL_SYNC_HELD",
@@ -7351,7 +7396,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD01_A_PROFILE_BINDING_SCOPE_DECISION_REQUIRED_PP300_IMMUTABLE_EXISTING_PLANS_ONLY",
+    "next_work_unit": "WU_02A_CD01_B_OFFICIAL_PRODUCT_REGISTRATION_OWNER_AND_NAMESPACE_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
