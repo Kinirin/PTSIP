@@ -3967,6 +3967,103 @@
                 "EXACT_PREFIX_SERIALIZATION_AND_REFERENCE_TRANSITION_CONTRACT"
               ],
               "no_execution_release": true
+            },
+            "integrated_policy_review": {
+              "state": "TARGETED_INTEGRATED_SEMANTIC_REVIEW_RECORDED_POLICY_MUTATION_HELD",
+              "reviewed_head": "31c61836262348844d93a165085610a46954091c",
+              "reviewed_plan_blob": "b9424d8ed453dbe814926e951110b8132d9e2be9",
+              "review_scope": "D01_D02_D03_AND_ALL_D04_APPROVED_DIRECTIONS_RELEVANT_POLICY_AUTHORITY_AND_LIFECYCLE",
+              "source_blobs": {
+                "src/policy/ARCH/SFP-ARCH-0001.yaml": "7ccd0940d74f5914ac92c766a3b5c08324682a29",
+                "src/policy/INFO/SFP-INFO-0001.yaml": "13bda67dedbe3e57570252b68ec5c4eaa56fb4bd",
+                "src/policy/CNTR/SFP-CNTR-0005.yaml": "cae7abff7a465b19865ee64d5fa4ce4086ea73f6",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml": "01dcee5780b8c789a0a9e44ff6449b0afa43824e",
+                "src/policy/CHANGE/SFP-CHANGE-0001.yaml": "994b89fb9c50bd1261831070e12de6e4f371a3e1",
+                "src/policy/ASSURE/SFP-ASSURE-0001.yaml": "96a371c2115a125beff49dda6a687a862b7684cf",
+                "src/policy/CTRL/SFP-CTRL-0001.yaml": "e684ad2da6a451a0d078227c12de570ed5eabd67",
+                "src/policy/RECORD/SFP-RECORD-0001.yaml": "290cf95cc81bbbe38467ef5181b308999506ab62",
+                "src/policy/index.yaml": "55169edae536208250444fcbb1da747a1b0849cf",
+                "developer/planning/0.3.8/go-policy-source-digest-sync.plan.json": "f219dfaaa3368e847fbe28b25bb2e499f760dc2c"
+              },
+              "findings": [
+                {
+                  "id": "IR-01",
+                  "scope": "D01_D02_D03",
+                  "result": "COMPATIBLE_WITH_REVIEWED_EXISTING_AUTHORITY",
+                  "boundary": "PRESERVE_ORIGINAL_EXACT_TARGETS_AND_BASELINES_NO_ENGINE_OR_CONSUMER_AUTHORITY_MERGE"
+                },
+                {
+                  "id": "IR-02",
+                  "scope": "D04_2_D04_3",
+                  "result": "COMPATIBLE_WHEN_ORIGINAL_AUTHORITY_AND_EXACT_BASIS_BINDING_PRESERVED",
+                  "boundary": "SELF_CONTAINED_COPY_IS_NOT_INDEPENDENT_AUTHORITY; EVENT_AND_VERSION_DEFINITION_CONFLICT_BLOCKS_AFFECTED_TRANSITION"
+                },
+                {
+                  "id": "IR-03",
+                  "scope": "D04_1_C_D04_4",
+                  "result": "CONDITIONAL_COMPATIBILITY_OPEN_EXACT_SEMANTIC_BOUNDARY",
+                  "boundary": "PREFIX_CHANGE_IS_NOT_AUTOMATIC_COLLISION_OR_CONTINUITY; NO_REUSE_OF_REMOVED_OBJECT; OWNER_AND_EXACT_TRANSITION_EVIDENCE_REQUIRED"
+                },
+                {
+                  "id": "IR-04",
+                  "scope": "D04_4_C_D04_5",
+                  "result": "COMPATIBLE",
+                  "boundary": "CONSUMER_EXPLICIT_MEANING_DECISION_NOT_SUBSTITUTED_BY_MACHINE_VERDICT_OR_EXECUTION_AUTHORIZATION"
+                },
+                {
+                  "id": "IR-05",
+                  "scope": "D04_2_D04_5_ASSURE",
+                  "result": "LIFECYCLE_AND_AUTHORITY_ROUTING_GUARD",
+                  "boundary": "ASSURE_0001_ACTIVE_OWNS_GENERAL_BOUNDARY_NOT_INDIVIDUAL_CONFORMANCE_OR_EVIDENCE_COVERAGE; ASSURE_0002_AND_0004_THROUGH_0008_DRAFT; ASSURE_0003_RETIRED; DO_NOT_ACTIVATE_OR_REUSE_RETIRED_AUTHORITY; FIELD_TRANSITION_READINESS_DISTINCT_FROM_NORMATIVE_CONFORMANCE"
+                },
+                {
+                  "id": "IR-06",
+                  "scope": "D04_CHANGE_CTRL_RA",
+                  "result": "EXACT_REGISTERED_RESPONSIBILITY_BINDING_NOT_PROVEN",
+                  "boundary": "RA_LIST_LEGACY_PATH_REFERENCED_BY_CHANGE_ABSENT_AT_REVIEW_HEAD; REGISTERED_AUXILIARY_RESPONSIBILITY_PROFILE_EXISTS_BUT_DOES_NOT_PROVE_NEW_D04_RA_RAC_AEC_BINDING; NO_RUNTIME_OR_REGISTRY_ACTIVATION"
+                },
+                {
+                  "id": "IR-07",
+                  "scope": "POLICY_AUTHORING",
+                  "result": "CANONICAL_UPDATE_VERIFICATION_REQUIRED_NOT_EXECUTED",
+                  "boundary": "REUSE_EXISTING_GO_CANONICAL_RECONSTRUCTION_AND_DIGEST_PROTOCOL; WU15_EXISTING_DELEGATION_LIMITED_TO_ITS_EXACT_REQUEST; DO_NOT_EXPAND_OR_HAND_REHASH"
+                }
+              ],
+              "remaining_policy_boundary_review": [
+                {
+                  "id": "IR-P01",
+                  "topic": "PREFIX_CHANGE_WITHIN_OR_ACROSS_INFORMATION_RESPONSIBILITY_AND_IDENTITY_CONTINUITY",
+                  "state": "OPEN_USER_DECISION_IF_NEW_CROSS_RESPONSIBILITY_SEMANTIC_RULE_REQUIRED"
+                },
+                {
+                  "id": "IR-P02",
+                  "topic": "SCOPE_AND_REUSE_OF_EXPLICIT_CONSUMER_SEMANTIC_DECISION",
+                  "state": "OPEN_USER_DECISION"
+                }
+              ],
+              "contract_design_remaining": "PRESERVE_ALL_EXISTING_UNRESOLVED_EXACT_CONTRACT_GATES",
+              "candidate_owner_mapping": {
+                "ARCH": "SFP-ARCH-0001#SRC-0039",
+                "INFO": "SFP-INFO-0001#SRC-0008/SRC-0009",
+                "CNTR_REGISTRATION": "SFP-CNTR-0005#SRC-0010",
+                "CNTR_RELATION": "SFP-CNTR-0009#SRC-0008",
+                "CHANGE": "SFP-CHANGE-0001#SRC-0008/SRC-0009",
+                "ASSURE_GENERAL_BOUNDARY": "SFP-ASSURE-0001#SRC-0008/SRC-0009",
+                "CTRL": "SFP-CTRL-0001#SRC-0008/SRC-0009",
+                "RECORD": "SFP-RECORD-0001#SRC-0008/SRC-0009"
+              },
+              "review_limits": [
+                "TARGETED_REVIEW_NOT_FULL_REPOSITORY_APPLICABILITY_PROOF",
+                "NO_LOCAL_GO_OR_REGISTERED_RESPONSIBILITY_VALIDATION_EXECUTED",
+                "NO_CANONICAL_POLICY_OR_SCHEMA_OR_RUNTIME_MUTATION",
+                "NO_NEW_POLICY_DECISION_OR_LOCAL_AGENT_EXECUTION_RELEASE"
+              ],
+              "prior_ci": {
+                "head": "31c61836262348844d93a165085610a46954091c",
+                "run_id": 47664275687,
+                "conclusion": "success",
+                "scope": "EXISTING_POLICY_CONTRACT_GUARD_NOT_NEW_SEMANTIC_APPROVAL"
+              }
             }
           }
         }
@@ -5322,7 +5419,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "D04_INTEGRATED_POLICY_CONFLICT_AND_REMAINING_DECISION_REVIEW_USER_HOLD",
+    "next_work_unit": "D04_INTEGRATED_POLICY_REVIEW_RECORDED_REMAINING_BOUNDARY_DECISIONS_AND_CANONICAL_SYNC_HELD",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
