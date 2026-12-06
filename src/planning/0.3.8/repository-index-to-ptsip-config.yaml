@@ -2173,7 +2173,7 @@
                 "EXACT_OWNER_NAMESPACE_AND_ROLE_REGISTRATION_REVIEW"
               ],
               "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED",
-              "state": "D04_EVENT_MODEL_UUID4_AND_ALL_D04_2_DIRECTIONS_APPROVED_SUBORDINATE_REVIEW_OPEN_USER_HOLD",
+              "state": "D04_EVENT_MODEL_UUID4_ALL_D04_2_AND_D04_3_INFORMATION_RESPONSIBILITY_DIRECTIONS_APPROVED_SUBORDINATE_REVIEW_OPEN_USER_HOLD",
               "evidence_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis"
             },
             {
@@ -3527,7 +3527,7 @@
               {
                 "id": "D04-3",
                 "topic": "FIELD_OBJECT_VERSIONED_DEFINITION_AND_EVENT_ATTRIBUTES",
-                "state": "OPEN"
+                "state": "INDEPENDENT_INFORMATION_CONTRACT_DIRECTION_USER_APPROVED_ATTRIBUTE_AND_AUTHORITY_BOUNDARY_REVIEW_OPEN"
               },
               {
                 "id": "D04-4",
@@ -3668,6 +3668,30 @@
                 "EXACT_STORAGE_AND_REGISTRATION_CONTRACT",
                 "PHYSICAL_RESOURCE_LOCATION_AND_SERIALIZATION",
                 "EXACT_RECORD_RETENTION_AND_RECOVERY_REQUIREMENTS_SUBJECT_TO_EXISTING_POLICY"
+              ],
+              "no_execution_release": true
+            },
+            "information_responsibility_decision": {
+              "source": "USER_EXPLICIT_CHAT_D04_3_OPTION_D",
+              "approved_model": "INDEPENDENT_CONTRACTS_BY_INFORMATION_RESPONSIBILITY",
+              "information_responsibilities": {
+                "field_object": "PERMANENT_OPAQUE_IDENTITY",
+                "versioned_definition": "CONTRACT_VERSION_SPECIFIC_FIELD_DEFINITION",
+                "change_event": "AUTHORITATIVE_CHANGE_FACT_AND_SEMANTIC_TRANSITION_RELATION",
+                "assurance_scope": "DECLARED_COVERAGE_AND_COMPLETENESS_BASIS",
+                "derived_result": "VERIFIED_RECONSTRUCTED_STATE_AND_TRANSITION_RELATION",
+                "validation_evidence": "SOURCE_BOUND_VERIFICATION_RESULT"
+              },
+              "connection": "EXPLICIT_CONTRACT_REFERENCES_WITH_INDEPENDENT_SEMANTIC_OWNERSHIP",
+              "event_reconstruction_authority": "PRESERVE_D04_AND_D04_2_APPROVALS",
+              "existing_official_schema_definition_responsibility": "PRESERVED",
+              "physical_separate_file_or_database_per_contract": "NOT_REQUIRED_BY_THIS_DECISION",
+              "scope": "INFORMATION_RESPONSIBILITY_DIRECTION_ONLY",
+              "state": "USER_APPROVED_DIRECTION_CANONICAL_POLICY_SYNC_HELD",
+              "unresolved": [
+                "EXACT_AUTHORITY_BOUNDARY_AND_CONFLICT_DISPOSITION_BETWEEN_VERSIONED_DEFINITION_AND_CHANGE_EVENT",
+                "REQUIRED_INFORMATION_ATTRIBUTES_AND_REFERENCE_CONTRACTS",
+                "EXACT_FIELD_NAMES_TYPES_AND_PHYSICAL_STORAGE_NOT_SELECTED"
               ],
               "no_execution_release": true
             }
@@ -3979,7 +4003,7 @@
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
     "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE",
-    "wu02a_rev0011": "D01_D02_D03_APPROVALS_PRESERVED; D04_EVENT_MODEL_UUID4_GENERATION_AND_ALL_D04_2_DIRECTIONS_APPROVED; POLICY_SYNC_HELD_PENDING_SUBORDINATE_DECISIONS"
+    "wu02a_rev0011": "D01_D02_D03_APPROVALS_PRESERVED; D04_EVENT_MODEL_UUID4_GENERATION_ALL_D04_2_AND_D04_3_INFORMATION_RESPONSIBILITY_DIRECTIONS_APPROVED; POLICY_SYNC_HELD_PENDING_SUBORDINATE_DECISIONS"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -4933,14 +4957,14 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "D04_1_EXACT_SERIALIZATION_COLLISION_AUTHORITY; D04_2_EXACT_DEPENDENCY_COVERAGE_COMPOSITION_BASIS_APPLICABILITY_INVALIDATION_STORAGE_REGISTRATION_CONTRACTS; D04_3_ATTRIBUTES; D04_4_LIFECYCLE; D04_5_VALIDITY; EXPLICIT_HOLD_RELEASE; EXACT_CONTRACT_GATES",
+        "pending": "D04_1_EXACT_SERIALIZATION_COLLISION_AUTHORITY; D04_2_EXACT_DEPENDENCY_COVERAGE_COMPOSITION_BASIS_APPLICABILITY_INVALIDATION_STORAGE_REGISTRATION_CONTRACTS; D04_3_EXACT_AUTHORITY_BOUNDARY_AND_ATTRIBUTES; D04_4_LIFECYCLE; D04_5_VALIDITY; EXPLICIT_HOLD_RELEASE; EXACT_CONTRACT_GATES",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED_INCLUDING_DIRECT_REFERENCE_TRANSITION",
         "policy_verified_commit": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0011_APPROVED",
-        "a02": "D04_EVENT_CENTERED_UUID4_AND_ALL_D04_2_DIRECTIONS_APPROVED_USER_HOLD",
+        "a02": "D04_EVENT_CENTERED_UUID4_ALL_D04_2_AND_D04_3_INFORMATION_RESPONSIBILITY_DIRECTIONS_APPROVED_USER_HOLD",
         "approval_baseline": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
         "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE",
         "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition",
@@ -5025,7 +5049,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "USER_DECISION_REQUIRED_D04_3_FIELD_OBJECT_VERSIONED_DEFINITION_AND_EVENT_ATTRIBUTES",
+    "next_work_unit": "USER_DECISION_REQUIRED_D04_3_A_DEFINITION_EVENT_AUTHORITY_BOUNDARY",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
