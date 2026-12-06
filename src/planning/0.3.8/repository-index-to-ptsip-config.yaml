@@ -3988,6 +3988,58 @@
               "head": "788c43b3a79185d17dae29c2fb6537b9f68f9c3e",
               "run_id": 47666357719,
               "conclusion": "success"
+            },
+            "latest_authorized_execution_attempt": {
+              "source": "USER_EXPLICIT_CHAT_POLICY_SOURCE_CHANGE_EXECUTION_APPROVAL",
+              "user_statement": "정책 원본 변경을 작업 권한에 대한 승인하도록 하겠습니다. 현재 위에서 결정한 작업 내용들에 따라 정책 문서의 변경을 수행해 주세요.",
+              "scope": "EXISTING_APPROVED_D01_D04_IR_POLICY_ONLY_TASK_NO_SCOPE_EXPANSION",
+              "checked_head": "f5c1dbf75a175e4f096a68c430969e23e1cfbeac",
+              "task_id": "WU-02A-T01-D01-D04-IR-POLICY-SYNC",
+              "execution_attempt": {
+                "state": "BLOCKED_BEFORE_CANONICAL_MUTATION",
+                "git_probe": "git ls-remote https://github.com/Kinirin/PTSIP.git HEAD",
+                "observed_error": "fatal: unable to access 'https://github.com/Kinirin/PTSIP.git/': Could not resolve host: github.com",
+                "go_available": true,
+                "repository_checkout_available": false,
+                "connector": "GITHUB_FILE_READ_WRITE_AVAILABLE_NO_REGISTERED_GO_EXECUTION_OR_WORKFLOW_DISPATCH_ACTION_AVAILABLE",
+                "target_baseline_checks": [
+                  {
+                    "target": "src/policy/ARCH/SFP-ARCH-0001.yaml",
+                    "blob": "7ccd0940d74f5914ac92c766a3b5c08324682a29",
+                    "baseline_matches": true
+                  },
+                  {
+                    "target": "src/policy/INFO/SFP-INFO-0001.yaml",
+                    "blob": "13bda67dedbe3e57570252b68ec5c4eaa56fb4bd",
+                    "baseline_matches": true
+                  },
+                  {
+                    "target": "src/policy/CNTR/SFP-CNTR-0005.yaml",
+                    "blob": "cae7abff7a465b19865ee64d5fa4ce4086ea73f6",
+                    "baseline_matches": true
+                  },
+                  {
+                    "target": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                    "blob": "01dcee5780b8c789a0a9e44ff6449b0afa43824e",
+                    "baseline_matches": true
+                  },
+                  {
+                    "target": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+                    "blob": "994b89fb9c50bd1261831070e12de6e4f371a3e1",
+                    "baseline_matches": true
+                  }
+                ],
+                "required_pre_mutation_validation": "NOT_EXECUTED",
+                "canonical_source_digest_update": "NOT_EXECUTED",
+                "canonical_policy_files_changed": false,
+                "policy_sync_completion": false
+              },
+              "prior_ci": {
+                "run_id": 47669556511,
+                "conclusion": "success",
+                "scope": "PLAN_HANDOFF_RECORD_NOT_CANONICAL_POLICY_UPDATE"
+              },
+              "disposition": "KEEP_APPROVED_EXECUTION_SCOPE_OPEN; EXECUTE_EXISTING_TASK_IN_NETWORK_ENABLED_REPOSITORY_ENVIRONMENT; DO_NOT_REPLACE_REGISTERED_VALIDATION_OR_WIDEN_WU15_DELEGATION"
             }
           },
           "field_identity_event_direction": {
