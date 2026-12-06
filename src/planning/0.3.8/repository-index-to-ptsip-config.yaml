@@ -112,25 +112,41 @@
     "plan_path": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
     "plan_version": "0.3.8",
     "revision": "Rev.0010",
-    "review_status": "REV_0009_APPROVAL_PRESERVED_WU_02A_REV_0010_DELTA_AUDIT_PENDING",
+    "review_status": "USER_AUDITED_AND_APPROVED_REV_0010",
     "approval": {
       "status": "APPROVED",
       "scope": "THIS_IMPLEMENTATION_PLAN_ONLY",
       "inherited_from_withdrawn_plan": false,
       "approval_source": "USER_EXPLICIT",
       "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
-      "approved_revision": "Rev.0008",
-      "effective_revision": "Rev.0009"
+      "approved_revision": "Rev.0010",
+      "effective_revision": "Rev.0010",
+      "prior_approval_preserved": {
+        "status": "APPROVED",
+        "scope": "THIS_IMPLEMENTATION_PLAN_ONLY",
+        "inherited_from_withdrawn_plan": false,
+        "approval_source": "USER_EXPLICIT",
+        "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
+        "approved_revision": "Rev.0008",
+        "effective_revision": "Rev.0009"
+      },
+      "approval_evidence": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_06",
+        "audited_commit": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
+        "scope": "FULL_REV_0010_PLAN",
+        "existing_contract_and_version_gates": "PRESERVED"
+      }
     },
     "implementation_authorization": {
       "status": "AUTHORIZED",
       "authorization_source": "USER_EXPLICIT",
       "approval_evidence_kind": "DIRECT_PROJECT_OWNER_INSTRUCTION",
-      "authorized_plan_revision": "Rev.0009",
-      "scope": "APPROVED_REPOSITORY_INDEX_TO_PTSIP_CONFIG_PLAN",
+      "authorized_plan_revision": "Rev.0010",
+      "scope": "APPROVED_REPOSITORY_INDEX_TO_PTSIP_CONFIG_PLAN_REV0010",
       "execution_started": true,
       "execution_deferred": false,
-      "unresolved_policy_gates": "MUST_BE_RESOLVED_BEFORE_AFFECTED_WORK_UNITS"
+      "unresolved_policy_gates": "MUST_BE_RESOLVED_BEFORE_AFFECTED_WORK_UNITS",
+      "existing_exact_contract_version_and_write_gates": "PRESERVED"
     },
     "revision_0010_review": {
       "source": "USER_EXPLICIT_CHAT_2026_12_06_START_PLAN_AND_IMPLEMENTATION_PHASE",
@@ -142,13 +158,20 @@
         "WU-03/WU-04/WU-07_DEPENDENT_PROFILE_BINDING_OBLIGATIONS",
         "WU-08_RELATED_VERIFICATION"
       ],
-      "state": "PLAN_DELTA_PREPARED_FOR_USER_AUDIT",
+      "state": "USER_AUDITED_FULL_PLAN_APPROVED_IMPLEMENTATION_AUTHORIZED_SUBJECT_TO_GATES",
       "prior_approved_scope_unchanged": true,
       "read_only_preflight": "STARTED_AND_RECORDED",
       "new_contract_registration_activation_or_version_changes_authorized": false,
-      "implementation_of_new_delta": "SUBJECT_TO_USER_AUDIT_AND_EXISTING_EXACT_CONTRACT_VERSION_AND_WRITE_GATES",
+      "implementation_of_new_delta": "AUTHORIZED_WHERE_EXISTING_CONTRACT_VERSION_AND_WRITE_GATES_ALLOW",
       "publication_authorized": false,
-      "branch_creation_authorized": false
+      "branch_creation_authorized": false,
+      "approved_revision": "Rev.0010",
+      "audited_commit": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
+      "approval_source": "USER_EXPLICIT_CHAT_2026_12_06",
+      "plan_guard": {
+        "run_id": 47614832645,
+        "result": "SUCCESS"
+      }
     }
   },
   "correction": {
@@ -924,7 +947,7 @@
             "depends_on": [
               "A01"
             ],
-            "state": "PENDING_EXACT_CONTRACT_DESIGN_REVIEW",
+            "state": "IN_PROGRESS_EXACT_CONTRACT_DESIGN",
             "owner": "GO_COMMON_CONTRACT_WITH_RESPECTIVE_PROFILE_CONTRACT_OWNER",
             "actions": [
               "DESIGN_NEW_DEFAULT_PROFILE_SCHEMA_FROM_CURRENT_REGISTERED_FIELD_RESPONSIBILITIES",
@@ -1086,8 +1109,13 @@
           },
           {
             "id": "USER_AUDITED_REV0010_PLAN_DELTA",
-            "state": "PENDING",
-            "blocks": "IMPLEMENTATION_OF_NEW_DELTA; PRIOR_APPROVED_UNCHANGED_SCOPE_PRESERVED"
+            "state": "SATISFIED_USER_EXPLICIT_APPROVAL",
+            "blocks": "IMPLEMENTATION_OF_NEW_DELTA; PRIOR_APPROVED_UNCHANGED_SCOPE_PRESERVED",
+            "evidence": {
+              "source": "USER_EXPLICIT_CHAT_2026_12_06",
+              "audited_commit": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
+              "approved_revision": "Rev.0010"
+            }
           }
         ],
         "shared_test_vectors": [
@@ -1434,7 +1462,7 @@
     "execution_state": "PARTIAL_WITH_OPEN_POLICY_GATES",
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
-    "wu02a_rev0010": "POLICY_DIRECTION_CLOSED_PLAN_DELTA_PREPARED; EXACT_CONTRACT_ADMISSION_AND_NEW_DELTA_AUDIT_PENDING; NO_NEW_RUNTIME_IMPLEMENTATION"
+    "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_STARTED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -2388,12 +2416,15 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "EXACT_CONTRACT_DESIGN_REVIEW_AND_REGISTRATION_VERSION_ADMISSION; REV0010_DELTA_AUDIT",
+        "pending": "EXACT_CONTRACT_REVIEW_AND_REGISTRATION_VERSION_ADMISSION; WRITE_GATE_ONLY_FOR_MUTATION",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED",
         "policy_verified_commit": "4551563be62627215a9e447004906485d3c4aff5",
         "read_only_preflight": "RECORDED",
-        "detail_ref": "#/work_units/2/rev_0010_detail"
+        "detail_ref": "#/work_units/2/rev_0010_detail",
+        "plan_approval": "USER_AUDITED_REV0010_APPROVED",
+        "a02": "DESIGN_STARTED",
+        "approval_baseline": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f"
       },
       "WU-03": {
         "state": "PARTIAL",
@@ -2468,7 +2499,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU-02A_A02_EXACT_CONTRACT_DESIGN_REVIEW_THEN_ELIGIBLE_IMPLEMENTATION_AFTER_GATES",
+    "next_work_unit": "WU-02A_A02_EXACT_CONTRACT_DESIGN",
     "current_policy_guard": {
       "head": "4551563be62627215a9e447004906485d3c4aff5",
       "run_id": 47613889252,
