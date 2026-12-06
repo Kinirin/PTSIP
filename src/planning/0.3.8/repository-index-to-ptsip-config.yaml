@@ -3161,9 +3161,10 @@
                 },
                 "result": null,
                 "execution_hold": {
-                  "state": "HELD_USER_EXPLICIT",
+                  "state": "RELEASED_POLICY_SYNC_ONLY",
                   "batch_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/policy_sync_batch/execution_hold",
-                  "prior_authorization": "PRESERVED"
+                  "prior_authorization": "PRESERVED",
+                  "release_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/canonical_policy_sync_release"
                 }
               }
             },
@@ -3292,9 +3293,10 @@
                 },
                 "result": null,
                 "execution_hold": {
-                  "state": "HELD_USER_EXPLICIT",
+                  "state": "RELEASED_POLICY_SYNC_ONLY",
                   "batch_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/policy_sync_batch/execution_hold",
-                  "prior_authorization": "PRESERVED"
+                  "prior_authorization": "PRESERVED",
+                  "release_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/canonical_policy_sync_release"
                 }
               }
             },
@@ -3409,9 +3411,10 @@
                 },
                 "result": null,
                 "execution_hold": {
-                  "state": "HELD_USER_EXPLICIT",
+                  "state": "RELEASED_POLICY_SYNC_ONLY",
                   "batch_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/policy_sync_batch/execution_hold",
-                  "prior_authorization": "PRESERVED"
+                  "prior_authorization": "PRESERVED",
+                  "release_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/canonical_policy_sync_release"
                 }
               },
               "remaining_exact_review": [
@@ -3424,7 +3427,7 @@
           },
           "policy_sync_batch": {
             "task_id": "WU-02A-T01-D01-D03-POLICY-SYNC",
-            "state": "HELD_USER_EXPLICIT",
+            "state": "AUTHORIZED_POLICY_SYNC_PENDING_LOCAL_VERIFIED_EXECUTION",
             "scope": "APPLY_ONLY_THREE_INDEPENDENT_EXPLICITLY_APPROVED_POLICY_DELTAS",
             "task_refs": [
               "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership",
@@ -3448,13 +3451,543 @@
             "completion": "ALL_THREE_POLICY_SYNC_GATES_VERIFIED_AND_RESULT_EVIDENCE_RECORDED; EXACT_CONTRACT_REVIEW_REMAINS_OPEN",
             "previous_state": "AUTHORIZED_POLICY_SYNC_PENDING",
             "execution_hold": {
-              "state": "HELD_USER_EXPLICIT_PENDING_SUBORDINATE_POLICY_DECISIONS",
+              "state": "RELEASED_POLICY_SYNC_ONLY",
               "source": "USER_EXPLICIT_CHAT_2026_12_06",
               "scope": "D01_D02_D03_LOCAL_AGENT_POLICY_SYNC_BATCH_AND_INDIVIDUAL_TASK_EXECUTION",
               "reason": "FIELD_OBJECT_IDENTITY_GENERATION_VERSIONED_DEFINITION_AND_VALIDATION_SEMANTICS_NOT_FINALIZED",
               "prior_user_approvals": "PRESERVED_NOT_REVOKED",
               "release": "USER_EXPLICIT_RELEASE_AFTER_REQUIRED_POLICY_DECISIONS",
-              "new_policy_direction": "UNRESOLVED_PROPOSAL_NOT_AUTHORITY"
+              "new_policy_direction": "UNRESOLVED_PROPOSAL_NOT_AUTHORITY",
+              "release_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/canonical_policy_sync_release"
+            },
+            "integrated_release_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/canonical_policy_sync_release"
+          },
+          "canonical_policy_sync_release": {
+            "task_id": "WU-02A-T01-D01-D04-IR-POLICY-SYNC",
+            "state": "AUTHORIZED_POLICY_ONLY_SYNC_PENDING_LOCAL_VERIFIED_EXECUTION",
+            "authorization": {
+              "source": "USER_EXPLICIT_CHAT_CURRENT_D01_D04_IR_P01_IR_P02_POLICY_ONLY_HOLD_RELEASE",
+              "user_statement": "D01~D04 및 IR-P01·IR-P02의 정식 정책 원본 동기화에 한하여 실행 보류를 해제합니다. 기존 승인된 정책만 반영하고 canonical digest 및 기존 검증 체계를 준수하세요. 스키마·Runtime 구현 및 버전 변경은 승인하지 않습니다.",
+              "scope": "ONLY_APPROVED_CANONICAL_POLICY_DELTAS",
+              "historical_hold_records": "PRESERVE_AS_HISTORY_THIS_RELEASE_OVERRIDES_ONLY_POLICY_SYNC_HOLD",
+              "runtime_schema_registry_version_or_publication": false
+            },
+            "baseline_commit": "788c43b3a79185d17dae29c2fb6537b9f68f9c3e",
+            "targets": [
+              {
+                "target": "src/policy/ARCH/SFP-ARCH-0001.yaml",
+                "expected_lifecycle": "APPROVED.Applying",
+                "expected_target_blob_sha": "7ccd0940d74f5914ac92c766a3b5c08324682a29",
+                "expected_source_digest": "eae4c3c0d1df14e3045b991ef19011a2e5cb1dae97a5bbdf0416009a38f38b84",
+                "operations": [
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0039",
+                    "source_value_parent_pointer": "/repository_namespace_contracts/profile_catalog_transition",
+                    "key": "official_default_profile_contract_evolution",
+                    "value": {
+                      "decision_source": "USER_EXPLICIT_CHAT_WU_02A_2026_12_06_D02_OPTION_A",
+                      "scope": "OFFICIAL_DEFAULT_PROJECT_PROFILE_CONTRACT_FAMILY",
+                      "evolution_direction": "EVOLVE_EXISTING_OFFICIAL_PROJECT_PROFILE_CONTRACT_FAMILY",
+                      "existing_compatible_field_responsibilities": "REUSE_AND_PRESERVE",
+                      "required_new_profile_responsibilities": "ADMIT_WITHIN_EXISTING_OFFICIAL_CONTRACT_FAMILY_SUBJECT_TO_EXACT_CONTRACT_REVIEW",
+                      "separate_official_profile_family_solely_for_linking_or_transition": "NOT_AUTHORIZED_BY_THIS_DIRECTION",
+                      "profile_document_structure_and_cross_contract_field_relationship": "DISTINCT_RESPONSIBILITIES",
+                      "consumer_owned_contracts_and_fields": "PRESERVE_INDEPENDENT_AUTHORITY_AND_APPROVED_TRANSITION_BOUNDARIES",
+                      "published_contract_history_and_existing_supported_profiles": "PRESERVE",
+                      "exact_resource_revision_version_and_compatibility": "EXISTING_CONTRACT_AND_VERSION_ADMISSION_REQUIRED",
+                      "implicit_reinterpretation_of_existing_contracts": false,
+                      "registration_activation_and_write_authority": "EXISTING_GATES_PRESERVED"
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/resource_choice_review/approved_evolution"
+                    ]
+                  }
+                ]
+              },
+              {
+                "target": "src/policy/INFO/SFP-INFO-0001.yaml",
+                "expected_lifecycle": "ACTIVE",
+                "expected_target_blob_sha": "13bda67dedbe3e57570252b68ec5c4eaa56fb4bd",
+                "expected_source_digest": "63ee926fd776ac640448ed25ecd87d311fdadf68fdec7cc8e4b4bb65043d2134",
+                "operations": [
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0008",
+                    "source_value_parent_pointer": "",
+                    "key": "profile_field_information_identity",
+                    "value": {
+                      "scope": "OFFICIAL_AND_DERIVED_PROFILE_FIELD_INFORMATION_CONTRACTS",
+                      "identity": "PERMANENT_OPAQUE_FIELD_OBJECT_ID_INDEPENDENT_OF_VERSION_NAME_PATH_TYPE_AND_SEMANTIC_CONTENT",
+                      "information_responsibilities": {
+                        "field_object": "PERMANENT_OPAQUE_IDENTITY",
+                        "versioned_definition": "CONTRACT_VERSION_SPECIFIC_FIELD_DEFINITION",
+                        "change_event": "AUTHORITATIVE_CHANGE_FACT_AND_SEMANTIC_TRANSITION_RELATION",
+                        "assurance_scope": "DECLARED_COVERAGE_AND_COMPLETENESS_BASIS",
+                        "derived_result": "VERIFIED_RECONSTRUCTED_STATE_AND_TRANSITION_RELATION",
+                        "validation_evidence": "SOURCE_BOUND_VERIFICATION_RESULT"
+                      },
+                      "information_contract_boundary": {
+                        "approved_model": "INDEPENDENT_CONTRACTS_BY_INFORMATION_RESPONSIBILITY",
+                        "connection": "EXPLICIT_CONTRACT_REFERENCES_WITH_INDEPENDENT_SEMANTIC_OWNERSHIP",
+                        "existing_official_schema_definition_responsibility": "PRESERVED",
+                        "physical_separate_file_or_database_per_contract": "NOT_REQUIRED_BY_THIS_DECISION"
+                      },
+                      "identity_generation": {
+                        "algorithm": "UUID4",
+                        "generation": "INDEPENDENT_CRYPTOGRAPHICALLY_SECURE_RANDOM_GENERATION",
+                        "scope_information_contracts": [
+                          "FIELD_OBJECT",
+                          "VERSIONED_DEFINITION",
+                          "CHANGE_EVENT",
+                          "ASSURANCE_SCOPE",
+                          "DERIVED_RESULT",
+                          "VALIDATION_EVIDENCE"
+                        ],
+                        "object_identity": "INDEPENDENT_OF_CONTENT_SEMANTIC_MEANING_AND_CONTRACT_VERSION",
+                        "existing_profile_declaration_identity": "UNCHANGED",
+                        "deterministic_content_or_evidence_as_object_identity": "NOT_SELECTED",
+                        "same_basis_does_not_by_itself_imply_same_object_identity": true,
+                        "mandatory_new_object_creation_for_each_reconstruction": false
+                      },
+                      "identity_representation": {
+                        "representation": "SINGLE_STRING_INFORMATION_TYPE_PREFIX_AND_UUID4_BODY",
+                        "uuid_body": "PRESERVE_OPAQUE_INDEPENDENT_UUID4_GENERATION",
+                        "type_prefix": "IDENTIFY_INFORMATION_TYPE_ONLY",
+                        "semantic_content_version_or_owner_encoding_in_uuid_body": "FORBIDDEN",
+                        "type_prefix_alone_proves_identity_validity_ownership_registration_or_execution_authority": false,
+                        "information_type_consistency": "VALIDATE_PREFIX_AGAINST_DECLARED_INFORMATION_TYPE"
+                      },
+                      "identity_continuity": {
+                        "approved_model": "NEW_IDENTITY_ON_SUBSTANTIVE_INFORMATION_RESPONSIBILITY_TRANSITION",
+                        "substantive_information_responsibility_change": "REGISTER_NEW_OBJECT_ID_UNDER_APPROVED_UUID4_CONTRACT",
+                        "prior_identity_and_historical_relation": "PRESERVE_EXPLICIT_OWNER_DECLARED_TRANSITION_RELATION_AND_HISTORICAL_EVIDENCE",
+                        "prefix_change_alone": "NEITHER_AUTOMATIC_COLLISION_NOR_PROOF_OF_SUBSTANTIVE_RESPONSIBILITY_CHANGE_OR_CONTINUITY",
+                        "representation_only_transition": "DO_NOT_REQUIRE_NEW_ID_SOLELY_FROM_PREFIX_CHANGE_WHEN_UNCHANGED_RESPONSIBILITY_AND_IDENTITY_CONTINUITY_PROVEN_UNDER_EXISTING_AUTHORITY",
+                        "unknown_responsibility_change": "UNRESOLVED_NO_IMPLICIT_ID_REASSIGNMENT",
+                        "removed_object_reuse": "FORBIDDEN_UNDER_D04_4_A",
+                        "semantic_authority_and_lifecycle": "PRESERVE_D04_3_A_D04_4_B_AND_EXISTING_OWNER_BOUNDARIES"
+                      },
+                      "collision_classification": {
+                        "approved_model": "CONTEXT_AWARE_COLLISION_AND_PREFIX_TRANSITION_DISTINCTION",
+                        "user_statement": "물론 충돌은 아니지만 식별자 접두사가 바뀐 거는 책임 변경일 수도 있습니다 충돌은 아니지만 마이그레이션이 발생한 상황일 수도 있기 때문에 무조건 충돌 판단이라고 보면 안 됩니다",
+                        "equal_uuid_body_with_different_type_prefix": "NOT_AUTOMATIC_COLLISION_MAY_INDICATE_RESPONSIBILITY_CHANGE_OR_MIGRATION",
+                        "prefix_change_alone_proves_migration_or_same_object": false,
+                        "verified_identity_continuity_and_authorized_transition": "REQUIRED_TO_RECOGNIZE_SAME_OBJECT_TRANSITION_UNDER_EXISTING_POLICY",
+                        "distinct_object_ambiguous_identity_claims": "EVALUATE_WITHIN_APPLICABLE_REGISTERED_SCOPE_NOT_BY_UUID_BODY_ALONE",
+                        "unproven_relation": "UNRESOLVED_NO_IMPLICIT_REASSIGNMENT",
+                        "prior_removal_and_semantic_authority_constraints": "PRESERVE_D04_4_A_D04_4_B_AND_D04_4_C"
+                      },
+                      "lifecycle": {
+                        "approved_model": "NEW_IDENTITY_AFTER_REMOVAL",
+                        "confirmed_official_field_removal": "END_EXISTING_OBJECT_ACTIVE_LIFECYCLE_IN_APPLICABLE_SCOPE",
+                        "reintroduction_after_confirmed_removal": "REGISTER_NEW_FIELD_OBJECT_WITH_NEW_ID_UNDER_APPROVED_IDENTITY_CONTRACT",
+                        "reuse_removed_or_retired_field_object_identity_for_reintroduction": "FORBIDDEN",
+                        "historical_identity_and_evidence": "PRESERVED",
+                        "relation_to_prior_object": "PRESERVE_EXPLICIT_OWNER_DECLARED_SEMANTIC_TRANSITION_RELATION_WHEN_APPLICABLE",
+                        "same_name_path_type_or_function": "DOES_NOT_PROVE_IDENTITY_OR_TRANSITION_EQUIVALENCE",
+                        "missing_lookup_or_unproven_removal": "DO_NOT_INFER_REMOVAL_OR_GENERATE_NEW_ID",
+                        "existing_historical_supported_contracts": "PRESERVED_UNDER_EXISTING_SUPPORT_BOUNDARY",
+                        "consumer_field_identity_and_data": "PRESERVE_INDEPENDENT_OWNERSHIP_NO_AUTOMATIC_DELETION"
+                      },
+                      "self_contained_information": {
+                        "approved_model": "SELF_CONTAINED_INFORMATION",
+                        "primary_direction": "DIRECTLY_INCLUDE_AS_MUCH_INFORMATION_NEEDED_FOR_EACH_CONTRACT_TO_FULFILL_ITS_OWN_RESPONSIBILITY_AS_POSSIBLE",
+                        "information_access": "PREFER_SELF_CONTAINED_INTERPRETATION_AND_REDUCE_REPEATED_EXTERNAL_LOOKUP",
+                        "existing_semantic_ownership": "PRESERVE_D04_3_AND_D04_3_A",
+                        "external_source_information": "DIRECTLY_INCLUDED_INFORMATION_DOES_NOT_ACQUIRE_INDEPENDENT_SOURCE_AUTHORITY",
+                        "source_basis_and_consistency": "PRESERVE_D04_2_C_AND_D04_3_A_OBLIGATIONS",
+                        "duplicated_information_consistency": "REQUIRED_UNDER_EXISTING_APPROVED_AUTHORITY_BOUNDARY"
+                      },
+                      "source_authority_and_consistency": {
+                        "approved_model": "INDEPENDENT_SEMANTIC_AUTHORITIES_AND_CONFLICT_BLOCKING",
+                        "versioned_definition_authority": "FIELD_DEFINITION_IN_EXACT_OFFICIAL_CONTRACT_VERSION",
+                        "change_event_authority": "AUTHORITATIVE_CHANGE_FACT_AND_SEMANTIC_TRANSITION_RELATION",
+                        "consistency_validation": "REQUIRED_BETWEEN_RECONSTRUCTED_STATE_AND_OFFICIAL_DEFINITION",
+                        "conflict_or_required_event_missing": "BLOCK_AFFECTED_TRANSITION_PENDING_AUTHORIZED_RESOLUTION",
+                        "automatic_source_precedence_or_overwrite": "FORBIDDEN",
+                        "validator_role": "DETECT_AND_REPORT_CONFLICT_NOT_REDEFINE_SOURCE_MEANING",
+                        "correction_authority": "RESPECTIVE_AUTHORIZED_SEMANTIC_OWNER",
+                        "unaffected_scope": "MAY_PROCEED_ONLY_IF_INDEPENDENT_VALIDITY_PROVEN_AND_EXISTING_ATOMICITY_AND_AUTHORIZATION_GATES_SATISFIED",
+                        "identity_inference_from_name_or_definition_absence": "FORBIDDEN"
+                      },
+                      "registration_policy_ref": "SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery.profile_information_registration",
+                      "change_policy_ref": "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.profile_field_event_transition",
+                      "exact_contract_admission": "REQUIRED"
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/approved_intent",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/id_generation_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/information_responsibility_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/definition_event_authority_boundary_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/required_information_attribute_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/unified_uuid4_generation_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/identifier_type_prefix_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/identity_collision_scope_resolution_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/removal_reintroduction_identity_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/final_policy_boundary_decisions/decisions/0"
+                    ]
+                  }
+                ]
+              },
+              {
+                "target": "src/policy/CNTR/SFP-CNTR-0005.yaml",
+                "expected_lifecycle": "APPROVED.Applying",
+                "expected_target_blob_sha": "cae7abff7a465b19865ee64d5fa4ce4086ea73f6",
+                "expected_source_digest": "0659305277a490835052d1d5b3453130bf7a95257e337a4852853f699c6585ee",
+                "operations": [
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0010",
+                    "source_value_parent_pointer": "/approved_decisions/registry_namespace_authority_and_derived_discovery",
+                    "key": "official_product_schema_registration_ownership",
+                    "value": {
+                      "decision_source": "USER_EXPLICIT_CHAT_WU_02A_2026_12_06_OPTION_A",
+                      "scope": "PTSIP_OFFICIAL_PRODUCT_SCHEMA_REGISTRATIONS",
+                      "registration_owner_unit": "SINGLE_COMMON_PTSIP_OFFICIAL_PRODUCT_SCHEMA_REGISTRATION_AUTHORITY",
+                      "namespace_role": "LOGICAL_CONTRACT_DOMAIN_DISCRIMINATION_WITHIN_OFFICIAL_REGISTRATION_AUTHORITY",
+                      "namespace_does_not_create_independent_registration_authority": true,
+                      "respective_semantic_and_schema_responsibility_owners": "PRESERVED",
+                      "independent_consumer_and_external_registration_authorities": "PRESERVED",
+                      "existing_engine_operation_and_capability_registration_authorities": "PRESERVED",
+                      "global_cross_origin_single_authority_registry": "FORBIDDEN",
+                      "registry_physical_layout": "NOT_IMPLIED_BY_OWNERSHIP_OR_NAMESPACE",
+                      "exact_owner_id_namespace_values_and_registration_contract": "EXACT_CONTRACT_REVIEW_REQUIRED",
+                      "registration_or_policy_choice_is_execution_or_write_grant": false
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership"
+                    ]
+                  },
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0010",
+                    "source_value_parent_pointer": "/approved_decisions/registry_namespace_authority_and_derived_discovery",
+                    "key": "profile_information_registration",
+                    "value": {
+                      "scope": "D04_PROFILE_INFORMATION_CONTRACTS",
+                      "identity_policy_ref": "SFP-INFO-0001#SRC-0008.profile_field_information_identity",
+                      "common_identity_reference_rules": {
+                        "approved_model": "UNIFIED_INFORMATION_IDENTITY_SYSTEM",
+                        "identity_system": "COMMON_IDENTIFICATION_SYSTEM_ACROSS_D04_INFORMATION_CONTRACTS",
+                        "reference_rules": "COMMON_IDENTIFICATION_AND_REFERENCE_RULES",
+                        "scope_information_contracts": [
+                          "FIELD_OBJECT",
+                          "VERSIONED_DEFINITION",
+                          "CHANGE_EVENT",
+                          "ASSURANCE_SCOPE",
+                          "DERIVED_RESULT",
+                          "VALIDATION_EVIDENCE"
+                        ],
+                        "semantic_identity_and_lifecycle_responsibilities": "PRESERVE_DISTINCT_INFORMATION_RESPONSIBILITIES_AND_AUTHORITY_BOUNDARIES",
+                        "field_object_uuid4_direction": "PRESERVE_D04_1",
+                        "existing_profile_declaration_identity": "UNCHANGED",
+                        "existing_registration_authority_and_namespace_boundaries": "PRESERVED",
+                        "unified_system_implies_central_authoritative_registry": false,
+                        "identity_or_reference_resolution_grants_semantic_or_execution_authority": false
+                      },
+                      "uniqueness": {
+                        "approved_model": "FEDERATED_RELEVANT_REGISTRATION_SCOPE_UNIQUENESS",
+                        "scope": "RELEVANT_OFFICIAL_CONSUMER_EXTERNAL_REGISTERED_AUTHORITIES_FOR_REQUEST",
+                        "verification": "REQUIRE_PROVEN_SCOPE_AND_COVERAGE_NO_UNVERIFIED_GLOBAL_UNIQUENESS_CLAIM",
+                        "independent_registration_authority": "PRESERVED",
+                        "central_authoritative_registry": false
+                      },
+                      "collision_resolution": {
+                        "approved_model": "PRE_REGISTRATION_AUTOMATIC_REGENERATION_POST_REGISTRATION_OWNER_RESOLUTION",
+                        "unregistered_unreferenced_new_candidate": "AUTO_REGENERATE_UUID_ONLY_WHEN_CANDIDATE_STATUS_PROVEN_AND_EXISTING_AUTHORITY_CONDITIONS_MET",
+                        "registered_or_referenced_object": "EXPLICIT_AUTHORIZED_OWNER_RESOLUTION_AFTER_IMPACT_AND_REFERENCE_ANALYSIS",
+                        "unknown_candidate_or_reference_status": "NO_AUTOMATIC_REASSIGNMENT",
+                        "history_and_existing_write_gates": "PRESERVED"
+                      },
+                      "storage_registration_boundary": {
+                        "approved_model": "AUTHORITATIVE_SOURCE_AND_DERIVED_INFORMATION_RESPONSIBILITY_SEPARATION",
+                        "authoritative_source_management": "PRESERVE_RESPECTIVE_SEMANTIC_OWNER_AND_AUTHORIZED_CHANGE_CONTROL",
+                        "derived_information_management": "DISTINCT_RECONSTRUCTIBLE_INFORMATION_BOUND_TO_VERIFIED_ORIGINAL_BASIS",
+                        "historical_validation_evidence": "DISTINGUISH_FROM_DISPOSABLE_CACHE_PRESERVE_APPLICABLE_RECORD_OBLIGATIONS",
+                        "registration_and_resolution": "REUSE_APPLICABLE_EXISTING_COMMON_REGISTRATION_AND_REFERENCE_CONTRACTS_WITH_OWNER_BOUNDARIES_PRESERVED",
+                        "registration_grants_semantic_or_execution_authority": false,
+                        "physical_storage_topology_or_technology": "NOT_FIXED_BY_THIS_DECISION",
+                        "consumer_storage_burden": "NO_NEW_MANDATORY_STORAGE_TECHNOLOGY_OR_OFFICIAL_HISTORY_MANAGEMENT_BY_CONSUMER"
+                      },
+                      "exact_registration_reference_and_serialization_contract": "EXISTING_REGISTERED_CONTRACT_ADMISSION_REQUIRED",
+                      "registration_is_execution_or_write_authority": false
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/information_identity_reference_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/identity_collision_scope_resolution_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/storage_registration_responsibility_decision"
+                    ]
+                  }
+                ]
+              },
+              {
+                "target": "src/policy/CNTR/SFP-CNTR-0009.yaml",
+                "expected_lifecycle": "APPROVED.Default",
+                "expected_target_blob_sha": "01dcee5780b8c789a0a9e44ff6449b0afa43824e",
+                "expected_source_digest": "dff89e230243cd9957af3895127b43ddb5838e7c49dba8142a70440752390113",
+                "operations": [
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0008",
+                    "source_value_parent_pointer": "/profile_semantic_relationship_management",
+                    "key": "field_relation_ownership",
+                    "value": {
+                      "decision_source": "USER_EXPLICIT_CHAT_WU_02A_2026_12_06_D03_OPTION_D",
+                      "scope": "OFFICIAL_PROFILE_VERSION_FIELD_TRANSITIONS_AND_OFFICIAL_DERIVED_CONSUMER_FIELD_RELATIONS",
+                      "management_model": "OWNERSHIP_SEPARATED_DECLARATIONS_WITH_COMMON_MACHINE_READABLE_RELATION_CONTRACT",
+                      "official_version_field_transition_owner": "RESPECTIVE_OFFICIAL_CONTRACT_SEMANTIC_OWNER",
+                      "consumer_to_official_field_correspondence_owner": "RESPECTIVE_CONSUMER_CONTRACT_OWNER",
+                      "official_meaning_recognition": "APPROVED_OFFICIAL_MEANING_CONDITIONS_AND_MACHINE_VERIFIED_CONSUMER_DECLARED_RELATION",
+                      "common_relation_interpretation_and_validation": "REUSE_COMMON_MACHINE_READABLE_CONTRACT_WITH_INDEPENDENT_SOURCE_AUTHORITY",
+                      "consumer_maintenance_of_official_transition_history": "NOT_REQUIRED",
+                      "completed_transition": "DIRECT_VERIFIED_TARGET_OFFICIAL_REFERENCE_UPDATE_UNDER_EXISTING_TRANSITION_POLICY",
+                      "official_contract_owns_consumer_field_structure": false,
+                      "consumer_contract_owns_official_transition_mapping": false,
+                      "derived_discovery_or_validation_result_grants_normative_authority": false,
+                      "new_central_authoritative_relation_registry": false,
+                      "physical_storage_and_exact_field_locator_relation_taxonomy": "PLAN_AND_REGISTERED_CONTRACT_REVIEW",
+                      "unproven_semantic_change": "EXISTING_SEMANTIC_OWNER_ESCALATION_AND_FAIL_CLOSED_AFFECTED_SCOPE",
+                      "existing_registration_transition_and_write_authority": "PRESERVED"
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/field_relation_ownership_review/approved_ownership_separation"
+                    ]
+                  },
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0008",
+                    "source_value_parent_pointer": "/profile_semantic_relationship_management",
+                    "key": "profile_consumer_semantic_decision",
+                    "value": {
+                      "scope": "AFFECTED_CONSUMER_FIELD_SEMANTIC_CORRESPONDENCE",
+                      "consumer_decision": {
+                        "approved_model": "EXPLICIT_CONSUMER_DECISION_CENTERED",
+                        "consumer_semantic_mapping": "REQUIRE_EXPLICIT_CONSUMER_CONTRACT_OWNER_CONFIRMATION_FOR_AFFECTED_MAPPING_WHEN_OFFICIAL_FIELD_IDENTITY_CHANGES_OR_COMPOSITE_SEMANTIC_TRANSITION_OCCURS",
+                        "mechanically_proven_mapping": "MAY_PREPARE_VERIFIED_CANDIDATES_BUT_DOES_NOT_SUBSTITUTE_REQUIRED_CONSUMER_DECISION",
+                        "official_transition_information": "RESPECTIVE_OFFICIAL_OWNER_PROVIDES_AND_CORRECTS_OFFICIAL_CHANGE_RELATIONS",
+                        "official_source_error": "DO_NOT_TRANSFER_OFFICIAL_SEMANTIC_CORRECTION_AUTHORITY_OR_OBLIGATION_TO_CONSUMER",
+                        "unresolved_or_lossy_mapping": "FAIL_CLOSED_AFFECTED_TRANSITION_PRESERVE_DATA",
+                        "consumer_owned_identity_structure_and_meaning": "PRESERVE_EXISTING_POLICY",
+                        "semantic_decision_and_execution_authorization": "DISTINCT_EXISTING_EXECUTION_AND_WRITE_GATES_PRESERVED"
+                      },
+                      "verified_previous_decision_reuse": {
+                        "approved_model": "VERIFIED_PREVIOUS_EXPLICIT_CONSUMER_DECISION_REUSE",
+                        "original_decision": "EXPLICIT_RESPECTIVE_CONSUMER_CONTRACT_OWNER_DECISION_REQUIRED_UNDER_D04_4_C",
+                        "reuse": "PERMITTED_ONLY_WHEN_ORIGINAL_DECISION_SCOPE_AND_CURRENT_APPLICABILITY_VERIFIED",
+                        "verification": "PRESERVE_SOURCE_BOUND_PROVENANCE_INTEGRITY_AND_APPLICABILITY_REQUIREMENTS",
+                        "unproven_or_out_of_scope": "REQUIRE_NEW_EXPLICIT_CONSUMER_DECISION_BEFORE_AFFECTED_TRANSITION",
+                        "blanket_or_inferred_semantic_approval": false,
+                        "decision_reuse_is_execution_or_write_grant": false
+                      },
+                      "official_transition_policy_ref": "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.profile_field_event_transition",
+                      "identity_policy_ref": "SFP-INFO-0001#SRC-0008.profile_field_information_identity",
+                      "exact_decision_evidence_scope_and_reuse_contract": "EXISTING_REGISTERED_CONTRACT_ADMISSION_REQUIRED"
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/consumer_participation_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/final_policy_boundary_decisions/decisions/1"
+                    ]
+                  }
+                ]
+              },
+              {
+                "target": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+                "expected_lifecycle": "ACTIVE",
+                "expected_target_blob_sha": "994b89fb9c50bd1261831070e12de6e4f371a3e1",
+                "expected_source_digest": "80c3e0d2ef4f8a6a4a5c1beb1f63908f7ce3d8395ca3bee65fed9f9859c009e9",
+                "operations": [
+                  {
+                    "operation": "ADD_IF_ABSENT",
+                    "source_item_id": "SRC-0009",
+                    "source_value_parent_pointer": "/profile_contract_and_identity_transition",
+                    "key": "profile_field_event_transition",
+                    "value": {
+                      "scope": "SUPPORTED_OFFICIAL_PROFILE_FIELD_TRANSITIONS_AND_VERIFIED_DERIVED_CONSUMER_REFERENCES",
+                      "identity_policy_ref": "SFP-INFO-0001#SRC-0008.profile_field_information_identity",
+                      "registration_policy_ref": "SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery.profile_information_registration",
+                      "consumer_decision_policy_ref": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
+                      "authoritative_change_event_reconstruction": {
+                        "approved_model": "AUTHORITATIVE_CHANGE_EVENTS_WITH_VERIFIED_RECONSTRUCTION_REUSE",
+                        "authoritative_source": "OFFICIAL_CONTRACT_OWNER_DECLARED_CHANGE_EVENTS",
+                        "derived_results": {
+                          "current_field_state": "VERIFIED_DERIVATION",
+                          "direct_transition_relation": "VERIFIED_DERIVATION",
+                          "reuse": "ALLOWED_WHEN_INTEGRITY_AND_CURRENT_APPLICABILITY_VERIFIED",
+                          "independent_normative_authority": false,
+                          "conceal_missing_source_events": "FORBIDDEN"
+                        }
+                      },
+                      "change_ordering": {
+                        "approved_model": "CHANGE_DEPENDENCY_CENTERED_ORDERING",
+                        "ordering_basis": "EXPLICIT_SEMANTIC_PREDECESSOR_RELATION",
+                        "independent_events": "NO_MANDATORY_GLOBAL_TOTAL_ORDER",
+                        "field_identity_and_contract_version": "INDEPENDENT_OF_EVENT_ORDERING",
+                        "cross_field_dependency": "SUPPORTED_WHEN_EXPLICITLY_DECLARED",
+                        "validation_obligations": [
+                          "DETECT_MISSING_REQUIRED_DEPENDENCY",
+                          "DETECT_CYCLIC_DEPENDENCY",
+                          "DETECT_CONFLICTING_CHANGE_ORDER"
+                        ],
+                        "coverage_is_proven_by_dependency_declaration_alone": false
+                      },
+                      "coverage": {
+                        "approved_model": "COMPOSABLE_INDEPENDENT_ASSURANCE_SCOPES",
+                        "scope_owner": "RESPECTIVE_OFFICIAL_CONTRACT_OWNER",
+                        "assurance_scope": "INDEPENDENTLY_VERIFIABLE_CHANGE_HISTORY_SCOPE",
+                        "composition": "COMPOSE_VERIFIED_SCOPES_REQUIRED_FOR_REQUESTED_SUPPORTED_TRANSITION",
+                        "composition_validation": [
+                          "REQUIRED_SCOPE_COVERAGE",
+                          "CROSS_SCOPE_DEPENDENCIES",
+                          "GAPS_AND_OVERLAPS"
+                        ],
+                        "independent_scope_reuse": "SUBJECT_TO_VALIDITY_AND_CURRENT_APPLICABILITY",
+                        "missing_event_is_no_change_without_evidence": false,
+                        "scope_granularity": "NOT_FIXED_BY_THIS_DECISION",
+                        "coverage_completeness_compatibility_and_write_authorization": "DISTINCT_RESPONSIBILITIES",
+                        "consumer_official_history_management_obligation": false
+                      },
+                      "derived_result_validity": {
+                        "approved_model": "IMMUTABLE_EVIDENCE_BASIS_BINDING_AND_APPLICABILITY_VALIDATION",
+                        "result_binding": "EXACT_ORIGINAL_EVIDENCE_BASIS_AT_VERIFIED_RECONSTRUCTION",
+                        "historical_result": "PRESERVE_DISTINCT_FROM_CURRENT_APPLICABILITY",
+                        "reuse": "REQUIRE_VERIFIED_INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE",
+                        "new_contract_version_alone_invalidates_historical_result": false,
+                        "invalid_or_erroneous_original_evidence_or_assurance": "AFFECTED_RESULT_REQUIRES_REEVALUATION_NO_UNCONDITIONAL_PERMANENT_VALIDITY",
+                        "composition": "REUSE_ONLY_WHEN_CONNECTION_AND_APPLICABILITY_VERIFIED",
+                        "selective_impact_analysis": "PERMITTED_AS_VALIDATION_MECHANISM_NOT_REPLACEMENT_FOR_BASIS_AND_APPLICABILITY",
+                        "independent_normative_authority": false
+                      },
+                      "lifecycle_and_relation": {
+                        "approved_model": "IDENTITY_LIFECYCLE_AND_SEMANTIC_TRANSITION_RELATION_SEPARATION",
+                        "identity_lifecycle": "INDEPENDENT_PER_FIELD_OBJECT",
+                        "semantic_transition_relation": "INDEPENDENT_EXPLICIT_OFFICIAL_CHANGE_EVENT_RELATION_BETWEEN_FIELD_OBJECTS",
+                        "identity_and_transition_authority": "PRESERVE_EXISTING_RESPECTIVE_SEMANTIC_OWNERSHIP",
+                        "replacement_split_merge": "PRESERVE_EXPLICIT_HISTORICAL_RELATIONS_WITHOUT_IMPLICIT_IDENTITY_MERGE_OR_REASSIGNMENT",
+                        "identity_lifecycle_end": "DOES_NOT_ERASE_HISTORICAL_TRANSITION_RELATIONS",
+                        "consumer_field_identity_and_data": "PRESERVE_INDEPENDENT_OWNERSHIP_NO_AUTOMATIC_DELETION_FROM_OFFICIAL_LIFECYCLE_END",
+                        "implicit_resurrection": "FORBIDDEN_UNDER_D04"
+                      },
+                      "composite_transition": {
+                        "approved_model": "EXPLICIT_OBJECT_CONTINUITY_AND_INDEPENDENT_SEMANTIC_RELATION_DECLARATION",
+                        "declaration_authority": "RESPECTIVE_OFFICIAL_SEMANTIC_OWNER",
+                        "object_lifecycle_and_semantic_relation": "DECLARE_INDEPENDENTLY_AND_VALIDATE_MUTUAL_CONSISTENCY",
+                        "existing_identity_retention": "ONLY_FOR_NON_REMOVED_OBJECT_WITH_EXPLICIT_PROVEN_CONTINUITY",
+                        "removed_identity_reuse": "FORBIDDEN_UNDER_D04_4_A",
+                        "replacement_split_merge": "SUPPORT_EXPLICIT_RELATIONS_WITH_RETAINED_AND_OR_NEW_OBJECTS_SUBJECT_TO_LIFECYCLE_CONSISTENCY",
+                        "implicit_identity_inheritance_from_relation": "FORBIDDEN",
+                        "semantic_relation_alone_proves_consumer_data_conversion": false,
+                        "consumer_owned_identity_and_meaning": "PRESERVE_D03_AND_D04"
+                      },
+                      "direct_transition": {
+                        "reconstruction_purpose": "AUTOMATED_DIRECT_TRANSITION_ACROSS_SKIPPED_SUPPORTED_VERSIONS",
+                        "intermediate_product_install_or_download_required": false,
+                        "intermediate_runtime_dependency_after_completed_transition": "FORBIDDEN_UNDER_EXISTING_DIRECT_REFERENCE_POLICY",
+                        "history": "PRESERVE_RELEVANT_FIELD_CHANGES_AND_RETIREMENT_EVIDENCE_ACROSS_SUPPORTED_TRANSITIONS",
+                        "retired_field": "NO_IMPLICIT_RESURRECTION_OR_NEW_ID_GENERATION_FROM_MISSING_LOOKUP_OR_SKIPPED_TRANSITION",
+                        "consumer_fields": "PRESERVE_INDEPENDENT_OWNERSHIP_AND_EXISTING_APPROVED_TRANSITION_BOUNDARY",
+                        "write_authority": "EXISTING_GATES_PRESERVED"
+                      },
+                      "explicit_supported_source_target_registration_required": true,
+                      "readiness_verdict": {
+                        "approved_model": "INDEPENDENT_MULTI_AXIS_AND_POLICY_BASED_AGGREGATE_VERDICT",
+                        "individual_results": "PRESERVE_INDEPENDENT_RESPONSIBILITIES_RESULTS_AND_EVIDENCE",
+                        "aggregate_result": "MACHINE_EVALUATE_APPLICABLE_REQUEST_POLICY_AND_REQUIRED_CONDITIONS_WITHOUT_OVERRIDING_SOURCE_AUTHORITY",
+                        "responsibility_axes": [
+                          "IDENTITY",
+                          "DISCOVERY",
+                          "REGISTRATION",
+                          "LIFECYCLE",
+                          "COVERAGE_AND_COMPLETENESS",
+                          "CONSISTENCY",
+                          "COMPATIBILITY",
+                          "CONSUMER_DECISION",
+                          "AUTHORIZATION"
+                        ],
+                        "lookup_failure": "NOT_BY_ITSELF_PROOF_OF_INVALID_IDENTITY_OR_NEW_OBJECT",
+                        "lookup_success": "DOES_NOT_PROVE_VALIDITY_OR_APPLICABILITY",
+                        "missing_required_evidence": "DO_NOT_INFER_PASS_OR_AUTOMATIC_INVALIDITY_FAIL_CLOSED_AFFECTED_TRANSITION",
+                        "required_consumer_decision": "PRESERVE_D04_4_C_EXPLICIT_CONFIRMATION",
+                        "semantic_compatibility_or_aggregate_verdict": "DOES_NOT_GRANT_EXECUTION_OR_WRITE_AUTHORITY",
+                        "existing_assure_ctrl_ra_rac_aec_authority": "PRESERVED",
+                        "independent_evidence_reuse": "SUBJECT_TO_D04_2_C_INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE",
+                        "scope": "PROFILE_FIELD_TRANSITION_READINESS_NOT_GENERAL_NORMATIVE_CONFORMANCE"
+                      },
+                      "authority_policy_refs": [
+                        "SFP-ASSURE-0001#SRC-0008",
+                        "SFP-ASSURE-0001#SRC-0009",
+                        "SFP-CTRL-0001#SRC-0008",
+                        "SFP-CTRL-0001#SRC-0009",
+                        "SFP-RECORD-0001#SRC-0008",
+                        "SFP-RECORD-0001#SRC-0009"
+                      ],
+                      "existing_historical_supported_contracts_and_retired_draft_boundary": "PRESERVED",
+                      "exact_event_coverage_evidence_transition_verdict_and_responsibility_contracts": "EXISTING_REGISTERED_CONTRACT_ADMISSION_REQUIRED",
+                      "runtime_or_new_registered_transition_activation": false
+                    },
+                    "decision_refs": [
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/event_reconstruction_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/event_dependency_ordering_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/change_history_coverage_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/derived_result_validity_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/field_lifecycle_semantic_transition_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/composite_change_identity_relation_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/lookup_validity_transition_verdict_decision",
+                      "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/field_identity_event_direction/approved_intent"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "read_only_authority_refs": [
+              "src/policy/ASSURE/SFP-ASSURE-0001.yaml",
+              "src/policy/CTRL/SFP-CTRL-0001.yaml",
+              "src/policy/RECORD/SFP-RECORD-0001.yaml"
+            ],
+            "execution": {
+              "protocol_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis/official_owner_namespace_review/approved_common_ownership/execution",
+              "branch": "main",
+              "branch_creation": false,
+              "force_push": false,
+              "exact_deltas": "TRANSLATE_EXISTING_APPROVED_DECISIONS_ONLY; PAYLOADS_ARE_AUTHORIZED_SOURCE_ADDITION_CANDIDATES; VERIFY_SOURCE_ITEM_POINTERS_SCHEMA_RULE_APPLICABILITY_AND_SEMANTIC_OWNER; STOP_ON_CONFLICT_OR_UNSUPPORTED_STRUCTURE_NO_INFERRED_SEMANTICS",
+              "authoring": "USE_EXISTING_REGISTERED_GO_POLICY_UPDATE_IF_ADMITTED_FOR_EXACT_REQUEST; OTHERWISE REUSE_EXISTING_CANONICAL_GO_SOURCE_AND_CHECK_FUNCTIONS_IN_ISOLATED_LOCAL_WORKTREE_PER_EXISTING_APPROVED_DIRECT_TRANSITION_PROTOCOL; NO_WU15_DELEGATION_EXPANSION",
+              "digest": "VERIFY_BASELINE_RESTORE; COMPUTE_WITH_EXISTING_GO_CANONICAL_RECONSTRUCTION_AND_DIGEST; WRITE_CONTENT_AND_DIGEST_TOGETHER; INDEPENDENT_READBACK; NO_REIMPLEMENTATION_OR_RAW_FILE_HASH",
+              "steps": [
+                "READ_EXACT_TASK_AND_CURRENT_MAIN; VERIFY_EACH_BASELINE_AND_EFFECTIVE_POLICY_LIFECYCLE; CHECK_APPROVAL_RECORDS",
+                "VERIFY_EACH_DELTA_AGAINST_EXISTING_MACHINE_CONTRACT_AND_SOURCE_POINTER; PRESERVE_UNRELATED_RULES; STOP_ON_NEW_POLICY_CONFLICT",
+                "APPLY_ONLY_FIVE_TARGET_POLICY_FILES_WITH_EXISTING_GO_DIGEST_SYNC_IN_ISOLATED_LOCAL_WORKTREE",
+                "RUN_REGISTERED_CONTRACT_ENTRY_FOR_EACH_TARGET_AND_EXISTING_GO_TESTS; VERIFY_EXACT_SEMANTIC_DIFF_AND_NO_OTHER_MUTATION",
+                "VERIFY_CLEAN_COMMITTED_CANDIDATE_AND_EXISTING_APPLICABILITY_SNAPSHOT_AND_ASSESSMENT; NO_DIRTY_BYPASS",
+                "CHECK_REMOTE_MAIN_UNCHANGED; NON_FORCE_PUSH_EXACT_VERIFIED_COMMIT; READBACK_ALL_POLICY_DIGESTS_AND_VERIFY_POLICY_CONTRACT_GUARD",
+                "RECORD_ACTUAL_RESULT_IN_THIS_TASK_AND_EXISTING_D01_D02_D03_TASKS; CLOSE_ONLY_POLICY_SYNC_GATE_AFTER_SUCCESS; CONTRACT_AND_RUNTIME_GATES_REMAIN"
+              ],
+              "validation_commands": [
+                "go -C .ptsip/engine/developer run -mod=readonly . --validator contract-entry --root ../../.. --target <each exact target>",
+                "go -C src/ptsip/common_contract test -mod=readonly ./... -count=1",
+                "go -C developer/tests test -mod=readonly ./policy/applicability/... ./policy/contract/... ./policy/verification/... ./policy/review/... ./responsibility_authority -count=1"
+              ],
+              "log": "SYSTEM_TEMP_LOGS_NOT_COMMITTED_REMOVE_AFTER_DELIVERY",
+              "limits": [
+                "NO_SCHEMA_REGISTRY_RUNTIME_VERSION_RELEASE_OR_OTHER_PLAN_MUTATION",
+                "NO_ACTIVATION_OF_DRAFT_OR_RETIRED_POLICY",
+                "NO_NEW_RA_RAC_AEC_REGISTRATION_OR_AUTHORITY",
+                "NO_NEW_POLICY_SEMANTICS_OR_UNAPPROVED_CONTRACT_DETAIL",
+                "NO_NEW_PERSISTENT_SCRIPT_OR_PLAN_FILE",
+                "DO_NOT_SKIP_EXISTING_VALIDATION_OR_MARK_SUCCESS_WITHOUT_EVIDENCE"
+              ],
+              "failure": "STOP_RECORD_ACTUAL_BLOCKER_AND_PRESERVE_EXISTING_CANONICAL_POLICY"
+            },
+            "unresolved_exact_contract_gates": "PRESERVED; RA_RAC_AEC_BINDING_NOT_PROVEN; NO_RUNTIME_ACTIVATION",
+            "result": null,
+            "initial_blocker": {
+              "state": "LOCAL_EXECUTION_REQUIRED",
+              "evidence": "CURRENT_CHAT_CONTAINER_NO_REPOSITORY_CHECKOUT; GIT_LS_REMOTE_FAILED_COULD_NOT_RESOLVE_HOST_GITHUB_COM; CONNECTOR_READ_WRITE_AVAILABLE_BUT_CANNOT_RUN_REGISTERED_GO_VALIDATION",
+              "canonical_files_changed": false
+            },
+            "prior_policy_guard": {
+              "head": "788c43b3a79185d17dae29c2fb6537b9f68f9c3e",
+              "run_id": 47666357719,
+              "conclusion": "success"
             }
           },
           "field_identity_event_direction": {
@@ -5455,7 +5988,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "D01_D04_FINAL_POLICY_BOUNDARIES_APPROVED_CANONICAL_SYNC_EXPLICIT_RELEASE_AND_VERIFIED_AUTHORING_REQUIRED",
+    "next_work_unit": "WU_02A_T01_D01_D04_IR_POLICY_SYNC_AUTHORIZED_LOCAL_VERIFIED_EXECUTION_PENDING",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
