@@ -1096,7 +1096,12 @@
               "BREAKING_CONTRACT_SPECIFIC_REQUIREMENTS_DECISION_WHEN_REQUIRED",
               "PRESERVE_EXISTING_COMPATIBILITY_AND_VERSION_SOURCE"
             ],
-            "blocks": "AFFECTED_CONTRACT_AND_ENGINE_SOURCE_CHANGES"
+            "blocks": "AFFECTED_CONTRACT_AND_ENGINE_SOURCE_CHANGES",
+            "current_source_target_confirmation": {
+              "state": "SATISFIED_FOR_DECLARED_CURRENT_IMPLEMENTATION_TARGETS",
+              "evidence_ref": "#/work_units/2/rev_0010_detail/a02_candidate_design/version_review/owner_confirmed_current_source_targets",
+              "remaining": "EXACT_CONTRACT_OWNER_VERSION_COMPATIBILITY_REGISTRATION_AND_APPLICABLE_PUBLICATION_INTERVAL_PROOF; NO_NEW_INCREMENT_APPROVAL_INFERRED"
+            }
           },
           {
             "id": "EXACT_TRANSITION_AND_WRITE_AUTHORITY_BEFORE_MUTATION",
@@ -1180,7 +1185,7 @@
             "key": "ptsip.project-profile.linked",
             "resource_id": "urn:ptsip:storage:contract:profile:linked-project",
             "resource_path": "storage/profile/linked-project-profile.schema.json",
-            "version": null,
+            "version": "pp.3.00",
             "owner_id": null,
             "namespace": null,
             "registry_id": null,
@@ -1188,9 +1193,9 @@
             "schema_sha256": null,
             "registered_lifecycle": null,
             "default_scope": "EXPLICIT_NEW_LINK_FLOW_ONLY_AFTER_ADMISSION; EXISTING_ACTIVE_DEFAULT_AND_OLD_CONTRACTS_UNCHANGED",
-            "status": "CANDIDATE_ROUTE_AND_ID_NOT_REGISTERED; EXACT_OWNER_ID_NAMESPACE_VERSION_AND_REVIEW_REQUIRED",
-            "version_placeholder": "${APPROVED_LINKED_PROFILE_VERSION}",
-            "materialization": "APPLY_PINNED_BASE_RFC6902_PATCH_ONLY_IN_PLAN_DERIVED_CANDIDATE; SUBSTITUTE_OWNER_CONFIRMED_VERSION_BEFORE_SCHEMA_ADMISSION"
+            "status": "PROPOSED_DISTINCT_RESOURCE_WITH_USER_CONFIRMED_CURRENT_VERSION_TARGET; NOT_REGISTERED_OR_ACTIVATED; EXACT_OWNER_NAMESPACE_AND_COMPATIBILITY_REVIEW_REQUIRED",
+            "materialization": "APPLY_PINNED_BASE_RFC6902_PATCH_IN_PLAN_DERIVED_CANDIDATE; PRESERVE_CURRENT_PP300_RESOURCE; DO_NOT_RESOLVE_DISTINCT_CONTRACTS_BY_VERSION_ALONE",
+            "prior_version_placeholder": "${APPROVED_LINKED_PROFILE_VERSION}"
           },
           "schema_patch": [
             {
@@ -1226,7 +1231,7 @@
             {
               "op": "replace",
               "path": "/properties/ptsip/properties/version/const",
-              "value": "${APPROVED_LINKED_PROFILE_VERSION}"
+              "value": "pp.3.00"
             },
             {
               "op": "add",
@@ -1385,7 +1390,8 @@
             "ROLE_REF_MUST_RESOLVE_EXACT_DECLARED_DOMAIN_AND_ROLE; SAME_NAME_NOT_EQUIVALENCE",
             "PROJECT_VS_DISTRIBUTED_EXAMPLE_BOUNDARY_PRESERVED; LINK_METADATA_CANNOT_CHANGE_REPOSITORY_AUTHORITY",
             "UUID4_GENERATION_AND_REPOSITORY_LOCAL_UNIQUENESS_INDEPENDENT_OF_FORMAT_REGEX",
-            "VALIDATION_INDEPENDENT_REREAD_AND_VERIFIED_SCOPE_REQUIRED; NO_CACHED_AUTHORITY"
+            "VALIDATION_INDEPENDENT_REREAD_AND_VERIFIED_SCOPE_REQUIRED; NO_CACHED_AUTHORITY",
+            "DISTINCT_PROFILE_RESOURCES_SHARING_PP300_REQUIRE_EXACT_OWNER_NAMESPACE_REGISTRATION_KEY_RESOURCE_ID_AND_DIGEST; EXISTING_VERSION_ONLY_LOOKUP_MUST_NOT_AMBIGUOUSLY_SELECT_OR_REPLACE_DEFAULT"
           ],
           "cli": {
             "public_command": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
@@ -1838,35 +1844,83 @@
               {
                 "subject": "Project Profile",
                 "classification": "REQUIRED_NEW_ID_AND_LINK_METADATA_BREAK_OLD_INSTANCE_COMPATIBILITY_IF_REPLACING_EXISTING_CONTRACT; PROPOSE_SEPARATE_RESOURCE_WITHOUT_REPLACING_EXISTING_DEFAULT",
-                "target": null
+                "target": "pp.3.00",
+                "target_status": "CURRENT_SOURCE_TARGET_CONFIRMED_FOR_WU02A; APPLICABLE_COMPATIBILITY_AND_REGISTRATION_GATES_REMAIN"
               },
               {
                 "subject": "Discovery",
                 "classification": "NEW_FUNCTION_MINOR_IF_LINK_CANDIDATE_OPERATION_ADDED; PUBLICATION_INTERVAL_FREEZE_OR_PROMOTION_APPLIES",
-                "target": null
+                "target": "3.6.0",
+                "target_status": "CURRENT_SOURCE_TARGET_CONFIRMED_FOR_WU02A; APPLICABLE_COMPATIBILITY_AND_REGISTRATION_GATES_REMAIN"
               },
               {
                 "subject": "Validation",
                 "classification": "ACTUAL_EXISTING_FUNCTION_PATCH_VS_NEW_FUNCTION_MINOR_AND_COMPATIBILITY_DELTA_MUST_BE_PROVEN",
-                "target": null
+                "target": "4.5.0",
+                "target_status": "CURRENT_SOURCE_TARGET_CONFIRMED_FOR_WU02A; APPLICABLE_COMPATIBILITY_AND_REGISTRATION_GATES_REMAIN"
               },
               {
                 "subject": "Projection",
                 "classification": "COORDINATE_EXISTING_WU14; CLASSIFY_ONLY_ACTUAL_CHANGE",
-                "target": null
+                "target": "2.5.0",
+                "target_status": "CURRENT_SOURCE_TARGET_CONFIRMED_FOR_WU02A; APPLICABLE_COMPATIBILITY_AND_REGISTRATION_GATES_REMAIN"
               },
               {
                 "subject": "Execution",
                 "classification": "REUSE_EXISTING_INVOKE_IF_ADMITTED; NO_ASSUMED_CHANGE",
-                "target": null
+                "target": "3.0.0",
+                "target_status": "CURRENT_SOURCE_TARGET_CONFIRMED_FOR_WU02A; APPLICABLE_COMPATIBILITY_AND_REGISTRATION_GATES_REMAIN"
               }
             ],
-            "decision": "NO_AUTOMATIC_PP4_OR_ENGINE_MINOR_INCREMENT; CURRENT_SOURCE_ALREADY_EXCEEDS_HISTORICAL_RECORD_MAJOR; VERIFY_ACTUAL_PUBLICATION_BASELINE_EXISTING_APPROVAL_AND_EXACT_CONTRACT_GRAMMAR_BEFORE_CONFIRMING_TARGETS",
-            "existing_engine_federation_owner": "Kinirin/PTSIP_OFFICIAL_ENGINE_CONTRACTS IS_ENGINE_REGISTRY_OWNER_ONLY; DO_NOT_INFER_PROFILE_REGISTRATION_OWNER"
+            "decision": "USE_OWNER_CONFIRMED_CURRENT_SRC_VERSION_VALUES_AS_IMPLEMENTATION_TARGETS; NO_HISTORICAL_MINOR_DOWNGRADE_OR_AUTOMATIC_INCREMENT; PRESERVE_EFFECTIVE_PUBLICATION_INTERVAL_AND_CONTRACT_SPECIFIC_ADMISSION",
+            "existing_engine_federation_owner": "Kinirin/PTSIP_OFFICIAL_ENGINE_CONTRACTS IS_ENGINE_REGISTRY_OWNER_ONLY; DO_NOT_INFER_PROFILE_REGISTRATION_OWNER",
+            "owner_confirmed_current_source_targets": {
+              "source": "USER_EXPLICIT_CHAT_2026_12_06",
+              "baseline": "210f3f56aee15b6d307b7932502a3d6c692306e0",
+              "version_file": "src/VERSION",
+              "version_file_blob_sha": "a73ded9347205a4e2bbfc2fcc136cbe48a21b27e",
+              "scope": "WU-02A_CURRENT_IMPLEMENTATION_TARGETS",
+              "values": {
+                "package": {
+                  "version": "0.3.8"
+                },
+                "tool": {
+                  "version": "T.0.3.8.b3"
+                },
+                "RBAC": {
+                  "version": "ver.1.0"
+                },
+                "common_contract": {
+                  "registry_revision": "v2"
+                },
+                "engines": {
+                  "context": "2.2.0",
+                  "storage": "3.0.0",
+                  "validation": "4.5.0",
+                  "discovery": "3.6.0",
+                  "execution": "3.0.0",
+                  "projection": "2.5.0"
+                },
+                "schemas": {
+                  "ptsip.policy.v4": "SCH.1.00",
+                  "urn:ptsip:contract:plan:public-structure": "SCH.1.00",
+                  "RA_list": "SCH.1.00",
+                  "RAC_list": "SCH.1.00",
+                  "AEC_list": "SCH.1.00",
+                  "ptsip.project-profile": "pp.3.00"
+                }
+              },
+              "interpretation": "PRESERVE_CURRENT_DECLARED_VERSIONS; DO_NOT_DOWNGRADE_OR_RECALCULATE_FROM_HISTORICAL_PUBLISHED_MINOR_VALUES",
+              "publication_interval_policy": "PRESERVED; THIS IS EXACT_CURRENT_TARGET_SELECTION_NOT_REDEFINITION_OF_PUBLICATION_BASELINE_OR_NEW_PUBLICATION_EVIDENCE",
+              "independent_engine_contract_versions": "PRESERVE_EXISTING_EXACT_CONTRACT_OWNER_REVIEW_AND_COMPATIBILITY_BINDINGS; NO_EQUAL_VERSION_INFERENCE",
+              "new_linked_profile_contract_version": "CANDIDATE_TARGET_PP_3_00_SUBJECT_TO_DISTINCT_RESOURCE_IDENTITY_AND_EXACT_REGISTRATION_REVIEW",
+              "registration_activation_or_write_granted": false
+            },
+            "prior_decision": "NO_AUTOMATIC_PP4_OR_ENGINE_MINOR_INCREMENT; CURRENT_SOURCE_ALREADY_EXCEEDS_HISTORICAL_RECORD_MAJOR; VERIFY_ACTUAL_PUBLICATION_BASELINE_EXISTING_APPROVAL_AND_EXACT_CONTRACT_GRAMMAR_BEFORE_CONFIRMING_TARGETS"
           },
           "review_open": [
             "Confirm exact canonical official and consumer Profile registry owner identity and namespace, not inferred from engine registry.",
-            "Review proposed distinct resource ID, key, exact version and resource path; prove existing version and publication-interval obligations.",
+            "Review proposed distinct resource ID, key, resource path and pp.3.00 target under exact owner registration and compatibility rules; same version does not establish equivalence or activation. Preserve effective publication-interval policy.",
             "Review role registration and approved semantic conditions, not schema shape alone.",
             "Review exact CLI serialization, in-file binding fields and consumer config selection condition registration.",
             "Keep WU14 native writes and exact registered transition admission separate."
@@ -3135,7 +3189,7 @@
         "user_selected_cli": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
         "user_selected_binding_storage": "IN_FILE_PROFILES_METADATA",
         "user_selected_initial_contract": "NEW_REGISTERED_PRODUCT_DEFAULT_PROFILE_SCHEMA",
-        "pending": "EXACT_CONTRACT_REVIEW_AND_REGISTRATION_VERSION_ADMISSION; WRITE_GATE_ONLY_FOR_MUTATION",
+        "pending": "EXACT_CONTRACT_OWNER_NAMESPACE_ROLE_AND_REGISTRATION_COMPATIBILITY_REVIEW; APPLICABLE_VERSION_POLICY_PROOF; WRITE_GATE_ONLY_FOR_MUTATION",
         "prior_pending_at_rev0009": "EXACT_REGISTRATION_OWNER_AND_ROUTE_ROLE_VERSION_AND_COLLISION_CONTRACT",
         "policy_direction": "APPROVED_AND_SYNCED",
         "policy_verified_commit": "4551563be62627215a9e447004906485d3c4aff5",
@@ -3143,7 +3197,8 @@
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0010_APPROVED",
         "a02": "CANDIDATE_SCHEMA_PATCH_TYPED_IO_SELECTION_CONDITION_AND_VERSION_REVIEW_RECORDED",
-        "approval_baseline": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f"
+        "approval_baseline": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f",
+        "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE"
       },
       "WU-03": {
         "state": "PARTIAL",
