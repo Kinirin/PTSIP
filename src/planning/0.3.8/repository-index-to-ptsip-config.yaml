@@ -947,7 +947,7 @@
             "depends_on": [
               "A01"
             ],
-            "state": "IN_PROGRESS_EXACT_CONTRACT_DESIGN",
+            "state": "IN_PROGRESS_CANDIDATE_DESIGN_RECORDED_EXACT_REVIEW_OPEN",
             "owner": "GO_COMMON_CONTRACT_WITH_RESPECTIVE_PROFILE_CONTRACT_OWNER",
             "actions": [
               "DESIGN_NEW_DEFAULT_PROFILE_SCHEMA_FROM_CURRENT_REGISTERED_FIELD_RESPONSIBILITIES",
@@ -961,7 +961,8 @@
               "OWNER_REVIEWED_EXACT_CONTRACTS_AND_REGISTRATION_BINDINGS",
               "NO_ACTIVE_SCHEMA_OR_TRANSITION_MUTATION_UNTIL_ADMITTED"
             ],
-            "gate": "EXACT_CONTRACT_REVIEW"
+            "gate": "EXACT_CONTRACT_REVIEW",
+            "design_ref": "#/work_units/2/rev_0010_detail/a02_candidate_design"
           },
           {
             "id": "A03",
@@ -1160,6 +1161,724 @@
           "workflow_executor": "PRESERVE_MINIMAL_CHANGES_PREFER_TEST_MODES_YAML",
           "logs": "TEMP_FILE_OUTPUT_NOT_COMMITTED_REMOVE_AFTER_REPORT",
           "acceptance": "NO_FALSE_PASS_FROM_PLAN_OR_SCHEMA_ONLY; REPORT_UNVERIFIED_TARGETS"
+        },
+        "a02_candidate_design": {
+          "state": "PLAN_OWNED_UNREGISTERED_CONTRACT_DESIGN_CANDIDATE",
+          "normative_authority": false,
+          "registration_authorized": false,
+          "activation_authorized": false,
+          "execution_authorized": false,
+          "base_schema": {
+            "path": "src/ptsip/schemas/storage/profile/project-profile.schema.json",
+            "blob_sha": "882853a75410895b0630b185e4ee9582f66079d5",
+            "contract_id": "urn:ptsip:storage:contract:profile:official",
+            "version": "pp.3.00",
+            "schema_sha256": "cf6defad601cdc946619d61ffb5e53e43c5895343513982b2f1df1a2972645bb"
+          },
+          "proposed_new_linked_profile_registration": {
+            "registry": "src/ptsip/schemas/config.json",
+            "key": "ptsip.project-profile.linked",
+            "resource_id": "urn:ptsip:storage:contract:profile:linked-project",
+            "resource_path": "storage/profile/linked-project-profile.schema.json",
+            "version": null,
+            "owner_id": null,
+            "namespace": null,
+            "registry_id": null,
+            "source_revision": null,
+            "schema_sha256": null,
+            "registered_lifecycle": null,
+            "default_scope": "EXPLICIT_NEW_LINK_FLOW_ONLY_AFTER_ADMISSION; EXISTING_ACTIVE_DEFAULT_AND_OLD_CONTRACTS_UNCHANGED",
+            "status": "CANDIDATE_ROUTE_AND_ID_NOT_REGISTERED; EXACT_OWNER_ID_NAMESPACE_VERSION_AND_REVIEW_REQUIRED",
+            "version_placeholder": "${APPROVED_LINKED_PROFILE_VERSION}",
+            "materialization": "APPLY_PINNED_BASE_RFC6902_PATCH_ONLY_IN_PLAN_DERIVED_CANDIDATE; SUBSTITUTE_OWNER_CONFIRMED_VERSION_BEFORE_SCHEMA_ADMISSION"
+          },
+          "schema_patch": [
+            {
+              "op": "test",
+              "path": "/$id",
+              "value": "urn:ptsip:storage:contract:profile:official"
+            },
+            {
+              "op": "test",
+              "path": "/properties/ptsip/properties/version/const",
+              "value": "pp.3.00"
+            },
+            {
+              "op": "test",
+              "path": "/additionalProperties",
+              "value": false
+            },
+            {
+              "op": "test",
+              "path": "/properties/ptsip/additionalProperties",
+              "value": false
+            },
+            {
+              "op": "replace",
+              "path": "/$id",
+              "value": "urn:ptsip:storage:contract:profile:linked-project"
+            },
+            {
+              "op": "replace",
+              "path": "/title",
+              "value": "PTSIP linked Project Profile (candidate)"
+            },
+            {
+              "op": "replace",
+              "path": "/properties/ptsip/properties/version/const",
+              "value": "${APPROVED_LINKED_PROFILE_VERSION}"
+            },
+            {
+              "op": "add",
+              "path": "/properties/ptsip/properties/id",
+              "value": {
+                "type": "string",
+                "pattern": "^profiles-[0-9a-f]{32}$",
+                "description": "Repository-local declaration identity; UUID4 generation under approved transition or creation."
+              }
+            },
+            {
+              "op": "add",
+              "path": "/properties/ptsip/required/-",
+              "value": "id"
+            },
+            {
+              "op": "add",
+              "path": "/$defs/exactContractRef",
+              "value": {
+                "type": "object",
+                "properties": {
+                  "owner_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Admitted canonical source owner; never inferred from path."
+                  },
+                  "namespace": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Declared registration namespace."
+                  },
+                  "origin": {
+                    "enum": [
+                      "OFFICIAL",
+                      "CONSUMER",
+                      "EXTERNAL"
+                    ]
+                  },
+                  "registry_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Exact registered source registry identity."
+                  },
+                  "registration_key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Owner-local registration key."
+                  },
+                  "contract_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Exact schema resource identity."
+                  },
+                  "version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Exact registered contract version."
+                  },
+                  "source_revision": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Verified revision of the authoritative source."
+                  },
+                  "resource_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Canonical registered resource locator."
+                  },
+                  "schema_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "owner_id",
+                  "namespace",
+                  "origin",
+                  "registry_id",
+                  "registration_key",
+                  "contract_id",
+                  "version",
+                  "source_revision",
+                  "resource_path",
+                  "schema_sha256"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "op": "add",
+              "path": "/$defs/exactRoleRef",
+              "value": {
+                "type": "object",
+                "properties": {
+                  "semantic_domain": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Declared role meaning domain."
+                  },
+                  "role_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Role identifier in the exact role contract."
+                  },
+                  "role_contract": {
+                    "$ref": "#/$defs/exactContractRef"
+                  }
+                },
+                "required": [
+                  "semantic_domain",
+                  "role_id",
+                  "role_contract"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "op": "add",
+              "path": "/properties/profiles",
+              "value": {
+                "type": "object",
+                "properties": {
+                  "binding": {
+                    "type": "object",
+                    "properties": {
+                      "contract": {
+                        "$ref": "#/$defs/exactContractRef"
+                      },
+                      "role": {
+                        "$ref": "#/$defs/exactRoleRef"
+                      }
+                    },
+                    "required": [
+                      "contract",
+                      "role"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "binding"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "op": "add",
+              "path": "/required/-",
+              "value": "profiles"
+            }
+          ],
+          "field_boundary": "GENERAL_PROJECT_PTSIP_VERSION_REVISION_SPECIFICATION_PROFILE_ROLE_RETAIN_EXISTING_SEMANTICS; PROFILES.BINDING_IS_LINK_METADATA_NOT_SECOND_PROFILE_VERSION_OR_AUTHORITY; RBAC_PROFILES_HEADER_UNCHANGED",
+          "runtime_constraints": [
+            "EXACT_PERSISTED_CONTRACT_REF_MATCHES_ADMITTED_OWNER_REGISTRY_AND_ACTUAL_SCHEMA_BYTES",
+            "PROFILE_CONTRACT_VERSION_EQUALS_PTSIP_VERSION_FOR_THIS_CONTRACT_FAMILY",
+            "ROLE_REF_MUST_RESOLVE_EXACT_DECLARED_DOMAIN_AND_ROLE; SAME_NAME_NOT_EQUIVALENCE",
+            "PROJECT_VS_DISTRIBUTED_EXAMPLE_BOUNDARY_PRESERVED; LINK_METADATA_CANNOT_CHANGE_REPOSITORY_AUTHORITY",
+            "UUID4_GENERATION_AND_REPOSITORY_LOCAL_UNIQUENESS_INDEPENDENT_OF_FORMAT_REGEX",
+            "VALIDATION_INDEPENDENT_REREAD_AND_VERIFIED_SCOPE_REQUIRED; NO_CACHED_AUTHORITY"
+          ],
+          "cli": {
+            "public_command": "ptsip profile link --file <file> --contract <registered-contract> --role <role>",
+            "contract_argument_candidate": "JSON_OBJECT_ARGUMENT_CONTAINING_OWNER_NAMESPACE_REGISTRATION_KEY_EXACT_VERSION; REGISTERED_ALIAS_ONLY_IF_EXACT_UNAMBIGUOUS_RESOLUTION_IS_PROVEN_AND_APPROVED",
+            "role_argument_candidate": "EXACT_ROLE_ID_WITHIN_SELECTED_CONTRACT_DECLARED_DOMAIN; AMBIGUOUS_ROLE_REJECT",
+            "read_only_operation_candidate": "discovery.profile.link-candidate",
+            "input_schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$defs": {
+                "contractSelector": {
+                  "type": "object",
+                  "properties": {
+                    "owner_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Admitted owner identity"
+                    },
+                    "namespace": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Owner namespace"
+                    },
+                    "registration_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Owner-local key"
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact version"
+                    }
+                  },
+                  "required": [
+                    "owner_id",
+                    "namespace",
+                    "registration_key",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "type": "object",
+              "properties": {
+                "root": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Selected consumer repository root"
+                },
+                "package_root": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Installed contract root"
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Canonical direct child of .ptsip/profiles/"
+                },
+                "contract": {
+                  "$ref": "#/$defs/contractSelector"
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Exact role ID in selected contract's declared domain"
+                }
+              },
+              "required": [
+                "root",
+                "package_root",
+                "file",
+                "contract",
+                "role"
+              ],
+              "additionalProperties": false
+            },
+            "output_schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$defs": {
+                "exactContractRef": {
+                  "type": "object",
+                  "properties": {
+                    "owner_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Admitted canonical source owner; never inferred from path."
+                    },
+                    "namespace": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Declared registration namespace."
+                    },
+                    "origin": {
+                      "enum": [
+                        "OFFICIAL",
+                        "CONSUMER",
+                        "EXTERNAL"
+                      ]
+                    },
+                    "registry_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact registered source registry identity."
+                    },
+                    "registration_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Owner-local registration key."
+                    },
+                    "contract_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact schema resource identity."
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact registered contract version."
+                    },
+                    "source_revision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Verified revision of the authoritative source."
+                    },
+                    "resource_path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Canonical registered resource locator."
+                    },
+                    "schema_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "owner_id",
+                    "namespace",
+                    "origin",
+                    "registry_id",
+                    "registration_key",
+                    "contract_id",
+                    "version",
+                    "source_revision",
+                    "resource_path",
+                    "schema_sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "exactRoleRef": {
+                  "type": "object",
+                  "properties": {
+                    "semantic_domain": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Declared role meaning domain."
+                    },
+                    "role_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Role identifier in the exact role contract."
+                    },
+                    "role_contract": {
+                      "$ref": "#/$defs/exactContractRef"
+                    }
+                  },
+                  "required": [
+                    "semantic_domain",
+                    "role_id",
+                    "role_contract"
+                  ],
+                  "additionalProperties": false
+                },
+                "diagnostic": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Diagnostic"
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Explanation"
+                    },
+                    "affected_scope": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Affected responsibility"
+                      },
+                      "minItems": 1
+                    },
+                    "related_contracts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/exactContractRef"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "affected_scope",
+                    "related_contracts"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "CANDIDATE"
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Observed file"
+                    },
+                    "content_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "contract": {
+                      "$ref": "#/$defs/exactContractRef"
+                    },
+                    "role": {
+                      "$ref": "#/$defs/exactRoleRef"
+                    },
+                    "mutation_authorized": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "path",
+                    "content_sha256",
+                    "contract",
+                    "role",
+                    "mutation_authorized",
+                    "execution_authorized"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "REJECTED",
+                        "UNRESOLVED"
+                      ]
+                    },
+                    "diagnostics": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/diagnostic"
+                      },
+                      "minItems": 1
+                    },
+                    "mutation_authorized": {
+                      "const": false
+                    },
+                    "execution_authorized": {
+                      "const": false
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "diagnostics",
+                    "mutation_authorized",
+                    "execution_authorized"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "public_link_success": "ONLY_AFTER_ADMITTED_NATIVE_WRITE_AND_VERIFIED_POSTCONDITION; READ_ONLY_CANDIDATE_IS_NOT_LINK_SUCCESS",
+            "execution_handoff": "DISCOVERY_OBSERVES_VALIDATION_INDEPENDENTLY_VERIFIES_PROJECTION_PREPARES_EXISTING_OWNER_BOUND_APPROVAL_EVIDENCE_EXECUTION_FINAL_AUTHORITY_AND_WRITE_ROLLBACK; WU14_REQUIRED_BEFORE_MUTATION"
+          },
+          "selection": {
+            "proposed_config_pointer": "/ptsip/profile_selection/conditions",
+            "status": "PLAN_SERIALIZATION_CANDIDATE_NOT_ACTIVATED",
+            "condition_schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "$defs": {
+                "exactContractRef": {
+                  "type": "object",
+                  "properties": {
+                    "owner_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Admitted canonical source owner; never inferred from path."
+                    },
+                    "namespace": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Declared registration namespace."
+                    },
+                    "origin": {
+                      "enum": [
+                        "OFFICIAL",
+                        "CONSUMER",
+                        "EXTERNAL"
+                      ]
+                    },
+                    "registry_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact registered source registry identity."
+                    },
+                    "registration_key": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Owner-local registration key."
+                    },
+                    "contract_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact schema resource identity."
+                    },
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Exact registered contract version."
+                    },
+                    "source_revision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Verified revision of the authoritative source."
+                    },
+                    "resource_path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Canonical registered resource locator."
+                    },
+                    "schema_sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "owner_id",
+                    "namespace",
+                    "origin",
+                    "registry_id",
+                    "registration_key",
+                    "contract_id",
+                    "version",
+                    "source_revision",
+                    "resource_path",
+                    "schema_sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "exactRoleRef": {
+                  "type": "object",
+                  "properties": {
+                    "semantic_domain": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Declared role meaning domain."
+                    },
+                    "role_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Role identifier in the exact role contract."
+                    },
+                    "role_contract": {
+                      "$ref": "#/$defs/exactContractRef"
+                    }
+                  },
+                  "required": [
+                    "semantic_domain",
+                    "role_id",
+                    "role_contract"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "type": "object",
+              "properties": {
+                "consumer_operation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Exact registered consumer operation identity"
+                },
+                "consumer_contract": {
+                  "$ref": "#/$defs/exactContractRef"
+                },
+                "required_role": {
+                  "$ref": "#/$defs/exactRoleRef"
+                },
+                "condition_ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Exact admitted selection-condition contract reference"
+                },
+                "condition_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "consumer_operation",
+                "consumer_contract",
+                "required_role",
+                "condition_ref",
+                "condition_sha256"
+              ],
+              "additionalProperties": false
+            },
+            "evaluation": [
+              "VALID_EXPLICIT_SELECTION_FIRST",
+              "INVALID_EXPLICIT_NO_FALLBACK",
+              "WITHOUT_EXPLICIT_USE_APPROVED_CONSUMER_CONDITIONS",
+              "MULTIPLE_CANDIDATES_USE_VERIFIED_RELATIONS_AND_APPROVED_RESPONSIBILITY_SCOPE",
+              "NO_ARBITRARY_ORIGIN_OR_NAME_PRIORITY",
+              "UNRESOLVED_AFFECTED_SELECTION_REPORT_CAUSE_AND_BOTH_CONTRACTS",
+              "NO_IMPLICIT_MERGE_OR_STATIC_FILE_ALLOWLIST"
+            ]
+          },
+          "version_review": {
+            "source_current": {
+              "project_profile": "pp.3.00",
+              "discovery": "3.6.0",
+              "validation": "4.5.0",
+              "projection": "2.5.0",
+              "execution": "3.0.0"
+            },
+            "historical_publication_record": {
+              "path": "docs/releasenote/PTSIP_Package/0.3.8.adee8b.md",
+              "revision": "1c84ff57e324fcc1accb6ae2e6f1d4910ddf25ce",
+              "package": "0.3.8b5",
+              "project_profile": "pp.1.02",
+              "discovery": "0.3.1",
+              "validation": "0.3.3",
+              "projection": "0.2.1",
+              "execution": "0.3.1",
+              "evidence_status": "REPOSITORY_HISTORICAL_RECORD_ONLY; ACTUAL_CURRENT_PLATFORM_AND_ARTIFACT_EVIDENCE_NOT_VERIFIED"
+            },
+            "impact": [
+              {
+                "subject": "Project Profile",
+                "classification": "REQUIRED_NEW_ID_AND_LINK_METADATA_BREAK_OLD_INSTANCE_COMPATIBILITY_IF_REPLACING_EXISTING_CONTRACT; PROPOSE_SEPARATE_RESOURCE_WITHOUT_REPLACING_EXISTING_DEFAULT",
+                "target": null
+              },
+              {
+                "subject": "Discovery",
+                "classification": "NEW_FUNCTION_MINOR_IF_LINK_CANDIDATE_OPERATION_ADDED; PUBLICATION_INTERVAL_FREEZE_OR_PROMOTION_APPLIES",
+                "target": null
+              },
+              {
+                "subject": "Validation",
+                "classification": "ACTUAL_EXISTING_FUNCTION_PATCH_VS_NEW_FUNCTION_MINOR_AND_COMPATIBILITY_DELTA_MUST_BE_PROVEN",
+                "target": null
+              },
+              {
+                "subject": "Projection",
+                "classification": "COORDINATE_EXISTING_WU14; CLASSIFY_ONLY_ACTUAL_CHANGE",
+                "target": null
+              },
+              {
+                "subject": "Execution",
+                "classification": "REUSE_EXISTING_INVOKE_IF_ADMITTED; NO_ASSUMED_CHANGE",
+                "target": null
+              }
+            ],
+            "decision": "NO_AUTOMATIC_PP4_OR_ENGINE_MINOR_INCREMENT; CURRENT_SOURCE_ALREADY_EXCEEDS_HISTORICAL_RECORD_MAJOR; VERIFY_ACTUAL_PUBLICATION_BASELINE_EXISTING_APPROVAL_AND_EXACT_CONTRACT_GRAMMAR_BEFORE_CONFIRMING_TARGETS",
+            "existing_engine_federation_owner": "Kinirin/PTSIP_OFFICIAL_ENGINE_CONTRACTS IS_ENGINE_REGISTRY_OWNER_ONLY; DO_NOT_INFER_PROFILE_REGISTRATION_OWNER"
+          },
+          "review_open": [
+            "Confirm exact canonical official and consumer Profile registry owner identity and namespace, not inferred from engine registry.",
+            "Review proposed distinct resource ID, key, exact version and resource path; prove existing version and publication-interval obligations.",
+            "Review role registration and approved semantic conditions, not schema shape alone.",
+            "Review exact CLI serialization, in-file binding fields and consumer config selection condition registration.",
+            "Keep WU14 native writes and exact registered transition admission separate."
+          ],
+          "design_preflight": {
+            "baseline_blob_match": true,
+            "patch_applied_in_memory": true,
+            "existing_field_definitions_preserved_except_version_const": true,
+            "local_schema_refs_resolved": true,
+            "go_rust_schema_compilation": "NOT_RUN",
+            "status": "DESIGN_CHECK_ONLY_NOT_RUNTIME_VALIDATION"
+          }
         }
       }
     },
@@ -1462,7 +2181,7 @@
     "execution_state": "PARTIAL_WITH_OPEN_POLICY_GATES",
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
-    "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_STARTED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE"
+    "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -2423,7 +3142,7 @@
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0010_APPROVED",
-        "a02": "DESIGN_STARTED",
+        "a02": "CANDIDATE_SCHEMA_PATCH_TYPED_IO_SELECTION_CONDITION_AND_VERSION_REVIEW_RECORDED",
         "approval_baseline": "444f299df3dba68eb0a1ee0dee3bb2c0123d865f"
       },
       "WU-03": {
@@ -2499,7 +3218,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU-02A_A02_EXACT_CONTRACT_DESIGN",
+    "next_work_unit": "WU-02A_A02_EXACT_OWNER_REGISTRATION_AND_VERSION_EVIDENCE_REVIEW",
     "current_policy_guard": {
       "head": "4551563be62627215a9e447004906485d3c4aff5",
       "run_id": 47613889252,
