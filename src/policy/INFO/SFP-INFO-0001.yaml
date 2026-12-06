@@ -1281,6 +1281,94 @@ Policy_Content:
   - id: SRC-0008
     source_pointer: /authority_semantics/family_definition/kernel_definitions/0
     value:
+      profile_field_information_identity:
+        change_policy_ref: SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.profile_field_event_transition
+        collision_classification:
+          approved_model: CONTEXT_AWARE_COLLISION_AND_PREFIX_TRANSITION_DISTINCTION
+          distinct_object_ambiguous_identity_claims: EVALUATE_WITHIN_APPLICABLE_REGISTERED_SCOPE_NOT_BY_UUID_BODY_ALONE
+          equal_uuid_body_with_different_type_prefix: NOT_AUTOMATIC_COLLISION_MAY_INDICATE_RESPONSIBILITY_CHANGE_OR_MIGRATION
+          prefix_change_alone_proves_migration_or_same_object: false
+          prior_removal_and_semantic_authority_constraints: PRESERVE_D04_4_A_D04_4_B_AND_D04_4_C
+          unproven_relation: UNRESOLVED_NO_IMPLICIT_REASSIGNMENT
+          user_statement: 물론 충돌은 아니지만 식별자 접두사가 바뀐 거는 책임 변경일 수도 있습니다 충돌은 아니지만 마이그레이션이 발생한 상황일 수도 있기 때문에 무조건 충돌 판단이라고 보면 안 됩니다
+          verified_identity_continuity_and_authorized_transition: REQUIRED_TO_RECOGNIZE_SAME_OBJECT_TRANSITION_UNDER_EXISTING_POLICY
+        exact_contract_admission: REQUIRED
+        identity: PERMANENT_OPAQUE_FIELD_OBJECT_ID_INDEPENDENT_OF_VERSION_NAME_PATH_TYPE_AND_SEMANTIC_CONTENT
+        identity_continuity:
+          approved_model: NEW_IDENTITY_ON_SUBSTANTIVE_INFORMATION_RESPONSIBILITY_TRANSITION
+          prefix_change_alone: NEITHER_AUTOMATIC_COLLISION_NOR_PROOF_OF_SUBSTANTIVE_RESPONSIBILITY_CHANGE_OR_CONTINUITY
+          prior_identity_and_historical_relation: PRESERVE_EXPLICIT_OWNER_DECLARED_TRANSITION_RELATION_AND_HISTORICAL_EVIDENCE
+          removed_object_reuse: FORBIDDEN_UNDER_D04_4_A
+          representation_only_transition: DO_NOT_REQUIRE_NEW_ID_SOLELY_FROM_PREFIX_CHANGE_WHEN_UNCHANGED_RESPONSIBILITY_AND_IDENTITY_CONTINUITY_PROVEN_UNDER_EXISTING_AUTHORITY
+          semantic_authority_and_lifecycle: PRESERVE_D04_3_A_D04_4_B_AND_EXISTING_OWNER_BOUNDARIES
+          substantive_information_responsibility_change: REGISTER_NEW_OBJECT_ID_UNDER_APPROVED_UUID4_CONTRACT
+          unknown_responsibility_change: UNRESOLVED_NO_IMPLICIT_ID_REASSIGNMENT
+        identity_generation:
+          algorithm: UUID4
+          deterministic_content_or_evidence_as_object_identity: NOT_SELECTED
+          existing_profile_declaration_identity: UNCHANGED
+          generation: INDEPENDENT_CRYPTOGRAPHICALLY_SECURE_RANDOM_GENERATION
+          mandatory_new_object_creation_for_each_reconstruction: false
+          object_identity: INDEPENDENT_OF_CONTENT_SEMANTIC_MEANING_AND_CONTRACT_VERSION
+          same_basis_does_not_by_itself_imply_same_object_identity: true
+          scope_information_contracts:
+            - FIELD_OBJECT
+            - VERSIONED_DEFINITION
+            - CHANGE_EVENT
+            - ASSURANCE_SCOPE
+            - DERIVED_RESULT
+            - VALIDATION_EVIDENCE
+        identity_representation:
+          information_type_consistency: VALIDATE_PREFIX_AGAINST_DECLARED_INFORMATION_TYPE
+          representation: SINGLE_STRING_INFORMATION_TYPE_PREFIX_AND_UUID4_BODY
+          semantic_content_version_or_owner_encoding_in_uuid_body: FORBIDDEN
+          type_prefix: IDENTIFY_INFORMATION_TYPE_ONLY
+          type_prefix_alone_proves_identity_validity_ownership_registration_or_execution_authority: false
+          uuid_body: PRESERVE_OPAQUE_INDEPENDENT_UUID4_GENERATION
+        information_contract_boundary:
+          approved_model: INDEPENDENT_CONTRACTS_BY_INFORMATION_RESPONSIBILITY
+          connection: EXPLICIT_CONTRACT_REFERENCES_WITH_INDEPENDENT_SEMANTIC_OWNERSHIP
+          existing_official_schema_definition_responsibility: PRESERVED
+          physical_separate_file_or_database_per_contract: NOT_REQUIRED_BY_THIS_DECISION
+        information_responsibilities:
+          assurance_scope: DECLARED_COVERAGE_AND_COMPLETENESS_BASIS
+          change_event: AUTHORITATIVE_CHANGE_FACT_AND_SEMANTIC_TRANSITION_RELATION
+          derived_result: VERIFIED_RECONSTRUCTED_STATE_AND_TRANSITION_RELATION
+          field_object: PERMANENT_OPAQUE_IDENTITY
+          validation_evidence: SOURCE_BOUND_VERIFICATION_RESULT
+          versioned_definition: CONTRACT_VERSION_SPECIFIC_FIELD_DEFINITION
+        lifecycle:
+          approved_model: NEW_IDENTITY_AFTER_REMOVAL
+          confirmed_official_field_removal: END_EXISTING_OBJECT_ACTIVE_LIFECYCLE_IN_APPLICABLE_SCOPE
+          consumer_field_identity_and_data: PRESERVE_INDEPENDENT_OWNERSHIP_NO_AUTOMATIC_DELETION
+          existing_historical_supported_contracts: PRESERVED_UNDER_EXISTING_SUPPORT_BOUNDARY
+          historical_identity_and_evidence: PRESERVED
+          missing_lookup_or_unproven_removal: DO_NOT_INFER_REMOVAL_OR_GENERATE_NEW_ID
+          reintroduction_after_confirmed_removal: REGISTER_NEW_FIELD_OBJECT_WITH_NEW_ID_UNDER_APPROVED_IDENTITY_CONTRACT
+          relation_to_prior_object: PRESERVE_EXPLICIT_OWNER_DECLARED_SEMANTIC_TRANSITION_RELATION_WHEN_APPLICABLE
+          reuse_removed_or_retired_field_object_identity_for_reintroduction: FORBIDDEN
+          same_name_path_type_or_function: DOES_NOT_PROVE_IDENTITY_OR_TRANSITION_EQUIVALENCE
+        registration_policy_ref: SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery.profile_information_registration
+        scope: OFFICIAL_AND_DERIVED_PROFILE_FIELD_INFORMATION_CONTRACTS
+        self_contained_information:
+          approved_model: SELF_CONTAINED_INFORMATION
+          duplicated_information_consistency: REQUIRED_UNDER_EXISTING_APPROVED_AUTHORITY_BOUNDARY
+          existing_semantic_ownership: PRESERVE_D04_3_AND_D04_3_A
+          external_source_information: DIRECTLY_INCLUDED_INFORMATION_DOES_NOT_ACQUIRE_INDEPENDENT_SOURCE_AUTHORITY
+          information_access: PREFER_SELF_CONTAINED_INTERPRETATION_AND_REDUCE_REPEATED_EXTERNAL_LOOKUP
+          primary_direction: DIRECTLY_INCLUDE_AS_MUCH_INFORMATION_NEEDED_FOR_EACH_CONTRACT_TO_FULFILL_ITS_OWN_RESPONSIBILITY_AS_POSSIBLE
+          source_basis_and_consistency: PRESERVE_D04_2_C_AND_D04_3_A_OBLIGATIONS
+        source_authority_and_consistency:
+          approved_model: INDEPENDENT_SEMANTIC_AUTHORITIES_AND_CONFLICT_BLOCKING
+          automatic_source_precedence_or_overwrite: FORBIDDEN
+          change_event_authority: AUTHORITATIVE_CHANGE_FACT_AND_SEMANTIC_TRANSITION_RELATION
+          conflict_or_required_event_missing: BLOCK_AFFECTED_TRANSITION_PENDING_AUTHORIZED_RESOLUTION
+          consistency_validation: REQUIRED_BETWEEN_RECONSTRUCTED_STATE_AND_OFFICIAL_DEFINITION
+          correction_authority: RESPECTIVE_AUTHORIZED_SEMANTIC_OWNER
+          identity_inference_from_name_or_definition_absence: FORBIDDEN
+          unaffected_scope: MAY_PROCEED_ONLY_IF_INDEPENDENT_VALIDITY_PROVEN_AND_EXISTING_ATOMICITY_AND_AUTHORIZATION_GATES_SATISFIED
+          validator_role: DETECT_AND_REPORT_CONFLICT_NOT_REDEFINE_SOURCE_MEANING
+          versioned_definition_authority: FIELD_DEFINITION_IN_EXACT_OFFICIAL_CONTRACT_VERSION
       id: SUP_CANONICAL_INFORMATION_MODEL
       statement: profile의 classification, roles, relationships, source_mode 및 evidence 정보형을 서로 다른 의미 축으로 정의한다.
       non_substitutability: ARCH의 특정 project 선언이나 ASSURE의 판정이 정보 축의 의미를 합치거나 새 canonical alias를 만들 수 없다.
@@ -1691,7 +1779,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/INFO/SFP-INFO-0001.yaml
-    sha256: 63ee926fd776ac640448ed25ecd87d311fdadf68fdec7cc8e4b4bb65043d2134
+    sha256: b831ff8fda9a50ddfd37f2eb6982bb8f4fb7f3e6786b4cef5101425d4a895686
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

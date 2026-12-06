@@ -773,6 +773,19 @@ Policy_Content:
           strict_missing_invalid_official_selector_ref: SFP-CTRL-0002#A_STRICT_BLOCK
           exact_setup_interface: UNRESOLVED
         profile_catalog_transition:
+          official_default_profile_contract_evolution:
+            consumer_owned_contracts_and_fields: PRESERVE_INDEPENDENT_AUTHORITY_AND_APPROVED_TRANSITION_BOUNDARIES
+            decision_source: USER_EXPLICIT_CHAT_WU_02A_2026_12_06_D02_OPTION_A
+            evolution_direction: EVOLVE_EXISTING_OFFICIAL_PROJECT_PROFILE_CONTRACT_FAMILY
+            exact_resource_revision_version_and_compatibility: EXISTING_CONTRACT_AND_VERSION_ADMISSION_REQUIRED
+            existing_compatible_field_responsibilities: REUSE_AND_PRESERVE
+            implicit_reinterpretation_of_existing_contracts: false
+            profile_document_structure_and_cross_contract_field_relationship: DISTINCT_RESPONSIBILITIES
+            published_contract_history_and_existing_supported_profiles: PRESERVE
+            registration_activation_and_write_authority: EXISTING_GATES_PRESERVED
+            required_new_profile_responsibilities: ADMIT_WITHIN_EXISTING_OFFICIAL_CONTRACT_FAMILY_SUBJECT_TO_EXACT_CONTRACT_REVIEW
+            scope: OFFICIAL_DEFAULT_PROJECT_PROFILE_CONTRACT_FAMILY
+            separate_official_profile_family_solely_for_linking_or_transition: NOT_AUTHORIZED_BY_THIS_DIRECTION
           old_catalog_path: .ptsip/profiles/index.json
           old_catalog_status: RETIRED_TARGET
           candidate_root: .ptsip/profiles/
@@ -994,7 +1007,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/ARCH/SFP-ARCH-0001.yaml
-    sha256: eae4c3c0d1df14e3045b991ef19011a2e5cb1dae97a5bbdf0416009a38f38b84
+    sha256: 9516e0d38885fbe764635edb721fb72fdeb5057315ca4ccc42055b9efa62ee20
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

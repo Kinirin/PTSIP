@@ -1379,6 +1379,115 @@ Policy_Content:
         문서나 인접 version에서 누락된 hop을 추론하지 않는다.
       non_substitutability: CNTR의 호환 약속이나 OPS의 회복 절차만으로 semantic replacement와 legacy deletion이 허용되지 않는다.
       profile_contract_and_identity_transition:
+        profile_field_event_transition:
+          authoritative_change_event_reconstruction:
+            approved_model: AUTHORITATIVE_CHANGE_EVENTS_WITH_VERIFIED_RECONSTRUCTION_REUSE
+            authoritative_source: OFFICIAL_CONTRACT_OWNER_DECLARED_CHANGE_EVENTS
+            derived_results:
+              conceal_missing_source_events: FORBIDDEN
+              current_field_state: VERIFIED_DERIVATION
+              direct_transition_relation: VERIFIED_DERIVATION
+              independent_normative_authority: false
+              reuse: ALLOWED_WHEN_INTEGRITY_AND_CURRENT_APPLICABILITY_VERIFIED
+          authority_policy_refs:
+            - SFP-ASSURE-0001#SRC-0008
+            - SFP-ASSURE-0001#SRC-0009
+            - SFP-CTRL-0001#SRC-0008
+            - SFP-CTRL-0001#SRC-0009
+            - SFP-RECORD-0001#SRC-0008
+            - SFP-RECORD-0001#SRC-0009
+          change_ordering:
+            approved_model: CHANGE_DEPENDENCY_CENTERED_ORDERING
+            coverage_is_proven_by_dependency_declaration_alone: false
+            cross_field_dependency: SUPPORTED_WHEN_EXPLICITLY_DECLARED
+            field_identity_and_contract_version: INDEPENDENT_OF_EVENT_ORDERING
+            independent_events: NO_MANDATORY_GLOBAL_TOTAL_ORDER
+            ordering_basis: EXPLICIT_SEMANTIC_PREDECESSOR_RELATION
+            validation_obligations:
+              - DETECT_MISSING_REQUIRED_DEPENDENCY
+              - DETECT_CYCLIC_DEPENDENCY
+              - DETECT_CONFLICTING_CHANGE_ORDER
+          composite_transition:
+            approved_model: EXPLICIT_OBJECT_CONTINUITY_AND_INDEPENDENT_SEMANTIC_RELATION_DECLARATION
+            consumer_owned_identity_and_meaning: PRESERVE_D03_AND_D04
+            declaration_authority: RESPECTIVE_OFFICIAL_SEMANTIC_OWNER
+            existing_identity_retention: ONLY_FOR_NON_REMOVED_OBJECT_WITH_EXPLICIT_PROVEN_CONTINUITY
+            implicit_identity_inheritance_from_relation: FORBIDDEN
+            object_lifecycle_and_semantic_relation: DECLARE_INDEPENDENTLY_AND_VALIDATE_MUTUAL_CONSISTENCY
+            removed_identity_reuse: FORBIDDEN_UNDER_D04_4_A
+            replacement_split_merge: SUPPORT_EXPLICIT_RELATIONS_WITH_RETAINED_AND_OR_NEW_OBJECTS_SUBJECT_TO_LIFECYCLE_CONSISTENCY
+            semantic_relation_alone_proves_consumer_data_conversion: false
+          consumer_decision_policy_ref: SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision
+          coverage:
+            approved_model: COMPOSABLE_INDEPENDENT_ASSURANCE_SCOPES
+            assurance_scope: INDEPENDENTLY_VERIFIABLE_CHANGE_HISTORY_SCOPE
+            composition: COMPOSE_VERIFIED_SCOPES_REQUIRED_FOR_REQUESTED_SUPPORTED_TRANSITION
+            composition_validation:
+              - REQUIRED_SCOPE_COVERAGE
+              - CROSS_SCOPE_DEPENDENCIES
+              - GAPS_AND_OVERLAPS
+            consumer_official_history_management_obligation: false
+            coverage_completeness_compatibility_and_write_authorization: DISTINCT_RESPONSIBILITIES
+            independent_scope_reuse: SUBJECT_TO_VALIDITY_AND_CURRENT_APPLICABILITY
+            missing_event_is_no_change_without_evidence: false
+            scope_granularity: NOT_FIXED_BY_THIS_DECISION
+            scope_owner: RESPECTIVE_OFFICIAL_CONTRACT_OWNER
+          derived_result_validity:
+            approved_model: IMMUTABLE_EVIDENCE_BASIS_BINDING_AND_APPLICABILITY_VALIDATION
+            composition: REUSE_ONLY_WHEN_CONNECTION_AND_APPLICABILITY_VERIFIED
+            historical_result: PRESERVE_DISTINCT_FROM_CURRENT_APPLICABILITY
+            independent_normative_authority: false
+            invalid_or_erroneous_original_evidence_or_assurance: AFFECTED_RESULT_REQUIRES_REEVALUATION_NO_UNCONDITIONAL_PERMANENT_VALIDITY
+            new_contract_version_alone_invalidates_historical_result: false
+            result_binding: EXACT_ORIGINAL_EVIDENCE_BASIS_AT_VERIFIED_RECONSTRUCTION
+            reuse: REQUIRE_VERIFIED_INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE
+            selective_impact_analysis: PERMITTED_AS_VALIDATION_MECHANISM_NOT_REPLACEMENT_FOR_BASIS_AND_APPLICABILITY
+          direct_transition:
+            consumer_fields: PRESERVE_INDEPENDENT_OWNERSHIP_AND_EXISTING_APPROVED_TRANSITION_BOUNDARY
+            history: PRESERVE_RELEVANT_FIELD_CHANGES_AND_RETIREMENT_EVIDENCE_ACROSS_SUPPORTED_TRANSITIONS
+            intermediate_product_install_or_download_required: false
+            intermediate_runtime_dependency_after_completed_transition: FORBIDDEN_UNDER_EXISTING_DIRECT_REFERENCE_POLICY
+            reconstruction_purpose: AUTOMATED_DIRECT_TRANSITION_ACROSS_SKIPPED_SUPPORTED_VERSIONS
+            retired_field: NO_IMPLICIT_RESURRECTION_OR_NEW_ID_GENERATION_FROM_MISSING_LOOKUP_OR_SKIPPED_TRANSITION
+            write_authority: EXISTING_GATES_PRESERVED
+          exact_event_coverage_evidence_transition_verdict_and_responsibility_contracts: EXISTING_REGISTERED_CONTRACT_ADMISSION_REQUIRED
+          existing_historical_supported_contracts_and_retired_draft_boundary: PRESERVED
+          explicit_supported_source_target_registration_required: true
+          identity_policy_ref: SFP-INFO-0001#SRC-0008.profile_field_information_identity
+          lifecycle_and_relation:
+            approved_model: IDENTITY_LIFECYCLE_AND_SEMANTIC_TRANSITION_RELATION_SEPARATION
+            consumer_field_identity_and_data: PRESERVE_INDEPENDENT_OWNERSHIP_NO_AUTOMATIC_DELETION_FROM_OFFICIAL_LIFECYCLE_END
+            identity_and_transition_authority: PRESERVE_EXISTING_RESPECTIVE_SEMANTIC_OWNERSHIP
+            identity_lifecycle: INDEPENDENT_PER_FIELD_OBJECT
+            identity_lifecycle_end: DOES_NOT_ERASE_HISTORICAL_TRANSITION_RELATIONS
+            implicit_resurrection: FORBIDDEN_UNDER_D04
+            replacement_split_merge: PRESERVE_EXPLICIT_HISTORICAL_RELATIONS_WITHOUT_IMPLICIT_IDENTITY_MERGE_OR_REASSIGNMENT
+            semantic_transition_relation: INDEPENDENT_EXPLICIT_OFFICIAL_CHANGE_EVENT_RELATION_BETWEEN_FIELD_OBJECTS
+          readiness_verdict:
+            aggregate_result: MACHINE_EVALUATE_APPLICABLE_REQUEST_POLICY_AND_REQUIRED_CONDITIONS_WITHOUT_OVERRIDING_SOURCE_AUTHORITY
+            approved_model: INDEPENDENT_MULTI_AXIS_AND_POLICY_BASED_AGGREGATE_VERDICT
+            existing_assure_ctrl_ra_rac_aec_authority: PRESERVED
+            independent_evidence_reuse: SUBJECT_TO_D04_2_C_INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE
+            individual_results: PRESERVE_INDEPENDENT_RESPONSIBILITIES_RESULTS_AND_EVIDENCE
+            lookup_failure: NOT_BY_ITSELF_PROOF_OF_INVALID_IDENTITY_OR_NEW_OBJECT
+            lookup_success: DOES_NOT_PROVE_VALIDITY_OR_APPLICABILITY
+            missing_required_evidence: DO_NOT_INFER_PASS_OR_AUTOMATIC_INVALIDITY_FAIL_CLOSED_AFFECTED_TRANSITION
+            required_consumer_decision: PRESERVE_D04_4_C_EXPLICIT_CONFIRMATION
+            responsibility_axes:
+              - IDENTITY
+              - DISCOVERY
+              - REGISTRATION
+              - LIFECYCLE
+              - COVERAGE_AND_COMPLETENESS
+              - CONSISTENCY
+              - COMPATIBILITY
+              - CONSUMER_DECISION
+              - AUTHORIZATION
+            scope: PROFILE_FIELD_TRANSITION_READINESS_NOT_GENERAL_NORMATIVE_CONFORMANCE
+            semantic_compatibility_or_aggregate_verdict: DOES_NOT_GRANT_EXECUTION_OR_WRITE_AUTHORITY
+          registration_policy_ref: SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery.profile_information_registration
+          runtime_or_new_registered_transition_activation: false
+          scope: SUPPORTED_OFFICIAL_PROFILE_FIELD_TRANSITIONS_AND_VERIFIED_DERIVED_CONSUMER_REFERENCES
         decision_source: USER_EXPLICIT_CHAT_WU_02A_2026_12_06
         scope: REGISTERED_SUPPORTED_PROFILE_CONTRACT_AND_DECLARATION_IDENTITY_TRANSITIONS
         contract_version_transition: PREAPPROVED_CONDITIONS
@@ -1911,7 +2020,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/CHANGE/SFP-CHANGE-0001.yaml
-    sha256: 80c3e0d2ef4f8a6a4a5c1beb1f63908f7ce3d8395ca3bee65fed9f9859c009e9
+    sha256: f683dc57aabd395296d855ce381fb1fcb62954aef15286325b8fe1731e2da33d
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
