@@ -6616,6 +6616,75 @@
                 ],
                 "state": "USER_APPROVED_COMMON_ATOMIC_RESPONSIBILITY_LIST_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-MR-14",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_3_MR_14_SELECTED_ALL_11",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-D-3-MR-07",
+                  "CD02-D-3-MR-08",
+                  "CD02-D-3-MR-09",
+                  "CD02-D-3-MR-10",
+                  "CD02-D-3-MR-13"
+                ],
+                "approved_model": "THREE_INDEPENDENT_RELATIONSHIP_AXES_WITH_ELEVEN_APPROVED_CONSTANTS",
+                "scope": "CONSUMER_AND_OFFICIAL_PTSIP_FIELD_RELATIONSHIP_SEMANTIC_RESPONSIBILITIES",
+                "approved_relationship_constant_paths": [
+                  "ORIGIN.DERIVED",
+                  "ORIGIN.INDEPENDENT",
+                  "SEMANTIC.EQUIVALENT",
+                  "SEMANTIC.SPECIALIZATION",
+                  "SEMANTIC.GENERALIZATION",
+                  "SEMANTIC.OVERLAP",
+                  "SEMANTIC.DISJOINT",
+                  "FUNCTIONAL.DEPENDS_ON",
+                  "FUNCTIONAL.REQUIRED_BY",
+                  "FUNCTIONAL.INTERDEPENDENT",
+                  "FUNCTIONAL.NON_DEPENDENT"
+                ],
+                "excluded_relationship_constant_paths": [],
+                "axis_semantics": {
+                  "ORIGIN": {
+                    "DERIVED": "CREATED_BY_DERIVATION_FROM_OFFICIAL_FIELD",
+                    "INDEPENDENT": "CREATED_INDEPENDENTLY_WITHOUT_OFFICIAL_FIELD_DERIVATION"
+                  },
+                  "SEMANTIC": {
+                    "EQUIVALENT": "MUTUAL_MEANING_ENTAILMENT_IN_DEFINED_COMPARISON_SCOPE",
+                    "SPECIALIZATION": "CONSUMER_MEANING_STRICTLY_NARROWER_THAN_OFFICIAL_MEANING",
+                    "GENERALIZATION": "CONSUMER_MEANING_STRICTLY_BROADER_THAN_OFFICIAL_MEANING",
+                    "OVERLAP": "PARTIAL_MEANING_OVERLAP_WITHOUT_EITHER_FULL_INCLUSION",
+                    "DISJOINT": "NO_MEANING_OVERLAP_IN_PROVEN_COMPARISON_SCOPE"
+                  },
+                  "FUNCTIONAL": {
+                    "DEPENDS_ON": "CONSUMER_FIELD_FUNCTIONALLY_DEPENDS_ON_OFFICIAL_FIELD",
+                    "REQUIRED_BY": "OFFICIAL_FIELD_FUNCTIONALLY_DEPENDS_ON_CONSUMER_FIELD",
+                    "INTERDEPENDENT": "MUTUAL_FUNCTIONAL_DEPENDENCY",
+                    "NON_DEPENDENT": "NO_FUNCTIONAL_DEPENDENCY_IN_EVALUATED_SCOPE"
+                  }
+                },
+                "counts": {
+                  "axes": 3,
+                  "approved": 11,
+                  "excluded": 0
+                },
+                "axis_boundary": "ORIGIN_IS_HISTORICAL_CREATION_AND_DERIVATION_FACT; SEMANTIC_AND_FUNCTIONAL_RELATIONSHIPS_ARE_VERSION_AND_SCOPE_DEPENDENT; NO_CROSS_AXIS_INFERENCE_WITHOUT_REQUIRED_EVIDENCE",
+                "direction_boundary": "SEMANTIC_SPECIALIZATION_AND_GENERALIZATION_AND_FUNCTIONAL_DEPENDENCY_DIRECTIONS_USE_CONSUMER_RELATIVE_TO_OFFICIAL; EXACT_COORDINATE_AND_SCOPE_REPRESENTATION_OPEN",
+                "evidence_boundary": "SIMILARITY_DOES_NOT_PROVE_DERIVATION; UNKNOWN_ENTAILMENT_IS_NOT_NEGATIVE_ENTAILMENT; OVERLAP_AND_DISJOINT_REQUIRE_DISTINCT_OVERLAP_EVIDENCE; OFFICIAL_DEPENDENCY_REQUIRES_OFFICIAL_AUTHORITY_BASIS; MISSING_EVIDENCE_IS_NOT_NON_DEPENDENCY",
+                "validation_boundary": "KEEP_RELATIONSHIP_SEMANTICS_DISTINCT_FROM_VALIDATION_STATUS_COMPATIBILITY_CHANGE_IMPACT_AND_OWNER_DECISION; REUSE_EXISTING_APPLICABLE_CONTRACTS_WITHOUT_REDEFINING_AUTHORITY",
+                "representation_boundary": "APPROVED_AXES_AND_CONSTANT_MEANINGS_NOT_FINAL_PHYSICAL_SCHEMA_ENUM_LOCATION_CARDINALITY_DEFAULTS_OR_REQUIREDNESS; COMPOSITE_DIRECTION_REPRESENTATION_OPEN",
+                "authority_boundary": "PRESERVE_EXISTING_EXPLICIT_OWNER_DECISION_AND_EXECUTION_WRITE_GATES; NO_INFERRED_DERIVATION_OR_AUTOMATIC_CONNECTION",
+                "open": [
+                  "EXACT_RELATIONSHIP_EVIDENCE_REQUIREMENT_MATRIX",
+                  "EXACT_RELATION_COORDINATE_SCOPE_AND_CARDINALITY",
+                  "EXACT_ATTRIBUTE_REPRESENTATION_TYPES_AND_CONDITIONAL_REQUIREDNESS",
+                  "DECLARED_RELATION_VERSUS_VERIFIED_RESULT_REPRESENTATION",
+                  "CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
+                  "EXACT_STORAGE_REFERENCE_AND_EXTENSION_CONTRACT",
+                  "EXACT_CONTRACT_ADMISSION"
+                ],
+                "state": "USER_APPROVED_RELATIONSHIP_AXIS_AND_CONSTANT_LIST_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
