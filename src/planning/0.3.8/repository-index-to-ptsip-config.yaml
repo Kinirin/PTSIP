@@ -5485,6 +5485,16 @@
               "preserve_lifecycle_and_relations": true,
               "exact_command_schema": "OPEN",
               "source_and_target_snapshot_duplication": "NOT_REQUIRED_AS_DEFAULT"
+            },
+            "assurance_scope_design": {
+              "state": "USER_APPROVED_ASSURANCE_SCOPE_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
+              "approved_model": "VERSION_PINNED_DECLARED_SELECTOR_WITH_VERIFIABLE_RESOLUTION",
+              "decision_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_constraints/approved_contract_decisions/8",
+              "authoritative_scope": "PINNED_SELECTOR_NOT_MANDATORY_MEMBER_ENUMERATION",
+              "selector_and_membership": "REVIEW_EXACT_SELECTOR_CONTRACT_REFERENCE_AND_DETERMINISTIC_RESOLUTION_WITH_HISTORICAL_OBJECT_COVERAGE",
+              "derived_membership": "OPTIONAL_VERIFIED_NONAUTHORITATIVE_REUSE",
+              "existing_draft": "ASSURANCE_SCOPE_AND_TRANSITION_SCOPE_REFERENCE_USE_SITES_REQUIRE_REVIEW; DO_NOT_PROMOTE_EXISTING_REQUIRED_FIELD_REFS_LIST_AS_CANONICAL_SCOPE_DECLARATION",
+              "exact_schema": "OPEN"
             }
           },
           "exact_contract_design_constraints": {
@@ -5826,7 +5836,7 @@
                   "CONSUMER_DECISION_EVIDENCE",
                   "READINESS_RESULT_AND_MATRIX_BINDING"
                 ],
-                "next_subdecision": "ASSURANCE_SCOPE_DECLARATION",
+                "next_subdecision": "CONSUMER_DECISION_EVIDENCE",
                 "subdecisions": [
                   {
                     "id": "CD02-D-1",
@@ -5847,7 +5857,7 @@
                   },
                   {
                     "id": "CD02-D-2",
-                    "state": "OPEN_NEXT_DECISION",
+                    "state": "USER_APPROVED_ASSURANCE_SCOPE_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
                     "topic": "ASSURANCE_SCOPE_SUBJECT_DECLARATION",
                     "policy_basis": "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.profile_field_event_transition.coverage",
                     "options": [
@@ -5873,6 +5883,57 @@
                       "INDEPENDENT_SCOPE_REUSE_SUBJECT_TO_INTEGRITY_PROVENANCE_APPLICABILITY_CONTINUING_ASSURANCE",
                       "ABSENCE_OF_EVENT_IS_NOT_NO_CHANGE_PROOF",
                       "NO_CONSUMER_OFFICIAL_HISTORY_MANAGEMENT_OBLIGATION"
+                    ],
+                    "decision": {
+                      "id": "CD02-D-2",
+                      "source": "USER_EXPLICIT_CHAT_CD02_D_2_OPTION_B",
+                      "approved_model": "VERSION_PINNED_DECLARED_SELECTOR_WITH_VERIFIABLE_RESOLUTION",
+                      "scope_declaration_authority": "RESPECTIVE_OFFICIAL_CONTRACT_OWNER",
+                      "subject_selection": "REGISTERED_EXPLICIT_SELECTOR_CONDITIONS_BOUND_TO_EXACT_APPLICABLE_CONTRACT_VERSION_AND_IMMUTABLE_SOURCE_BASIS",
+                      "selector_semantics": "MACHINE_INTERPRETABLE_REGISTERED_CONDITION_CONTRACT; NO_INFERENCE_FROM_NAMES_OR_PATHS",
+                      "membership": "DERIVE_AND_VERIFY_EXACT_MEMBERSHIP_FROM_PINNED_SOURCE_BASIS; NO MANDATORY MATERIALIZED MEMBER LIST IN AUTHORITATIVE SCOPE DECLARATION",
+                      "historical_reproducibility": "PRESERVE_SELECTOR_CONTRACT_REVISION_PARAMETERS_AND_EXACT_SOURCE_EVIDENCE; NO FLOATING_LATEST_OR_IMPLICIT_RANGE",
+                      "scope_subjects": "EXACT_SELECTOR_DOMAIN_MUST_ACCOUNT_FOR RELEVANT SOURCE_TARGET_AND_HISTORICAL_REMOVED_OR_NEW_OBJECTS_WITHIN_REQUESTED_SCOPE; EXACT_DOMAIN_AND_GRANULARITY_OPEN",
+                      "derived_membership_reuse": "PERMITTED_AS_NONAUTHORITATIVE_VERIFIED_DERIVATION_UNDER_EXISTING_BASIS_INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE; NOT_MANDATORY_PERSISTED_MEMBERSHIP",
+                      "composition": "VERIFY_REQUIRED_SCOPE_COVERAGE_GAPS_OVERLAPS_AND_CROSS_SCOPE_DEPENDENCIES",
+                      "completeness": "SELECTOR_RESOLUTION_OR_EVENT_PRESENCE_DOES_NOT_PROVE_COMPLETE_HISTORY; ABSENCE_OF_EVENT_NOT_NO_CHANGE_PROOF",
+                      "transition_admission": "EXPLICIT_SUPPORTED_SOURCE_TARGET_REGISTRATION_REQUIRED; NO_IMPLICIT_SUPPORT_FROM_SCOPE",
+                      "consumer_obligation": "NO_CONSUMER_OFFICIAL_HISTORY_MANAGEMENT_OBLIGATION",
+                      "basis": "PRESERVE_CD02_B_1_CONTEXTUAL_REFERENCE_REQUIREMENTS_AND_CD02_B_2_DIRECT_EVIDENCE_BASIS_DIGEST",
+                      "exact_selector_grammar_parameters_reference_fields_and_validation": "OPEN_EXACT_CONTRACT_DESIGN_AND_AUDIT",
+                      "state": "USER_APPROVED_ASSURANCE_SCOPE_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
+                      "implementation_authorized_by_this_decision": false
+                    }
+                  },
+                  {
+                    "id": "CD02-D-3",
+                    "state": "OPEN_NEXT_DECISION",
+                    "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
+                    "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
+                    "options": [
+                      {
+                        "id": "A",
+                        "model": "DECISION_EMBEDDED_IN_CONSUMER_OWNED_FIELD_RELATION"
+                      },
+                      {
+                        "id": "B",
+                        "model": "INDEPENDENT_CONSUMER_OWNED_DECISION_RECORD_REFERENCED_BY_RELATION"
+                      },
+                      {
+                        "id": "C",
+                        "model": "INDEPENDENT_CANONICAL_DECISION_RECORD_WITH_SOURCE_BOUND_DERIVED_DECISION_SUMMARY"
+                      }
+                    ],
+                    "recommendation": "B",
+                    "constraints": [
+                      "EXPLICIT_RESPECTIVE_CONSUMER_CONTRACT_OWNER_DECISION_REQUIRED_WHEN_TRIGGERED",
+                      "EXACT_ORIGINAL_DECISION_SCOPE_AND_CURRENT_APPLICABILITY_VERIFIED_FOR_REUSE",
+                      "NO_BLANKET_OR_INFERRED_DECISION",
+                      "MISSING_OR_OUT_OF_SCOPE_DECISION_FAIL_CLOSED_AFFECTED_TRANSITION",
+                      "PRESERVE_CONSUMER_IDENTITY_STRUCTURE_MEANING_AND_DATA",
+                      "OFFICIAL_OWNER_RETAINS_OFFICIAL_TRANSITION_CORRECTION_AUTHORITY",
+                      "DECISION_NOT_EXECUTION_OR_WRITE_AUTHORIZATION",
+                      "NO_NEW_SEVENTH_INFORMATION_OBJECT_TYPE_INFERRED"
                     ]
                   }
                 ]
@@ -6067,6 +6128,26 @@
                 "reference_and_attributes": "PRESERVE_CD02_B_CONTEXT_REQUIRED_REFERENCES_AND_CD02_C_FIXED_RESPONSIBILITY_FIELDS",
                 "exact_command_taxonomy_operand_cardinality_and_validation": "OPEN_EXACT_CONTRACT_DESIGN_AND_AUDIT; EXAMPLES_RENAME_RELOCATE_NOT_FINAL_ENUM",
                 "state": "USER_APPROVED_EVENT_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-2",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_2_OPTION_B",
+                "approved_model": "VERSION_PINNED_DECLARED_SELECTOR_WITH_VERIFIABLE_RESOLUTION",
+                "scope_declaration_authority": "RESPECTIVE_OFFICIAL_CONTRACT_OWNER",
+                "subject_selection": "REGISTERED_EXPLICIT_SELECTOR_CONDITIONS_BOUND_TO_EXACT_APPLICABLE_CONTRACT_VERSION_AND_IMMUTABLE_SOURCE_BASIS",
+                "selector_semantics": "MACHINE_INTERPRETABLE_REGISTERED_CONDITION_CONTRACT; NO_INFERENCE_FROM_NAMES_OR_PATHS",
+                "membership": "DERIVE_AND_VERIFY_EXACT_MEMBERSHIP_FROM_PINNED_SOURCE_BASIS; NO MANDATORY MATERIALIZED MEMBER LIST IN AUTHORITATIVE SCOPE DECLARATION",
+                "historical_reproducibility": "PRESERVE_SELECTOR_CONTRACT_REVISION_PARAMETERS_AND_EXACT_SOURCE_EVIDENCE; NO FLOATING_LATEST_OR_IMPLICIT_RANGE",
+                "scope_subjects": "EXACT_SELECTOR_DOMAIN_MUST_ACCOUNT_FOR RELEVANT SOURCE_TARGET_AND_HISTORICAL_REMOVED_OR_NEW_OBJECTS_WITHIN_REQUESTED_SCOPE; EXACT_DOMAIN_AND_GRANULARITY_OPEN",
+                "derived_membership_reuse": "PERMITTED_AS_NONAUTHORITATIVE_VERIFIED_DERIVATION_UNDER_EXISTING_BASIS_INTEGRITY_PROVENANCE_APPLICABILITY_AND_CONTINUING_ASSURANCE; NOT_MANDATORY_PERSISTED_MEMBERSHIP",
+                "composition": "VERIFY_REQUIRED_SCOPE_COVERAGE_GAPS_OVERLAPS_AND_CROSS_SCOPE_DEPENDENCIES",
+                "completeness": "SELECTOR_RESOLUTION_OR_EVENT_PRESENCE_DOES_NOT_PROVE_COMPLETE_HISTORY; ABSENCE_OF_EVENT_NOT_NO_CHANGE_PROOF",
+                "transition_admission": "EXPLICIT_SUPPORTED_SOURCE_TARGET_REGISTRATION_REQUIRED; NO_IMPLICIT_SUPPORT_FROM_SCOPE",
+                "consumer_obligation": "NO_CONSUMER_OFFICIAL_HISTORY_MANAGEMENT_OBLIGATION",
+                "basis": "PRESERVE_CD02_B_1_CONTEXTUAL_REFERENCE_REQUIREMENTS_AND_CD02_B_2_DIRECT_EVIDENCE_BASIS_DIGEST",
+                "exact_selector_grammar_parameters_reference_fields_and_validation": "OPEN_EXACT_CONTRACT_DESIGN_AND_AUDIT",
+                "state": "USER_APPROVED_ASSURANCE_SCOPE_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
@@ -8069,7 +8150,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_D_2_ASSURANCE_SCOPE_DECLARATION_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_CD02_D_3_CONSUMER_DECISION_EVIDENCE_REPRESENTATION_DECISION_REQUIRED",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
