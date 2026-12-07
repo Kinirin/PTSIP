@@ -6330,6 +6330,40 @@
                 ],
                 "state": "USER_APPROVED_INDEPENDENT_EXTENSION_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-MR-07",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_3_MR_07_OPTION_A",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-D-3-MR-01",
+                  "CD02-D-3-MR-05",
+                  "CD02-D-3-MR-06"
+                ],
+                "approved_model": "RELATIONSHIP_STATE_CENTERED_MANAGEMENT",
+                "scope": "MANAGEMENT_OF_RELATIONSHIP_ASSESSMENT_BETWEEN_CONSUMER_FIELDS_AND_OFFICIAL_PTSIP_FIELDS",
+                "management_basis": "CURRENT_DECLARED_OR_VERIFIED_FIELD_RELATIONSHIP_SUBJECT_TO_EXISTING_EVIDENCE_AND_AUTHORITY_REQUIREMENTS",
+                "management_direction": {
+                  "DERIVED": "REVIEW_RELEVANT_OFFICIAL_CHANGES",
+                  "RELATED": "REVIEW_RELEVANT_RELATIONSHIP_CHANGES",
+                  "INDEPENDENT": "EXCLUDE_ROUTINE_OFFICIAL_CORRESPONDENCE_REVIEW",
+                  "UNRESOLVED": "REVIEW_ONLY_WHEN_NEEDED"
+                },
+                "relationship_labels_status": "ILLUSTRATIVE_SEMANTIC_CATEGORIES_NOT_FINAL_ENUM_OR_DEFAULT",
+                "separate_management_intent_model": "NOT_SELECTED",
+                "new_official_support_discovery": "SEPARATE_DISCOVERY_REQUIRED_IF_NEEDED; EXACT_TRIGGER_OPEN; NO_AUTOMATIC_ALL_FIELDS_SEARCH",
+                "authority_boundary": "PRESERVE_EXISTING_REQUIRED_VERIFICATION_OWNER_DECISION_AND_WRITE_GATES; DECLARATION_OR_LOOKUP_ABSENCE_ALONE_DOES_NOT_PROVE_RELATIONSHIP_OR_INDEPENDENCE",
+                "cost_tradeoff": "REDUCE_ROUTINE_REVIEW_OF_UNRELATED_FIELDS; NEW_RELATIONSHIP_DISCOVERY_MAY_REQUIRE_SEPARATE_SEARCH; NOT_MEASURED",
+                "open": [
+                  "EXACT_RELATIONSHIP_STATE_TAXONOMY_AND_EVIDENCE_REQUIREMENTS",
+                  "DECLARATION_VERSUS_VERIFIED_RELATIONSHIP_RESULT_REPRESENTATION",
+                  "RELATIONSHIP_STATE_TRANSITIONS_AND_VERSION_APPLICABILITY",
+                  "NEW_OFFICIAL_SUPPORT_DISCOVERY_TRIGGER",
+                  "REASONING_SELECTION_COST_AND_TERMINATION",
+                  "EXACT_CONTRACT_ADMISSION"
+                ],
+                "state": "USER_APPROVED_RELATIONSHIP_STATE_CENTERED_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
