@@ -6545,6 +6545,77 @@
                 ],
                 "state": "USER_APPROVED_REASONING_PURPOSE_BASED_CATALOG_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-MR-13",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_3_MR_13_SELECTED_28_EXCLUDED_4",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-D-3-MR-03",
+                  "CD02-D-3-MR-04",
+                  "CD02-D-3-MR-05",
+                  "CD02-D-3-MR-06",
+                  "CD02-D-3-MR-12"
+                ],
+                "approved_model": "USER_SELECTED_COMMON_ATOMIC_SEMANTIC_RESPONSIBILITY_CATALOG",
+                "scope": "COMMON_ATOMIC_SEMANTIC_RESPONSIBILITY_SELECTION_FOR_FIELD_RELATIONSHIP_ASSESSMENT",
+                "approved_atomic_responsibility_paths": [
+                  "semantic_definition.purpose.objective",
+                  "semantic_definition.role.primary",
+                  "semantic_definition.role.secondary",
+                  "semantic_definition.value_meaning.interpretation",
+                  "semantic_definition.value_meaning.domain",
+                  "semantic_definition.value_meaning.unit",
+                  "semantic_definition.value_meaning.reference",
+                  "functional_responsibility.subject.target",
+                  "functional_responsibility.subject.scope",
+                  "functional_responsibility.behavior.action",
+                  "functional_responsibility.behavior.phase",
+                  "functional_responsibility.behavior.trigger",
+                  "functional_responsibility.behavior.mode",
+                  "functional_responsibility.effect.output",
+                  "functional_responsibility.effect.state_change",
+                  "functional_responsibility.effect.side_effect",
+                  "functional_responsibility.dependency.prerequisite",
+                  "functional_responsibility.dependency.internal",
+                  "functional_responsibility.dependency.external",
+                  "semantic_boundary.applicability.condition",
+                  "semantic_boundary.applicability.environment",
+                  "semantic_boundary.applicability.context",
+                  "semantic_boundary.exclusion.subject",
+                  "semantic_boundary.exclusion.behavior",
+                  "semantic_boundary.exclusion.responsibility",
+                  "semantic_boundary.limitation.functional",
+                  "semantic_boundary.limitation.semantic",
+                  "functional_responsibility.behavior.input"
+                ],
+                "excluded_common_catalog_candidate_paths": [
+                  "semantic_definition.purpose.problem",
+                  "semantic_definition.value_meaning.representation",
+                  "functional_responsibility.subject.cardinality",
+                  "functional_responsibility.effect.failure_effect"
+                ],
+                "counts": {
+                  "approved": 28,
+                  "excluded": 4,
+                  "top_level": 3,
+                  "intermediate_groups": 10
+                },
+                "requiredness_boundary": "PRESERVE_MR_05_REQUIRED_TOP_LEVEL_RESPONSIBILITIES_AND_SELECTIVE_SUBORDINATE_DECLARATION_SUBJECT_TO_EXISTING_APPLICABLE_OBLIGATIONS; CATALOG_ADMISSION_IS_NOT_REQUIRED_AUTHORING",
+                "excluded_boundary": "EXCLUDED_FROM_THIS_COMMON_CATALOG_SELECTION; DOES_NOT_PROHIBIT_INDEPENDENT_EXTENSION_OR_EXISTING_CONTRACT_INFORMATION",
+                "representation_boundary": "APPROVED_SEMANTIC_RESPONSIBILITY_PATHS_NOT_FINAL_PHYSICAL_SCHEMA_KEYS_TYPES_CARDINALITIES_OR_REFERENCE_SYNTAX; PRESERVE_MR_04_HYBRID_REPRESENTATION_AND_MR_06_INDEPENDENT_EXTENSION",
+                "existing_information_boundary": "REUSE_APPLICABLE_EXISTING_CONTRACT_INFORMATION_WITH_SOURCE_AUTHORITY_AND_CONSISTENCY_PRESERVED",
+                "open": [
+                  "EXACT_ATTRIBUTE_REPRESENTATION_TYPES_AND_CONDITIONAL_REQUIREDNESS",
+                  "EXACT_RELATIONSHIP_AXES_CONSTANTS_DIRECTION_AND_SCOPE",
+                  "EXACT_EVIDENCE_REQUIREMENT_MATRIX",
+                  "EXACT_STORAGE_REFERENCE_AND_EXTENSION_CONTRACT",
+                  "REASONING_COST_LIMITS_AND_NEW_SUPPORT_CANDIDATE_SELECTION",
+                  "CONSUMER_DECISION_AND_VERIFICATION_RESULT_REPRESENTATION",
+                  "EXACT_CONTRACT_ADMISSION"
+                ],
+                "state": "USER_APPROVED_COMMON_ATOMIC_RESPONSIBILITY_LIST_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
