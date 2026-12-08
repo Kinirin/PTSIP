@@ -7565,6 +7565,80 @@
                 ],
                 "state": "PARTIAL_USER_APPROVAL_RECORDED_REMAINING_COMPONENT_SCOPE_UNCONFIRMED_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-04-A-EVIDENCE",
+                "source": "USER_EXPLICIT_CHAT_CD02_RR_04_A_EVIDENCE_OPTION_C_ARTIFACT_ADDITIONAL_REDUCTION_REVIEW",
+                "parent": "CD02-RR-04-A",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-03-C",
+                  "CD02-RR-03-D",
+                  "CD02-RR-04-A"
+                ],
+                "approved_model": "EVIDENCE_OWN_RESPONSIBILITY_CENTERED",
+                "scope": "PENDING_COMMON_REFERENCE_COMPONENT_FIELD_COMPOSITION",
+                "approved_component_field_sets": {
+                  "IDENTITY": [
+                    "id",
+                    "information_type"
+                  ],
+                  "REGISTRATION": [
+                    "owner_id",
+                    "namespace",
+                    "origin",
+                    "registry_id",
+                    "registration_key"
+                  ],
+                  "CONTRACT": [
+                    "contract_id",
+                    "version"
+                  ],
+                  "SCOPE": [
+                    "source",
+                    "target",
+                    "field_refs"
+                  ],
+                  "EVIDENCE": [
+                    "evidence_refs",
+                    "basis_sha256"
+                  ]
+                },
+                "evidence_responsibility": {
+                  "evidence_refs": "DIRECT_REQUIRED_EVIDENCE_REFERENCES_INCLUDING_SOURCE_ARTIFACT_AND_INFORMATION_OBJECT_EVIDENCE",
+                  "basis_sha256": "INDEPENDENT_INTEGRITY_OF_COMPLETE_APPLICABLE_EVIDENCE_BASIS"
+                },
+                "responsibility_separation": "RULE_CONTRACT_AND_APPLICABILITY_SCOPE_INFORMATION_BELONG_TO_THEIR_RESPECTIVE_OWNING_CONTRACTS; PRESERVE_EXACT_BINDING_TO_THE_EVIDENCE_BASIS_AND_INCLUDE_REQUIRED_CONTEXT_IN_BASIS_DIGEST_INPUT",
+                "basis_boundary": "PRESERVE_CD02_B_2_DIRECT_REQUIRED_EVIDENCE_REFERENCES_AND_AGGREGATE_SHA256_EXCLUDING_SELF_DIGEST; NO_HASH_ONLY_EVIDENCE_OR_UNBOUND_CONTEXT; CANONICALIZATION_ORDERING_AND_EXACT_BINDING_REMAIN_OPEN",
+                "reference_boundary": "UNIFIED_COLLECTION_DOES_NOT_COLLAPSE_DISTINCT_ARTIFACT_AND_OBJECT_REFERENCE_RESPONSIBILITIES; EXACT_ITEM_SCHEMA_AND_TYPE_DISCRIMINATION_REMAIN_OPEN; PRESERVE_CD02_B_1_REGISTERED_PURPOSE_REQUIREMENTS",
+                "artifact_review": {
+                  "selection": "ADDITIONAL_FIELD_REDUCTION_REVIEW",
+                  "status": "OPEN_NOT_APPROVED_FOR_FIELD_REMOVAL",
+                  "current_draft_fields": [
+                    "owner_id",
+                    "source_id",
+                    "source_revision",
+                    "resource_path",
+                    "sha256"
+                  ],
+                  "preserve": "EXACT_SOURCE_PROVENANCE_OWNERSHIP_REVISION_LOCATION_AND_INTEGRITY_WHERE_REQUIRED_UNDER_RR_03_A_THROUGH_D"
+                },
+                "effective_pending_component_review": [
+                  "ARTIFACT"
+                ],
+                "prior_approval": "PRESERVE_HISTORICAL_CD02_RR_04_A_PARTIAL_RECORD; THIS_DECISION_RESOLVES_EVIDENCE_SELECTION_ONLY_AND_RECORDS_ARTIFACT_REVIEW_DIRECTION",
+                "open": [
+                  "ARTIFACT_FIELD_REDUCTION_AND_EXACT_BINDING",
+                  "EVIDENCE_ITEM_SCHEMA_AND_REQUIRED_CARDINALITIES",
+                  "EXACT_RULE_CONTRACT_AND_SCOPE_BINDING_TO_BASIS_DIGEST",
+                  "GENERAL_SCOPE_VARIANTS",
+                  "EXACT_COMPONENT_REQUIREDNESS_AND_PURPOSE_SPECIFIC_REQUIREMENT_MATRIX",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELDS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "USER_APPROVED_EVIDENCE_DIRECTION_ARTIFACT_REVIEW_OPEN_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
