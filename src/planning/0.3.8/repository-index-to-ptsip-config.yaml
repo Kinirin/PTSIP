@@ -7405,6 +7405,56 @@
                 ],
                 "state": "USER_APPROVED_REGISTRATION_IDENTIFICATION_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-03-C",
+                "source": "USER_EXPLICIT_CHAT_CD02_RR_03_C_OPTION_C",
+                "parent": "CD02-RR-02",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-01",
+                  "CD02-RR-02",
+                  "CD02-RR-03-A",
+                  "CD02-RR-03-B"
+                ],
+                "approved_model": "INDEPENDENT_SOURCE_LOCATION_RESPONSIBILITIES_WITH_VERIFIED_COMMON_SOURCE_REUSE",
+                "scope": "SOURCE_IDENTITY_REVISION_AND_RESOURCE_LOCATION_IN_D04_PURPOSE_SPECIFIC_REFERENCES",
+                "responsibility_boundary": {
+                  "SOURCE": "IDENTIFY_THE_ACTUAL_SOURCE_DOMAIN_OR_STORAGE_SOURCE",
+                  "REVISION": "IDENTIFY_THE_EXACT_APPLICABLE_SOURCE_STATE",
+                  "LOCATION": "IDENTIFY_THE_RESOURCE_WITHIN_THE_BOUND_SOURCE_STATE"
+                },
+                "candidate_fields": [
+                  "source_id",
+                  "source_revision",
+                  "resource_path"
+                ],
+                "declaration_direction": "KEEP_SOURCE_REVISION_AND_LOCATION_SEMANTIC_RESPONSIBILITIES_DISTINCT; REUSE_VERIFIED_COMMON_SOURCE_INFORMATION_WHEN_EXACT_BINDING_AND_APPLICABLE_SCOPE_ARE_ESTABLISHED",
+                "reuse_conditions": "PRESERVE_VERIFIED_PROVENANCE_INTEGRITY_EXACT_SOURCE_STATE_SCOPE_AND_CURRENT_APPLICABILITY_UNDER_EXISTING_REQUIREMENTS; NO_IMPLICIT_INHERITANCE_FROM_PATH_OWNER_OR_EQUAL_REVISION_STRING; DO_NOT_REPLACE_PINNED_HISTORICAL_SOURCE_WITH_CURRENT_SOURCE",
+                "requiredness_boundary": "APPLY_REGISTERED_PURPOSE_SPECIFIC_REQUIREMENTS; REDUCED_REPRESENTATION_MUST_RECONSTRUCT_REQUIRED_EXACT_SOURCE_BINDING_WITHOUT_AMBIGUITY; NO_OMISSION_OF_REQUIRED_EVIDENCE",
+                "topology_boundary": "NO_MANDATORY_CENTRAL_SOURCE_REGISTRY_NEW_SOURCE_ENGINE_OR_STORAGE_TECHNOLOGY; NO_UNIVERSAL_GIT_COMMIT_SHA_REQUIREMENT",
+                "field_status": "APPROVED_RESPONSIBILITY_DIRECTION_ONLY; EXACT_FIELD_NAMES_TYPES_BINDING_AND_SERIALIZATION_PENDING",
+                "not_selected": [
+                  "UNCONDITIONAL_REPETITION_OF_ALL_SOURCE_LOCATION_INFORMATION",
+                  "MANDATORY_COMBINED_LOCATOR_STRING"
+                ],
+                "preserve": [
+                  "CD02-RR-03-A_INDEPENDENT_OWNERSHIP",
+                  "CD02-RR-03-B_CONTRACT_IDENTITY_AND_REGISTRATION_LOCATION",
+                  "CD02-B-1_REGISTERED_REQUIREMENTS",
+                  "CD02-B-2_EXACT_EVIDENCE_BASIS",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "EXACT_SOURCE_COMPONENT_FIELDS_AND_REUSE_BINDING",
+                  "INTEGRITY_INFORMATION",
+                  "PURPOSE_SPECIFIC_REFERENCE_REQUIREMENTS",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELD_SETS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "USER_APPROVED_SOURCE_LOCATION_REUSE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
