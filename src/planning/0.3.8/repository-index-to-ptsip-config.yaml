@@ -5581,14 +5581,14 @@
                 "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
                 "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
                 "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
-                "status": "USER_APPROVED_INDEPENDENT_ORIGINAL_AND_TARGET_SELECTION_CONTENT_DIRECTIONS_EXACT_CONTRACT_ADMISSION_PENDING",
+                "status": "USER_APPROVED_ORIGINAL_CONTENT_AND_UNIT_DIRECTIONS_EXACT_CONTRACT_ADMISSION_PENDING",
                 "path_candidates": {
                   "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
                   "inline": ".ptsip/contracts/profile/relations.json",
                   "independent": ".ptsip/contracts/profile/decisions.json"
                 },
                 "open": [
-                  "EXACT_DECISION_RECORD_SUBJECT_AND_TARGET_BINDING",
+                  "EXACT_DECISION_RECORD_SUBJECT_AND_TARGET_VERSION_BINDING",
                   "EXACT_CONSUMER_DECISION_FIELD_SET_AND_REFERENCE_SERIALIZATION",
                   "EXACT_INLINE_COPY_OR_SUBSET_CONTRACT_AND_VERIFICATION_BINDING",
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
@@ -5622,7 +5622,12 @@
                 "validation_rationale_ref": "CD02-D-3-DECISION-ORIGINAL",
                 "content_direction_ref": "CD02-D-3-DECISION-CONTENT",
                 "content_model": "TARGET_SELECTION_CENTERED_CONSUMER_DECISION",
-                "content_boundary": "PRESERVE_EXPLICIT_AFFECTED_MAPPING_CONFIRMATION_EXACT_SCOPE_CURRENT_APPLICABILITY_PROVENANCE_INTEGRITY_AND_REQUIRED_SEMANTIC_TRANSITION_VALIDATION; INSUFFICIENT_OR_LOSSY_REPRESENTATION_FAIL_CLOSED_AFFECTED_TRANSITION_PRESERVE_DATA; NO_INFERRED_OR_BLANKET_APPROVAL_OR_EXECUTION_WRITE_GRANT"
+                "content_boundary": "PRESERVE_EXPLICIT_AFFECTED_MAPPING_CONFIRMATION_EXACT_SCOPE_CURRENT_APPLICABILITY_PROVENANCE_INTEGRITY_AND_REQUIRED_SEMANTIC_TRANSITION_VALIDATION; INSUFFICIENT_OR_LOSSY_REPRESENTATION_FAIL_CLOSED_AFFECTED_TRANSITION_PRESERVE_DATA; NO_INFERRED_OR_BLANKET_APPROVAL_OR_EXECUTION_WRITE_GRANT",
+                "unit_direction_ref": "CD02-D-3-DECISION-UNIT",
+                "unit_model": "SINGLE_CONSUMER_FIELD_CENTERED_DECISION_RECORD",
+                "unit_subject": "EXACTLY_ONE_CONSUMER_FIELD_PER_DECISION_RECORD",
+                "unit_target": "ONE_OR_MORE_EXACT_OFFICIAL_FIELD_TARGETS_WHERE_APPLICABLE_MAPPING_CAN_BE_SUFFICIENTLY_REPRESENTED_AND_VERIFIED",
+                "unit_boundary": "PRESERVE_EXACT_OWNER_CONFIRMATION_SCOPE_CURRENT_APPLICABILITY_REQUIRED_SEMANTIC_RELATION_AND_TRANSITION_VALIDATION_AND_EXISTING_ATOMICITY_EXECUTION_WRITE_GATES; DO_NOT_SPLIT_INDIVISIBLE_APPROVAL_OR_TRANSITION_TO_BYPASS_REQUIRED_PROOF; INSUFFICIENT_OR_LOSSY_REPRESENTATION_FAIL_CLOSED_AFFECTED_SCOPE_PRESERVE_DATA"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -6177,7 +6182,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "USER_APPROVED_INDEPENDENT_ORIGINAL_AND_TARGET_SELECTION_CONTENT_DIRECTIONS_EXACT_CONTRACT_ADMISSION_OPEN",
+                    "state": "USER_APPROVED_INDEPENDENT_ORIGINAL_TARGET_SELECTION_AND_SINGLE_CONSUMER_FIELD_UNIT_EXACT_CONTRACT_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6208,7 +6213,8 @@
                     "approved_storage_direction_ref": "CD02-D-3-DECISION-STORAGE",
                     "semantic_declaration_storage_direction_ref": "CD02-D-3-MR-23",
                     "approved_original_authority_ref": "CD02-D-3-DECISION-ORIGINAL",
-                    "approved_decision_content_ref": "CD02-D-3-DECISION-CONTENT"
+                    "approved_decision_content_ref": "CD02-D-3-DECISION-CONTENT",
+                    "approved_decision_unit_ref": "CD02-D-3-DECISION-UNIT"
                   }
                 ]
               },
@@ -8351,6 +8357,41 @@
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
                 ],
                 "state": "USER_APPROVED_TARGET_SELECTION_CONTENT_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-UNIT",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_CONSUMER_DECISION_UNIT_OPTION_A",
+                "parent": "CD02-D-3-DECISION-CONTENT",
+                "depends_on": [
+                  "CD02-D-3-DECISION-ORIGINAL",
+                  "CD02-D-3-DECISION-CONTENT",
+                  "CD02-RR-01",
+                  "CD02-B-1"
+                ],
+                "approved_model": "SINGLE_CONSUMER_FIELD_CENTERED_DECISION_RECORD",
+                "scope": "CURRENT_VERSION_CONSUMER_DECISION_ORIGINAL_RECORD_SUBJECT_CARDINALITY",
+                "subject": "EXACTLY_ONE_CONSUMER_FIELD_PER_DECISION_RECORD",
+                "selected_targets": "ONE_OR_MORE_EXACT_OFFICIAL_FIELD_TARGETS_WHERE_APPLICABLE_MAPPING_CAN_BE_SUFFICIENTLY_REPRESENTED_AND_VERIFIED",
+                "independence": "NO_MANDATORY_MULTI_CONSUMER_FIELD_DECISION_GROUP_OR_INTER_RELATION_APPROVAL_ORIGINAL_DEPENDENCY; MULTIPLE HISTORICAL_DECISIONS_FOR_SAME_FIELD_NOT_PROHIBITED",
+                "policy_boundary": "PRESERVE_EXACT_OWNER_CONFIRMATION_SCOPE_CURRENT_APPLICABILITY_REQUIRED_SEMANTIC_RELATION_AND_TRANSITION_VALIDATION_AND_EXISTING_ATOMICITY_EXECUTION_WRITE_GATES; DO_NOT_SPLIT_INDIVISIBLE_APPROVAL_OR_TRANSITION_TO_BYPASS_REQUIRED_PROOF; INSUFFICIENT_OR_LOSSY_REPRESENTATION_FAIL_CLOSED_AFFECTED_SCOPE_PRESERVE_DATA",
+                "not_selected_current_version": [
+                  "MULTI_CONSUMER_FIELD_INTEGRATED_DECISION",
+                  "INDEPENDENT_DECISION_WITH_DECISION_GROUP"
+                ],
+                "preserve": [
+                  "TARGET_SELECTION_CENTERED_CONSUMER_DECISION",
+                  "INDEPENDENT_CANONICAL_ORIGINAL_AND_OPTIONAL_VERIFIED_INLINE_COPY",
+                  "EXISTING_SIX_INFORMATION_OBJECT_TYPES_AND_PP_3_00",
+                  "EXISTING_REFERENCE_COMPOSITION_AND_EVIDENCE_BASIS"
+                ],
+                "open": [
+                  "EXACT_DECISION_RECORD_SUBJECT_AND_TARGET_VERSION_BINDING",
+                  "EXACT_CONSUMER_DECISION_FIELD_SET_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_INLINE_COPY_OR_SUBSET_CONTRACT_AND_VERIFICATION_BINDING",
+                  "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
+                ],
+                "state": "USER_APPROVED_SINGLE_CONSUMER_FIELD_DECISION_UNIT_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
