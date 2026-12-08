@@ -7455,6 +7455,54 @@
                 ],
                 "state": "USER_APPROVED_SOURCE_LOCATION_REUSE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-03-D",
+                "source": "USER_EXPLICIT_CHAT_CD02_RR_03_D_OPTION_C",
+                "parent": "CD02-RR-02",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-01",
+                  "CD02-RR-02",
+                  "CD02-RR-03-A",
+                  "CD02-RR-03-B",
+                  "CD02-RR-03-C"
+                ],
+                "approved_model": "INDEPENDENT_INTEGRITY_RESPONSIBILITIES_WITH_VERIFIED_RESULT_REUSE",
+                "scope": "INTEGRITY_INFORMATION_AND_RESULT_REUSE_IN_D04_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS",
+                "responsibility_boundary": {
+                  "SCHEMA": "INTEGRITY_OF_EXACT_CONTRACT_SCHEMA_CONTENT",
+                  "ARTIFACT": "INTEGRITY_OF_EXACT_SOURCE_ARTIFACT_CONTENT",
+                  "BASIS": "INTEGRITY_OF_COMPLETE_APPLICABLE_EVIDENCE_BASIS_UNDER_CD02_B_2"
+                },
+                "candidate_existing_fields": [
+                  "schema_sha256",
+                  "sha256",
+                  "basis_sha256"
+                ],
+                "reuse_direction": "PRESERVE_INDEPENDENT_VERIFICATION_SUBJECTS_AND_REUSE_VERIFIED_INTEGRITY_INFORMATION_AND_RESULTS_WHEN_EXACT_BINDINGS_AND_APPLICABILITY_ARE_ESTABLISHED",
+                "reuse_conditions": "REQUIRE_VERIFIED_CONTENT_SUBJECT_CONTRACT_SOURCE_PROVENANCE_SCOPE_CURRENT_APPLICABILITY_AND_CONTINUING_ASSURANCE_AS_APPLICABLE; REVERIFY_AFFECTED_SCOPE_WHEN_REQUIRED_BINDINGS_CHANGE",
+                "non_substitution": "DIGEST_EQUALITY_ALONE_DOES_NOT_ESTABLISH_SOURCE_IDENTITY_OWNERSHIP_SEMANTIC_EQUIVALENCE_AUTHORITY_OR_COMPLETE_VALIDATION; DIGEST_IS_INTEGRITY_EVIDENCE_NOT_REFERENCE_IDENTITY",
+                "basis_boundary": "PRESERVE_CD02_B_2_DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256_INDEPENDENT_RESPONSIBILITY; CANONICALIZATION_AND_ORDERING_REMAIN_OPEN",
+                "commonization_boundary": "REUSE_COMMON_HASH_VALUE_CONTRACT_AND_VERIFICATION_FUNCTIONS_WHERE_APPLICABLE_WITHOUT_COLLAPSING_DISTINCT_VERIFICATION_SUBJECTS; NO_NEW_INTEGRITY_ENGINE_OR_CENTRAL_DIGEST_REGISTRY",
+                "requiredness_boundary": "APPLY_CD02_B_1_REGISTERED_PURPOSE_SPECIFIC_REQUIREMENTS; NO_OMISSION_OF_REQUIRED_EXACT_INTEGRITY_OR_EVIDENCE_BASIS",
+                "field_status": "APPROVED_DIRECTION_ONLY; EXACT_FIELD_NAMES_COMPONENT_BINDINGS_REQUIREDNESS_AND_SERIALIZATION_PENDING; NO_DIGEST_ALGORITHM_CHANGE_OR_FIELD_DELETION",
+                "preserve": [
+                  "SFP-CNTR-0009_HASH_AS_INTEGRITY_EVIDENCE_NOT_HASH_REFERENCE",
+                  "SFP-CHANGE-0001_EXISTING_VALIDATION_RESULT_REUSE_GATES",
+                  "CD02-RR-03-A_THROUGH_C",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "EXACT_COMMON_REFERENCE_COMPONENT_FIELDS_AND_PURPOSE_SPECIFIC_COMPOSITIONS",
+                  "EXACT_REQUIREMENT_MATRIX",
+                  "EXACT_BASIS_CANONICALIZATION_AND_ORDERING",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELD_SETS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "USER_APPROVED_INTEGRITY_RESPONSIBILITY_AND_VERIFIED_REUSE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
