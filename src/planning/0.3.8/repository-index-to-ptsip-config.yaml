@@ -6918,6 +6918,67 @@
                 ],
                 "state": "USER_APPROVED_UNIFORM_STATE_OBJECT_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-MR-20",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_3_MR_20_ALL_THREE_STATES_OPTION_B",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-D-3-MR-04",
+                  "CD02-D-3-MR-10",
+                  "CD02-D-3-MR-18",
+                  "CD02-D-3-MR-19"
+                ],
+                "approved_model": "UNIFORM_DECLARATION_STATES_WITH_DIRECT_JUSTIFICATION_AND_SELECTIVE_EVIDENCE_REFERENCES",
+                "scope": "ATOMIC_SEMANTIC_DECLARATION_STATE_AND_EVIDENCE_COMPOSITION",
+                "approved_declaration_states": [
+                  "DECLARED",
+                  "ABSENT",
+                  "NOT_APPLICABLE"
+                ],
+                "state_semantics": {
+                  "DECLARED": "OWNER_DECLARES_ACTUAL_SEMANTIC_INFORMATION",
+                  "ABSENT": "OWNER_EXPLICITLY_ASSERTS_ABSENCE_OF_APPLICABLE_SEMANTIC_RESPONSIBILITY_OR_EFFECT_WITHIN_SCOPE",
+                  "NOT_APPLICABLE": "OWNER_DECLARES_ATTRIBUTE_RESPONSIBILITY_DOES_NOT_APPLY_WITH_JUSTIFICATION"
+                },
+                "conditional_member_design": {
+                  "DECLARED": {
+                    "state": "REQUIRED",
+                    "value": "REQUIRED",
+                    "reason": "FORBIDDEN",
+                    "evidence_refs": "REQUIRE_WHEN_APPLICABLE_REGISTERED_REQUIREMENTS_DEMAND_OTHERWISE_OPTIONAL"
+                  },
+                  "ABSENT": {
+                    "state": "REQUIRED",
+                    "value": "FORBIDDEN",
+                    "reason": "REQUIRED",
+                    "evidence_refs": "REQUIRE_WHEN_APPLICABLE_REGISTERED_REQUIREMENTS_DEMAND_OTHERWISE_OPTIONAL"
+                  },
+                  "NOT_APPLICABLE": {
+                    "state": "REQUIRED",
+                    "value": "FORBIDDEN",
+                    "reason": "REQUIRED",
+                    "evidence_refs": "REQUIRE_WHEN_APPLICABLE_REGISTERED_REQUIREMENTS_DEMAND_OTHERWISE_OPTIONAL"
+                  }
+                },
+                "conditional_member_design_status": "APPROVED_DIRECTION_EXACT_VALUE_TYPES_REFERENCE_SYNTAX_AND_SCHEMA_ADMISSION_PENDING",
+                "evidence_model": "DIRECT_MEANING_OR_JUSTIFICATION_WITH_SELECTIVE_DIRECT_EVIDENCE_REFERENCES_REUSING_EXISTING_APPLICABLE_REFERENCE_CONTRACT",
+                "state_boundary": "OMISSION_IS_NOT_A_DECLARATION_STATE; UNRESOLVED_NOT_EVALUATED_AND_OTHER_VERIFICATION_STATUSES_REMAIN_IN_VALIDATION_RESULT_CONTRACT; DECLARATION_DOES_NOT_PROVE_VALIDITY",
+                "requiredness_boundary": "PRESERVE_MR_17_AXIS_REQUIREMENTS_AND_MR_18_SUBSTANTIVE_JUSTIFICATION_VALIDATION; NO_UNJUSTIFIED_EXEMPTION_OR_MANDATORY_UNUSED_EVIDENCE_REFS",
+                "authority_boundary": "PRESERVE_SEMANTIC_OWNER_SOURCE_INTEGRITY_SCOPE_CONSISTENCY_AND_EXISTING_DECISION_WRITE_GATES; NO_NEW_EVIDENCE_OBJECT_OR_LOCAL_REFERENCE_REGISTRY_APPROVED",
+                "search_boundary": "PRESERVE_MR_10_CLOSED_DECLARED_EVIDENCE_SCOPE_AND_CD02_B_1_CD02_B_2_APPLICABLE_EVIDENCE_OBLIGATIONS",
+                "cost_tradeoff": "DIRECT_JUSTIFICATION_AND_SELECTIVE_REFERENCES_IMPROVE_TRACEABILITY_BUT_MAY_REPEAT_SHARED_REFERENCE_INFORMATION; NOT_MEASURED",
+                "open": [
+                  "EXACT_28_ATTRIBUTE_VALUE_TYPES_AND_CARDINALITIES",
+                  "EXACT_JUSTIFICATION_TEXT_AND_EVIDENCE_REFERENCE_SCHEMA",
+                  "EXACT_RELATION_COORDINATE_SCOPE_AND_CARDINALITY",
+                  "CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
+                  "VALIDATION_RESULT_BINDING_AND_EXACT_CONTRACT_ADMISSION"
+                ],
+                "state": "USER_APPROVED_STATE_ENUM_AND_DIRECT_JUSTIFICATION_WITH_SELECTIVE_EVIDENCE_REFERENCE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
