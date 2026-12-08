@@ -5608,7 +5608,17 @@
                   "path_candidate": ".ptsip/contracts/profile/relations.json"
                 },
                 "consistency": "MISMATCH_OR_UNPROVEN_REQUIRED_ORIGINAL_BINDING_FAIL_CLOSED_AFFECTED_RELATION; REPORT_CONFLICT_NO_AUTOMATIC_OVERWRITE_OR_INFERRED_APPROVAL",
-                "superseded_candidate_status": "VARIABLE_OR_RELATION_ORIGINAL_MODELS_NOT_SELECTED; HISTORICAL_CANDIDATES_RETAINED_FOR_TRACEABILITY"
+                "superseded_candidate_status": "VARIABLE_OR_RELATION_ORIGINAL_MODELS_NOT_SELECTED; HISTORICAL_CANDIDATES_RETAINED_FOR_TRACEABILITY",
+                "validation_design_objective": "AVOID_INTER_RELATION_APPROVAL_ORIGINAL_DEPENDENCY_AND_REDUNDANT_PROOF_OF_APPROVAL_AUTHORITY_BETWEEN_RELATION_RECORDS",
+                "validation_boundary": [
+                  "EXACT_ORIGINAL_CONSUMER_OWNER_AND_EXPLICIT_DECISION",
+                  "EXACT_APPROVED_SCOPE_AND_CURRENT_APPLICABILITY_TO_AFFECTED_MAPPING",
+                  "PROVENANCE_INTEGRITY_AND_CONTINUING_ASSURANCE",
+                  "CONSISTENCY_OF_OPTIONAL_INLINE_COPY_WHEN_PRESENT",
+                  "REQUIRED_FIELD_SEMANTIC_RELATION_AND_TRANSITION_VALIDATION",
+                  "INDEPENDENT_EXECUTION_AND_WRITE_AUTHORITY"
+                ],
+                "validation_rationale_ref": "CD02-D-3-DECISION-ORIGINAL"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -8211,7 +8221,22 @@
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
                 ],
                 "state": "USER_APPROVED_INDEPENDENT_ORIGINAL_AUTHORITY_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
-                "implementation_authorized_by_this_decision": false
+                "implementation_authorized_by_this_decision": false,
+                "user_rationale": {
+                  "source": "USER_EXPLICIT_CHAT_2026_12_08_INDEPENDENT_ORIGINAL_VALIDATION_RATIONALE",
+                  "statement": "관계 내부에 대한 증명이나 검증이 필요하기 때문입니다. 따라서 독립 승인 방식으로 해서 서로 간의 관계를 검증하는 절차를 제외한 것입니다.",
+                  "design_objective": "AVOID_INTER_RELATION_APPROVAL_ORIGINAL_DEPENDENCY_AND_REDUNDANT_PROOF_OF_APPROVAL_AUTHORITY_BETWEEN_RELATION_RECORDS",
+                  "policy_constrained_application": "CONSUME_EXACT_INDEPENDENT_ORIGINAL_OR_VALID_SOURCE_BOUND_REUSE; DO_NOT_REQUIRE_ONE_RELATION_RECORD_TO_PROVE_ANOTHER_RELATION_RECORD_AS_APPROVAL_AUTHORITY; NO_MANDATORY_INLINE_COPY",
+                  "preserved_validation": [
+                    "EXACT_ORIGINAL_CONSUMER_OWNER_AND_EXPLICIT_DECISION",
+                    "EXACT_APPROVED_SCOPE_AND_CURRENT_APPLICABILITY_TO_AFFECTED_MAPPING",
+                    "PROVENANCE_INTEGRITY_AND_CONTINUING_ASSURANCE",
+                    "CONSISTENCY_OF_OPTIONAL_INLINE_COPY_WHEN_PRESENT",
+                    "REQUIRED_FIELD_SEMANTIC_RELATION_AND_TRANSITION_VALIDATION",
+                    "INDEPENDENT_EXECUTION_AND_WRITE_AUTHORITY"
+                  ],
+                  "limitation": "DOES_NOT_WAIVE_EXISTING_REQUIRED_RELATION_VALIDATION_OR_SOURCE_BINDING; NO_AUTOMATIC_APPROVAL_FROM_STORAGE_INDEPENDENCE; COST_REDUCTION_DESIGN_OBJECTIVE_NOT_MEASURED"
+                }
               }
             ]
           },
