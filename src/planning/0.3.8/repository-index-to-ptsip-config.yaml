@@ -7280,6 +7280,36 @@
                 ],
                 "state": "USER_APPROVED_RESPONSIBILITY_REVIEW_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-02",
+                "source": "USER_CHAT_COMMON_COMPONENTS_AND_PURPOSE_SPECIFIC_REFERENCE_CONTRACT_COMBINATION_OPTION_C",
+                "parent": "CD02-RR-01",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-01"
+                ],
+                "approved_model": "COMMON_REFERENCE_COMPONENTS_WITH_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS",
+                "scope": "REFERENCE_CONTRACT_REVIEW_FOR_EXISTING_D04_INFORMATION_OBJECTS_AND_COMPOSITE_CONNECTIONS",
+                "component_roles_ref": "CD02-B-1.component_roles",
+                "composition_direction": "DEFINE_REUSABLE_COMMON_COMPONENT_RESPONSIBILITIES_AND_COMPOSE_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS_WITH_EXPLICIT_REQUIRED_COMPONENTS_AND_FIELDS",
+                "requirement_authority": "PRESERVE_CD02_B_1_REGISTERED_OPERATION_AND_REFERENCE_USE_CONTEXT_REQUIREMENTS; NO_CALLER_OR_AI_DISCRETION_TO_WEAKEN",
+                "boundary": "PRESERVE_EXACT_RESOLUTION_SOURCE_OWNERSHIP_REGISTRATION_PROVENANCE_INTEGRITY_SCOPE_AND_REQUIRED_EVIDENCE; REUSE_VERIFIED_INFORMATION_ONLY_WHERE_APPLICABLE; NO_REFERENCE_GRANTS_AUTHORITY",
+                "preserve": [
+                  "CD02-B-2_DIRECT_REQUIRED_EVIDENCE_AND_AGGREGATE_DIGEST",
+                  "CD02-RR-01_OWN_RESPONSIBILITY_DIRECT_INFORMATION",
+                  "SIX_LOGICAL_INFORMATION_RESPONSIBILITIES",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "EXACT_COMPONENT_FIELD_RESPONSIBILITIES_AND_OVERLAP",
+                  "EXACT_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS_AND_REGISTERED_REQUIREMENT_MATRIX",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELDS_AND_COMPOSITE_CONNECTIONS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "USER_SELECTED_COMMON_COMPONENT_AND_PURPOSE_SPECIFIC_REFERENCE_CONTRACT_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
