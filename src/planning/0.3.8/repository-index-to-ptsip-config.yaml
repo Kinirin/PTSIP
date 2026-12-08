@@ -7639,6 +7639,99 @@
                 ],
                 "state": "USER_APPROVED_EVIDENCE_DIRECTION_ARTIFACT_REVIEW_OPEN_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-04-A-ARTIFACT",
+                "source": "USER_EXPLICIT_CHAT_CD02_RR_04_A_ARTIFACT_OPTION_B",
+                "parent": "CD02-RR-04-A",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-03-A",
+                  "CD02-RR-03-B",
+                  "CD02-RR-03-C",
+                  "CD02-RR-03-D",
+                  "CD02-RR-04-A",
+                  "CD02-RR-04-A-EVIDENCE"
+                ],
+                "approved_model": "THREE_FIELD_ARTIFACT_CORE_WITH_VERIFIED_OWNER_AND_SOURCE_REUSE",
+                "scope": "ARTIFACT_COMPONENT_FIELD_COMPOSITION_FOR_D04_PURPOSE_SPECIFIC_REFERENCES",
+                "approved_component_field_sets": {
+                  "IDENTITY": [
+                    "id",
+                    "information_type"
+                  ],
+                  "REGISTRATION": [
+                    "owner_id",
+                    "namespace",
+                    "origin",
+                    "registry_id",
+                    "registration_key"
+                  ],
+                  "CONTRACT": [
+                    "contract_id",
+                    "version"
+                  ],
+                  "SCOPE": [
+                    "source",
+                    "target",
+                    "field_refs"
+                  ],
+                  "EVIDENCE": [
+                    "evidence_refs",
+                    "basis_sha256"
+                  ],
+                  "ARTIFACT": [
+                    "owner_id",
+                    "source_id",
+                    "source_revision",
+                    "resource_path",
+                    "sha256"
+                  ]
+                },
+                "artifact_core_fields": [
+                  "source_revision",
+                  "resource_path",
+                  "sha256"
+                ],
+                "artifact_conditional_fields": [
+                  "owner_id",
+                  "source_id"
+                ],
+                "field_responsibilities": {
+                  "source_revision": "EXACT_SOURCE_STATE",
+                  "resource_path": "RESOURCE_LOCATION_WITHIN_BOUND_SOURCE_STATE",
+                  "sha256": "ARTIFACT_CONTENT_INTEGRITY",
+                  "owner_id": "INDEPENDENT_ARTIFACT_OWNERSHIP",
+                  "source_id": "EXACT_STORAGE_SOURCE_IDENTITY"
+                },
+                "requiredness_direction": "DIRECTLY_HOLD_THREE_CORE_FIELDS_IN_ARTIFACT_COMPONENT; OWNER_AND_SOURCE_INFORMATION_MAY_BE_REUSED_FROM_EXACT_VERIFIED_APPLICABLE_BINDING_WHERE_REGISTERED_REQUIREMENTS_PERMIT; OTHERWISE DIRECTLY_PROVIDE_REQUIRED_INFORMATION",
+                "binding_boundary": "NO_IMPLICIT_OWNER_OR_SOURCE_INFERENCE_FROM_NAME_PATH_EQUAL_REVISION_OR_HASH; PRESERVE_EXACT_SOURCE_PROVENANCE_INTEGRITY_AND_REQUIRED_OWNERSHIP; UNRESOLVED_OR_CONFLICTING_REQUIRED_BINDING_FAIL_CLOSED_AFFECTED_SCOPE",
+                "revision_boundary": "SOURCE_REVISION_REMAINS_DIRECT_CORE_FIELD; DO_NOT_ASSUME_SHARED_REVISION_OR_REPLACE_PINNED_HISTORY_WITH_LATEST; STORAGE_TECHNOLOGY_INDEPENDENCE_PRESERVED",
+                "integrity_boundary": "SHA256_REMAINS_DIRECT_CORE_FIELD; REUSE_VALID_VERIFICATION_RESULTS_WITHOUT_TREATING_HASH_AS_IDENTIFIER_OR_AUTHORITY",
+                "not_selected": [
+                  "UNCONDITIONAL_FIVE_FIELD_DIRECT_DECLARATION",
+                  "TWO_FIELD_CORE_WITH_CONDITIONAL_SOURCE_REVISION"
+                ],
+                "component_review_completion": "ALL_SIX_COMPONENT_FIELD_COMPOSITION_DIRECTIONS_APPROVED; GENERAL_SCOPE_VARIANTS_AND_EXACT_CONTRACT_ADMISSION_REMAIN_OPEN",
+                "effective_pending_component_review": [],
+                "preserve": [
+                  "CD02-B-1_REGISTERED_REQUIREMENTS",
+                  "CD02-B-2_DIRECT_REQUIRED_EVIDENCE_AND_AGGREGATE_BASIS_DIGEST",
+                  "CD02-C-2_SINGLE_PHYSICAL_INTEGRATED_SCHEMA_WITH_DISTINCT_LOGICAL_CONTRACTS",
+                  "CD02-RR-04-A-EVIDENCE_TWO_FIELD_EVIDENCE_DIRECTION",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "EXACT_COMPONENT_TYPES_CARDINALITIES_AND_REGISTERED_REQUIREMENT_MATRIX",
+                  "EXACT_OWNER_AND_SOURCE_REUSE_BINDING",
+                  "EVIDENCE_ITEM_SCHEMA_AND_EXACT_RULE_SCOPE_BINDING_AND_BASIS_CANONICALIZATION",
+                  "GENERAL_SCOPE_VARIANTS",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELDS_AND_COMPOSITE_CONNECTIONS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "USER_APPROVED_ARTIFACT_THREE_FIELD_CORE_ALL_SIX_COMPONENT_DIRECTIONS_APPROVED_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
