@@ -5581,7 +5581,7 @@
                 "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
                 "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
                 "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
-                "status": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_AND_DIRECT_CONSUMER_CONTRACT_EXACT_FIELD_AUDIT_AND_ADMISSION_PENDING",
+                "status": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_CONTRACT_AND_RECORD_POINTER_EXACT_FIELD_AUDIT_AND_ADMISSION_PENDING",
                 "path_candidates": {
                   "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
                   "inline": ".ptsip/contracts/profile/relations.json",
@@ -5589,8 +5589,8 @@
                 },
                 "open": [
                   "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
                   "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS",
-                  "EXACT_RECORD_LOCATION_SERIALIZATION_AND_REFERENCE_BINDING",
                   "EXACT_INLINE_COPY_OR_SUBSET_CONTRACT_AND_VERIFICATION_BINDING",
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
                 ],
@@ -5662,7 +5662,12 @@
                     "basis"
                   ],
                   "reference_names_and_requiredness": "EXACT_FIELD_NAMES_TYPES_NESTED_REFERENCE_REQUIREMENTS_AND_REMAINING_FIELD_DISPOSITIONS_PENDING_AUDIT; NO_FIELD_REMOVAL_OR_SCHEMA_MUTATION_AUTHORIZED"
-                }
+                },
+                "record_pointer_direction_ref": "CD02-D-3-DECISION-RECORD-POINTER",
+                "record_pointer_model": "STRUCTURAL_RECORD_POINTER_WITH_PINNED_ARTIFACT_REFERENCE",
+                "record_pointer_representation": "COMPOSE_EXISTING_ARTIFACT_REFERENCE_WITH_SEPARATE_EXACT_STRUCTURAL_RECORD_POINTER; JSON_POINTER_FOR_JSON_DATA_IF_ADMITTED; NO_NEW_REFERENCE_TYPE_OR_UNIVERSAL_STORAGE_FORMAT_REQUIREMENT",
+                "record_pointer_boundary": "RESOLVE_EXACTLY_ONE_INTENDED_DECISION_RECORD_WITHIN_PINNED_VERIFIED_ARTIFACT; NO_FLOATING_LATEST_SELECTOR_SEARCH_OR_FALLBACK_BY_SIMILAR_CONTENT; MISSING_AMBIGUOUS_INVALID_OR_UNPROVEN_BINDING_FAIL_CLOSED_AFFECTED_SCOPE",
+                "record_pointer_schema_reference_boundary": "PRESERVE_SFP_CNTR_0009_SCHEMA_REFERENCE_RESOLUTION_20261124; DATA_RECORD_POINTER_IS_NOT_A_JSON_SCHEMA_EXTERNAL_FILE_POINTER_REFERENCE_OR_REPLACEMENT_FOR_REQUIRED_CONTRACT_ID_ANCHOR_BINDING"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -6217,7 +6222,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_AND_DIRECT_CONSUMER_CONTRACT_EXACT_FIELD_AUDIT_AND_ADMISSION_OPEN",
+                    "state": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_CONTRACT_AND_RECORD_POINTER_EXACT_FIELD_AUDIT_AND_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6254,7 +6259,8 @@
                     "approved_original_locator_ref": "CD02-D-3-DECISION-ORIGINAL-LOCATOR",
                     "approved_decision_scope_ref": "CD02-D-3-DECISION-SCOPE",
                     "approved_explicit_approval_ref": "CD02-D-3-DECISION-EXPLICIT-APPROVAL",
-                    "approved_consumer_contract_ref": "CD02-D-3-DECISION-CONSUMER-CONTRACT"
+                    "approved_consumer_contract_ref": "CD02-D-3-DECISION-CONSUMER-CONTRACT",
+                    "approved_record_pointer_ref": "CD02-D-3-DECISION-RECORD-POINTER"
                   }
                 ]
               },
@@ -8648,6 +8654,46 @@
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
                 ],
                 "state": "USER_APPROVED_DIRECT_CONSUMER_CONTRACT_RESPONSIBILITY_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-RECORD-POINTER",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_CONSUMER_DECISION_RECORD_LOCATION_OPTION_A",
+                "parent": "CD02-D-3-DECISION-ORIGINAL-LOCATOR",
+                "depends_on": [
+                  "CD02-D-3-DECISION-ORIGINAL-LOCATOR",
+                  "CD02-D-3-DECISION-ORIGINAL",
+                  "CD02-RR-03-C",
+                  "CD02-RR-04-A-ARTIFACT",
+                  "CD02-RR-04-B-1"
+                ],
+                "approved_model": "STRUCTURAL_RECORD_POINTER_WITH_PINNED_ARTIFACT_REFERENCE",
+                "scope": "CONSUMER_DECISION_DATA_RECORD_INTERNAL_LOCATION_NOT_SCHEMA_CONTRACT_REFERENCE_AUTHORING",
+                "representation": "COMPOSE_EXISTING_ARTIFACT_REFERENCE_WITH_SEPARATE_EXACT_STRUCTURAL_RECORD_POINTER; JSON_POINTER_FOR_JSON_DATA_IF_ADMITTED; NO_NEW_REFERENCE_TYPE_OR_UNIVERSAL_STORAGE_FORMAT_REQUIREMENT",
+                "resolution_boundary": "RESOLVE_EXACTLY_ONE_INTENDED_DECISION_RECORD_WITHIN_PINNED_VERIFIED_ARTIFACT; NO_FLOATING_LATEST_SELECTOR_SEARCH_OR_FALLBACK_BY_SIMILAR_CONTENT; MISSING_AMBIGUOUS_INVALID_OR_UNPROVEN_BINDING_FAIL_CLOSED_AFFECTED_SCOPE",
+                "schema_reference_boundary": "PRESERVE_SFP_CNTR_0009_SCHEMA_REFERENCE_RESOLUTION_20261124; DATA_RECORD_POINTER_IS_NOT_A_JSON_SCHEMA_EXTERNAL_FILE_POINTER_REFERENCE_OR_REPLACEMENT_FOR_REQUIRED_CONTRACT_ID_ANCHOR_BINDING",
+                "history_boundary": "PRESERVE_EXACT_HISTORICAL_REVISION_ARTIFACT_AND_RECORD_LOCATION; NO_AUTOMATIC_REBINDING_AFTER_REORDER_OR_MOVE; VERIFY_NEW_LOCATION_PROVENANCE_AND_CONSISTENCY_IF_REBOUND",
+                "authority_boundary": "LOCATION_RESOLUTION_AND_ARTIFACT_INTEGRITY_DO_NOT_PROVE_OWNER_APPROVAL_OR_CURRENT_APPLICABILITY; EXISTING_EVIDENCE_SCOPE_AUTHORITY_AND_EXECUTION_WRITE_GATES_PRESERVED",
+                "not_selected_current_version": [
+                  "REGISTERED_MULTI_FORMAT_LOCATOR_TYPE_SYSTEM",
+                  "ATTRIBUTE_BASED_RECORD_SELECTOR"
+                ],
+                "preserve": [
+                  "EXISTING_ARTIFACT_COMPONENT_THREE_FIELD_CORE_AND_CONDITIONAL_OWNER_SOURCE_REUSE",
+                  "NO_SEPARATE_PERMANENT_DECISION_ID",
+                  "EXISTING_FIVE_REFERENCE_TYPES_AND_SIX_INFORMATION_OBJECT_TYPES",
+                  "INDEPENDENT_ORIGINAL_AND_OPTIONAL_SOURCE_BOUND_INLINE_COPY",
+                  "NO_CENTRAL_REGISTRY_OR_LOCATOR_ENGINE",
+                  "PP_3_00_UNCHANGED"
+                ],
+                "open": [
+                  "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
+                  "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS",
+                  "EXACT_INLINE_COPY_OR_SUBSET_CONTRACT_AND_VERIFICATION_BINDING",
+                  "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
+                ],
+                "state": "USER_APPROVED_STRUCTURAL_RECORD_POINTER_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
