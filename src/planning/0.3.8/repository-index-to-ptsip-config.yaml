@@ -5569,7 +5569,7 @@
               }
             },
             "pending_storage_and_role_review": {
-              "state": "THREE_STORAGE_AND_OPERATION_DIRECTIONS_USER_APPROVED_EXACT_LINKAGE_AND_RBAC_ROLE_REVIEW_OPEN",
+              "state": "STORAGE_AND_OPERATION_DIRECTIONS_AND_CONSUMER_DECISION_ORIGINAL_AUTHORITY_APPROVED_EXACT_CONTRACT_AND_RBAC_ROLE_REVIEW_OPEN",
               "consumer_decision": {
                 "decision": "CD02-D-3",
                 "schema_definition_candidate": "#/$defs/consumer_decision",
@@ -5581,18 +5581,34 @@
                 "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
                 "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
                 "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
-                "status": "USER_APPROVED_A_PLUS_B_STORAGE_DIRECTION_EXACT_AUTHORITY_LINKAGE_AND_ADMISSION_PENDING",
+                "status": "USER_APPROVED_INDEPENDENT_ORIGINAL_AUTHORITY_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "path_candidates": {
                   "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
                   "inline": ".ptsip/contracts/profile/relations.json",
                   "independent": ".ptsip/contracts/profile/decisions.json"
                 },
                 "open": [
-                  "WHETHER_BOTH_FORMS_ARE_REQUIRED_FOR_SAME_DECISION_OR_SELECTED_BY_USE_CONTEXT",
-                  "AUTHORITATIVE_ORIGINAL_AND_INLINE_INDEPENDENT_RECORD_LINKAGE_WHEN_BOTH_EXIST",
-                  "EXACT_CONSUMER_DECISION_FIELDS_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_CONSUMER_DECISION_FIELD_SET_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_INLINE_COPY_OR_SUBSET_CONTRACT_AND_VERIFICATION_BINDING",
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
-                ]
+                ],
+                "original_authority_decision_ref": "CD02-D-3-DECISION-ORIGINAL",
+                "effective_model": "INDEPENDENT_CANONICAL_CONSUMER_DECISION_WITH_OPTIONAL_SOURCE_BOUND_INLINE_COPY",
+                "original": {
+                  "location": "INDEPENDENT_CONSUMER_OWNED_DECISION_RECORD",
+                  "required": true,
+                  "semantic_authority": "RESPECTIVE_CONSUMER_CONTRACT_OWNER",
+                  "path_candidate": ".ptsip/contracts/profile/decisions.json"
+                },
+                "inline": {
+                  "location": "CONSUMER_OWNED_RELATION",
+                  "required": false,
+                  "authority": "NONAUTHORITATIVE_VERIFIED_COPY_OR_SUBSET",
+                  "source_binding": "EXACT_ORIGINAL_DECISION_REFERENCE_WITH_APPLICABLE_PROVENANCE_INTEGRITY_SCOPE_AND_CURRENT_APPLICABILITY",
+                  "path_candidate": ".ptsip/contracts/profile/relations.json"
+                },
+                "consistency": "MISMATCH_OR_UNPROVEN_REQUIRED_ORIGINAL_BINDING_FAIL_CLOSED_AFFECTED_RELATION; REPORT_CONFLICT_NO_AUTOMATIC_OVERWRITE_OR_INFERRED_APPROVAL",
+                "superseded_candidate_status": "VARIABLE_OR_RELATION_ORIGINAL_MODELS_NOT_SELECTED; HISTORICAL_CANDIDATES_RETAINED_FOR_TRACEABILITY"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -6074,7 +6090,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "USER_APPROVED_STORAGE_A_PLUS_B_EXACT_DECISION_LINKAGE_AND_ADMISSION_OPEN",
+                    "state": "USER_APPROVED_INDEPENDENT_DECISION_ORIGINAL_WITH_OPTIONAL_INLINE_COPY_AND_DIRECT_SEMANTIC_STORAGE_EXACT_CONTRACT_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6103,7 +6119,8 @@
                       "NO_NEW_SEVENTH_INFORMATION_OBJECT_TYPE_INFERRED"
                     ],
                     "approved_storage_direction_ref": "CD02-D-3-DECISION-STORAGE",
-                    "semantic_declaration_storage_direction_ref": "CD02-D-3-MR-23"
+                    "semantic_declaration_storage_direction_ref": "CD02-D-3-MR-23",
+                    "approved_original_authority_ref": "CD02-D-3-DECISION-ORIGINAL"
                   }
                 ]
               },
@@ -8145,6 +8162,55 @@
                   "EXACT_REGISTERED_OPERATION_ADMISSION_IF_EXISTING_INSUFFICIENT"
                 ],
                 "state": "USER_APPROVED_DIRECT_OPERATION_BINDING_DIRECTION_EXACT_ROLE_AND_RBAC_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-ORIGINAL",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_CONSUMER_DECISION_A_PLUS_B_ORIGINAL_OPTION_B",
+                "parent": "CD02-D-3-DECISION-STORAGE",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-03-C",
+                  "CD02-RR-03-D",
+                  "CD02-D-3-DECISION-STORAGE"
+                ],
+                "approved_model": "INDEPENDENT_CANONICAL_CONSUMER_DECISION_WITH_OPTIONAL_SOURCE_BOUND_INLINE_COPY",
+                "scope": "CONSUMER_SEMANTIC_DECISION_ORIGINAL_AND_INLINE_INFORMATION_AUTHORITY",
+                "original": {
+                  "location": "INDEPENDENT_CONSUMER_OWNED_DECISION_RECORD",
+                  "required": true,
+                  "semantic_authority": "RESPECTIVE_CONSUMER_CONTRACT_OWNER",
+                  "path_candidate": ".ptsip/contracts/profile/decisions.json"
+                },
+                "inline": {
+                  "location": "CONSUMER_OWNED_RELATION",
+                  "required": false,
+                  "authority": "NONAUTHORITATIVE_VERIFIED_COPY_OR_SUBSET",
+                  "source_binding": "EXACT_ORIGINAL_DECISION_REFERENCE_WITH_APPLICABLE_PROVENANCE_INTEGRITY_SCOPE_AND_CURRENT_APPLICABILITY",
+                  "path_candidate": ".ptsip/contracts/profile/relations.json"
+                },
+                "reuse": "ALLOW_VERIFIED_ORIGINAL_OR_INLINE_INFORMATION_ONLY_WHILE_EXACT_BINDING_AND_APPLICABILITY_REMAIN_VALID; NO_UNCONDITIONAL_REPEAT_LOOKUP_WHEN_EXISTING_VERIFIED_BASIS_SUFFICIENT",
+                "consistency": "MISMATCH_OR_UNPROVEN_REQUIRED_ORIGINAL_BINDING_FAIL_CLOSED_AFFECTED_RELATION; REPORT_CONFLICT_NO_AUTOMATIC_OVERWRITE_OR_INFERRED_APPROVAL",
+                "history": "PRESERVE_ORIGINAL_DECISION_EVIDENCE_AND_DISTINGUISH_CURRENT_APPLICABILITY; CORRECTION_OR_NEW_APPROVAL_BY_AUTHORIZED_CONSUMER_OWNER_ONLY",
+                "path_status": "ILLUSTRATIVE_OWNER_SELECTED_REGISTERED_SOURCE_PATHS_NOT_MANDATORY_REPOSITORY_LAYOUT_OR_FINAL_PHYSICAL_ADMISSION",
+                "not_selected": [
+                  "PER_DECISION_VARIABLE_ORIGINAL_LOCATION",
+                  "RELATION_AS_CANONICAL_APPROVAL_ORIGINAL"
+                ],
+                "preserve": [
+                  "NO_NEW_SEVENTH_INFORMATION_OBJECT_TYPE",
+                  "NO_CENTRAL_AUTHORITATIVE_DECISION_REGISTRY",
+                  "CD02-B-2_REQUIRED_DIRECT_EVIDENCE_AND_BASIS_DIGEST",
+                  "PP_3_00_UNCHANGED",
+                  "EXISTING_SEMANTIC_DECISION_AND_EXECUTION_WRITE_GATES"
+                ],
+                "open": [
+                  "EXACT_CONSUMER_DECISION_FIELD_SET_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_INLINE_COPY_OR_SUBSET_CONTRACT_AND_VERIFICATION_BINDING",
+                  "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
+                ],
+                "state": "USER_APPROVED_INDEPENDENT_ORIGINAL_AUTHORITY_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
