@@ -7018,6 +7018,212 @@
                   "future_improvement": "PROGRESSIVE_AUTHORIZED_EXTENSION_AND_FEEDBACK_DRIVEN_IMPROVEMENT_IN_FUTURE_CONTRACT_VERSIONS",
                   "version_change_authorized_now": false
                 }
+              },
+              {
+                "id": "CD02-D-3-MR-22",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_3_MR_22_ALL_RECOMMENDED_ROWS_APPROVED_WITH_BASELINE_ONLY_AND_FUTURE_REVIEW",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-D-3-MR-04",
+                  "CD02-D-3-MR-13",
+                  "CD02-D-3-MR-15",
+                  "CD02-D-3-MR-17",
+                  "CD02-D-3-MR-20",
+                  "CD02-D-3-MR-21"
+                ],
+                "approved_model": "DIRECT_JSON_STRING_REFERENCE_AND_CARDINALITY_BY_ATOMIC_RESPONSIBILITY",
+                "scope": "VALUE_TYPES_AND_CARDINALITIES_FOR_CURRENT_28_COMMON_ATOMIC_SEMANTIC_RESPONSIBILITIES",
+                "approved_value_contracts": [
+                  {
+                    "path": "semantic_definition.purpose.objective",
+                    "type": "STRING",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "semantic_definition.role.primary",
+                    "type": "STRING",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "semantic_definition.role.secondary",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_definition.value_meaning.interpretation",
+                    "type": "STRING",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "semantic_definition.value_meaning.domain",
+                    "type": "STRING",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "semantic_definition.value_meaning.unit",
+                    "type": "STRING",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "semantic_definition.value_meaning.reference",
+                    "type": "REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.subject.target",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.subject.scope",
+                    "type": "STRING",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "functional_responsibility.behavior.action",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.behavior.phase",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.behavior.trigger",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.behavior.mode",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.behavior.input",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.effect.output",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.effect.state_change",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.effect.side_effect",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.dependency.prerequisite",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.dependency.internal",
+                    "type": "REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "functional_responsibility.dependency.external",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.applicability.condition",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1"
+                  },
+                  {
+                    "path": "semantic_boundary.applicability.environment",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.applicability.context",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.exclusion.subject",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.exclusion.behavior",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.exclusion.responsibility",
+                    "type": "STRING",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.limitation.functional",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  },
+                  {
+                    "path": "semantic_boundary.limitation.semantic",
+                    "type": "STRING_OR_REFERENCE",
+                    "cardinality": "1..N"
+                  }
+                ],
+                "counts": {
+                  "total": 28,
+                  "by_type": {
+                    "STRING": 15,
+                    "REFERENCE": 2,
+                    "STRING_OR_REFERENCE": 11
+                  },
+                  "by_cardinality": {
+                    "1": 7,
+                    "1..N": 21
+                  }
+                },
+                "type_semantics": {
+                  "STRING": "DIRECT_JSON_STRING_SEMANTIC_INFORMATION",
+                  "REFERENCE": "EXISTING_APPLICABLE_REFERENCE_OBJECT_CONTRACT_EXACT_COMPONENT_BINDING_PENDING",
+                  "STRING_OR_REFERENCE": "DIRECT_STRING_OR_VALID_APPLICABLE_REFERENCE_OBJECT_WITH_NO_MANDATORY_KIND_CONTENT_WRAPPER"
+                },
+                "cardinality_semantics": {
+                  "1": "SINGLE_DIRECT_VALUE",
+                  "1..N": "NONEMPTY_ARRAY_OF_ALLOWED_VALUE_ITEMS"
+                },
+                "state_boundary": "VALUE_TYPES_AND_CARDINALITIES_APPLY_TO_DECLARED_STATE_ONLY; PRESERVE_MR_20_ABSENT_AND_NOT_APPLICABLE_REASON_AND_EVIDENCE_CONTRACT",
+                "validation_boundary": [
+                  "REJECT_EMPTY_STRING_AS_MEANINGFUL_INFORMATION",
+                  "EMPTY_ARRAY_AND_NULL_DO_NOT_SUBSTITUTE_EXPLICIT_ABSENCE_OR_NON_APPLICABILITY",
+                  "REJECT_UNSUPPORTED_VALUE_OBJECT_SHAPES",
+                  "VALIDATE_EACH_ARRAY_ITEM_AND_APPLICABLE_REFERENCE",
+                  "UNRESOLVED_REFERENCE_IS_UNRESOLVED_REQUIRED_BASIS_WHEN_REQUIRED",
+                  "STRING_APPEARANCE_DOES_NOT_ESTABLISH_REGISTERED_TERM_AUTHORITY",
+                  "NATURAL_LANGUAGE_CONDITION_IS_NOT_AUTOMATICALLY_MACHINE_EXECUTABLE"
+                ],
+                "existing_contract_boundary": "PRESERVE_MR_04_REUSE_OF_APPLICABLE_EXISTING_MACHINE_READABLE_INFORMATION_AND_SOURCE_AUTHORITY; NO_NEW_GENERIC_TERM_REGISTRY_CONDITION_LANGUAGE_OR_TYPE_ENGINE",
+                "requiredness_boundary": "PRESERVE_MR_17_AXIS_FIXED_REQUIRED_SETS_AND_MR_18_SUBSTANTIVE_APPLICABILITY_VALIDATION; STRUCTURAL_VALIDITY_NOT_SEMANTIC_PROOF",
+                "user_scope": {
+                  "current": "BASIC_APPROVED_CONTRACT_STRUCTURE_ONLY",
+                  "future": "REVIEW_FEEDBACK_OR_FUNCTIONAL_EXTENSION_NEEDS_BEFORE_AUTHORIZED_EXPANSION_IN_FUTURE_CONTRACT_REVISIONS",
+                  "current_expansion": false,
+                  "version_change_authorized_now": false
+                },
+                "open": [
+                  "EXACT_REFERENCE_COMPONENTS_AND_ALLOWED_TARGET_RESPONSIBILITIES",
+                  "EXACT_JUSTIFICATION_AND_EVIDENCE_REFERENCE_SCHEMA",
+                  "EXACT_RELATION_COORDINATE_SCOPE_AND_CARDINALITY",
+                  "SEMANTIC_DECLARATION_STORAGE_AND_LINKAGE",
+                  "CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
+                  "VALIDATION_RESULT_BINDING_AND_EXACT_CONTRACT_ADMISSION"
+                ],
+                "state": "USER_APPROVED_28_ATTRIBUTE_VALUE_TYPES_AND_CARDINALITIES_BASELINE_ONLY_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
