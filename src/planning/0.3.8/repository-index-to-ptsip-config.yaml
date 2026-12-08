@@ -5425,15 +5425,15 @@
             },
             "historical_checkpoint_note": "Earlier USER_HOLD and pending next_work_unit strings are historical/stale following verified policy sync; do not treat them as current normative authority.",
             "reference_and_basis_design_status": {
-              "reference_structure": "CD02_B_1_USER_APPROVED_COMPOSABLE_REFERENCE_COMPONENTS_AND_REQUIREMENT_MATRIX",
+              "reference_structure": "APPROVED_CD02_B_1_AND_RR_04_A_B_B_1; EXACT_USE_SITE_MATRIX_PENDING",
               "basis_packaging": "CD02_B_2_USER_APPROVED",
-              "basis_fields": "PROVISIONAL_PENDING_EXACT_COMPONENT_MATRIX_AND_SCOPE_REQUIREMENTS",
+              "basis_fields": "APPROVED_EVIDENCE_OWN_RESPONSIBILITY_DIRECTION_EVIDENCE_REFS_AND_BASIS_SHA256; EXACT_ITEM_AND_RULE_SCOPE_BINDINGS_PENDING",
               "canonical_digest": "EXACT_NORMALIZATION_ORDERING_AND_CROSS_LANGUAGE_VECTORS_OPEN",
               "basis_sha256_schema": "DESIGN_ONLY_NOT_COMPILED",
               "existing_reference_schema_disposition": "HISTORICAL_ALL_REQUIRED_DRAFTS_NOT_FINAL_OR_IMPLEMENTABLE; REVISE_REFERENCE_USE_SITES_WITH_EXACT_REQUIREMENT_MATRIX_BEFORE_ADMISSION"
             },
             "reference_composition_design": {
-              "state": "APPROVED_DIRECTION_PENDING_EXACT_SCHEMA_AND_MATRIX_DESIGN",
+              "state": "APPROVED_COMPONENT_AND_REFERENCE_TYPE_DIRECTIONS_PENDING_EXACT_SCHEMA_AND_MATRIX",
               "decision_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_constraints/approved_contract_decisions/4",
               "component_roles": {
                 "IDENTITY": "IDENTIFY_INFORMATION_OBJECT_NOT_AUTHORITY_OR_VALIDITY",
@@ -5455,9 +5455,66 @@
                 "lookup_or_reference_resolution_is_execution_or_write_grant": false
               },
               "basis_constraint": "PRESERVE_APPROVED_CD02_B_2_DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256; REDUCED_REFERENCE_CANNOT_SUBSTITUTE_REQUIRED_EXACT_BASIS",
-              "exact_rows": "NOT_FIXED; EXAMPLES_FROM_CHAT_NONAUTHORITATIVE",
+              "exact_rows": "NOT_FIXED; DERIVE_FROM_EXISTING_POLICY_AND_APPROVED_CONTRACT_DECISIONS; ESCALATE_ONLY_NEW_UNRESOLVED_SEMANTIC_RESPONSIBILITY",
               "previous_flat_exact_contract_ref_and_object_ref": "PRESERVE_AS_DRAFT_INPUT_UNTIL_EXACT_COMPONENT_SCHEMA_REPLACEMENT; NOT_APPROVED_AS_UNIVERSALLY_REQUIRED",
-              "no_schema_or_registry_mutation": true
+              "no_schema_or_registry_mutation": true,
+              "approved_component_field_sets": {
+                "IDENTITY": [
+                  "id",
+                  "information_type"
+                ],
+                "REGISTRATION": [
+                  "owner_id",
+                  "namespace",
+                  "origin",
+                  "registry_id",
+                  "registration_key"
+                ],
+                "CONTRACT": [
+                  "contract_id",
+                  "version"
+                ],
+                "SCOPE": [
+                  "source",
+                  "target",
+                  "field_refs"
+                ],
+                "EVIDENCE": [
+                  "evidence_refs",
+                  "basis_sha256"
+                ],
+                "ARTIFACT": [
+                  "owner_id",
+                  "source_id",
+                  "source_revision",
+                  "resource_path",
+                  "sha256"
+                ]
+              },
+              "artifact_core_fields": [
+                "source_revision",
+                "resource_path",
+                "sha256"
+              ],
+              "artifact_conditional_fields": [
+                "owner_id",
+                "source_id"
+              ],
+              "approved_reference_types": {
+                "basic": [
+                  "IDENTITY_REF",
+                  "CONTRACT_REF",
+                  "ARTIFACT_REF"
+                ],
+                "composite": [
+                  "FIELD_REF",
+                  "EVIDENCE_REF"
+                ]
+              },
+              "reference_type_relationship": "INDEPENDENT_LOGICAL_CONTRACT_RESPONSIBILITIES_WITH_STRUCTURAL_COMPOSITION_AND_REUSE; NO_INHERITANCE_OR_AUTHORITY_HIERARCHY",
+              "composition_rule": "COMMON_REFERENCE_TYPE_BASELINE_WITH_OPERATION_SPECIFIC_ADDITIONAL_REQUIREMENTS",
+              "structure_redesign": "DEFERRED_CURRENT_VERSION_UNDER_CD02_RR_04_B_1",
+              "existing_schema_disposition": "HISTORICAL_DRAFT_NOT_FINAL_OR_IMPLEMENTABLE; DO_NOT_ADMIT_UNREVIEWED"
             },
             "information_contract_design": {
               "state": "CD02_C_BOTH_MODELS_USER_APPROVED_EXACT_FIELDS_AND_SUBRESOURCE_ADMISSION_OPEN",
@@ -5494,7 +5551,74 @@
               "selector_and_membership": "REVIEW_EXACT_SELECTOR_CONTRACT_REFERENCE_AND_DETERMINISTIC_RESOLUTION_WITH_HISTORICAL_OBJECT_COVERAGE",
               "derived_membership": "OPTIONAL_VERIFIED_NONAUTHORITATIVE_REUSE",
               "existing_draft": "ASSURANCE_SCOPE_AND_TRANSITION_SCOPE_REFERENCE_USE_SITES_REQUIRE_REVIEW; DO_NOT_PROMOTE_EXISTING_REQUIRED_FIELD_REFS_LIST_AS_CANONICAL_SCOPE_DECLARATION",
-              "exact_schema": "OPEN"
+              "exact_schema": "OPEN_EXACT_SELECTOR_EXPRESSION_AND_SUBJECT_GRANULARITY_DEFERRED_CURRENT_VERSION",
+              "current_version_deferral": {
+                "decision_id": "CD02-RR-04-B-2-SCOPE-HOLD",
+                "items": [
+                  "EXACT_SCOPE_SELECTOR_EXPRESSION",
+                  "EXACT_SCOPE_SUBJECT_GRANULARITY"
+                ],
+                "boundary": "PRESERVE_CD02_D_2_PINNED_SELECTOR_AND_VERIFIABLE_SCOPE_OBLIGATIONS; DO_NOT_REPLACE_WITH_OBSOLETE_MANDATORY_MEMBER_LIST; IF_EXISTING_ADMITTED_CONTRACT_CANNOT_PROVE_REQUIRED_SCOPE_BLOCK_AFFECTED_ADMISSION_OR_OPERATION"
+              }
+            },
+            "pending_storage_and_role_review": {
+              "state": "CANDIDATES_ONLY_NO_USER_SELECTION_OR_REGISTRATION",
+              "consumer_decision": {
+                "decision": "CD02-D-3",
+                "schema_definition_candidate": "#/$defs/consumer_decision",
+                "data_location_candidates": [
+                  "INLINE_CONSUMER_OWNED_RELATION_IN_EXISTING_PROFILE_IF_ADMITTED_SCHEMA_ALLOWS",
+                  "CONSUMER_OWNED_INDEPENDENT_DECISION_RECORD_AT_EXPLICIT_REGISTERED_SOURCE_PATH",
+                  "CONSUMER_OWNED_ORIGINAL_WITH_NONAUTHORITATIVE_DERIVED_SUMMARY"
+                ],
+                "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION"
+              },
+              "semantic_declaration": {
+                "decision": "MR-23",
+                "schema_definition_candidate": "#/$defs/versioned_definition",
+                "data_location_candidates": [
+                  "DIRECT_VERSIONED_DEFINITION_SEMANTIC_DECLARATION",
+                  "OWNER_DECLARED_SEPARATE_SEMANTIC_DOCUMENT_REFERENCED_BY_MEANING_REF",
+                  "DIRECT_NEEDED_DECLARATION_WITH_EXACT_ORIGINAL_SOURCE_LINK"
+                ],
+                "preserve": "MR_01_THROUGH_MR_22; OWNER_SOURCE_AUTHORITY; NO_DUPLICATION_BY_DEFAULT; NO_PP_3_00_MUTATION"
+              },
+              "operation_role": {
+                "decision": "CD03-A",
+                "source_paths": [
+                  "src/ptsip/engines/index.json",
+                  "src/ptsip/engines/discovery/contract.json",
+                  "src/ptsip/engines/validation/contract.json",
+                  "src/ptsip/engines/projection/contract.json",
+                  "src/ptsip/engines/execution/contract.json"
+                ],
+                "existing_contract_fields": [
+                  "operation_id",
+                  "semantic_owner",
+                  "engine_id",
+                  "contract_id",
+                  "version",
+                  "declared_permission_requirements"
+                ],
+                "candidate_role_binding": "REVIEW_EXISTING_EXPLICIT_PROFILE_BINDING_CONTRACT_AND_ROLE_SEMANTIC_DOMAIN_ROLE_ID_ROLE_CONTRACT; ROLE_RECOGNITION_NOT_EXECUTION_PERMISSION",
+                "status": "EXACT_OPERATION_AND_ROLE_BINDING_DISCUSSION_OPEN_NO_NEW_ID_ADMITTED"
+              },
+              "rbac": {
+                "decision": "CD03-A",
+                "current_registry": "src/ptsip/schemas/config.json",
+                "current_registered_schemas": [
+                  "storage/rbac/ra-list.schema.json",
+                  "storage/rbac/rac-list.schema.json",
+                  "storage/rbac/aec-list.schema.json"
+                ],
+                "legacy_version": "SCH.1.00",
+                "target_version": "pp.3.00",
+                "target_contract_root": "src/ptsip/compile_sealed_rbac/",
+                "target_role_field": "profiles.profile_role",
+                "target_status": "APPROVED_DIRECTION_NOT_ADMITTED",
+                "version_boundary": "SCH_1_00_REGISTERED_LEGACY_AND_PP_3_00_TARGET_RBAC_OUTPUT_ARE_DISTINCT_VERSION_SPECIFIC_CONTRACTS_WITH_CHANGED_FIELD_STRUCTURES; NO_ASSUMED_FIELD_EQUIVALENCE_OR_SILENT_REINTERPRETATION; TARGET_DIRECTION_APPROVED_EXACT_ADMISSION_PENDING; DO_NOT_CHANGE_GENERAL_PROJECT_PROFILE_PP_3_00_OR_VERSION",
+                "observed_gap": "LEGACY_SCHEMA_FIELDS_DIFFER_FROM_TARGET; TARGET_PROFILE_ROLE_DIRECTION_EXISTS_IN_ARCH_POLICY_AND_PLAN; EXACT_SEMANTIC_ROLE_CONTRACT_AND_AUTHORITY_ASSIGNMENT_OPEN"
+              }
             }
           },
           "exact_contract_design_constraints": {
@@ -7838,6 +7962,34 @@
                   "EXACT_CONTRACT_ADMISSION"
                 ],
                 "state": "USER_APPROVED_REFERENCE_TYPE_CATALOG_CURRENT_VERSION_TOPOLOGY_REVIEW_DEFERRED_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-04-B-2-SCOPE-HOLD",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_SCOPE_DEFERRAL_AND_RBAC_DISTINCT_VERSION_CONTRACT_FIELD_REUSE",
+                "parent": "CD02-RR-04-B",
+                "depends_on": [
+                  "CD02-D-2",
+                  "CD02-RR-04-B-1",
+                  "CD02-RR-04-A-ARTIFACT",
+                  "CD02-RR-04-A-EVIDENCE"
+                ],
+                "approved_model": "CURRENT_VERSION_SCOPE_DETAIL_DEFERRAL_AND_VERSION_SPECIFIC_RBAC_CONTRACT_FIELD_REUSE",
+                "deferred_current_version": [
+                  "EXACT_SCOPE_SELECTOR_EXPRESSION",
+                  "EXACT_SCOPE_SUBJECT_GRANULARITY"
+                ],
+                "deferral_boundary": "PRESERVE_CD02_D_2_PINNED_SELECTOR_AND_VERIFIABLE_SCOPE_OBLIGATIONS; DO_NOT_REPLACE_WITH_OBSOLETE_MANDATORY_MEMBER_LIST; IF_EXISTING_ADMITTED_CONTRACT_CANNOT_PROVE_REQUIRED_SCOPE_BLOCK_AFFECTED_ADMISSION_OR_OPERATION",
+                "rbac_direction": "REUSE_CONTRACT_BINDING_FIELDS_OF_THE_APPLICABLE_VERSION_SPECIFIC_SCHEMA_AFTER_RESPONSIBILITY_ANALYSIS; ANALYZE_AND_PROPOSE_ROLE_AND_AUTHORITY_ASSIGNMENTS_FOR_USER_DECISION",
+                "rbac_version_boundary": "SCH_1_00_REGISTERED_LEGACY_AND_PP_3_00_TARGET_RBAC_OUTPUT_ARE_DISTINCT_VERSION_SPECIFIC_CONTRACTS_WITH_CHANGED_FIELD_STRUCTURES; NO_ASSUMED_FIELD_EQUIVALENCE_OR_SILENT_REINTERPRETATION; TARGET_DIRECTION_APPROVED_EXACT_ADMISSION_PENDING; DO_NOT_CHANGE_GENERAL_PROJECT_PROFILE_PP_3_00_OR_VERSION",
+                "requested_review_not_approved": [
+                  "CONSUMER_DECISION_STORAGE_PATH_AND_FORMAT",
+                  "SEMANTIC_DECLARATION_STORAGE_PATH_AND_FORMAT",
+                  "EXACT_OPERATION_ID_AND_ROLE_BINDING",
+                  "RA_RAC_AEC_ROLE_AND_AUTHORITY_ASSIGNMENT"
+                ],
+                "revision_scope": "UPDATE_EXISTING_PLAN_CONTRACT_DESIGN_CLAUSES_WITH_APPROVED_CONSTRAINTS; KEEP_UNADMITTED_SCHEMA_AND_PENDING_CHOICES_EXPLICIT; NO_NEW_PLAN_OR_POLICY_SEMANTICS",
+                "state": "USER_DIRECTED_CONSTRAINTS_RECORDED_REMAINING_EXACT_CONTRACT_DESIGN_OPEN",
                 "implementation_authorized_by_this_decision": false
               }
             ]
