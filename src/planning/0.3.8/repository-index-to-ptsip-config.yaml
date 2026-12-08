@@ -7503,6 +7503,68 @@
                 ],
                 "state": "USER_APPROVED_INTEGRITY_RESPONSIBILITY_AND_VERIFIED_REUSE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-04-A",
+                "source": "USER_CHAT_APPROVAL_OF_PROPOSAL_WITH_OBSERVED_PARTIAL_REVIEW_SELECTION",
+                "parent": "CD02-RR-02",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-01",
+                  "CD02-RR-02",
+                  "CD02-RR-03-A",
+                  "CD02-RR-03-B",
+                  "CD02-RR-03-C",
+                  "CD02-RR-03-D"
+                ],
+                "approved_model": "COMMON_REFERENCE_COMPONENT_FIELD_COMPOSITION_PARTIAL",
+                "scope": "UNAMBIGUOUS_COMMON_COMPONENT_FIELD_COMPOSITION_DIRECTION_ONLY",
+                "approved_component_field_sets": {
+                  "IDENTITY": [
+                    "id",
+                    "information_type"
+                  ],
+                  "REGISTRATION": [
+                    "owner_id",
+                    "namespace",
+                    "origin",
+                    "registry_id",
+                    "registration_key"
+                  ],
+                  "CONTRACT": [
+                    "contract_id",
+                    "version"
+                  ],
+                  "SCOPE": [
+                    "source",
+                    "target",
+                    "field_refs"
+                  ]
+                },
+                "approval_scope_note": "GENERAL_CHAT_APPROVAL; OBSERVED_REVIEW_SELECTION_INCLUDED_FOUR_COMPONENTS_ONLY_AND_UNSUBMITTED_NOTE_INDICATED_EVIDENCE_FIELD_COUNT_CONCERN; DO_NOT_TREAT_OTHER_TWO_COMPONENTS_AS_REJECTED_OR_FINALLY_APPROVED",
+                "pending_component_review": [
+                  "ARTIFACT",
+                  "EVIDENCE"
+                ],
+                "scope_boundary": "SCOPE_FIELD_SET_APPLIES_TO_EXISTING_TRANSITION_SCOPE_CANDIDATE; GENERAL_NON_TRANSITION_SCOPE_CONTRACT_REMAINS_OPEN",
+                "requiredness_boundary": "FIELD_MEMBERSHIP_DIRECTION_DOES_NOT_MAKE_ALL_FIELDS_MANDATORY; PRESERVE_CD02_B_1_AND_RR_03_A_THROUGH_D; EXACT_COMPONENT_TYPES_CARDINALITIES_REQUIREDNESS_AND_REUSE_BINDINGS_OPEN",
+                "preserve": [
+                  "SIX_COMPONENT_RESPONSIBILITIES",
+                  "CD02-B-2_DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256",
+                  "CD02-C-2_SINGLE_PHYSICAL_INTEGRATED_SCHEMA_AND_INDEPENDENT_LOGICAL_CONTRACTS",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "ARTIFACT_FIELD_SET_CONFIRMATION",
+                  "EVIDENCE_FIELD_SET_AND_DUPLICATION_REVIEW",
+                  "GENERAL_SCOPE_VARIANTS",
+                  "EXACT_COMPONENT_REQUIREDNESS_AND_PURPOSE_SPECIFIC_REQUIREMENT_MATRIX",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELDS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "PARTIAL_USER_APPROVAL_RECORDED_REMAINING_COMPONENT_SCOPE_UNCONFIRMED_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
