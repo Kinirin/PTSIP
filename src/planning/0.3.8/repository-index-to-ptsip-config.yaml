@@ -6763,6 +6763,79 @@
                 ],
                 "state": "USER_APPROVED_AXIS_LEVEL_FIXED_ATTRIBUTE_SET_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-MR-17",
+                "source": "USER_EXPLICIT_CHAT_CD02_D_3_MR_17_SELECTED_AXIS_SETS_CONDITIONAL_ON_FUTURE_CHANGEABILITY",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-D-3-MR-13",
+                  "CD02-D-3-MR-14",
+                  "CD02-D-3-MR-15",
+                  "CD02-D-3-MR-16"
+                ],
+                "approved_model": "USER_SELECTED_FIXED_ATOMIC_ATTRIBUTE_REQUIREMENTS_PER_AXIS",
+                "scope": "FIXED_ATOMIC_ATTRIBUTE_REQUIREMENTS_FOR_CONSUMER_AND_OFFICIAL_FIELD_RELATIONSHIP_ASSESSMENT",
+                "required_atomic_responsibility_paths_by_axis": {
+                  "ORIGIN": [],
+                  "SEMANTIC": [
+                    "semantic_definition.purpose.objective",
+                    "semantic_definition.role.primary",
+                    "semantic_definition.value_meaning.interpretation",
+                    "semantic_definition.value_meaning.domain",
+                    "functional_responsibility.subject.target",
+                    "functional_responsibility.subject.scope",
+                    "functional_responsibility.behavior.action",
+                    "functional_responsibility.behavior.phase",
+                    "functional_responsibility.effect.output",
+                    "semantic_boundary.applicability.condition",
+                    "semantic_boundary.exclusion.subject",
+                    "semantic_boundary.exclusion.behavior",
+                    "semantic_boundary.exclusion.responsibility"
+                  ],
+                  "FUNCTIONAL": [
+                    "semantic_definition.purpose.objective",
+                    "semantic_definition.role.primary",
+                    "functional_responsibility.subject.target",
+                    "functional_responsibility.subject.scope",
+                    "functional_responsibility.behavior.action",
+                    "functional_responsibility.behavior.phase",
+                    "functional_responsibility.behavior.input",
+                    "functional_responsibility.dependency.prerequisite",
+                    "functional_responsibility.dependency.internal",
+                    "functional_responsibility.dependency.external",
+                    "semantic_boundary.applicability.condition"
+                  ]
+                },
+                "counts": {
+                  "ORIGIN": 0,
+                  "SEMANTIC": 13,
+                  "FUNCTIONAL": 11,
+                  "unique_required": 17,
+                  "semantic_functional_shared": 7
+                },
+                "origin_boundary": "NO_ADDITIONAL_COMMON_ATOMIC_ATTRIBUTE_REQUIREMENTS; EXISTING_ORIGIN_IDENTITY_PROVENANCE_SOURCE_AND_APPLICABLE_REFERENCE_EVIDENCE_OBLIGATIONS_PRESERVED",
+                "changeability": {
+                  "current_effective_requirement_set": "FIXED_FOR_APPLICABLE_ASSESSMENT_UNDER_ADMITTED_CONTRACT",
+                  "future_change": "PERMITTED_THROUGH_AUTHORIZED_CONTRACT_REVISION_SUBJECT_TO_EXISTING_POLICY_AND_ADMISSION",
+                  "current_expansion": "DEFERRED_UNDER_MR_15",
+                  "historical_basis": "PRESERVE_ORIGINAL_EVIDENCE_AND_REQUIREMENT_CONTRACT_BASIS; REUSE_SUBJECT_TO_VERIFIED_CURRENT_APPLICABILITY",
+                  "runtime_override": "NO_AUTONOMOUS_ADD_REMOVE_OR_WEAKEN_REQUIRED_ATTRIBUTES"
+                },
+                "requiredness_boundary": "APPLY_TO_RELEVANT_AXIS_ONLY; PRESERVE_EXISTING_SOURCE_AND_PROOF_OBLIGATIONS; REQUIRED_ATTRIBUTE_PRESENCE_ALONE_NOT_PROOF; MISSING_REQUIRED_BASIS_UNRESOLVED",
+                "representation_boundary": "NO_FINAL_PHYSICAL_SCHEMA_TYPES_SIDE_APPLICABILITY_OR_NOT_APPLICABLE_ENCODING_APPROVED_BY_THIS_DECISION",
+                "open": [
+                  "EXACT_ATTRIBUTE_REPRESENTATION_AND_REQUIRED_INFORMATION_SATISFACTION",
+                  "EXACT_RELATION_SUBJECT_TARGET_SCOPE_AND_CARDINALITY",
+                  "EXACT_EXISTING_SOURCE_REFERENCE_REQUIREMENTS",
+                  "CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
+                  "VALIDATION_RESULT_MATRIX_BINDING",
+                  "EXACT_CONTRACT_ADMISSION"
+                ],
+                "state": "USER_APPROVED_AXIS_REQUIREMENT_LIST_WITH_FUTURE_AUTHORIZED_CHANGEABILITY_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
