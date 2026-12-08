@@ -5662,13 +5662,13 @@
                   "declared_permission_requirements"
                 ],
                 "candidate_role_binding": "REUSE_EXISTING_DECLARED_SEMANTIC_OWNER_AND_APPLICABLE_ROLE_CONTRACT_WHERE_REQUIRED; DO_NOT_INFER_ROLE_EQUIVALENCE_OR_REMOVE_EXISTING_PROFILE_ROLE_DECLARATION; NO_NEW_SEPARATE_OPERATION_ROLE_MAPPING_REQUIRED_BY_THIS_DIRECTION",
-                "status": "USER_APPROVED_DIRECT_OPERATION_BINDING_DIRECTION_EXACT_ROLE_AND_RBAC_ADMISSION_PENDING",
+                "status": "DIRECT_OPERATION_ID_BINDING_APPROVED_EXISTING_ROLE_RESPONSIBILITIES_REUSED_EXACT_APPLICABLE_BINDING_REVIEW_OPEN",
                 "approved_direction_ref": "CD03-A-OPERATION-BINDING",
                 "approved_model": "DIRECT_REGISTERED_OPERATION_ID_BINDING",
                 "open": [
                   "EXACT_OPERATION_USE_SITE_MAPPING_AND_REQUIREMENT_MATRIX",
                   "EXACT_EXISTING_OPERATION_ROLE_CONTRACT_APPLICABILITY",
-                  "RA_RAC_AEC_VERSION_SPECIFIC_ROLE_AND_AUTHORITY_ASSIGNMENT",
+                  "VERIFY_APPLICABLE_EXISTING_RA_ASSIGNMENT_AND_CONDITION_CONTRACT_BINDINGS",
                   "EXACT_REGISTERED_OPERATION_ADMISSION_IF_EXISTING_INSUFFICIENT"
                 ]
               },
@@ -5680,13 +5680,86 @@
                   "storage/rbac/rac-list.schema.json",
                   "storage/rbac/aec-list.schema.json"
                 ],
-                "legacy_version": "SCH.1.00",
-                "target_version": "pp.3.00",
-                "target_contract_root": "src/ptsip/compile_sealed_rbac/",
-                "target_role_field": "profiles.profile_role",
-                "target_status": "APPROVED_DIRECTION_NOT_ADMITTED",
-                "version_boundary": "SCH_1_00_REGISTERED_LEGACY_AND_PP_3_00_TARGET_RBAC_OUTPUT_ARE_DISTINCT_VERSION_SPECIFIC_CONTRACTS_WITH_CHANGED_FIELD_STRUCTURES; NO_ASSUMED_FIELD_EQUIVALENCE_OR_SILENT_REINTERPRETATION; TARGET_DIRECTION_APPROVED_EXACT_ADMISSION_PENDING; DO_NOT_CHANGE_GENERAL_PROJECT_PROFILE_PP_3_00_OR_VERSION",
-                "observed_gap": "LEGACY_SCHEMA_FIELDS_DIFFER_FROM_TARGET; TARGET_PROFILE_ROLE_DIRECTION_EXISTS_IN_ARCH_POLICY_AND_PLAN; EXACT_SEMANTIC_ROLE_CONTRACT_AND_AUTHORITY_ASSIGNMENT_OPEN"
+                "current_schema_version": "SCH.1.00",
+                "rbac_system_version": "ver.1.0",
+                "project_profile_version": "pp.3.00",
+                "historical_rbac_output_scope": {
+                  "version": "pp.3.00",
+                  "planned_root": "src/ptsip/compile_sealed_rbac/",
+                  "planned_role_field": "profiles.profile_role",
+                  "disposition": "PRESERVE_DISTINCT_CONTRACT_SCOPE_NO_AUTOMATIC_REACTIVATION_OR_CURRENT_SCHEMA_EQUIVALENCE"
+                },
+                "current_role_policy_status": "EXISTING_APPROVED_RESPONSIBILITY_BOUNDARIES_REUSE_NOT_REDECIDE",
+                "current_binding_fields": {
+                  "policy": "Policy_Rules.rules[].RA_id",
+                  "ra": "RA_list.entries[].RA_id",
+                  "rac": "RA_list.entries[].RAC_ids",
+                  "aec": "RA_list.entries[].AEC_ids"
+                },
+                "status": "CURRENT_SCHEMA_REGISTRATION_AND_ROLE_DIRECTION_CONFIRMED_EXACT_APPLICABLE_RA_AND_OPERATION_BINDINGS_REVIEW_OPEN",
+                "version_boundary": "SCH_1_00_IS_CURRENT_REGISTERED_RBAC_SCHEMA_VERSION_NOT_LEGACY; PP_3_00_PROJECT_PROFILE_AND_SEPARATELY_PRESERVED_PRIOR_RBAC_OUTPUT_CONTRACTS_ARE_DISTINCT; DO_NOT_INFER_FIELD_EQUIVALENCE_OR REACTIVATE_HISTORICAL_CONTRACTS; NO_NEW_VERSION_INCREMENT",
+                "version_classification_correction": {
+                  "source": "USER_CLARIFICATION_2026_12_08_AND_EXISTING_APPROVED_POLICY_RECONCILIATION",
+                  "classification": "CORRECTION_OF_ASSISTANT_PLAN_FACTUAL_CLASSIFICATION_NOT_NEW_POLICY_OR_VERSION_DECISION",
+                  "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#canonical_version_source_partition_20261125",
+                  "policy_basis_revision": "0117f0fcade98313181008ccb989e0a9767ae669",
+                  "existing_plan_ref": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/approved_direction/latest_schema_version_partition_20261125",
+                  "source_of_versions": "src/VERSION",
+                  "registry": "src/ptsip/schemas/config.json",
+                  "user_rationale": "DISTINGUISH_RBAC_SCHEMA_CONTRACT_VERSION_FROM_PROJECT_PROFILE_PP_VERSION_AND_UNIFY_SCHEMA_VERSION_NOTATION_UNDER_SCH_PREFIX",
+                  "version_domains": {
+                    "product": "0.3.8",
+                    "rbac_system": "ver.1.0",
+                    "registered_rbac_schema_versions": {
+                      "RA_list": "SCH.1.00",
+                      "RAC_list": "SCH.1.00",
+                      "AEC_list": "SCH.1.00"
+                    },
+                    "project_profile": "pp.3.00"
+                  },
+                  "boundary": "SCH_1_00_IS_CURRENT_REGISTERED_RBAC_SCHEMA_VERSION_NOT_LEGACY; PP_3_00_PROJECT_PROFILE_AND_SEPARATELY_PRESERVED_PRIOR_RBAC_OUTPUT_CONTRACTS_ARE_DISTINCT; DO_NOT_INFER_FIELD_EQUIVALENCE_OR REACTIVATE_HISTORICAL_CONTRACTS; NO_NEW_VERSION_INCREMENT",
+                  "existing_role_responsibilities": {
+                    "policy": "APPLICABILITY_SCOPE_ACTION_SELECTION_TARGET_SELECTION",
+                    "RA": "RAC_AEC_FORWARD_RELATIONSHIPS",
+                    "RAC": "ASSIGNMENT_CONDITION_ONLY",
+                    "AEC": "EXERCISE_CONDITION_ONLY"
+                  },
+                  "role_policy_ref": "src/policy/ARCH/SFP-ARCH-0004.yaml#SRC-0008",
+                  "current_reference_direction": "POLICY_DOCUMENT_TO_RA_LIST_TO_RAC_AEC_LIST",
+                  "current_policy_rule_ref": "Policy_Rules.rules[].RA_id",
+                  "current_ra_refs": [
+                    "RA_list.entries[].RAC_ids",
+                    "RA_list.entries[].AEC_ids"
+                  ],
+                  "existing_registered_validation_operations": [
+                    "validation.rbac.ra",
+                    "validation.rbac.rac",
+                    "validation.rbac.aec",
+                    "validation.rbac.references"
+                  ],
+                  "remaining_review": "VERIFY_APPLICABLE_EXISTING_RA_ASSIGNMENT_AND_EXACT_REGISTERED_OPERATION_CONTEXT; RAC_AEC_VALUE_SEMANTICS_UNASSERTED; DO_NOT_REOPEN_APPROVED_ROLE_RESPONSIBILITIES; HISTORICAL_PP300_OUTPUT_SCOPE_RECONCILIATION_SEPARATE_IF_NEEDED",
+                  "historical_incorrect_assistant_classification": {
+                    "scope_hold": "SCH_1_00_REGISTERED_LEGACY_AND_PP_3_00_TARGET_RBAC_OUTPUT_ARE_DISTINCT_VERSION_SPECIFIC_CONTRACTS_WITH_CHANGED_FIELD_STRUCTURES; NO_ASSUMED_FIELD_EQUIVALENCE_OR_SILENT_REINTERPRETATION; TARGET_DIRECTION_APPROVED_EXACT_ADMISSION_PENDING; DO_NOT_CHANGE_GENERAL_PROJECT_PROFILE_PP_3_00_OR_VERSION",
+                    "operation_binding": "SCH_1_00_LEGACY_PP_3_00_TARGET_AND_V4_DISTINCT; EXACT_RBAC_ROLE_ASSIGNMENT_AND_TARGET_CONTRACT_ADMISSION_OPEN",
+                    "pending_rbac": {
+                      "decision": "CD03-A",
+                      "current_registry": "src/ptsip/schemas/config.json",
+                      "current_registered_schemas": [
+                        "storage/rbac/ra-list.schema.json",
+                        "storage/rbac/rac-list.schema.json",
+                        "storage/rbac/aec-list.schema.json"
+                      ],
+                      "legacy_version": "SCH.1.00",
+                      "target_version": "pp.3.00",
+                      "target_contract_root": "src/ptsip/compile_sealed_rbac/",
+                      "target_role_field": "profiles.profile_role",
+                      "target_status": "APPROVED_DIRECTION_NOT_ADMITTED",
+                      "version_boundary": "SCH_1_00_REGISTERED_LEGACY_AND_PP_3_00_TARGET_RBAC_OUTPUT_ARE_DISTINCT_VERSION_SPECIFIC_CONTRACTS_WITH_CHANGED_FIELD_STRUCTURES; NO_ASSUMED_FIELD_EQUIVALENCE_OR_SILENT_REINTERPRETATION; TARGET_DIRECTION_APPROVED_EXACT_ADMISSION_PENDING; DO_NOT_CHANGE_GENERAL_PROJECT_PROFILE_PP_3_00_OR_VERSION",
+                      "observed_gap": "LEGACY_SCHEMA_FIELDS_DIFFER_FROM_TARGET; TARGET_PROFILE_ROLE_DIRECTION_EXISTS_IN_ARCH_POLICY_AND_PLAN; EXACT_SEMANTIC_ROLE_CONTRACT_AND_AUTHORITY_ASSIGNMENT_OPEN"
+                    }
+                  },
+                  "no_policy_schema_runtime_or_version_mutation": true
+                }
               }
             }
           },
@@ -6137,7 +6210,7 @@
               {
                 "id": "CD03-A",
                 "topic": "EXACT_REGISTERED_OPERATION_ROLE_AND_RA_RAC_AEC_ADMISSION",
-                "state": "USER_APPROVED_DIRECT_OPERATION_ID_BINDING_EXACT_OPERATION_ROLE_RBAC_ADMISSION_OPEN",
+                "state": "USER_APPROVED_DIRECT_OPERATION_BINDING_EXISTING_RBAC_ROLE_POLICY_REUSE_EXACT_APPLICABLE_BINDINGS_OPEN",
                 "approved_direction_ref": "CD03-A-OPERATION-BINDING"
               }
             ],
@@ -8053,8 +8126,8 @@
                   "EXACT_SCOPE_SUBJECT_GRANULARITY"
                 ],
                 "deferral_boundary": "PRESERVE_CD02_D_2_PINNED_SELECTOR_AND_VERIFIABLE_SCOPE_OBLIGATIONS; DO_NOT_REPLACE_WITH_OBSOLETE_MANDATORY_MEMBER_LIST; IF_EXISTING_ADMITTED_CONTRACT_CANNOT_PROVE_REQUIRED_SCOPE_BLOCK_AFFECTED_ADMISSION_OR_OPERATION",
-                "rbac_direction": "REUSE_CONTRACT_BINDING_FIELDS_OF_THE_APPLICABLE_VERSION_SPECIFIC_SCHEMA_AFTER_RESPONSIBILITY_ANALYSIS; ANALYZE_AND_PROPOSE_ROLE_AND_AUTHORITY_ASSIGNMENTS_FOR_USER_DECISION",
-                "rbac_version_boundary": "SCH_1_00_REGISTERED_LEGACY_AND_PP_3_00_TARGET_RBAC_OUTPUT_ARE_DISTINCT_VERSION_SPECIFIC_CONTRACTS_WITH_CHANGED_FIELD_STRUCTURES; NO_ASSUMED_FIELD_EQUIVALENCE_OR_SILENT_REINTERPRETATION; TARGET_DIRECTION_APPROVED_EXACT_ADMISSION_PENDING; DO_NOT_CHANGE_GENERAL_PROJECT_PROFILE_PP_3_00_OR_VERSION",
+                "rbac_direction": "REUSE_APPLICABLE_CURRENT_REGISTERED_CONTRACT_FIELDS_AND_EXISTING_APPROVED_ROLE_RESPONSIBILITIES; REVIEW_EXACT_RA_ASSIGNMENT_AND_OPERATION_CONTEXT_ONLY; ESCALATE_ONLY_NEW_UNRESOLVED_AUTHORITY",
+                "rbac_version_boundary": "SCH_1_00_IS_CURRENT_REGISTERED_RBAC_SCHEMA_VERSION_NOT_LEGACY; PP_3_00_PROJECT_PROFILE_AND_SEPARATELY_PRESERVED_PRIOR_RBAC_OUTPUT_CONTRACTS_ARE_DISTINCT; DO_NOT_INFER_FIELD_EQUIVALENCE_OR REACTIVATE_HISTORICAL_CONTRACTS; NO_NEW_VERSION_INCREMENT",
                 "requested_review_not_approved": [
                   "CONSUMER_DECISION_STORAGE_PATH_AND_FORMAT",
                   "SEMANTIC_DECLARATION_STORAGE_PATH_AND_FORMAT",
@@ -8063,7 +8136,8 @@
                 ],
                 "revision_scope": "UPDATE_EXISTING_PLAN_CONTRACT_DESIGN_CLAUSES_WITH_APPROVED_CONSTRAINTS; KEEP_UNADMITTED_SCHEMA_AND_PENDING_CHOICES_EXPLICIT; NO_NEW_PLAN_OR_POLICY_SEMANTICS",
                 "state": "USER_DIRECTED_CONSTRAINTS_RECORDED_REMAINING_EXACT_CONTRACT_DESIGN_OPEN",
-                "implementation_authorized_by_this_decision": false
+                "implementation_authorized_by_this_decision": false,
+                "version_classification_correction_ref": "exact_contract_design_candidate.pending_storage_and_role_review.rbac.version_classification_correction"
               },
               {
                 "id": "CD02-D-3-DECISION-STORAGE",
@@ -8163,12 +8237,12 @@
                 "binding_direction": "DIRECTLY_BIND_EXACT_REGISTERED_OPERATION_ID_AND_VERIFY_APPLICABLE_ENGINE_CAPABILITY_CONTRACT_ID_VERSION_OWNER_AND_REQUIRED_CONTEXT_USING_EXISTING_OPERATION_CONTRACT; NO ROLE_INDIRECTION_REQUIRED_FOR_OPERATION_SELECTION",
                 "role_boundary": "REUSE_EXISTING_DECLARED_SEMANTIC_OWNER_AND_APPLICABLE_ROLE_CONTRACT_WHERE_REQUIRED; DO_NOT_INFER_ROLE_EQUIVALENCE_OR_REMOVE_EXISTING_PROFILE_ROLE_DECLARATION; NO_NEW_SEPARATE_OPERATION_ROLE_MAPPING_REQUIRED_BY_THIS_DIRECTION",
                 "authority_boundary": "OPERATION_ID_OR_PREFIX_OR_ROLE_DOES_NOT_GRANT_REGISTRATION_EXECUTION_WRITE_AUTHORITY; PRESERVE_DECLARED_PERMISSION_REQUIREMENTS_AND_EXISTING_GOV_CTRL_GATES",
-                "exact_id_status": "REUSE_ONLY_REGISTERED_OPERATION_WHOSE_TYPED_IO_SEMANTICS_AND_EFFECTS_MATCH_REQUIRED_RESPONSIBILITY; NO_NEW_ID_ADMITTED_NO_LEGACY_CONTRACT_ASSUMED_TO_SUPPORT_TARGET_RBAC_PP300",
-                "rbac_boundary": "SCH_1_00_LEGACY_PP_3_00_TARGET_AND_V4_DISTINCT; EXACT_RBAC_ROLE_ASSIGNMENT_AND_TARGET_CONTRACT_ADMISSION_OPEN",
+                "exact_id_status": "REUSE_ONLY_REGISTERED_OPERATION_WHOSE_TYPED_IO_SEMANTICS_AND_EFFECTS_MATCH_REQUIRED_RESPONSIBILITY; NO_NEW_ID_ADMITTED; NO_IMPLICIT_REUSE_OF_PRIOR_PP300_CONTRACT_SEMANTICS",
+                "rbac_boundary": "SCH_1_00_IS_CURRENT_REGISTERED_RBAC_SCHEMA_VERSION_NOT_LEGACY; PP_3_00_PROJECT_PROFILE_AND_SEPARATELY_PRESERVED_PRIOR_RBAC_OUTPUT_CONTRACTS_ARE_DISTINCT; DO_NOT_INFER_FIELD_EQUIVALENCE_OR REACTIVATE_HISTORICAL_CONTRACTS; NO_NEW_VERSION_INCREMENT",
                 "open": [
                   "EXACT_OPERATION_USE_SITE_MAPPING_AND_REQUIREMENT_MATRIX",
                   "EXACT_EXISTING_OPERATION_ROLE_CONTRACT_APPLICABILITY",
-                  "RA_RAC_AEC_VERSION_SPECIFIC_ROLE_AND_AUTHORITY_ASSIGNMENT",
+                  "VERIFY_APPLICABLE_EXISTING_RA_ASSIGNMENT_AND_CONDITION_CONTRACT_BINDINGS",
                   "EXACT_REGISTERED_OPERATION_ADMISSION_IF_EXISTING_INSUFFICIENT"
                 ],
                 "state": "USER_APPROVED_DIRECT_OPERATION_BINDING_DIRECTION_EXACT_ROLE_AND_RBAC_ADMISSION_PENDING",
