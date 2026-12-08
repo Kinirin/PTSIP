@@ -5531,7 +5531,14 @@
                 "VALIDATION_EVIDENCE": "validation_evidence"
               },
               "exact_field_sets": "PROVISIONAL_REVIEW_BY_RESPONSIBILITY_AND_EVENT_SCOPE; DO_NOT_PROMOTE_EXISTING_DRAFT_UNREVIEWED",
-              "exact_logical_resource_addressing": "OPEN_EMBEDDED_RESOURCE_ID_OR_EXACT_FRAGMENT_ADMISSION_REVIEW_REQUIRED"
+              "exact_logical_resource_addressing": "OPEN_EMBEDDED_RESOURCE_ID_OR_EXACT_FRAGMENT_ADMISSION_REVIEW_REQUIRED",
+              "semantic_declaration_storage": {
+                "decision_ref": "CD02-D-3-MR-23",
+                "owner": "VERSIONED_DEFINITION",
+                "model": "DIRECT_SEMANTIC_DECLARATION_IN_VERSIONED_DEFINITION",
+                "exact_field_status": "EXACT_FIELD_NAME_AND_REQUIREDNESS_PENDING_RR05",
+                "meaning_ref_boundary": "REVIEW_EXISTING_MEANING_REF_ACTUAL_PROVENANCE_AND_ORIGINAL_SOURCE_RESPONSIBILITY_IN_RR05; DO_NOT_REMOVE_REQUIRED_SOURCE_EVIDENCE_OR_REQUIRE_DUPLICATE_MEANING_WITHOUT_RESPONSIBILITY_PROOF"
+              }
             },
             "change_event_design": {
               "state": "USER_APPROVED_EVENT_REPRESENTATION_EXACT_CONTRACT_ADMISSION_PENDING",
@@ -5562,7 +5569,7 @@
               }
             },
             "pending_storage_and_role_review": {
-              "state": "CANDIDATES_ONLY_NO_USER_SELECTION_OR_REGISTRATION",
+              "state": "THREE_STORAGE_AND_OPERATION_DIRECTIONS_USER_APPROVED_EXACT_LINKAGE_AND_RBAC_ROLE_REVIEW_OPEN",
               "consumer_decision": {
                 "decision": "CD02-D-3",
                 "schema_definition_candidate": "#/$defs/consumer_decision",
@@ -5571,7 +5578,21 @@
                   "CONSUMER_OWNED_INDEPENDENT_DECISION_RECORD_AT_EXPLICIT_REGISTERED_SOURCE_PATH",
                   "CONSUMER_OWNED_ORIGINAL_WITH_NONAUTHORITATIVE_DERIVED_SUMMARY"
                 ],
-                "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION"
+                "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
+                "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
+                "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
+                "status": "USER_APPROVED_A_PLUS_B_STORAGE_DIRECTION_EXACT_AUTHORITY_LINKAGE_AND_ADMISSION_PENDING",
+                "path_candidates": {
+                  "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
+                  "inline": ".ptsip/contracts/profile/relations.json",
+                  "independent": ".ptsip/contracts/profile/decisions.json"
+                },
+                "open": [
+                  "WHETHER_BOTH_FORMS_ARE_REQUIRED_FOR_SAME_DECISION_OR_SELECTED_BY_USE_CONTEXT",
+                  "AUTHORITATIVE_ORIGINAL_AND_INLINE_INDEPENDENT_RECORD_LINKAGE_WHEN_BOTH_EXIST",
+                  "EXACT_CONSUMER_DECISION_FIELDS_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
+                ]
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -5581,7 +5602,21 @@
                   "OWNER_DECLARED_SEPARATE_SEMANTIC_DOCUMENT_REFERENCED_BY_MEANING_REF",
                   "DIRECT_NEEDED_DECLARATION_WITH_EXACT_ORIGINAL_SOURCE_LINK"
                 ],
-                "preserve": "MR_01_THROUGH_MR_22; OWNER_SOURCE_AUTHORITY; NO_DUPLICATION_BY_DEFAULT; NO_PP_3_00_MUTATION"
+                "preserve": "MR_01_THROUGH_MR_22; OWNER_SOURCE_AUTHORITY; NO_DUPLICATION_BY_DEFAULT; NO_PP_3_00_MUTATION",
+                "approved_direction_ref": "CD02-D-3-MR-23",
+                "approved_model": "DIRECT_SEMANTIC_DECLARATION_IN_VERSIONED_DEFINITION",
+                "status": "USER_APPROVED_DIRECT_STORAGE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "path_candidates": {
+                  "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/versioned_definition",
+                  "official_data": "src/ptsip/profiles/information/versioned-definitions.json",
+                  "consumer_data": ".ptsip/contracts/profile/versioned-definitions.json"
+                },
+                "open": [
+                  "EXACT_VERSIONED_DEFINITION_FIELD_SET_AND_SCHEMA",
+                  "MEANING_REF_DISPOSITION",
+                  "EXACT_DATA_LOCATION_FORMAT_AND_REGISTRATION",
+                  "EXACT_REFERENCE_REQUIREMENT_BINDINGS"
+                ]
               },
               "operation_role": {
                 "decision": "CD03-A",
@@ -5600,8 +5635,16 @@
                   "version",
                   "declared_permission_requirements"
                 ],
-                "candidate_role_binding": "REVIEW_EXISTING_EXPLICIT_PROFILE_BINDING_CONTRACT_AND_ROLE_SEMANTIC_DOMAIN_ROLE_ID_ROLE_CONTRACT; ROLE_RECOGNITION_NOT_EXECUTION_PERMISSION",
-                "status": "EXACT_OPERATION_AND_ROLE_BINDING_DISCUSSION_OPEN_NO_NEW_ID_ADMITTED"
+                "candidate_role_binding": "REUSE_EXISTING_DECLARED_SEMANTIC_OWNER_AND_APPLICABLE_ROLE_CONTRACT_WHERE_REQUIRED; DO_NOT_INFER_ROLE_EQUIVALENCE_OR_REMOVE_EXISTING_PROFILE_ROLE_DECLARATION; NO_NEW_SEPARATE_OPERATION_ROLE_MAPPING_REQUIRED_BY_THIS_DIRECTION",
+                "status": "USER_APPROVED_DIRECT_OPERATION_BINDING_DIRECTION_EXACT_ROLE_AND_RBAC_ADMISSION_PENDING",
+                "approved_direction_ref": "CD03-A-OPERATION-BINDING",
+                "approved_model": "DIRECT_REGISTERED_OPERATION_ID_BINDING",
+                "open": [
+                  "EXACT_OPERATION_USE_SITE_MAPPING_AND_REQUIREMENT_MATRIX",
+                  "EXACT_EXISTING_OPERATION_ROLE_CONTRACT_APPLICABILITY",
+                  "RA_RAC_AEC_VERSION_SPECIFIC_ROLE_AND_AUTHORITY_ASSIGNMENT",
+                  "EXACT_REGISTERED_OPERATION_ADMISSION_IF_EXISTING_INSUFFICIENT"
+                ]
               },
               "rbac": {
                 "decision": "CD03-A",
@@ -6031,7 +6074,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "OPEN_NEXT_DECISION",
+                    "state": "USER_APPROVED_STORAGE_A_PLUS_B_EXACT_DECISION_LINKAGE_AND_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6058,14 +6101,17 @@
                       "OFFICIAL_OWNER_RETAINS_OFFICIAL_TRANSITION_CORRECTION_AUTHORITY",
                       "DECISION_NOT_EXECUTION_OR_WRITE_AUTHORIZATION",
                       "NO_NEW_SEVENTH_INFORMATION_OBJECT_TYPE_INFERRED"
-                    ]
+                    ],
+                    "approved_storage_direction_ref": "CD02-D-3-DECISION-STORAGE",
+                    "semantic_declaration_storage_direction_ref": "CD02-D-3-MR-23"
                   }
                 ]
               },
               {
                 "id": "CD03-A",
                 "topic": "EXACT_REGISTERED_OPERATION_ROLE_AND_RA_RAC_AEC_ADMISSION",
-                "state": "OPEN"
+                "state": "USER_APPROVED_DIRECT_OPERATION_ID_BINDING_EXACT_OPERATION_ROLE_RBAC_ADMISSION_OPEN",
+                "approved_direction_ref": "CD03-A-OPERATION-BINDING"
               }
             ],
             "no_schema_registry_runtime_version_mutation": true,
@@ -7990,6 +8036,115 @@
                 ],
                 "revision_scope": "UPDATE_EXISTING_PLAN_CONTRACT_DESIGN_CLAUSES_WITH_APPROVED_CONSTRAINTS; KEEP_UNADMITTED_SCHEMA_AND_PENDING_CHOICES_EXPLICIT; NO_NEW_PLAN_OR_POLICY_SEMANTICS",
                 "state": "USER_DIRECTED_CONSTRAINTS_RECORDED_REMAINING_EXACT_CONTRACT_DESIGN_OPEN",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-STORAGE",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_CONSUMER_DECISION_STORAGE_A_PLUS_B",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-C-2",
+                  "CD02-RR-01",
+                  "CD02-RR-04-B-2-SCOPE-HOLD"
+                ],
+                "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
+                "approved_forms": [
+                  "DECISION_EMBEDDED_IN_CONSUMER_OWNED_FIELD_RELATION",
+                  "INDEPENDENT_CONSUMER_OWNED_DECISION_RECORD_REFERENCED_BY_RELATION"
+                ],
+                "scope": "EXPLICIT_CONSUMER_SEMANTIC_DECISION_EVIDENCE_STORAGE_NOT_PLAN_APPROVAL_OR_EXECUTION_AUTHORIZATION",
+                "authority_boundary": "RESPECTIVE_CONSUMER_CONTRACT_OWNER_RETAINS_DECISION_AUTHORITY; BOTH_STORAGE_FORMS_MUST_PRESERVE_EXACT_ORIGINAL_DECISION_SCOPE_PROVENANCE_INTEGRITY_AND_CURRENT_APPLICABILITY; NO_INFERRED_APPROVAL_OR_AUTOMATIC_PRECEDENCE_ON_CONFLICT",
+                "path_candidates": {
+                  "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
+                  "inline": ".ptsip/contracts/profile/relations.json",
+                  "independent": ".ptsip/contracts/profile/decisions.json"
+                },
+                "path_status": "ILLUSTRATIVE_OWNER_SELECTED_REGISTERED_SOURCE_PATHS_NOT_MANDATORY_REPOSITORY_LAYOUT_OR_FINAL_PHYSICAL_ADMISSION",
+                "unresolved": [
+                  "WHETHER_BOTH_FORMS_ARE_REQUIRED_FOR_SAME_DECISION_OR_SELECTED_BY_USE_CONTEXT",
+                  "AUTHORITATIVE_ORIGINAL_AND_INLINE_INDEPENDENT_RECORD_LINKAGE_WHEN_BOTH_EXIST",
+                  "EXACT_CONSUMER_DECISION_FIELDS_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
+                ],
+                "preserve": [
+                  "NO_NEW_SEVENTH_INFORMATION_OBJECT_TYPE",
+                  "NO_CENTRAL_AUTHORITATIVE_DECISION_REGISTRY",
+                  "CD02-B-2_REQUIRED_DIRECT_EVIDENCE_AND_BASIS_DIGEST",
+                  "PP_3_00_UNCHANGED",
+                  "EXISTING_SEMANTIC_DECISION_AND_EXECUTION_WRITE_GATES"
+                ],
+                "state": "USER_APPROVED_A_PLUS_B_STORAGE_DIRECTION_EXACT_AUTHORITY_LINKAGE_AND_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-MR-23",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_MR23_OPTION_A",
+                "parent": "CD02-D-3",
+                "depends_on": [
+                  "CD02-D-3-MR-22",
+                  "CD02-RR-01",
+                  "CD02-RR-04-A-ARTIFACT",
+                  "CD02-RR-04-B-1"
+                ],
+                "approved_model": "DIRECT_SEMANTIC_DECLARATION_IN_VERSIONED_DEFINITION",
+                "scope": "SEMANTIC_DECLARATION_STORAGE_AND_LINKAGE_DIRECTION",
+                "owning_information_contract": "VERSIONED_DEFINITION",
+                "declaration_responsibilities": [
+                  "semantic_definition",
+                  "functional_responsibility",
+                  "semantic_boundary"
+                ],
+                "candidate_field": "semantic_declaration",
+                "field_status": "EXACT_FIELD_NAME_AND_REQUIREDNESS_PENDING_RR05",
+                "storage_direction": "DIRECTLY_HOLD_OWNER_DECLARED_VERSION_SPECIFIC_SEMANTIC_INFORMATION_IN_VERSIONED_DEFINITION; NO_MANDATORY_SEPARATE_SEMANTIC_DECLARATION_DOCUMENT",
+                "path_candidates": {
+                  "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/versioned_definition",
+                  "official_data": "src/ptsip/profiles/information/versioned-definitions.json",
+                  "consumer_data": ".ptsip/contracts/profile/versioned-definitions.json"
+                },
+                "path_status": "ILLUSTRATIVE_DATA_PATHS_NOT_FINAL_ADMISSION_OR_MANDATORY_USER_LAYOUT; JSON_RECOMMENDATION_NOT_EXCLUSIVE_AUTHORIZED_FORMAT",
+                "meaning_ref_boundary": "REVIEW_EXISTING_MEANING_REF_ACTUAL_PROVENANCE_AND_ORIGINAL_SOURCE_RESPONSIBILITY_IN_RR05; DO_NOT_REMOVE_REQUIRED_SOURCE_EVIDENCE_OR_REQUIRE_DUPLICATE_MEANING_WITHOUT_RESPONSIBILITY_PROOF",
+                "preserve": [
+                  "MR_01_THROUGH_MR_22_APPROVED_RESPONSIBILITIES_TYPES_STATES_REQUIRED_SETS_AND_OWNER_BOUNDARIES",
+                  "CD02-C-1_FIXED_OBJECT_FIELDS",
+                  "CD02-C-2_SINGLE_PHYSICAL_SCHEMA",
+                  "NO_NEW_INFORMATION_OBJECT",
+                  "PP_3_00_UNCHANGED"
+                ],
+                "open": [
+                  "EXACT_VERSIONED_DEFINITION_FIELD_SET_AND_SCHEMA",
+                  "MEANING_REF_DISPOSITION",
+                  "EXACT_DATA_LOCATION_FORMAT_AND_REGISTRATION",
+                  "EXACT_REFERENCE_REQUIREMENT_BINDINGS"
+                ],
+                "state": "USER_APPROVED_DIRECT_STORAGE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD03-A-OPERATION-BINDING",
+                "source": "USER_EXPLICIT_CHAT_2026_12_08_OPERATION_ROLE_OPTION_A",
+                "parent": "CD03-A",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-RR-04-B",
+                  "CD02-RR-04-B-2-SCOPE-HOLD"
+                ],
+                "approved_model": "DIRECT_REGISTERED_OPERATION_ID_BINDING",
+                "scope": "OPERATION_SELECTION_AND_BINDING_FOR_APPLICABLE_PROFILE_INFORMATION_CONTRACT_USE",
+                "binding_direction": "DIRECTLY_BIND_EXACT_REGISTERED_OPERATION_ID_AND_VERIFY_APPLICABLE_ENGINE_CAPABILITY_CONTRACT_ID_VERSION_OWNER_AND_REQUIRED_CONTEXT_USING_EXISTING_OPERATION_CONTRACT; NO ROLE_INDIRECTION_REQUIRED_FOR_OPERATION_SELECTION",
+                "role_boundary": "REUSE_EXISTING_DECLARED_SEMANTIC_OWNER_AND_APPLICABLE_ROLE_CONTRACT_WHERE_REQUIRED; DO_NOT_INFER_ROLE_EQUIVALENCE_OR_REMOVE_EXISTING_PROFILE_ROLE_DECLARATION; NO_NEW_SEPARATE_OPERATION_ROLE_MAPPING_REQUIRED_BY_THIS_DIRECTION",
+                "authority_boundary": "OPERATION_ID_OR_PREFIX_OR_ROLE_DOES_NOT_GRANT_REGISTRATION_EXECUTION_WRITE_AUTHORITY; PRESERVE_DECLARED_PERMISSION_REQUIREMENTS_AND_EXISTING_GOV_CTRL_GATES",
+                "exact_id_status": "REUSE_ONLY_REGISTERED_OPERATION_WHOSE_TYPED_IO_SEMANTICS_AND_EFFECTS_MATCH_REQUIRED_RESPONSIBILITY; NO_NEW_ID_ADMITTED_NO_LEGACY_CONTRACT_ASSUMED_TO_SUPPORT_TARGET_RBAC_PP300",
+                "rbac_boundary": "SCH_1_00_LEGACY_PP_3_00_TARGET_AND_V4_DISTINCT; EXACT_RBAC_ROLE_ASSIGNMENT_AND_TARGET_CONTRACT_ADMISSION_OPEN",
+                "open": [
+                  "EXACT_OPERATION_USE_SITE_MAPPING_AND_REQUIREMENT_MATRIX",
+                  "EXACT_EXISTING_OPERATION_ROLE_CONTRACT_APPLICABILITY",
+                  "RA_RAC_AEC_VERSION_SPECIFIC_ROLE_AND_AUTHORITY_ASSIGNMENT",
+                  "EXACT_REGISTERED_OPERATION_ADMISSION_IF_EXISTING_INSUFFICIENT"
+                ],
+                "state": "USER_APPROVED_DIRECT_OPERATION_BINDING_DIRECTION_EXACT_ROLE_AND_RBAC_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
