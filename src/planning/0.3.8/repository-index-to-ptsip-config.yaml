@@ -7352,6 +7352,59 @@
                 ],
                 "state": "USER_APPROVED_OWNERSHIP_MANAGEMENT_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-03-B",
+                "source": "USER_EXPLICIT_CHAT_CD02_RR_03_B_OPTION_C",
+                "parent": "CD02-RR-02",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-01",
+                  "CD02-RR-02",
+                  "CD02-RR-03-A"
+                ],
+                "approved_model": "DIRECT_CONTRACT_IDENTITY_WITH_PURPOSE_SPECIFIC_REGISTRATION_LOCATION",
+                "scope": "REGISTRATION_IDENTIFICATION_INFORMATION_IN_D04_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS",
+                "responsibility_boundary": {
+                  "contract_identity": "IDENTIFY_EXACT_CONTRACT_AND_VERSION_WITH_REGISTERED_AUTHORITY_NAMESPACE_ORIGIN_AND_PROVENANCE",
+                  "registry_identity": "IDENTIFY_REGISTRATION_SYSTEM_WHERE_INDEPENDENT_IDENTITY_IS_NEEDED",
+                  "registration_key": "LOCATE_REGISTERED_RECORD_WITHIN_APPLICABLE_REGISTERED_SCOPE"
+                },
+                "declaration_direction": "DIRECTLY_HOLD_CONTRACT_IDENTITY_FOR_CONTRACT_REFERENCES; REUSE_VERIFIED_REGISTERED_OWNERSHIP_UNDER_RR_03_A_WHERE_PERMITTED; USE_REGISTRY_AND_RECORD_LOCATORS_ONLY_WHERE_REQUIRED_BY_REGISTERED_REFERENCE_PURPOSE",
+                "candidate_identity_fields": [
+                  "owner_id",
+                  "namespace",
+                  "origin",
+                  "contract_id",
+                  "version"
+                ],
+                "candidate_location_fields": [
+                  "registry_id",
+                  "registration_key"
+                ],
+                "field_status": "RESPONSIBILITY_DIRECTION_APPROVED_EXACT_FIELD_NAMES_TYPES_REQUIREDNESS_AND_SERIALIZATION_PENDING; NO_FIELD_DELETION_AUTHORIZED",
+                "requiredness_boundary": "REGISTRY_ID_AND_REGISTRATION_KEY_NOT_UNIVERSALLY_REQUIRED_FOR_ALL_CONTRACT_REFERENCES; PRESERVE_ALL_APPLICABLE_EXACT_REGISTRATION_RESOLUTION_AND_PROVENANCE_OBLIGATIONS; NO_CALLER_DISCRETION_TO_WEAKEN",
+                "resolution_boundary": "USE_VERIFIED_REGISTERED_SOURCES_OR_ELIGIBLE_SOURCE_BOUND_DERIVED_DISCOVERY; NO_NAME_PATH_UUID_OR_EQUAL_VALUE_INFERENCE; CONFLICT_AMBIGUITY_OR_MISSING_REQUIRED_BASIS_FAIL_CLOSED_AFFECTED_SCOPE",
+                "topology_boundary": "PRESERVE_FEDERATED_INDEPENDENT_REGISTRATION_AUTHORITY; NO_NEW_CENTRAL_REGISTRY_OR_REGISTRATION_ENGINE",
+                "preserve": [
+                  "SFP-CNTR-0005_EXACT_OWNER_NAMESPACE_CONTRACT_ID_VERSION_AND_PROVENANCE",
+                  "SFP-INFO-0001_SELF_CONTAINED_INFORMATION_AND_INDEPENDENT_AUTHORITY",
+                  "CD02-B-1_REGISTERED_REQUEST_REQUIREMENT_MATRIX",
+                  "CD02-B-2_REQUIRED_EVIDENCE_BASIS",
+                  "CD02-RR-03-A_INDEPENDENT_OWNERSHIP_ROLES",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "EXACT_CONTRACT_IDENTITY_AND_REGISTRATION_LOCATOR_COMPONENT_FIELDS_AND_SERIALIZATION",
+                  "EXACT_PURPOSE_SPECIFIC_REQUIREDNESS_MATRIX",
+                  "SOURCE_LOCATION_INFORMATION",
+                  "INTEGRITY_INFORMATION",
+                  "SIX_INFORMATION_OBJECT_REQUIRED_FIELD_SETS",
+                  "MR_23_STORAGE_AND_LINKAGE"
+                ],
+                "state": "USER_APPROVED_REGISTRATION_IDENTIFICATION_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
