@@ -7310,6 +7310,48 @@
                 ],
                 "state": "USER_SELECTED_COMMON_COMPONENT_AND_PURPOSE_SPECIFIC_REFERENCE_CONTRACT_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-03-A",
+                "source": "USER_EXPLICIT_CHAT_CD02_RR_03_A_OPTION_C",
+                "parent": "CD02-RR-02",
+                "depends_on": [
+                  "CD02-B-1",
+                  "CD02-B-2",
+                  "CD02-RR-01",
+                  "CD02-RR-02"
+                ],
+                "approved_model": "DIRECT_OWN_RESPONSIBILITY_OWNERSHIP_WITH_VERIFIED_OWNERSHIP_REUSE",
+                "scope": "OWNERSHIP_INFORMATION_IN_D04_INFORMATION_OBJECTS_AND_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS",
+                "ownership_responsibilities": {
+                  "SEMANTIC": "AUTHORITY_OVER_INFORMATION_MEANING",
+                  "REGISTRATION": "AUTHORITY_OVER_REGISTERED_BINDING",
+                  "ARTIFACT": "OWNERSHIP_OF_REFERENCED_SOURCE_ARTIFACT"
+                },
+                "ownership_boundary": "PRESERVE_INDEPENDENT_OWNERSHIP_ROLES; SAME_OWNER_VALUE_DOES_NOT_PROVE_ROLE_EQUIVALENCE_OR_TRANSFER_AUTHORITY",
+                "declaration_direction": "DIRECTLY_DECLARE_EACH_OBJECT_OWN_SEMANTIC_OWNERSHIP; REUSE_ALREADY_VERIFIED_REGISTRATION_AND_ARTIFACT_OWNERSHIP_INFORMATION_WHEN_APPLICABLE",
+                "reuse_conditions": "PRESERVE_CD02_B_1_VERIFIED_REGISTERED_SOURCE_PROVENANCE_SCOPE_AND_CURRENT_APPLICABILITY_REQUIREMENTS; DO_NOT_INFER_MISSING_OWNERSHIP_FROM_NAME_PATH_UUID_OR_EQUAL_VALUE",
+                "requiredness_boundary": "NO_OMISSION_OF_REQUIRED_OWNERSHIP_BASIS_OR_REFERENCE_COMPONENT; REQUIREMENTS_DETERMINED_BY_ADMITTED_PURPOSE_SPECIFIC_CONTRACT; CONFLICT_OR_INSUFFICIENT_BASIS_UNRESOLVED_IN_AFFECTED_SCOPE",
+                "not_selected": [
+                  "UNCONDITIONAL_REPETITION_OF_ALL_OWNERSHIP_DECLARATIONS",
+                  "IMPLICIT_COMMON_OWNER_DEFAULT_WITH_EXCEPTIONS"
+                ],
+                "preserve": [
+                  "SFP-INFO-0001_INDEPENDENT_SEMANTIC_OWNERSHIP_AND_CONSISTENCY",
+                  "SFP-CNTR-0005_FEDERATED_REGISTRATION_AUTHORITY",
+                  "CD02-B-2_REQUIRED_EVIDENCE_BASIS",
+                  "MR_01_THROUGH_MR_22"
+                ],
+                "open": [
+                  "EXACT_OWNERSHIP_FIELD_NAMES_AND_REQUIREDNESS_IN_EACH_CONTRACT",
+                  "EXACT_VERIFIED_OWNERSHIP_REUSE_BINDING",
+                  "REGISTRATION_IDENTIFICATION_INFORMATION",
+                  "SOURCE_LOCATION_INFORMATION",
+                  "INTEGRITY_INFORMATION",
+                  "EXACT_COMPONENTS_AND_PURPOSE_SPECIFIC_REFERENCE_CONTRACTS"
+                ],
+                "state": "USER_APPROVED_OWNERSHIP_MANAGEMENT_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },
