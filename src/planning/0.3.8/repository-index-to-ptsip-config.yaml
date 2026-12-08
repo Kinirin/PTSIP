@@ -5581,14 +5581,13 @@
                 "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
                 "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
                 "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
-                "status": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_AND_FIXED_INLINE_SUBSET_EXACT_MEMBER_SET_AND_ADMISSION_PENDING",
+                "status": "USER_APPROVED_FIXED_INLINE_MEMBERS_EXACT_VERIFICATION_BINDING_AND_ADMISSION_PENDING",
                 "path_candidates": {
                   "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
                   "inline": ".ptsip/contracts/profile/relations.json",
                   "independent": ".ptsip/contracts/profile/decisions.json"
                 },
                 "open": [
-                  "EXACT_FIXED_INLINE_SUBSET_MEMBER_SET_AND_REQUIREDNESS",
                   "EXACT_INLINE_ORIGINAL_REFERENCE_AND_VERIFICATION_BINDING",
                   "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
                   "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
@@ -5674,7 +5673,24 @@
                 "inline_subset_representation": "WHEN_OPTIONAL_INLINE_COPY_IS_PRESENT_USE_FIXED_CONTRACT_DEFINED_SUBSET_OF_ORIGINAL_DECISION_INFORMATION_NEEDED_BY_COMMON_RELATION_USE; EXACT_MEMBER_SET_PENDING_USER_REVIEW; NO_CALLER_OR_AI_DISCRETIONARY_SUBSET_SELECTION",
                 "inline_subset_source_binding": "PRESERVE_EXACT_CANONICAL_ORIGINAL_ARTIFACT_REFERENCE_AND_STRUCTURAL_RECORD_POINTER; COPY_HAS_NO_INDEPENDENT_APPROVAL_AUTHORITY",
                 "inline_subset_verification": "VERIFY_COPIED_INFORMATION_CONSISTENCY_WITH_EXACT_ORIGINAL_AND_REQUIRED_SCOPE_PROVENANCE_INTEGRITY_CURRENT_APPLICABILITY; ALLOW_EXISTING_VALID_SOURCE_BOUND_VERIFICATION_REUSE_WHERE_SUFFICIENT; OBTAIN_MISSING_REQUIRED_INFORMATION_FROM_EXACT_ORIGINAL_OR_ELIGIBLE_VERIFIED_BASIS; NO_UNCONDITIONAL_REPEAT_LOOKUP",
-                "inline_subset_boundary": "OPTIONAL_INLINE_NOT_REQUIRED_FOR_APPROVAL_ORIGINAL_REUSE; NO_SUBSET_AS_SUBSTITUTE_FOR_MISSING_REQUIRED_EVIDENCE_OR_ACTUAL_OWNER_CONFIRMATION; UNPROVEN_OR_CONFLICTING_REQUIRED_BINDING_OR_COPY_FAIL_CLOSED_AFFECTED_SCOPE_REPORT_CONFLICT_PRESERVE_DATA; NO_AUTOMATIC_OVERWRITE_INFERRED_APPROVAL_OR_EXECUTION_WRITE_GRANT"
+                "inline_subset_boundary": "OPTIONAL_INLINE_NOT_REQUIRED_FOR_APPROVAL_ORIGINAL_REUSE; NO_SUBSET_AS_SUBSTITUTE_FOR_MISSING_REQUIRED_EVIDENCE_OR_ACTUAL_OWNER_CONFIRMATION; UNPROVEN_OR_CONFLICTING_REQUIRED_BINDING_OR_COPY_FAIL_CLOSED_AFFECTED_SCOPE_REPORT_CONFLICT_PRESERVE_DATA; NO_AUTOMATIC_OVERWRITE_INFERRED_APPROVAL_OR_EXECUTION_WRITE_GRANT",
+                "inline_members_direction_ref": "CD02-D-3-DECISION-INLINE-MEMBERS",
+                "inline_members_model": "FIXED_THREE_MEMBER_INLINE_DECISION_COPY_WITH_EXACT_ORIGINAL_LOCATOR",
+                "inline_copy_members": [
+                  "consumer_contract",
+                  "consumer_field",
+                  "selected_target_fields"
+                ],
+                "inline_excluded_copy_members": [
+                  "consumer_owner_id",
+                  "basis"
+                ],
+                "inline_own_required_information": [
+                  "EXACT_ARTIFACT_REFERENCE",
+                  "STRUCTURAL_RECORD_POINTER"
+                ],
+                "inline_members_boundary": "COPY_ALL_THREE_SELECTED_ORIGINAL_MEMBERS_WHEN_INLINE_PRESENT; NO_ARBITRARY_PARTIAL_MEMBER_SELECTION_OR_TRUNCATION_OF_SELECTED_TARGET_SET; PRESERVE_EXACT_CONTRACT_VERSION_AND_FIELD_DEFINITION_BINDINGS; EXACT_SERIALIZATION_PENDING",
+                "inline_members_verification_boundary": "EXCLUDED_COPY_MEMBERS_DO_NOT_REMOVE_ORIGINAL_OWNERSHIP_APPROVAL_EVIDENCE_OR_BASIS_DIGEST_OBLIGATIONS; OBTAIN_REQUIRED_INFORMATION_FROM_EXACT_ORIGINAL_OR_ELIGIBLE_VERIFIED_SOURCE_BOUND_BASIS; VALIDATE_COPY_CONSISTENCY_AND_CURRENT_APPLICABILITY; NO_UNCONDITIONAL_REPEAT_LOOKUP_WHEN_EXISTING_VERIFICATION_SUFFICIENT"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -6229,7 +6245,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_CONTRACT_POINTER_AND_INLINE_SUBSET_EXACT_MEMBER_SET_AND_ADMISSION_OPEN",
+                    "state": "USER_APPROVED_ORIGINAL_RESPONSIBILITIES_AND_FIXED_INLINE_MEMBERS_EXACT_VERIFICATION_BINDING_AND_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6268,7 +6284,8 @@
                     "approved_explicit_approval_ref": "CD02-D-3-DECISION-EXPLICIT-APPROVAL",
                     "approved_consumer_contract_ref": "CD02-D-3-DECISION-CONSUMER-CONTRACT",
                     "approved_record_pointer_ref": "CD02-D-3-DECISION-RECORD-POINTER",
-                    "approved_inline_subset_ref": "CD02-D-3-DECISION-INLINE-SUBSET"
+                    "approved_inline_subset_ref": "CD02-D-3-DECISION-INLINE-SUBSET",
+                    "approved_inline_members_ref": "CD02-D-3-DECISION-INLINE-MEMBERS"
                   }
                 ]
               },
@@ -8745,6 +8762,60 @@
                   "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
                 ],
                 "state": "USER_APPROVED_OPTIONAL_FIXED_INLINE_SUBSET_DIRECTION_EXACT_MEMBER_SET_AND_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-INLINE-MEMBERS",
+                "source": "USER_EXPLICIT_CHAT_2026_12_09_CONSUMER_DECISION_INLINE_FIXED_MEMBER_SELECTION",
+                "parent": "CD02-D-3-DECISION-INLINE-SUBSET",
+                "depends_on": [
+                  "CD02-D-3-DECISION-INLINE-SUBSET",
+                  "CD02-D-3-DECISION-CONSUMER-CONTRACT",
+                  "CD02-D-3-DECISION-SUBJECT-TARGET",
+                  "CD02-D-3-DECISION-RECORD-POINTER",
+                  "CD02-D-3-DECISION-ORIGINAL",
+                  "CD02-B-2"
+                ],
+                "approved_model": "FIXED_THREE_MEMBER_INLINE_DECISION_COPY_WITH_EXACT_ORIGINAL_LOCATOR",
+                "scope": "CURRENT_VERSION_OPTIONAL_INLINE_DECISION_COPY_MEMBER_SELECTION",
+                "user_selected_original_members": {
+                  "consumer_owner_id": false,
+                  "consumer_contract": true,
+                  "consumer_field": true,
+                  "selected_target_fields": true,
+                  "basis": false
+                },
+                "required_copy_members_when_inline_present": [
+                  "consumer_contract",
+                  "consumer_field",
+                  "selected_target_fields"
+                ],
+                "excluded_copy_members": [
+                  "consumer_owner_id",
+                  "basis"
+                ],
+                "own_required_information_responsibilities": [
+                  "EXACT_ARTIFACT_REFERENCE",
+                  "STRUCTURAL_RECORD_POINTER"
+                ],
+                "member_boundary": "COPY_ALL_THREE_SELECTED_ORIGINAL_MEMBERS_WHEN_INLINE_PRESENT; NO_ARBITRARY_PARTIAL_MEMBER_SELECTION_OR_TRUNCATION_OF_SELECTED_TARGET_SET; PRESERVE_EXACT_CONTRACT_VERSION_AND_FIELD_DEFINITION_BINDINGS; EXACT_SERIALIZATION_PENDING",
+                "verification_boundary": "EXCLUDED_COPY_MEMBERS_DO_NOT_REMOVE_ORIGINAL_OWNERSHIP_APPROVAL_EVIDENCE_OR_BASIS_DIGEST_OBLIGATIONS; OBTAIN_REQUIRED_INFORMATION_FROM_EXACT_ORIGINAL_OR_ELIGIBLE_VERIFIED_SOURCE_BOUND_BASIS; VALIDATE_COPY_CONSISTENCY_AND_CURRENT_APPLICABILITY; NO_UNCONDITIONAL_REPEAT_LOOKUP_WHEN_EXISTING_VERIFICATION_SUFFICIENT",
+                "authority_boundary": "INLINE_OPTIONAL_NONAUTHORITATIVE; ORIGINAL_OWNER_EXPLICIT_CONFIRMATION_REMAINS_REQUIRED; UNPROVEN_OR_CONFLICTING_BINDING_FAIL_CLOSED_AFFECTED_SCOPE_REPORT_CONFLICT_PRESERVE_DATA; NO_AUTOMATIC_OVERWRITE_OR_EXECUTION_WRITE_GRANT",
+                "preserve": [
+                  "FIVE_FIELD_ORIGINAL_CANDIDATE_PENDING_AUDIT",
+                  "EXISTING_ARTIFACT_REFERENCE_COMPONENTS_AND_POINTER_DIRECTION",
+                  "DIRECT_REQUIRED_EVIDENCE_AND_BASIS_SHA256",
+                  "EXISTING_FIVE_REFERENCE_TYPES_AND_SIX_INFORMATION_OBJECT_TYPES",
+                  "PP_3_00_UNCHANGED"
+                ],
+                "open": [
+                  "EXACT_INLINE_ORIGINAL_REFERENCE_AND_VERIFICATION_BINDING",
+                  "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
+                  "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS",
+                  "EXACT_PHYSICAL_PATH_FORMAT_AND_REGISTRATION"
+                ],
+                "state": "USER_APPROVED_FIXED_INLINE_COPY_MEMBERS_EXACT_VERIFICATION_BINDING_AND_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
