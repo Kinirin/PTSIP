@@ -5581,16 +5581,16 @@
                 "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
                 "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
                 "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
-                "status": "USER_APPROVED_RESTRICTED_COMMON_DATA_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
+                "status": "USER_APPROVED_RECOMMENDED_DIRECTORY_FILENAME_VARIATION_EXACT_PATH_AND_REGISTRATION_ADMISSION_PENDING",
                 "path_candidates": {
                   "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
                   "inline": ".ptsip/contracts/profile/relations.json",
                   "independent": ".ptsip/contracts/profile/decisions.json"
                 },
                 "open": [
+                  "EXACT_DEFAULT_DIRECTORY_FILENAME_AND_FORMAT_DISCRIMINATION",
+                  "EXACT_OWNER_SOURCE_REGISTRATION_AND_DISCOVERY_BINDING",
                   "EXACT_JSON_YAML_STANDARD_VERSIONS_RESTRICTED_PROFILES_AND_SCALAR_RULES",
-                  "EXACT_FORMAT_DISCRIMINATION",
-                  "EXACT_PHYSICAL_PATH_AND_REGISTRATION",
                   "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
                   "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
                   "EXACT_INLINE_ORIGINAL_REFERENCE_SERIALIZATION",
@@ -5741,7 +5741,13 @@
                 ],
                 "common_interpretation_boundary": "STRING_ONLY_OBJECT_KEYS; REJECT_DUPLICATE_KEYS_AND_AMBIGUOUS_TYPE_COERCION; YAML_ANCHOR_ALIAS_CUSTOM_TAGS_MULTIPLE_DOCUMENTS_AND_NONCOMMON_DATA_SEMANTICS_OUTSIDE_APPROVED_PROFILE; PRESENTATION_ONLY_SYNTAX_ALLOWED_WITHOUT_SEMANTIC_CHANGE; DETERMINISTIC_LOSSLESS_COMMON_LOGICAL_INTERPRETATION",
                 "common_interpretation_legacy_boundary": "PRESERVE_EXISTING_SOURCE_RESTORE_AND_HISTORICAL_INTEGRITY_PENDING_VERIFIED_COMPATIBILITY_AND_MIGRATION; REPORT_INCOMPATIBLE_EXISTING_DOCUMENT_REQUIRE_AUTHORIZED_RESOLUTION_NO_SILENT_REINTERPRETATION; NO_RUNTIME_REMOVAL_BY_DIRECTION_APPROVAL",
-                "common_interpretation_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_common_interpretation_20261209"
+                "common_interpretation_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_common_interpretation_20261209",
+                "storage_path_direction_ref": "CD02-D-3-DECISION-STORAGE-PATH",
+                "storage_path_model": "RECOMMENDED_DIRECTORY_WITH_EXPLICIT_OWNER_SELECTED_FILENAME",
+                "storage_path_directory_candidate": ".ptsip/contracts/profile/",
+                "storage_path_directory_status": "EXISTING_RECOMMENDED_PATH_CANDIDATE_NOT_UNIVERSAL_MANDATORY_REPOSITORY_LAYOUT",
+                "storage_path_filename": "WITHIN_RECOMMENDED_DIRECTORY_OWNER_MAY_EXPLICITLY_DECLARE_A_DIFFERENT_FILENAME_USING_ADMITTED_JSON_OR_YAML_FORMAT; NO_IMPLICIT_FILENAME_SEARCH_OR_PRECEDENCE",
+                "storage_path_boundary": "FILENAME_VARIATION_IN_RECOMMENDED_DIRECTORY_IS_SELECTED_PATH_PROVISION_DIRECTION; DOES_NOT_AUTHORIZE_GLOBAL_PROHIBITION_OF_OTHER_OWNER_SELECTED_REGISTERED_SOURCE_PATHS_OR_PER_DECISION_ARBITRARY_ORIGINAL_LOCATION; PRESERVE_EXISTING_USER_REPOSITORY_FREEDOM_AND_INDEPENDENT_ORIGINAL_AUTHORITY"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -6296,7 +6302,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "USER_APPROVED_ORIGINAL_INLINE_FORMAT_SET_AND_COMMON_INTERPRETATION_PATH_AND_EXACT_ADMISSION_OPEN",
+                    "state": "USER_APPROVED_ORIGINAL_INLINE_FORMAT_INTERPRETATION_AND_PATH_DIRECTION_REGISTRATION_AND_EXACT_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6340,7 +6346,8 @@
                     "approved_inline_verification_ref": "CD02-D-3-DECISION-INLINE-VERIFICATION",
                     "approved_storage_format_ref": "CD02-D-3-DECISION-STORAGE-FORMAT",
                     "approved_supported_formats_ref": "CD02-D-3-DECISION-SUPPORTED-FORMATS",
-                    "approved_common_interpretation_ref": "CD02-D-3-DECISION-COMMON-INTERPRETATION"
+                    "approved_common_interpretation_ref": "CD02-D-3-DECISION-COMMON-INTERPRETATION",
+                    "approved_storage_path_ref": "CD02-D-3-DECISION-STORAGE-PATH"
                   }
                 ]
               },
@@ -9099,6 +9106,57 @@
                   "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS"
                 ],
                 "state": "USER_APPROVED_RESTRICTED_COMMON_DATA_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-STORAGE-PATH",
+                "source": "USER_EXPLICIT_CHAT_2026_12_09_CONSUMER_DECISION_RECOMMENDED_PATH_FILENAME_VARIATION",
+                "user_statement": "기본 권장 경로 에서 이름만 바꾼 다른 파일로 명시하는게 맞습니다.",
+                "parent": "CD02-D-3-DECISION-ORIGINAL",
+                "depends_on": [
+                  "CD02-D-3-DECISION-ORIGINAL",
+                  "CD02-D-3-DECISION-RECORD-POINTER",
+                  "CD02-D-3-DECISION-SUPPORTED-FORMATS",
+                  "CD02-D-3-DECISION-COMMON-INTERPRETATION",
+                  "CD02-RR-03-C"
+                ],
+                "approved_model": "RECOMMENDED_DIRECTORY_WITH_EXPLICIT_OWNER_SELECTED_FILENAME",
+                "scope": "CONSUMER_DECISION_ORIGINAL_RECOMMENDED_STORAGE_PATH_MODE",
+                "directory_candidate": ".ptsip/contracts/profile/",
+                "directory_status": "EXISTING_RECOMMENDED_PATH_CANDIDATE_NOT_UNIVERSAL_MANDATORY_REPOSITORY_LAYOUT",
+                "filename": "WITHIN_RECOMMENDED_DIRECTORY_OWNER_MAY_EXPLICITLY_DECLARE_A_DIFFERENT_FILENAME_USING_ADMITTED_JSON_OR_YAML_FORMAT; NO_IMPLICIT_FILENAME_SEARCH_OR_PRECEDENCE",
+                "source_binding": "EXPLICIT_REGISTERED_RESOURCE_PATH_AND_EXACT_SOURCE_REVISION_ARTIFACT_INTEGRITY_AND_RECORD_POINTER_REQUIRED; FILENAME_ALONE_DOES_NOT_CONFER_REGISTRATION_OR_APPROVAL_AUTHORITY",
+                "boundary": "FILENAME_VARIATION_IN_RECOMMENDED_DIRECTORY_IS_SELECTED_PATH_PROVISION_DIRECTION; DOES_NOT_AUTHORIZE_GLOBAL_PROHIBITION_OF_OTHER_OWNER_SELECTED_REGISTERED_SOURCE_PATHS_OR_PER_DECISION_ARBITRARY_ORIGINAL_LOCATION; PRESERVE_EXISTING_USER_REPOSITORY_FREEDOM_AND_INDEPENDENT_ORIGINAL_AUTHORITY",
+                "history": "NO_AUTOMATIC_IDENTITY_CONTINUITY_OR_REBINDING_FROM_RENAME; PRESERVE_PINNED_HISTORICAL_ORIGINAL_AND_VERIFY_REQUIRED_PROVENANCE_AND_CONSISTENCY",
+                "not_selected_current_version": [
+                  "ARBITRARY_DIRECTORY_OVERRIDE_AS_RECOMMENDED_PATH_CUSTOMIZATION",
+                  "NEW_STORAGE_ROOT_HIERARCHY"
+                ],
+                "preserve": [
+                  "EXISTING_OWNER_SELECTED_REGISTERED_SOURCE_PATH_POLICY",
+                  "INDEPENDENT_CANONICAL_ORIGINAL_AND_OPTIONAL_NONAUTHORITATIVE_INLINE_IN_RELATION",
+                  "CLOSED_JSON_YAML_SUPPORT_SET",
+                  "RESTRICTED_COMMON_DATA_MODEL",
+                  "EXISTING_FIVE_REFERENCE_TYPES_AND_SIX_INFORMATION_OBJECT_TYPES",
+                  "NO_NEW_CENTRAL_REGISTRY_OR_STORAGE_ENGINE",
+                  "PP_3_00_UNCHANGED"
+                ],
+                "prior_common_interpretation_policy_verified": {
+                  "commit": "30db09529f6d5e10020d7975c8a7c2f12ff7ad43",
+                  "run_id": 48233136181,
+                  "conclusion": "success"
+                },
+                "open": [
+                  "EXACT_DEFAULT_DIRECTORY_FILENAME_AND_FORMAT_DISCRIMINATION",
+                  "EXACT_OWNER_SOURCE_REGISTRATION_AND_DISCOVERY_BINDING",
+                  "EXACT_JSON_YAML_STANDARD_VERSIONS_RESTRICTED_PROFILES_AND_SCALAR_RULES",
+                  "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
+                  "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_INLINE_ORIGINAL_REFERENCE_SERIALIZATION",
+                  "EXACT_VALIDATION_EVIDENCE_LOOKUP_SUBJECT_BINDING_AND_REQUIREMENT_MATRIX",
+                  "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS"
+                ],
+                "state": "USER_APPROVED_RECOMMENDED_DIRECTORY_FILENAME_VARIATION_EXACT_PATH_AND_REGISTRATION_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
