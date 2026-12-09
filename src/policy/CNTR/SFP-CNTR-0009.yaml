@@ -322,6 +322,25 @@ Policy_Content:
             preserve_other_approved_fields: true
             legacy_consumer_migration: "PLAN_DERIVED_NO_SILENT_COMPATIBILITY_CLAIM"
           official_schema_version_binding_and_registry_migration: "PLAN_DERIVED_CONTRACT"
+        official_document_serialization_support_20261209:
+          decision_source: USER_EXPLICIT_CHAT_2026_12_09
+          product_version: "0.3.8"
+          scope:
+            - OFFICIAL_POLICY_DOCUMENT
+            - OFFICIAL_PLAN_DOCUMENT
+            - CONSUMER_DECISION_ORIGINAL
+            - OPTIONAL_CONSUMER_DECISION_INLINE_DATA
+          supported_formats: [JSON, YAML]
+          support_set: CLOSED_FOR_VERSION
+          other_formats: NOT_OFFICIALLY_SUPPORTED_IN_SCOPE
+          consumer_project_storage_and_custom_contract_freedom: PRESERVED
+          existing_contract_specific_serialization: PRESERVED
+          format_selection: SUBJECT_TO_APPLICABLE_REGISTERED_CONTRACT
+          common_logical_contract_and_semantic_ownership: PRESERVED
+          exact_format_profiles_interpretation_and_registration: REGISTERED_CONTRACT_ADMISSION_REQUIRED
+          provenance_integrity_and_explicit_approval: PRESERVED
+          future_format_expansion: SEPARATE_AUTHORIZED_DECISION
+          implementation_and_release_authority: NOT_GRANTED_BY_THIS_RULE
         canonical_version_source_partition_20261125:
           decision_source: "USER_EXPLICIT_CHAT_2026_11_25"
           scope: "SRC_VERSION_SYSTEM_AND_SCHEMA_VERSION_RESPONSIBILITIES"
