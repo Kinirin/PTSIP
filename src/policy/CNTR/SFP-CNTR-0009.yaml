@@ -341,6 +341,27 @@ Policy_Content:
           provenance_integrity_and_explicit_approval: PRESERVED
           future_format_expansion: SEPARATE_AUTHORIZED_DECISION
           implementation_and_release_authority: NOT_GRANTED_BY_THIS_RULE
+        official_document_common_interpretation_20261209:
+          decision_source: USER_EXPLICIT_CHAT_2026_12_09
+          support_policy_ref: official_document_serialization_support_20261209
+          product_version: "0.3.8"
+          scope: SAME_AS_OFFICIAL_DOCUMENT_SERIALIZATION_SUPPORT
+          approved_model: RESTRICTED_COMMON_JSON_YAML_DATA_MODEL
+          common_value_types: [OBJECT, ARRAY, STRING, NUMBER, BOOLEAN, NULL]
+          object_keys: STRING_ONLY
+          ambiguous_duplicate_keys: REJECT
+          yaml_anchor_and_alias: OUTSIDE_APPROVED_COMMON_PROFILE
+          yaml_custom_tags_and_multiple_documents: OUTSIDE_APPROVED_COMMON_PROFILE
+          yaml_only_noncommon_data_semantics: NOT_SUPPORTED
+          interpretation: DETERMINISTIC_LOSSLESS_WITH_COMMON_LOGICAL_CONTRACT
+          silent_ambiguous_type_coercion: FORBIDDEN
+          presentation_only_syntax: ALLOWED_ONLY_WITHOUT_SEMANTIC_CHANGE
+          format_profiles_and_exact_scalar_rules: REGISTERED_CONTRACT_ADMISSION_REQUIRED
+          existing_source_restore_and_historical_integrity: PRESERVED_PENDING_VERIFIED_COMPATIBILITY_AND_MIGRATION
+          incompatible_existing_document: REPORT_AND_REQUIRE_AUTHORIZED_RESOLUTION_NO_SILENT_REINTERPRETATION
+          artifact_integrity_and_logical_equivalence: DISTINCT
+          evidence_basis_digest_contract: SEPARATE_EXISTING_DECISION_PRESERVED
+          implementation_and_release_authority: NOT_GRANTED_BY_THIS_RULE
         canonical_version_source_partition_20261125:
           decision_source: "USER_EXPLICIT_CHAT_2026_11_25"
           scope: "SRC_VERSION_SYSTEM_AND_SCHEMA_VERSION_RESPONSIBILITIES"
@@ -631,7 +652,7 @@ Policy_Content:
           no_release_or_deployment_authority_implied: true
   source_document:
     path: "src/policy/CNTR/SFP-CNTR-0009.yaml"
-    sha256: "35e2498d7cc4d78b20057d2c9da4864ab1ee9dcd68f22f42ea10e0cebc89115f"
+    sha256: "d8184347b38f5bcefd5ecc5b8d85001ea2ccd8ac759fb2e2f0cb7298f515ccca"
 Policy_Migration:
   baseline_head: "b8a830a58598ac1e72a1f5efba98b153f39ba43f"
   source_format: "ptsip-support-native-contract/v1"
