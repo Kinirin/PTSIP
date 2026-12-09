@@ -5581,15 +5581,15 @@
                 "preserve": "NO_SEVENTH_D04_INFORMATION_OBJECT; NO_MANDATORY_NEW_USER_REPOSITORY_LAYOUT; NO_PP_3_00_MUTATION",
                 "approved_direction_ref": "CD02-D-3-DECISION-STORAGE",
                 "approved_model": "COMBINED_INLINE_CONSUMER_RELATION_AND_INDEPENDENT_CONSUMER_DECISION_RECORD",
-                "status": "USER_APPROVED_JSON_YAML_OFFICIAL_SUPPORT_SET_EXACT_INTERPRETATION_AND_ADMISSION_PENDING",
+                "status": "USER_APPROVED_RESTRICTED_COMMON_DATA_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
                 "path_candidates": {
                   "schema": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json#/$defs/consumer_decision",
                   "inline": ".ptsip/contracts/profile/relations.json",
                   "independent": ".ptsip/contracts/profile/decisions.json"
                 },
                 "open": [
-                  "EXACT_JSON_YAML_STANDARD_VERSIONS_AND_RESTRICTED_PROFILES",
-                  "EXACT_FORMAT_DISCRIMINATION_AND_COMMON_LOGICAL_INTERPRETATION_CONTRACT",
+                  "EXACT_JSON_YAML_STANDARD_VERSIONS_RESTRICTED_PROFILES_AND_SCALAR_RULES",
+                  "EXACT_FORMAT_DISCRIMINATION",
                   "EXACT_PHYSICAL_PATH_AND_REGISTRATION",
                   "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
                   "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
@@ -5728,7 +5728,20 @@
                   "CONSUMER_DECISION_ORIGINAL",
                   "OPTIONAL_CONSUMER_DECISION_INLINE_DATA"
                 ],
-                "supported_formats_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_serialization_support_20261209"
+                "supported_formats_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_serialization_support_20261209",
+                "common_interpretation_direction_ref": "CD02-D-3-DECISION-COMMON-INTERPRETATION",
+                "common_interpretation_model": "RESTRICTED_COMMON_JSON_YAML_DATA_MODEL",
+                "common_value_types": [
+                  "OBJECT",
+                  "ARRAY",
+                  "STRING",
+                  "NUMBER",
+                  "BOOLEAN",
+                  "NULL"
+                ],
+                "common_interpretation_boundary": "STRING_ONLY_OBJECT_KEYS; REJECT_DUPLICATE_KEYS_AND_AMBIGUOUS_TYPE_COERCION; YAML_ANCHOR_ALIAS_CUSTOM_TAGS_MULTIPLE_DOCUMENTS_AND_NONCOMMON_DATA_SEMANTICS_OUTSIDE_APPROVED_PROFILE; PRESENTATION_ONLY_SYNTAX_ALLOWED_WITHOUT_SEMANTIC_CHANGE; DETERMINISTIC_LOSSLESS_COMMON_LOGICAL_INTERPRETATION",
+                "common_interpretation_legacy_boundary": "PRESERVE_EXISTING_SOURCE_RESTORE_AND_HISTORICAL_INTEGRITY_PENDING_VERIFIED_COMPATIBILITY_AND_MIGRATION; REPORT_INCOMPATIBLE_EXISTING_DOCUMENT_REQUIRE_AUTHORIZED_RESOLUTION_NO_SILENT_REINTERPRETATION; NO_RUNTIME_REMOVAL_BY_DIRECTION_APPROVAL",
+                "common_interpretation_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_common_interpretation_20261209"
               },
               "semantic_declaration": {
                 "decision": "MR-23",
@@ -6283,7 +6296,7 @@
                   },
                   {
                     "id": "CD02-D-3",
-                    "state": "USER_APPROVED_ORIGINAL_INLINE_AND_JSON_YAML_FORMAT_SET_EXACT_INTERPRETATION_AND_ADMISSION_OPEN",
+                    "state": "USER_APPROVED_ORIGINAL_INLINE_FORMAT_SET_AND_COMMON_INTERPRETATION_PATH_AND_EXACT_ADMISSION_OPEN",
                     "topic": "EXPLICIT_CONSUMER_DECISION_EVIDENCE_REPRESENTATION",
                     "policy_basis": "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management.profile_consumer_semantic_decision",
                     "options": [
@@ -6326,7 +6339,8 @@
                     "approved_inline_members_ref": "CD02-D-3-DECISION-INLINE-MEMBERS",
                     "approved_inline_verification_ref": "CD02-D-3-DECISION-INLINE-VERIFICATION",
                     "approved_storage_format_ref": "CD02-D-3-DECISION-STORAGE-FORMAT",
-                    "approved_supported_formats_ref": "CD02-D-3-DECISION-SUPPORTED-FORMATS"
+                    "approved_supported_formats_ref": "CD02-D-3-DECISION-SUPPORTED-FORMATS",
+                    "approved_common_interpretation_ref": "CD02-D-3-DECISION-COMMON-INTERPRETATION"
                   }
                 ]
               },
@@ -9022,6 +9036,69 @@
                   "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS"
                 ],
                 "state": "USER_APPROVED_JSON_YAML_OFFICIAL_SUPPORT_SET_EXACT_INTERPRETATION_AND_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-COMMON-INTERPRETATION",
+                "source": "USER_EXPLICIT_CHAT_2026_12_09_JSON_YAML_COMMON_INTERPRETATION_OPTION_A",
+                "parent": "CD02-D-3-DECISION-SUPPORTED-FORMATS",
+                "depends_on": [
+                  "CD02-D-3-DECISION-SUPPORTED-FORMATS",
+                  "CD02-D-3-DECISION-STORAGE-FORMAT",
+                  "CD02-D-3-DECISION-RECORD-POINTER",
+                  "CD02-B-2",
+                  "CD02-RR-03-D"
+                ],
+                "approved_model": "RESTRICTED_COMMON_JSON_YAML_DATA_MODEL",
+                "product_version": "0.3.8",
+                "policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_common_interpretation_20261209",
+                "policy_sync_commit": "908b06d13d70eb3b0306357cc4b49d71c821e6ea",
+                "prior_format_policy_verified": {
+                  "commit": "63ee77fb3c49a75f74de93cd9ff91b2e3f15b0af",
+                  "run_id": 48213614336,
+                  "conclusion": "success"
+                },
+                "scope": [
+                  "OFFICIAL_POLICY_DOCUMENT",
+                  "OFFICIAL_PLAN_DOCUMENT",
+                  "CONSUMER_DECISION_ORIGINAL",
+                  "OPTIONAL_CONSUMER_DECISION_INLINE_DATA"
+                ],
+                "common_value_types": [
+                  "OBJECT",
+                  "ARRAY",
+                  "STRING",
+                  "NUMBER",
+                  "BOOLEAN",
+                  "NULL"
+                ],
+                "interpretation_boundary": "STRING_ONLY_OBJECT_KEYS; REJECT_DUPLICATE_KEYS_AND_AMBIGUOUS_TYPE_COERCION; YAML_ANCHOR_ALIAS_CUSTOM_TAGS_MULTIPLE_DOCUMENTS_AND_NONCOMMON_DATA_SEMANTICS_OUTSIDE_APPROVED_PROFILE; PRESENTATION_ONLY_SYNTAX_ALLOWED_WITHOUT_SEMANTIC_CHANGE; DETERMINISTIC_LOSSLESS_COMMON_LOGICAL_INTERPRETATION",
+                "legacy_boundary": "PRESERVE_EXISTING_SOURCE_RESTORE_AND_HISTORICAL_INTEGRITY_PENDING_VERIFIED_COMPATIBILITY_AND_MIGRATION; REPORT_INCOMPATIBLE_EXISTING_DOCUMENT_REQUIRE_AUTHORIZED_RESOLUTION_NO_SILENT_REINTERPRETATION; NO_RUNTIME_REMOVAL_BY_DIRECTION_APPROVAL",
+                "integrity_boundary": "ARTIFACT_INTEGRITY_DISTINCT_FROM_LOGICAL_EQUIVALENCE; PRESERVE_EXISTING_POLICY_SOURCE_DIGEST_AND_SEPARATE_EVIDENCE_BASIS_DIGEST_DECISION; EXACT_CANONICALIZATION_NOT_INFERRED",
+                "not_selected_current_version": [
+                  "YAML_EXTENDED_EXPRESSION_NORMALIZATION_MODEL",
+                  "INDEPENDENT_FORMAT_INTERPRETATION_CONTRACT_MODEL"
+                ],
+                "preserve": [
+                  "CLOSED_JSON_YAML_SUPPORT_SET",
+                  "OWNER_SELECTED_REGISTERED_ORIGINAL_SOURCE_PATH_DIRECTION",
+                  "EXISTING_FIVE_REFERENCE_TYPES_AND_SIX_INFORMATION_OBJECT_TYPES",
+                  "FIXED_THREE_INLINE_COPY_MEMBERS_AND_TWO_OWN_INFORMATION_RESPONSIBILITIES",
+                  "EXTERNAL_VALIDATION_EVIDENCE_LOOKUP",
+                  "PP_3_00_UNCHANGED",
+                  "NO_NEW_FORMAT_ENGINE_OR_CENTRAL_REGISTRY"
+                ],
+                "open": [
+                  "EXACT_JSON_YAML_STANDARD_VERSIONS_RESTRICTED_PROFILES_AND_SCALAR_RULES",
+                  "EXACT_FORMAT_DISCRIMINATION",
+                  "EXACT_PHYSICAL_PATH_AND_REGISTRATION",
+                  "EXACT_RECORD_POINTER_FIELD_NAME_SYNTAX_FORMAT_BINDING_AND_REQUIREDNESS",
+                  "EXACT_FIVE_FIELD_CANDIDATE_AUDIT_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_INLINE_ORIGINAL_REFERENCE_SERIALIZATION",
+                  "EXACT_VALIDATION_EVIDENCE_LOOKUP_SUBJECT_BINDING_AND_REQUIREMENT_MATRIX",
+                  "EXACT_OWNER_APPROVAL_SOURCE_BINDING_UNDER_EXISTING_ADMITTED_CONTRACTS"
+                ],
+                "state": "USER_APPROVED_RESTRICTED_COMMON_DATA_MODEL_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
