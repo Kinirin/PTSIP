@@ -5486,6 +5486,15 @@
                 "EXACT_CONTAINING_ARTIFACT_VERIFIED_CONTEXT_AND_DEPENDENCY_BASIS_DIGEST_BINDING_WITHOUT_SELF_REFERENCE",
                 "EXACT_DEPENDENCY_CLOSURE_AND_ATOMICITY_VALIDATION",
                 "EXACT_PLAN_DEPENDENCY_METADATA_AUDIT_WITHOUT_UNPROVEN_BACKFILL"
+              ],
+              "decision_dependency_requiredness_direction_ref": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS",
+              "decision_dependency_requiredness_model": "REQUIRED_DECISION_DEPENDENCY_ARRAY_WITH_EXPLICIT_EMPTY_INDEPENDENCE_DECLARATION",
+              "decision_dependency_requiredness_open": [
+                "EXACT_DEPENDENCY_ITEM_FIELD_NAMES_AND_REFERENCE_SERIALIZATION",
+                "EXACT_CONTAINING_ARTIFACT_CONTEXT_AND_DEPENDENCY_BASIS_DIGEST_BINDING_WITHOUT_SELF_REFERENCE",
+                "EXACT_DEPENDENCY_CLOSURE_AND_ATOMICITY_VALIDATION",
+                "EXACT_PLAN_DEPENDENCY_METADATA_AUDIT_WITHOUT_UNPROVEN_BACKFILL",
+                "EXACT_CONSUMER_DECISION_SIX_FIELD_CANDIDATE_AUDIT_AND_REGISTRATION"
               ]
             },
             "reference_composition_design": {
@@ -5789,15 +5798,16 @@
                 "consumer_contract_declaration": "CONSUMER_DECISION_ORIGINAL_DIRECTLY_DECLARES_EXACT_APPLICABLE_CONSUMER_CONTRACT_AND_VERSION_AS_INDEPENDENT_REQUIRED_INFORMATION_RESPONSIBILITY",
                 "consumer_contract_boundary": "DISTINGUISH_DECISION_APPLICATION_CONTRACT_FROM_FIELD_DEFINITION_SOURCE_CONTRACT_AND_VERIFY_EXACT_APPLICABLE_RELATION; NO_INFERRED_EQUIVALENCE_FROM_NAMES_OR_EQUAL_VALUES; NO_MANDATORY_EQUALITY_OR_NEW_CROSS_CONTRACT_AUTHORITY_INFERRED",
                 "original_field_set_candidate": {
-                  "state": "FIVE_TOP_LEVEL_FIELD_CANDIDATE_PENDING_EXACT_CONTRACT_AUDIT_NOT_SCHEMA_ADMISSION",
+                  "state": "SIX_TOP_LEVEL_FIELD_CANDIDATE_PENDING_EXACT_CONTRACT_AUDIT_NOT_SCHEMA_ADMISSION",
                   "fields": [
                     "consumer_owner_id",
                     "consumer_contract",
                     "consumer_field",
                     "selected_target_fields",
+                    "depends_on",
                     "basis"
                   ],
-                  "reference_names_and_requiredness": "EXACT_FIELD_NAMES_TYPES_NESTED_REFERENCE_REQUIREMENTS_AND_REMAINING_FIELD_DISPOSITIONS_PENDING_AUDIT; NO_FIELD_REMOVAL_OR_SCHEMA_MUTATION_AUTHORIZED"
+                  "reference_names_and_requiredness": "EXACT_FIELD_NAMES_TYPES_NESTED_REFERENCE_REQUIREMENTS_AND_REMAINING_FIELD_DISPOSITIONS_PENDING_AUDIT; DEPENDENCY_ARRAY_REQUIREDNESS_APPROVED; NO_SCHEMA_MUTATION_OR_ADMISSION_AUTHORIZED"
                 },
                 "record_pointer_direction_ref": "CD02-D-3-DECISION-RECORD-POINTER",
                 "record_pointer_model": "STRUCTURAL_RECORD_POINTER_WITH_PINNED_ARTIFACT_REFERENCE",
@@ -5907,6 +5917,24 @@
                   "EXACT_CONTAINING_ARTIFACT_VERIFIED_CONTEXT_AND_DEPENDENCY_BASIS_DIGEST_BINDING_WITHOUT_SELF_REFERENCE",
                   "EXACT_DEPENDENCY_CLOSURE_AND_ATOMICITY_VALIDATION",
                   "EXACT_PLAN_DEPENDENCY_METADATA_AUDIT_WITHOUT_UNPROVEN_BACKFILL"
+                ],
+                "dependency_requiredness_direction_ref": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS",
+                "dependency_requiredness_model": "REQUIRED_DECISION_DEPENDENCY_ARRAY_WITH_EXPLICIT_EMPTY_INDEPENDENCE_DECLARATION",
+                "dependency_requiredness": {
+                  "required": true,
+                  "value_type": "ARRAY",
+                  "min_items": 0,
+                  "empty_semantics": "EXPLICIT_OWNER_DECLARATION_OF_NO_PREDECESSOR_DECISION_REQUIREMENT_NOT_PROOF_OF_ACTUAL_INDEPENDENCE",
+                  "nonempty_semantics": "DIRECT_DECLARE_ALL_APPLICABLE_REQUIRED_PREDECESSOR_DECISION_REFERENCES_USING_ADMITTED_LOCAL_OR_EXTERNAL_TARGET_BINDINGS; ARRAY_POSITION_DOES_NOT_ESTABLISH_EXECUTION_ORDER",
+                  "validation_boundary": "REJECT_MISSING_NULL_OR_NON_ARRAY_FIELD; VERIFY_DECLARED_INDEPENDENCE_OR_COMPLETE_REQUIRED_DEPENDENCIES_AND_EXACT_TARGET_BINDINGS; DETECT_MISSING_REQUIRED_DEPENDENCIES_CYCLES_CONFLICTS_AND_UNPROVEN_APPLICABILITY; FAIL_CLOSED_AFFECTED_SCOPE; NO_EMPTY_PLACEHOLDER_AS_SUBSTITUTE_FOR_REQUIRED_DEPENDENCY",
+                  "inline_boundary": "PRESERVE_FIXED_THREE_COPY_MEMBERS_AND_EXACT_ORIGINAL_LOCATOR; DEPENDENCY_FIELD_NOT_ADDED_TO_INLINE_COPY; OBTAIN_REQUIRED_DEPENDENCY_INFORMATION_FROM_EXACT_ORIGINAL_OR_ELIGIBLE_VERIFIED_SOURCE_BOUND_BASIS"
+                },
+                "dependency_requiredness_open": [
+                  "EXACT_DEPENDENCY_ITEM_FIELD_NAMES_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_CONTAINING_ARTIFACT_CONTEXT_AND_DEPENDENCY_BASIS_DIGEST_BINDING_WITHOUT_SELF_REFERENCE",
+                  "EXACT_DEPENDENCY_CLOSURE_AND_ATOMICITY_VALIDATION",
+                  "EXACT_PLAN_DEPENDENCY_METADATA_AUDIT_WITHOUT_UNPROVEN_BACKFILL",
+                  "EXACT_CONSUMER_DECISION_SIX_FIELD_CANDIDATE_AUDIT_AND_REGISTRATION"
                 ]
               },
               "semantic_declaration": {
@@ -6330,7 +6358,8 @@
                     "approved_evidence_item_type_ref": "CD02-RR-05-EVIDENCE-ITEM-TYPE",
                     "approved_evidence_order_ref": "CD02-RR-05-EVIDENCE-ORDER",
                     "approved_explicit_decision_dependency_ref": "CD02-RR-05-EXPLICIT-DECISION-DEPENDENCY",
-                    "approved_decision_dependency_target_ref": "CD02-RR-05-DECISION-DEPENDENCY-TARGET"
+                    "approved_decision_dependency_target_ref": "CD02-RR-05-DECISION-DEPENDENCY-TARGET",
+                    "approved_decision_dependency_requiredness_ref": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS"
                   }
                 ]
               },
@@ -6518,7 +6547,8 @@
                     "approved_storage_path_ref": "CD02-D-3-DECISION-STORAGE-PATH",
                     "approved_source_discovery_ref": "CD02-D-3-DECISION-SOURCE-DISCOVERY",
                     "approved_explicit_decision_dependency_ref": "CD02-RR-05-EXPLICIT-DECISION-DEPENDENCY",
-                    "approved_decision_dependency_target_ref": "CD02-RR-05-DECISION-DEPENDENCY-TARGET"
+                    "approved_decision_dependency_target_ref": "CD02-RR-05-DECISION-DEPENDENCY-TARGET",
+                    "approved_decision_dependency_requiredness_ref": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS"
                   }
                 ]
               },
@@ -9734,6 +9764,65 @@
                   "EXACT_PLAN_DEPENDENCY_METADATA_AUDIT_WITHOUT_UNPROVEN_BACKFILL"
                 ],
                 "state": "USER_APPROVED_INTERNAL_AND_EXTERNAL_DECISION_DEPENDENCY_TARGET_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS",
+                "source": "USER_EXPLICIT_CHAT_2026_12_10_DECISION_DEPENDENCY_REQUIREDNESS_OPTION_A",
+                "parent": "CD02-RR-05-EXPLICIT-DECISION-DEPENDENCY",
+                "depends_on": [
+                  "CD02-C-1",
+                  "CD02-D-3-DECISION-UNIT",
+                  "CD02-D-3-DECISION-INLINE-MEMBERS",
+                  "CD02-RR-05-DECISION-DEPENDENCY-TARGET",
+                  "CD02-RR-05-EVIDENCE-ORDER"
+                ],
+                "approved_model": "REQUIRED_DECISION_DEPENDENCY_ARRAY_WITH_EXPLICIT_EMPTY_INDEPENDENCE_DECLARATION",
+                "scope": "CONSUMER_DECISION_CANONICAL_ORIGINAL_DEPENDENCY_FIELD_REQUIREDNESS",
+                "field_candidate": "depends_on",
+                "required": true,
+                "value_type": "ARRAY",
+                "min_items": 0,
+                "empty_semantics": "EXPLICIT_OWNER_DECLARATION_OF_NO_PREDECESSOR_DECISION_REQUIREMENT_NOT_PROOF_OF_ACTUAL_INDEPENDENCE",
+                "nonempty_semantics": "DIRECT_DECLARE_ALL_APPLICABLE_REQUIRED_PREDECESSOR_DECISION_REFERENCES_USING_ADMITTED_LOCAL_OR_EXTERNAL_TARGET_BINDINGS; ARRAY_POSITION_DOES_NOT_ESTABLISH_EXECUTION_ORDER",
+                "validation_boundary": "REJECT_MISSING_NULL_OR_NON_ARRAY_FIELD; VERIFY_DECLARED_INDEPENDENCE_OR_COMPLETE_REQUIRED_DEPENDENCIES_AND_EXACT_TARGET_BINDINGS; DETECT_MISSING_REQUIRED_DEPENDENCIES_CYCLES_CONFLICTS_AND_UNPROVEN_APPLICABILITY; FAIL_CLOSED_AFFECTED_SCOPE; NO_EMPTY_PLACEHOLDER_AS_SUBSTITUTE_FOR_REQUIRED_DEPENDENCY",
+                "ownership_boundary": "CANONICAL_CONSUMER_DECISION_ORIGINAL_OWNS_DEPENDENCY_DECLARATION; PRESERVE_SINGLE_CONSUMER_FIELD_DECISION_UNIT_AND_NO_MANDATORY_INTER_DECISION_DEPENDENCY_FOR_INDEPENDENT_DECISIONS; DO_NOT_SPLIT_INDIVISIBLE_APPROVAL_OR_TRANSITION",
+                "inline_boundary": "PRESERVE_FIXED_THREE_COPY_MEMBERS_AND_EXACT_ORIGINAL_LOCATOR; DEPENDENCY_FIELD_NOT_ADDED_TO_INLINE_COPY; OBTAIN_REQUIRED_DEPENDENCY_INFORMATION_FROM_EXACT_ORIGINAL_OR_ELIGIBLE_VERIFIED_SOURCE_BOUND_BASIS",
+                "integrity_boundary": "BIND_APPLICABLE_DEPENDENCY_INFORMATION_TO_REQUIRED_EVIDENCE_BASIS_WITHOUT_SELF_REFERENTIAL_CONTAINING_ARTIFACT_DIGEST; EXACT_CANONICALIZATION_AND_DEPENDENCY_PROOF_BINDING_PENDING; NO_APPROVAL_OR_EXECUTION_AUTHORITY_FROM_DEPENDENCY_DECLARATION_ALONE",
+                "original_field_set_candidate": {
+                  "state": "SIX_TOP_LEVEL_FIELD_CANDIDATE_PENDING_EXACT_CONTRACT_AUDIT_NOT_SCHEMA_ADMISSION",
+                  "fields": [
+                    "consumer_owner_id",
+                    "consumer_contract",
+                    "consumer_field",
+                    "selected_target_fields",
+                    "depends_on",
+                    "basis"
+                  ],
+                  "reference_names_and_requiredness": "EXACT_FIELD_NAMES_TYPES_NESTED_REFERENCE_REQUIREMENTS_AND_REMAINING_FIELD_DISPOSITIONS_PENDING_AUDIT; DEPENDENCY_ARRAY_REQUIREDNESS_APPROVED; NO_SCHEMA_MUTATION_OR_ADMISSION_AUTHORIZED"
+                },
+                "not_selected_current_version": [
+                  "OMIT_DEPENDENCY_FIELD_FOR_INDEPENDENT_DECISION"
+                ],
+                "preserve": [
+                  "EXISTING_FIVE_REFERENCE_TYPES_AND_SIX_COMPONENT_FIELD_SETS",
+                  "SIX_INFORMATION_OBJECT_TYPES",
+                  "LOCAL_EXTERNAL_DEPENDENCY_TARGET_MODES",
+                  "CHANGE_EVENT_PREDECESSORS_AND_ASSURANCE_SCOPE_DEPENDENCIES",
+                  "EVIDENCE_ORDER_INDEPENDENCE",
+                  "FIXED_THREE_INLINE_COPY_MEMBERS",
+                  "NO_NEW_PERMANENT_DECISION_ID_OR_REGISTRY_OR_ENGINE",
+                  "PP_3_00_UNCHANGED",
+                  "SCOPE_SELECTOR_AND_GRANULARITY_DEFERRAL"
+                ],
+                "open": [
+                  "EXACT_DEPENDENCY_ITEM_FIELD_NAMES_AND_REFERENCE_SERIALIZATION",
+                  "EXACT_CONTAINING_ARTIFACT_CONTEXT_AND_DEPENDENCY_BASIS_DIGEST_BINDING_WITHOUT_SELF_REFERENCE",
+                  "EXACT_DEPENDENCY_CLOSURE_AND_ATOMICITY_VALIDATION",
+                  "EXACT_PLAN_DEPENDENCY_METADATA_AUDIT_WITHOUT_UNPROVEN_BACKFILL",
+                  "EXACT_CONSUMER_DECISION_SIX_FIELD_CANDIDATE_AUDIT_AND_REGISTRATION"
+                ],
+                "state": "USER_APPROVED_REQUIRED_DECISION_DEPENDENCY_ARRAY_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]
