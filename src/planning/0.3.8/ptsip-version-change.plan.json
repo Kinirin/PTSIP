@@ -1094,7 +1094,7 @@
       "src/policy/CNTR/SFP-CNTR-0009.yaml#schema_publication_history_20261124",
       "developer/policy/ARCH/MPD-ARCH-5000.yaml#distribution_format_and_target_selection_20261204"
     ],
-    "snapshot": "REQUIRED_BEFORE_WHEEL_BUILD_PER_SFP_CNTR_0005; NO_DEFERRAL_OR_INFERENCE_OF_FRESHNESS_FROM_FILE_EXISTENCE",
+    "snapshot": "REQUIRED_BEFORE_WHEEL_BUILD_PER_SFP_CNTR_0005; NO_DEFERRAL_OR_INFERENCE_OF_FRESHNESS_FROM_FILE_EXISTENCE Existing tooling-test.yml (blob f3645f1e371bee06bb35e3098bfa2cf78a143ae4) current-engine-derivation/current-engine-proof are wired to ptsip-common-contract; developer-native-build-install and developer-linux-wheel-install run developer-build-release-contracts independently without an explicit needs/download of that proof. Native install test calls build.OpenSource (developer/tests/build/verification/native_install_test.go, blob 65b4fee352535175091d57d4824a9aecdb95196c). Trace and bind existing required exact-source proof to the new Wheel route; federation resource checks alone do not establish completed independent snapshot verification. Do not revive public sdist or obsolete producer authority to satisfy this gate.",
     "graph": "INDEPENDENT_EXISTING_APPLICABLE_VERIFICATION; NO_INLINE_VERSION_SYNC_MUTATION_OR_UNIVERSAL_NEW_GATE",
     "build_owner": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml; exact final committed source, independent package artifact and runtime proof; no cross-platform publication dependency",
     "history": "VC12 fixture and exact mapping verification before affected release; real history capture only after actual applicable distribution platform publication. Historical run 47531973458 is not current SHA evidence.",
