@@ -4252,6 +4252,138 @@
           },
           "exact_contract_design_candidate": {
             "task_id": "WU-02A-T01-T02-EXACT-CONTRACT-DESIGN",
+            "remaining_consumer_contract_use_site_review_20261211": {
+              "reviewed_revision": "4e0a7caeb441d87b10d7b09ef67fc0763fb069bd",
+              "state": "REQUIRED_USE_SITE_OBLIGATIONS_DERIVED_WITHOUT_EXACT_SERIALIZATION_OR_ADMISSION",
+              "policy_refs": [
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0008.profile_semantic_relationship_management",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_serialization_support_20261209",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_equivalence_20261211",
+                "src/policy/INFO/SFP-INFO-0001.yaml#SRC-0008.profile_field_information_identity"
+              ],
+              "registered_reuse_boundaries": [
+                {
+                  "source": "src/ptsip/engines/discovery/src/schemas/federated-source.schema.json",
+                  "blob": "c88283ebf60dc38999a0e2101a64a003590bd2ce",
+                  "use": "Registered source owner, origin, revision, registration and execution binding envelope only; new profile information ownership and direct consumer decision source admission require exact proof."
+                },
+                {
+                  "source": "src/ptsip/engines/discovery/src/registry.rs",
+                  "blob": "5a84d3e8346617511ac50d644ddd201021544d5f",
+                  "use": "verify binds current engine federation index, official owner, static/execution registry and exact scope; output derived_authority, owner_legitimacy_asserted and execution_authorized are false. No consumer semantic approval."
+                },
+                {
+                  "source": "src/ptsip/common_contract/registry/registry.go",
+                  "blob": "f90a43355ece3d859e8dcd5e4e417578194a03e1",
+                  "use": "Schema verifies registered URN, resource digest, identity and applicable version; Reference resolves Plan children via root. Not proof of owner-local consumer decision federation."
+                },
+                {
+                  "source": "src/ptsip/common_contract/compatibility/compatibility.go",
+                  "blob": "3b894b48eedd992f140c5eb941e6666b8f58c0a0",
+                  "use": "Evaluate checks declared meaning and supported object-property subset/overlap; unsupported shapes or missing meaning unresolved. No field-object continuity, composite transition or consumer approval proof."
+                },
+                {
+                  "source": "src/ptsip/engines/validation/src/schemas/contract-relation.schema.json",
+                  "blob": "7b84e4a382ae6bf661557a7289639309c28fcc8a",
+                  "use": "Closed relation with source/target id/version/path/sha256, relation, cardinality, evidence refs and runtime_bridge false; not admitted versioned field/decision dependency or Basis domain contract."
+                },
+                {
+                  "source": "src/ptsip/engines/validation/src/main.rs",
+                  "blob": "22932ddd5aaf82ab229a89a5d307f6eb4e88abf3",
+                  "use": "Existing profile operations and generic schema validation dispatch do not themselves prove new Consumer Decision and logical Basis operations registered."
+                }
+              ],
+              "required_use_sites": [
+                {
+                  "site": "CONSUMER_DECISION_ORIGINAL",
+                  "owner": "RESPECTIVE_CONSUMER_CONTRACT_OWNER",
+                  "required_semantics": [
+                    "EXACT_CONSUMER_OWNER_AND_CONTRACT",
+                    "EXACT_SINGLE_CONSUMER_FIELD_AND_VERSIONED_DEFINITION",
+                    "ALL_SELECTED_OFFICIAL_TARGET_FIELDS_AND_VERSIONED_DEFINITIONS",
+                    "REQUIRED_EXPLICIT_DEPENDENCY_ARRAY_EMPTY_ONLY_IF_VERIFIED_INDEPENDENT",
+                    "APPLICABLE_BASIS_AND_EXPLICIT_OWNER_DECISION"
+                  ],
+                  "reuse": "ORIGINAL_EXACT_ARTIFACT_AND_RECORD_POINTER_OR_ELIGIBLE_VERIFIED_SOURCE_BOUND_EVIDENCE; NO_IMPLICIT_APPROVAL",
+                  "schema_disposition": "Six top-level field set remains candidate; historical seven-member schema not authoritative; exact fields/nested references still admission review."
+                },
+                {
+                  "site": "OPTIONAL_INLINE_COPY",
+                  "owner": "CONSUMER_RELATION_OWNER",
+                  "required_semantics": [
+                    "EXACT_ORIGINAL_ARTIFACT_AND_RECORD_POINTER",
+                    "ALL_THREE_APPROVED_COPY_MEMBERS",
+                    "COPY_CONSISTENCY_AND_CURRENT_APPLICABILITY"
+                  ],
+                  "copy_members": [
+                    "consumer_contract",
+                    "consumer_field",
+                    "selected_target_fields"
+                  ],
+                  "excluded_copy_members": [
+                    "consumer_owner_id",
+                    "depends_on",
+                    "basis"
+                  ],
+                  "reuse": "Required excluded information from exact original or eligible verified evidence; no repeat lookup if sufficient; no independent approval."
+                },
+                {
+                  "site": "LOCAL_DECISION_DEPENDENCY",
+                  "owner": "DECISION_OWNING_CONTRACT",
+                  "required_semantics": [
+                    "SAME_EXACT_VERIFIED_CONTAINING_ARTIFACT_CONTEXT",
+                    "EXACT_INTERNAL_RECORD_POINTER",
+                    "COMPLETE_REQUIRED_DEPENDENCY_CLOSURE",
+                    "NO_CONTAINING_ARTIFACT_SELF_DIGEST_OR_CYCLE"
+                  ]
+                },
+                {
+                  "site": "EXTERNAL_DECISION_DEPENDENCY",
+                  "owner": "DECISION_OWNING_CONTRACT",
+                  "required_semantics": [
+                    "PINNED_EXACT_ARTIFACT_REFERENCE",
+                    "EXACT_RECORD_POINTER",
+                    "OWNER_PROVENANCE_INTEGRITY_APPLICABILITY_AND_DEPENDENCY_CLOSURE"
+                  ]
+                },
+                {
+                  "site": "LOGICAL_BASIS",
+                  "owner": "APPLICABLE_VERIFICATION_AND_DOMAIN_CONTRACT_OWNERS",
+                  "required_semantics": [
+                    "DISTINCT_EVIDENCE_RULE_SCOPE_DEPENDENCY_DOMAINS",
+                    "EXACT_REFERENCE_KIND_AND_REQUIRED_USE_BINDING",
+                    "ORDER_INDEPENDENT_VERIFIED_EVIDENCE_NORMALIZATION",
+                    "EXPLICIT_ORDER_SENSITIVE_DEPENDENCIES_PRESERVED",
+                    "NO_SELF_DIGEST",
+                    "NO_DIGEST_ONLY_AUTHORITY"
+                  ],
+                  "scope": "No exact domain tags, framing, equivalence key or canonical serialization selected."
+                }
+              ],
+              "numeric_scope": {
+                "official_scope": [
+                  "OFFICIAL_POLICY_DOCUMENT",
+                  "OFFICIAL_PLAN_DOCUMENT",
+                  "CONSUMER_DECISION_ORIGINAL",
+                  "OPTIONAL_CONSUMER_DECISION_INLINE_DATA"
+                ],
+                "additional_candidate_surface": {
+                  "pointer": "#/$defs/versioned_definition/properties/definition_snapshot",
+                  "observation": "Open object; not proof of nonnumeric payload. Existing PP300 schema contains 13 numeric minLength/minItems keyword literals (e.g. /properties/components/minItems = 1).",
+                  "source": "src/ptsip/schemas/storage/profile/project-profile.schema.json",
+                  "blob": "882853a75410895b0630b185e4ee9582f66079d5",
+                  "boundary": "Schema constraint numeric keywords are not automatically consumer NUMBER semantic fields. Determine whether an admitted logical document or Basis actually includes the snapshot/value or only a pinned artifact reference. Preserve PP300 bytes and existing digest; no automatic schema-number or policy-scope expansion."
+                },
+                "remaining": [
+                  "EXACT_ORIGINAL_AND_INLINE_REGISTERED_REQUIREMENT_BINDINGS",
+                  "EXACT_ACTUAL_DOMAIN_INPUTS_AND_APPLICABILITY",
+                  "OWNER_DECISION_ON_SIGNED_ZERO_TYPE_CATALOG_AND_MISSING_TYPE_IF_REQUIRED",
+                  "EXACT_NUMERIC_PROFILE_AND_LOSSLESS_CANONICAL_SERIALIZATION_ADMISSION"
+                ],
+                "test_scope": "Only actual admitted numeric use; distinguish explicit schema constraint semantics, original token, registered meaning and raw/artifact/hash identities."
+              },
+              "verification": "Pinned existing resource and dispatch inspection; prospective use sites not implemented or admitted; no runtime test or gate closure claimed."
+            },
             "consumer_boundary_review_20261211": {
               "reviewed_revision": "453811e8889e696d89a10812d87b823c0a968856",
               "state": "PARTIAL_CONSUMER_TRACE_AND_INLINE_MEMBER_CONSISTENCY_CORRECTION; EXACT_ADMISSION_OPEN",
@@ -5422,7 +5554,7 @@
                   "additionalProperties": false
                 }
               },
-              "description": "Plan-local integrated schema draft; six logically independent information contracts. Fixed required field sets, component reference use sites and embedded resource registration remain subject to exact review; no registered schema identity or runtime authority."
+              "description": "Historical plan-local integrated schema draft; six logically independent information contracts. Existing reference and Consumer Decision draft shapes do not represent later approved context-dependent reference, original/inline and Basis directions. Not an implementation or admission source until the exact use-site requirements and reconciled candidate are reviewed; no registered schema identity or runtime authority."
             },
             "profile_evolution": {
               "preserve_family_and_existing_contract_semantics": true,

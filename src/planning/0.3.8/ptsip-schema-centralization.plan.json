@@ -369,7 +369,7 @@
       "id": "FIELDS-01",
       "scope": "Policy v4 independent sub-contract field types/requiredness and complete RA List GUI semantics",
       "state": "PARTIAL_POLICY_FIXED_SUBFIELDS_PENDING",
-      "note": "Current Policy v4 only: optional version must validate if provided via official approved notation OR independent user contract under adopting project .ptsip/contract/user/; category is user-owned; Rules evaluation current confirmed fields only, future expansion deferred. RAC/AEC value internals, custom requiredness and generic evaluation semantics are deferred, not 0.3.8 blockers; RA field ownership remains user review. Plan ID regex/name is user-owned and not a current-version blocking requirement."
+      "note": "Current Policy v4 only: optional version must validate if provided via official approved notation OR independent user contract under adopting project .ptsip/contract/user/; category is user-owned; Rules evaluation current confirmed fields only, future expansion deferred. RAC/AEC value internals, custom requiredness and generic evaluation semantics are deferred, not 0.3.8 blockers; RA field ownership remains user review. Historical Plan ID freedom is superseded for official Plan_Identity.plan_id by WU04-PLAN-IDENTITY-ID-PATTERN-20261121; no new pattern decision is needed for that scope."
     },
     {
       "id": "SOURCE-01",
@@ -11344,10 +11344,10 @@
       {
         "id": "NB-038-11",
         "subject": "PLAN_ID_PATTERN",
-        "scope": "USER_DECLARED_OPTIONAL_PATTERN_NO_PTSIP_WIDE_FIXED_REGEX",
+        "scope": "PRESERVE_APPROVED_OFFICIAL_PLAN_IDENTITY_PLAN_ID_PATTERN_^plan-[a-zA-Z0-9]{4}$; NO_INVENTED_ADDITIONAL_GLOBAL_OR_USER_PROJECT_ID_RESTRICTIONS",
         "prohibit": [
-          "CHOOSE_PTSIP_FIXED_PLAN_ID_REGEX",
-          "STOP_FOR_ABSENT_USER_ID_PATTERN"
+          "CHOOSE_NEW_UNAPPROVED_PLAN_ID_REGEX",
+          "STOP_FOR_ABSENT_ADDITIONAL_OPTIONAL_USER_ID_PATTERN"
         ]
       },
       {
@@ -11371,6 +11371,271 @@
       "user_owned_contract_identity": "UNSPECIFIED_USER_NAMES_AND_USER_CONTRACT_SHAPES_ARE_DESIGN_FREEDOM_NOT_A_BLOCKER",
       "actual_blocker_condition": "ONLY_WHEN_CURRENTLY_AUTHORIZED_TARGET_REQUIRES_UNDECIDED_NON_OPTIONAL_SEMANTIC_AUTHORITY_OR_CONTRACT_AND_NO_EXISTING_CONTRACT_CAN_RESOLVE_IT",
       "blocker_effect": "HALT_AFFECTED_SLICE_ONLY_AND_ALLOW_OTHER_APPROVED_INDEPENDENT_WU_WORK"
+    },
+    "current_rule_consumer_review_20261211": {
+      "reviewed_revision": "4e0a7caeb441d87b10d7b09ef67fc0763fb069bd",
+      "state": "RULE_BY_RULE_BOUNDED_SOURCE_REVIEW; ONE_STALE_SCOPE_CORRECTED; REMAINING_CLOSURE_AND_RUNTIME_VERIFICATION_NOT_CLAIMED",
+      "authority": {
+        "effective_common_document_policy": "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_common_interpretation_20261209",
+        "policy_blob": "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911",
+        "plan_local_authority": "EXACT_PRIOR_USER_APPROVED_PVR_AND_WU04_DECISIONS; NO_NEW_POLICY_BY_THIS_REVIEW"
+      },
+      "findings": [
+        {
+          "id": "NB-038-01",
+          "disposition": "PARTIALLY_APPLICABLE_NO_RULE_CHANGE",
+          "authority_ref": "#/release_038_field_review/policy_v4/evaluation_flexibility_review_20261116",
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/policy/rules/PTSIP_policy_rules.schema.json",
+              "blob": "c7f03e6162ca176dd61ca8115d5639310383138f"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            }
+          ],
+          "observation": "Current Policy v4 evaluation is closed with state only; no evidence.value member. Do not introduce evidence.value into Policy Rules. Existing opaque value freedom applies only to an actually admitted evidence envelope, not to required Basis proof or future guessed fields.",
+          "remaining": "Resolve exact admitted evidence envelope and actual evidence/Basis use site; do not equate absence in Policy Rules with absence everywhere."
+        },
+        {
+          "id": "NB-038-02",
+          "disposition": "CURRENT_APPLICABLE_FOR_REGISTERED_POLICY_V4_VALUE_STRUCTURE; NO_RULE_CHANGE",
+          "authority_ref": "#/approval_gates/51",
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/policy/content/PTSIP_policy_content.schema.json",
+              "blob": "9d825bf0e4c5d0d3e8316774c73041eb65a9fe00"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/references.go",
+              "blob": "a8ab420bd05cb11a009cfdffb089b7d90534c705"
+            },
+            {
+              "path": "src/ptsip/common_contract/source/restore.go",
+              "blob": "d06b98b5f9ac84d904c4c7dc309e6d61fd234cd4"
+            }
+          ],
+          "observation": "Policy v4 Content value has empty schema; policy rules operation validates structure and local IDs, not mandatory inner value fields. Existing unified policy restore uses a different versioned source partition (source_pointer, id and value) and existing Digest. Preserve both; official common document admission is distinct from invented inner-field schema.",
+          "remaining": "Actual full common document admission and new logical numeric use trace; no existing source digest change."
+        },
+        {
+          "id": "NB-038-03",
+          "disposition": "CURRENT_APPLICABLE_FOR_REGISTERED_RAC_AEC_STRUCTURE_AND_REFERENCE_CHECKS; NO_RULE_CHANGE",
+          "authority_ref": "#/approval_gates/46",
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/storage/rbac/rac-list.schema.json",
+              "blob": "f324e00b3d9f915228d407cd5ab7954dc6c65a84"
+            },
+            {
+              "path": "src/ptsip/schemas/storage/rbac/aec-list.schema.json",
+              "blob": "d141afdf21d67caae0e5bfb5cebb5a46e2d02cd5"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/references.go",
+              "blob": "a8ab420bd05cb11a009cfdffb089b7d90534c705"
+            }
+          ],
+          "observation": "Description-only value contracts; EvaluateOperation validates list structure and duplicate IDs; rbacIndex and conditionReferences verify owning list ID/name relationships, not condition-value evaluation. Do not infer or add mandatory inner fields.",
+          "remaining": "Any actual evaluator/projection outside inspected operation paths must be traced before claim of complete consumer closure."
+        },
+        {
+          "id": "NB-038-04",
+          "disposition": "CURRENT_APPLICABLE_FOR_RULE_ID; NO_RULE_CHANGE",
+          "authority_ref": "#/approval_gates/52",
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/policy/rules/PTSIP_policy_rules.schema.json",
+              "blob": "c7f03e6162ca176dd61ca8115d5639310383138f"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/contracts.go",
+              "blob": "a6349c99505b687278f9f8cca2c2efa227662cdd"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            }
+          ],
+          "observation": "rules[].id is string; standardBindings maps rules_patterns.json only to rules[].id; RA_id remains separately registered. User contract checks and optional bootstrap are implemented in inspected source; no global rule ID regex."
+        },
+        {
+          "id": "NB-038-05",
+          "disposition": "CURRENT_APPLICABLE_FOR_LOCAL_CONTENT_ID; NO_RULE_CHANGE",
+          "authority_ref": "#/approval_gates/47",
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/policy/content/PTSIP_policy_content.schema.json",
+              "blob": "9d825bf0e4c5d0d3e8316774c73041eb65a9fe00"
+            },
+            {
+              "path": "src/ptsip/schemas/policy/rules/PTSIP_policy_rules.schema.json",
+              "blob": "c7f03e6162ca176dd61ca8115d5639310383138f"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/contracts.go",
+              "blob": "a6349c99505b687278f9f8cca2c2efa227662cdd"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/references.go",
+              "blob": "a8ab420bd05cb11a009cfdffb089b7d90534c705"
+            }
+          ],
+          "observation": "Content ID string and separate policy_content_id.json mapping; indexRecords rejects ambiguous duplicates, policyReferences resolves the exact local target. No global content ID regex or preallocation."
+        },
+        {
+          "id": "NB-038-06",
+          "disposition": "CURRENT_APPLICABLE_FOR_DECLARED_EVALUATION_STATE; NO_RULE_CHANGE",
+          "authority_ref": "#/release_038_field_review/policy_v4/evaluation_flexibility_review_20261116",
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/policy/rules/PTSIP_policy_rules.schema.json",
+              "blob": "c7f03e6162ca176dd61ca8115d5639310383138f"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/contracts.go",
+              "blob": "a6349c99505b687278f9f8cca2c2efa227662cdd"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            }
+          ],
+          "observation": "evaluation.state has no enum; configured evaluation_state.json is applied generically. UNCONFIGURED is not proof of semantic meaning or a false semantic pass."
+        },
+        {
+          "id": "NB-038-07",
+          "disposition": "CURRENT_APPLICABLE_FOR_OPTIONAL_USER_CONTRACTS; NO_RULE_CHANGE",
+          "authority_refs": [
+            "#/approval_gates/48",
+            "#/approval_gates/50",
+            "#/approval_gates/52"
+          ],
+          "sources": [
+            {
+              "path": "src/ptsip/common_contract/user_contracts/contracts.go",
+              "blob": "a6349c99505b687278f9f8cca2c2efa227662cdd"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            },
+            {
+              "path": "src/tests/ptsip/policy_v4_operations_test.go",
+              "blob": "980fed0fcda94114bb5ee216bb1525705fa6f4ee"
+            }
+          ],
+          "observation": "Explicit adopting project root, missing-only bootstrap, standard target bindings, custom x-ptsip-target declaration and UNCONFIGURED result preserve user-owned optional semantics. Existing explicitly configured invalid/unbound/unsupported contracts still produce applicable errors; no bypass of mandatory requirements."
+        },
+        {
+          "id": "NB-038-08",
+          "disposition": "PARTIALLY_APPLICABLE_EXISTING_CONDITIONAL_HOLD_PRESERVED_NO_RULE_CHANGE",
+          "authority_ref": "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009.legacy_source_profile_retirement",
+          "sources": [
+            {
+              "path": "src/ptsip/engines/validation/profile-transitions.json",
+              "blob": "9194ba61ccf0785982ef1762a25688ce7ccadf66"
+            },
+            {
+              "path": "src/ptsip/engines/projection/src/profile_conversion.rs",
+              "blob": "fd1dbb7c225e3b1d86e6dc20f12deb4601ac8e37"
+            }
+          ],
+          "observation": "Registered transitions pp1.01 to pp1.02 and pp1.02 to pp2.00, separate pp2.00 to pp3.00 projection. No pp1.00 path in these sources. Existing WU06 affected-input-only hold unchanged.",
+          "remaining": "Exhaustive converter caller and required legacy source inventory open."
+        },
+        {
+          "id": "NB-038-09",
+          "disposition": "PARTIALLY_APPLICABLE_NO_RULE_CHANGE",
+          "authority_ref": "#/approval_gates/49",
+          "sources": [
+            {
+              "path": "src/ptsip/common_contract/user_contracts/references.go",
+              "blob": "a8ab420bd05cb11a009cfdffb089b7d90534c705"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            }
+          ],
+          "observation": "Fresh v4 RA/RAC/AEC validation resolves separate owning list IDs and name pairing; does not infer old condition kind. No evidence of need to block fresh v4 for unknown historical kind.",
+          "remaining": "Trace any actual required legacy condition conversion and exact authoritative kind evidence; do not infer from names."
+        },
+        {
+          "id": "NB-038-10",
+          "disposition": "CURRENT_APPLICABLE_FOR_SIX_REGISTERED_OPERATIONS_NO_REAPPROVAL",
+          "authority_refs": [
+            "#/approval_gates/54",
+            "#/approval_gates/56"
+          ],
+          "sources": [
+            {
+              "path": "src/ptsip/engines/validation/contract.json",
+              "blob": "82bd50cddabc5bd6dc536f0ded0e800d9cbc9f80"
+            },
+            {
+              "path": "src/ptsip/engines/validation/src/user_contracts.rs",
+              "blob": "b8210e84a99fc9adb3e1314bdbd29638e95e3d51"
+            },
+            {
+              "path": "src/ptsip/common_contract/user_contracts/operations.go",
+              "blob": "ea0709d83d427a85d3e4676de057b0828760168f"
+            },
+            {
+              "path": "src/tests/ptsip/policy_v4_operations_test.go",
+              "blob": "980fed0fcda94114bb5ee216bb1525705fa6f4ee"
+            }
+          ],
+          "operations": [
+            "validation.policy.identity",
+            "validation.policy.rules",
+            "validation.rbac.ra",
+            "validation.rbac.rac",
+            "validation.rbac.aec",
+            "validation.rbac.references"
+          ],
+          "observation": "All six registered and mapped by private Rust adapter to Go worker. Existing registered-operation integration test exists; not executed at reviewed HEAD. Registration does not confer execution grant."
+        },
+        {
+          "id": "NB-038-11",
+          "disposition": "SUPERSEDED_FOR_OFFICIAL_PLAN_IDENTITY; RULE_CORRECTED",
+          "authority_refs": [
+            "#/approval_gates/63",
+            "#/wu04_user_field_design_2026_11_21/plan_id_exact_pattern_approval_2026_11_21"
+          ],
+          "sources": [
+            {
+              "path": "src/ptsip/schemas/plan/plan-identity.schema.json",
+              "blob": "f0c35007347a1b70b0da11d3dd38c888d38f086c"
+            },
+            {
+              "path": "src/ptsip/common_contract/registry/registry.go",
+              "blob": "f90a43355ece3d859e8dcd5e4e417578194a03e1"
+            },
+            {
+              "path": "src/ptsip/common_contract/cmd/ptsip-common-contract/inspect_test.go",
+              "blob": "7f79a9cd9e11c929ff86b31d9ea5da3ad735a0d2"
+            }
+          ],
+          "observation": "Exact user-approved pattern ^plan-[a-zA-Z0-9]{4}$ enforced by current child identity schema through public Plan root. Test asserts approved ID plus invalid/missing ID rejection. No new pattern or expanded scope."
+        },
+        {
+          "id": "NB-038-12",
+          "disposition": "PRIOR_SCOPE_CORRECTION_PRESERVED_NO_REPEAT",
+          "authority_ref": "#/current_release_nonblocking_contract_freedom/current_scope_analysis_20261211/work_items/11/policy_scope_correction_20261211",
+          "remaining": "Prior per-artifact consumer closure and verification remain open."
+        }
+      ],
+      "verification": "PINNED_SOURCE_AND_TEST_DEFINITION_INSPECTION_ONLY; NO_RUNTIME_TEST_EXECUTION; KEEP_ALL_EXISTING_GATES"
     },
     "current_scope_analysis_20261211": {
       "source": "USER_EXPLICIT_CHAT_2026_12_11_RELEASE_BLOCKER_PLAN_AMENDMENT",
