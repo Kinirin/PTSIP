@@ -175,6 +175,117 @@ func TestNativeDiscoveryAndActualEngineInvocation(t *testing.T) {
 	invoke(t, binary, "EXECUTION", "execution.invoke", input, false)
 }
 
+// TestNativeExecutionExistingAuthorityDenials exercises the already registered
+// execution.invoke authority gate with the existing admitted fixture. It is
+// not a Profile write test and does not create a new runtime permission.
+func TestNativeExecutionExistingAuthorityDenials(t *testing.T) {
+	root := copyRegisteredSource(t)
+	contextRef := sourceRef(t, root, "content.json", object{
+		"schema_version": "ptsip-native-context-source/v1", "id": "native-context",
+		"version": "1.0.0", "content": object{"ready": true}, "constraints": object{"type": "object"},
+	})
+	invocation := registeredInvocation(t, root, "CONTEXT", "load-context", "context.load",
+		object{"root": root, "source_ref": contextRef})
+	registry := object{"schema_version": "ptsip-native-invocation-registry/v1", "id": "registry", "version": "1.0.0",
+		"owner_id": "fixture-project-owner", "index_ref": "src/ptsip/engines/index.json", "invocations": []any{invocation}}
+	registryRef := sourceRef(t, root, "invocations.json", registry)
+	base := object{"root": root, "registry_ref": registryRef, "invocation_id": "load-context"}
+	binary := native(t, "EXECUTION")
+
+	const mismatch = "authority is not bound to this exact current native invocation"
+	for _, tc := range []struct {
+		name, want string
+		mutate     func(input, authority object)
+		stale      bool
+	}{
+		{name: "missing-authority-reference", want: "authority_ref", mutate: func(input, _ object) {
+			delete(input, "authority_ref")
+		}},
+		{name: "caller-digest-is-not-approval", want: "authority_consumption", mutate: func(_, authority object) {
+			authority["approval_source"] = "CALLER_DIGEST"
+		}},
+		{name: "engine-issued-grant", want: "authority_consumption", mutate: func(_, authority object) {
+			authority["grant_is_engine_issued"] = true
+		}},
+		{name: "not-approved", want: "authority_consumption", mutate: func(_, authority object) {
+			authority["status"] = "PENDING"
+		}},
+		{name: "wrong-actor", want: mismatch, mutate: func(input, _ object) {
+			input["actor_id"] = "different-actor"
+		}},
+		{name: "wrong-owner", want: mismatch, mutate: func(_, authority object) {
+			authority["owner_id"] = "different-owner"
+		}},
+		{name: "wrong-repository", want: mismatch, mutate: func(_, authority object) {
+			authority["repository_id"] = "different-repository"
+		}},
+		{name: "wrong-contract-version", want: mismatch, mutate: func(_, authority object) {
+			authority["contract_version"] = "999.0.0"
+		}},
+		{name: "wrong-operation", want: mismatch, mutate: func(_, authority object) {
+			authority["operation_id"] = "execution.assess-attempt"
+		}},
+		{name: "wrong-invocation", want: mismatch, mutate: func(_, authority object) {
+			authority["invocation_id"] = "different-invocation"
+		}},
+		{name: "wrong-request-digest", want: mismatch, mutate: func(_, authority object) {
+			authority["request_sha256"] = differentAuthorityDigest(authority["request_sha256"].(string))
+		}},
+		{name: "wrong-artifact-digest", want: mismatch, mutate: func(_, authority object) {
+			authority["artifact_sha256"] = differentAuthorityDigest(authority["artifact_sha256"].(string))
+		}},
+		{name: "expired", want: "authority is not currently valid", mutate: func(_, authority object) {
+			authority["not_before_unix_ms"] = time.Now().Add(-time.Hour).UnixMilli()
+			authority["expires_unix_ms"] = time.Now().Add(-time.Minute).UnixMilli()
+		}},
+		{name: "authority-bytes-changed", want: "source digest mismatch", stale: true, mutate: func(_, authority object) {
+			authority["expires_unix_ms"] = time.Now().Add(2 * time.Minute).UnixMilli()
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := merge(base, admittedAuthority(t, root, "EXECUTION", "execution.invoke", "load-context",
+				invocation["request_ref"].(object)["sha256"], invocation["artifact_ref"].(object)["sha256"]))
+			raw, err := os.ReadFile(filepath.Join(root, "authority.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var authority object
+			if err := json.Unmarshal(raw, &authority); err != nil {
+				t.Fatal(err)
+			}
+			tc.mutate(input, authority)
+			if input["authority_ref"] != nil {
+				current := sourceRef(t, root, "authority.json", authority)
+				if !tc.stale {
+					input["authority_ref"] = current
+				}
+			}
+			result := invoke(t, binary, "EXECUTION", "execution.invoke", input, false)
+			message, ok := result["error"].(string)
+			if !ok || !strings.Contains(message, tc.want) || result["output"] != nil {
+				t.Fatalf("expected pre-invocation denial %q, got %v", tc.want, result)
+			}
+			t.Logf("existing authority gate denied: %s", message)
+		})
+	}
+	// Re-establish the same admitted fixture as a positive control; the
+	// rejection cases must not have disabled the real invocation path.
+	input := merge(base, admittedAuthority(t, root, "EXECUTION", "execution.invoke", "load-context",
+		invocation["request_ref"].(object)["sha256"], invocation["artifact_ref"].(object)["sha256"]))
+	result := invoke(t, binary, "EXECUTION", "execution.invoke", input, true)
+	if result["attempt_status"] != "SUCCEEDED" || result["invoked"] != true ||
+		result["normative_permission_created"] != false {
+		t.Fatalf("existing admitted invocation did not succeed: %v", result)
+	}
+}
+
+func differentAuthorityDigest(digest string) string {
+	if digest[0] == '0' {
+		return "1" + digest[1:]
+	}
+	return "0" + digest[1:]
+}
+
 func storageRuntimeInput(t *testing.T, delay int, fail bool, size int) (object, string) {
 	t.Helper()
 	e := entry(t, "STORAGE")
