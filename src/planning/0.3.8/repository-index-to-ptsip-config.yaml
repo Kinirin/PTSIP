@@ -4252,6 +4252,62 @@
           },
           "exact_contract_design_candidate": {
             "task_id": "WU-02A-T01-T02-EXACT-CONTRACT-DESIGN",
+            "consumer_boundary_review_20261211": {
+              "reviewed_revision": "453811e8889e696d89a10812d87b823c0a968856",
+              "state": "PARTIAL_CONSUMER_TRACE_AND_INLINE_MEMBER_CONSISTENCY_CORRECTION; EXACT_ADMISSION_OPEN",
+              "policy_refs": [
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_common_interpretation_20261209",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_precision_20261211",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_range_20261211",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_equivalence_20261211"
+              ],
+              "actual_consumer_boundaries": [
+                {
+                  "path": "src/ptsip/common_contract/jsondoc/json.go",
+                  "blob": "2c8f4fbb255d537a8b691513a5150d2967233578",
+                  "observed": "Decode uses UseNumber; lexical retention is not exact admission or registered semantic type binding"
+                },
+                {
+                  "path": "src/ptsip/engines/discovery/src/source.rs",
+                  "blob": "e716b0f9be91551b211e1ad9dc49b23c9d3deb03",
+                  "observed": "Strict visitor converts f64 to serde_json Number; yaml_value receives typed integer or FloatingPoint; raw hash and Root.read source integrity are independent of logical Basis",
+                  "required": "For any newly admitted official common NUMBER consumer, prove original token admission before lossy typed conversion and preserve raw source integrity"
+                },
+                {
+                  "path": "src/ptsip/engines/discovery/src/profile.rs",
+                  "blob": "b6476b9b520b2549ee9dc407a96378ef9f821e49",
+                  "observed": "load_catalog calls source::parse or parse_yaml; schema registration and raw/canonical digest checks are existing separate responsibilities; not proof of Consumer Decision or new Basis consumption"
+                },
+                {
+                  "path": "src/ptsip/engines/discovery/src/profile_candidates.rs",
+                  "blob": "8f69f912a3d418f752eccfe49d1f7214da2ba14f",
+                  "observed": "candidate YAML observation uses source::parse_yaml and raw content_sha256; not authority to impose new profile numeric restrictions"
+                },
+                {
+                  "path": "src/ptsip/engines/validation/src/profile_source.rs",
+                  "blob": "0348a8aa703dc267b2b4c0eecfcf35a7dc411918",
+                  "observed": "existing validation uses profile_yaml for profile payload and source::parse for registry/schema; trace actual new official-document use before adapting"
+                },
+                {
+                  "path": "src/ptsip/common_contract/source/document.go",
+                  "blob": "7bf05df7bb5c24e81b169a302af5e014c3915fde",
+                  "observed": "existing source canonical digest has Float64 conversions; preserve algorithm and historical outputs"
+                },
+                {
+                  "path": "src/ptsip/common_contract/source/restore.go",
+                  "blob": "d06b98b5f9ac84d904c4c7dc309e6d61fd234cd4",
+                  "observed": "restored source is verified with existing Digest; no change authorized by new logical Basis policy"
+                }
+              ],
+              "required_exact_contract_delta": [
+                "Keep candidate schema bundle nonadmitted; reconcile historical consumer_decision seven-member draft against current six-member original candidate and separately approved three-member optional copy, including required depends_on array only in original. Do not infer new schema fields or materialize an admitted schema.",
+                "For each actual referenced original, optional inline copy and EVIDENCE/RULE/SCOPE/DEPENDENCY domain input, trace registered schema and dereferenced payload, explicit numeric semantic-type declaration, token conversion point and digest responsibility; record no numeric consumer where proven, not where merely untyped.",
+                "Distinguish raw artifact SHA256, existing source restore digest, existing schema digest and new logical Basis domain digest. Reuse only with proven semantic and byte compatibility.",
+                "Require Go/Rust JSON/YAML vectors for actually admitted NUMBER consumers, including exact value/type equivalence, cross-root noncoercion, out-of-range/inexact rejection, and owner-selected signed-zero and missing/conflicting type disposition. No provisional standard, range, or semantic catalog selection becomes authority."
+              ],
+              "blocking_scope": "Unresolved exact common NUMBER profile applies to affected required official common document or logical Basis NUMBER inputs. No automatic expansion to PP300, legacy source digest, raw hash, or unrelated registered profile validation. Preserve all existing WU02A exact admission and other independent gates.",
+              "remaining": "Trace referenced original/inline data and actual new logical domain consumers to closure; candidate schema has no explicit number/integer types but this is not proof that referenced data are nonnumeric. No runtime conformance or gate closure claimed."
+            },
             "state": "DRAFT_EXACT_CONTRACT_CANDIDATE_PENDING_OWNER_AUDIT_AND_ADMISSION",
             "source": "USER_REQUESTED_POLICY_VERIFICATION_CONTRACT_DESIGN_AND_PLAN_CONTINUATION",
             "baseline_head": "7065b27144709035b7f07e02eac0977c0185bf3b",
@@ -6079,7 +6135,7 @@
                 "record_pointer_schema_reference_boundary": "PRESERVE_SFP_CNTR_0009_SCHEMA_REFERENCE_RESOLUTION_20261124; DATA_RECORD_POINTER_IS_NOT_A_JSON_SCHEMA_EXTERNAL_FILE_POINTER_REFERENCE_OR_REPLACEMENT_FOR_REQUIRED_CONTRACT_ID_ANCHOR_BINDING",
                 "inline_subset_direction_ref": "CD02-D-3-DECISION-INLINE-SUBSET",
                 "inline_subset_model": "OPTIONAL_FIXED_SUBSET_COPY_OF_CANONICAL_CONSUMER_DECISION",
-                "inline_subset_representation": "WHEN_OPTIONAL_INLINE_COPY_IS_PRESENT_USE_FIXED_CONTRACT_DEFINED_SUBSET_OF_ORIGINAL_DECISION_INFORMATION_NEEDED_BY_COMMON_RELATION_USE; EXACT_MEMBER_SET_PENDING_USER_REVIEW; NO_CALLER_OR_AI_DISCRETIONARY_SUBSET_SELECTION",
+                "inline_subset_representation": "WHEN_OPTIONAL_INLINE_COPY_IS_PRESENT_COPY_ALL_THREE_APPROVED_MEMBERS_IN_INLINE_COPY_MEMBERS; EXACT_SERIALIZATION_AND_NESTED_REFERENCE_REQUIREMENTS_PENDING_ADMISSION; NO_CALLER_OR_AI_DISCRETIONARY_SUBSET_SELECTION",
                 "inline_subset_source_binding": "PRESERVE_EXACT_CANONICAL_ORIGINAL_ARTIFACT_REFERENCE_AND_STRUCTURAL_RECORD_POINTER; COPY_HAS_NO_INDEPENDENT_APPROVAL_AUTHORITY",
                 "inline_subset_verification": "VERIFY_COPIED_INFORMATION_CONSISTENCY_WITH_EXACT_ORIGINAL_AND_REQUIRED_SCOPE_PROVENANCE_INTEGRITY_CURRENT_APPLICABILITY; ALLOW_EXISTING_VALID_SOURCE_BOUND_VERIFICATION_REUSE_WHERE_SUFFICIENT; OBTAIN_MISSING_REQUIRED_INFORMATION_FROM_EXACT_ORIGINAL_OR_ELIGIBLE_VERIFIED_BASIS; NO_UNCONDITIONAL_REPEAT_LOOKUP",
                 "inline_subset_boundary": "OPTIONAL_INLINE_NOT_REQUIRED_FOR_APPROVAL_ORIGINAL_REUSE; NO_SUBSET_AS_SUBSTITUTE_FOR_MISSING_REQUIRED_EVIDENCE_OR_ACTUAL_OWNER_CONFIRMATION; UNPROVEN_OR_CONFLICTING_REQUIRED_BINDING_OR_COPY_FAIL_CLOSED_AFFECTED_SCOPE_REPORT_CONFLICT_PRESERVE_DATA; NO_AUTOMATIC_OVERWRITE_INFERRED_APPROVAL_OR_EXECUTION_WRITE_GRANT",
@@ -6092,7 +6148,8 @@
                 ],
                 "inline_excluded_copy_members": [
                   "consumer_owner_id",
-                  "basis"
+                  "basis",
+                  "depends_on"
                 ],
                 "inline_own_required_information": [
                   "EXACT_ARTIFACT_REFERENCE",
