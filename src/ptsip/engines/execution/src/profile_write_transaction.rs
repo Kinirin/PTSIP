@@ -453,4 +453,58 @@ mod tests {
     }
 
 
+    // Deterministic interleaving from independent review: an external writer
+    // changes the file immediately AFTER the final owned observation, before
+    // any subsequent ordinary read. No real filesystem CAS is simulated.
+    struct AfterObservation {
+        inner: File,
+        observe_count: usize,
+        change_after: usize,
+        changed: bool,
+    }
+    impl ConditionalProfileFile for AfterObservation {
+        type WriteReceipt = u64;
+        fn read(&mut self, path: &Path) -> Result<Vec<u8>,String> { self.inner.read(path) }
+        fn replace_if_equal(&mut self, path: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool) -> Result<Option<u64>,String> {
+            self.inner.replace_if_equal(path,expected,replacement,current)
+        }
+        fn observes_owned(&mut self, path: &Path, receipt: &u64, expected: &[u8]) -> Result<bool,String> {
+            let observed = self.inner.observes_owned(path,receipt,expected)?;
+            if observed {
+                self.observe_count += 1;
+                if self.observe_count == self.change_after {
+                    self.inner.bytes = b"later external writer".to_vec();
+                    self.inner.generation += 1;
+                    self.changed = true;
+                }
+            }
+            Ok(observed)
+        }
+        fn restore_if_owned(&mut self, path: &Path, receipt: &u64, expected: &[u8], original: &[u8], current: &dyn Fn() -> bool) -> Result<Option<u64>,String> {
+            self.inner.restore_if_owned(path,receipt,expected,original,current)
+        }
+    }
+    fn observation_race(rollback: bool) {
+        let mut file = AfterObservation {
+            inner: File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0},
+            observe_count:0,change_after:if rollback {2} else {1},changed:false
+        };
+        let mut validator = Validator{fail:rollback,reject_proposed:false,reject_restored:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| true);
+        assert!(file.changed,"race injection must execute after final owned observation");
+        assert_eq!(file.inner.bytes.as_slice(),b"later external writer","later external change must be preserved");
+        assert_eq!(file.inner.calls,if rollback {2} else {1});
+        assert_eq!(result.outcome,if rollback {Outcome::RolledBack} else {Outcome::Applied});
+        let verified: &[u8] = if rollback {b"before"} else {b"after"};
+        assert_eq!(result.observed_sha256,Some(source::hash(verified)),
+            "success evidence must describe the final owned observation, not a later external write");
+    }
+
+    #[test]
+    fn rollback_result_evidence_survives_later_external_write() { observation_race(true); }
+
+    #[test]
+    fn applied_result_evidence_survives_later_external_write() { observation_race(false); }
+
 }
