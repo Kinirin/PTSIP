@@ -10387,7 +10387,36 @@
                 "state": "USER_APPROVED_NUMERIC_SEMANTIC_TYPE_EQUIVALENCE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
-            ]
+            ],
+            "release_focused_plan_concretization_20261211": {
+              "state": "USER_APPROVED_REVIEW_AND_PLAN_CONCRETIZATION_DIRECTION_SPECIFIC_PROVISIONAL_DECISIONS_PENDING",
+              "source": "USER_EXPLICIT_CHAT_2026_12_11_ADJUSTED_OPTION_B",
+              "user_statement": "B. 기존 승인 정책 내에서 계획 구체화 하되 조금 조정합니다 정책완성도가 부족할수있어 미결정항목중 중요도 높은 건 임시승인으로 정책완성도를 높입니다. 그리고 임시승인으로 계획 구체화 하며 버전업데이트때나중에 임시승인을 조율합니다. 즉임시승인이나 계획 구체화 범위에 포함합니다",
+              "scope": "CURRENT_0_3_8_EXISTING_PLAN_EXACT_CONTRACT_REVIEW_AND_CONCRETIZATION",
+              "reviewed_revision": "3960cbd8788082fb7d398f429406bd5d86bcab36",
+              "dispositions": {
+                "covered_by_effective_policy": "CONCRETIZE_IN_EXISTING_PLAN_UNDER_EFFECTIVE_POLICY_AND_EXACT_CONTRACT_REVIEW",
+                "important_unresolved_policy": "PROPOSE_EXPLICIT_SCOPE_BOUNDED_PROVISIONAL_USER_APPROVAL_AND_SYNC_AUTHORIZED_POLICY_BEFORE_DERIVING_PLAN",
+                "not_required_for_current_release": "IDENTIFY_DEFERRAL_CANDIDATE_AND_DEPENDENCY_IMPACT; NO_IMPLICIT_WAIVER_OF_EXISTING_OBLIGATION",
+                "conflicting_effective_policy": "RESOLVE_THROUGH_EXISTING_USER_CONFLICT_AUTHORITY_BEFORE_MUTATION"
+              },
+              "provisional_policy_status_reference": ".ptsip/contracts/policy/Policy_lifecycle/status/Policy_status.json",
+              "provisional_policy_status": "APPROVED.provisional",
+              "status_boundary": "USE_ONLY_WHERE_EXISTING_POLICY_LIFECYCLE_AND_AUTHORITY_ALLOW; NO_AUTOMATIC_STATUS_CHANGE_OR_PROMOTION",
+              "reconciliation": "REVIEW_AND_COORDINATE_SPECIFIC_PROVISIONAL_DECISIONS_AT_LATER_PRODUCT_VERSION_UPDATE; NO_AUTOMATIC_EXPIRATION_OR_FINAL_APPROVAL_INFERRED",
+              "preserve": [
+                "POLICY_GT_PLAN_GT_IMPLEMENTATION",
+                "ALL_79_EXISTING_APPROVED_CONTRACT_DECISIONS",
+                "EXISTING_PP300_FREEZE",
+                "EXISTING_PLAN_ONLY_NO_NEW_PLAN_OR_PLAN_SCHEMA",
+                "EXISTING_SOURCE_DIGEST_AND_HISTORICAL_CONTRACTS",
+                "EXACT_CONTRACT_ADMISSION_AND_USER_PLAN_AUDIT",
+                "EXISTING_RA_RAC_AEC_AND_WRITE_AUTHORITY_GATES",
+                "EXISTING_VERIFICATION_AND_RELEASE_AUTHORITY"
+              ],
+              "scope_boundary": "THIS_RECORD_APPROVES_THE_REVIEW_AND_PLAN_CONCRETIZATION_APPROACH_ONLY; NO_SPECIFIC_UNRESOLVED_POLICY_APPROVED_OR RETIRED; NO_RUNTIME_SCHEMA_REGISTRY_VERSION_OR_RELEASE_MUTATION_AUTHORIZED",
+              "next_review": "PRIORITIZE_ACTUAL_WU02A_CONSUMER_DEPENDENCIES_AND_REQUIRED_EXACT_ADMISSION; BUNDLE_IMPORTANT_UNRESOLVED_POLICY_CANDIDATES_FOR_USER_REVIEW; CONCRETIZE_POLICY_COVERED_DETAILS_IN_EXISTING_PLAN"
+            }
           },
           "field_identity_event_direction": {
             "state": "USER_APPROVED_PARENT_DIRECTION_SUBORDINATE_POLICY_REVIEW_OPEN_CANONICAL_SYNC_HELD",
