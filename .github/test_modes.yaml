@@ -224,3 +224,14 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
+
+# Temporary experiment selection; not a product policy or verification result.
+benchmark_modes:
+  benchmark-ubuntu:
+    runner: ubuntu-24.04
+    profiles: {cargo-sccache: EXP-10}
+    default: cargo-sccache
+  benchmark-windows:
+    runner: windows-2025
+    profiles: {cargo: EXP-04, cargo-sccache: EXP-10}
+    default: ''

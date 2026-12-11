@@ -13,11 +13,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts, product-contract-history and work-profile-native
+        description: Test mode, including benchmark-ubuntu and benchmark-windows (experiment branch only)
         type: string
         default: ''
       targets:
-        description: Registered selection; empty uses registry default
+        description: Registered selection; benchmark-windows requires cargo or cargo-sccache
         type: string
         default: ''
       optional_platforms:
@@ -30,6 +30,9 @@ on:
         default: ''
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-windows') && 'ptsip-isolated-verification-benchmark' || format('tooling-test-{0}', github.run_id) }}
+  cancel-in-progress: false
 jobs:
   current-engine-derivation:
     name: "Current engine source / ${{ matrix.derivation }}"
@@ -628,7 +631,7 @@ jobs:
             '
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-ubuntu' && inputs.mode != 'benchmark-windows' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
@@ -792,3 +795,562 @@ jobs:
           name: verification-package-${{ matrix.platform }}-${{ github.sha }}
           path: .artifacts/release/package/${{ matrix.platform }}
           if-no-files-found: error
+
+  # Temporary isolated, non-publication verification experiments.
+  benchmark-mode-selection:
+    name: Select isolated benchmark mode
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-windows') }}
+    runs-on: ${{ inputs.mode == 'benchmark-windows' && 'windows-2025' || 'ubuntu-24.04' }}
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.selection.outputs.runner }}
+      matrix: ${{ steps.selection.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Select exactly one OS and one Profile variant
+        id: selection
+        shell: bash
+        env:
+          BENCH_MODE: ${{ inputs.mode }}
+          BENCH_TARGET: ${{ inputs.targets }}
+          OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
+          ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          if os.environ['OPTIONAL_PLATFORMS'] or os.environ['ENGINE_VERIFICATION_RUN']:
+              raise SystemExit('benchmark modes do not accept publication or optional platform inputs')
+          mode = os.environ['BENCH_MODE']
+          selected = registry['benchmark_modes'][mode]
+          target = os.environ['BENCH_TARGET'] or selected['default']
+          expected_runner = {'benchmark-ubuntu': 'ubuntu-24.04', 'benchmark-windows': 'windows-2025'}[mode]
+          expected_profiles = {'benchmark-ubuntu': {'cargo-sccache': 'EXP-10'}, 'benchmark-windows': {'cargo': 'EXP-04', 'cargo-sccache': 'EXP-10'}}[mode]
+          if selected['runner'] != expected_runner or selected['profiles'] != expected_profiles or target not in expected_profiles:
+              raise SystemExit('invalid isolated benchmark mode/target selection')
+          native = registry['work_modes']['work-profile-native']
+          if native['publication_authorized'] is not False or native['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof':
+              raise SystemExit('unexpected native verification authority')
+          if native['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('unexpected product verification selection')
+          scopes = ['history', 'profile', *native['checks']]
+          if set(scopes) != {'history', 'profile', 'authority', 'validation-rust', 'discovery-rust', 'projection-rust', 'execution-rust'}:
+              raise SystemExit('native verification scope changed; update the experiment explicitly')
+          matrix = {'include': [{'scope': scope, 'variant': expected_profiles[target] if scope == 'profile' else 'EXP-00'} for scope in scopes]}
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              print('runner=' + expected_runner, file=output)
+              print('matrix=' + json.dumps(matrix, separators=(',', ':')), file=output)
+          print(json.dumps({'mode': mode, 'target': target, 'runner': expected_runner, 'matrix': matrix}, indent=2))
+          PY
+
+  benchmark-cold:
+    name: "Benchmark cold / ${{ matrix.variant }} / ${{ matrix.scope }} / ${{ needs.benchmark-mode-selection.outputs.runner }}"
+    if: ${{ needs.benchmark-mode-selection.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-windows') }}
+    needs: [benchmark-mode-selection]
+    runs-on: ${{ needs.benchmark-mode-selection.outputs.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.benchmark-mode-selection.outputs.matrix) }}
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ matrix.scope == 'history' && 1 || 0 }}
+      - name: Set isolated Go cache locations
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+        shell: bash
+        run: |
+          echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
+          echo "GOMODCACHE=$RUNNER_TEMP/ptsip-go-modules" >> "$GITHUB_ENV"
+      - name: Restore and save isolated Go module and build caches
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+        id: go_full_cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-bench-v4-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.benchmark-mode-selection.outputs.runner }}-${{ matrix.scope }}-${{ matrix.variant }}-go
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache: false
+      - uses: actions/setup-go@v6
+        if: ${{ !(matrix.scope == 'history' || matrix.scope == 'profile') }}
+        with:
+          go-version-file: developer/tests/go.mod
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'history' }}
+      - name: Configure shared test-only Cargo Target
+        if: ${{ matrix.scope == 'profile' && matrix.variant != 'EXP-00' }}
+        shell: bash
+        run: |
+          echo "PTSIP_BENCH_PROFILE_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Configure isolated compiler cache
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        shell: bash
+        run: |
+          echo "SCCACHE_DIR=$RUNNER_TEMP/ptsip-sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        with:
+          version: v0.21.0
+      - name: Restore and save isolated compiler cache
+        id: rust_compiler_cache
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-sccache
+          key: ptsip-bench-v4-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.benchmark-mode-selection.outputs.runner }}-${{ matrix.scope }}-${{ matrix.variant }}-sccache
+      - uses: actions/setup-python@v6
+        if: ${{ !(matrix.scope == 'history' || matrix.scope == 'profile') }}
+        with:
+          python-version: '3.12'
+      - name: Verify the registered history implementation
+        if: ${{ matrix.scope == 'history' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+      - name: Verify official Profile contracts and reject retired Draft operations
+        if: ${{ matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          for name in TestNativeProfileObservationVerification TestGoPilotReportsObservedStateBeforeAnExplicitWrite TestPP200ToPP300Projection TestProfileOperationRegistrationAndSourceClosure TestNativeProfileIdentityRewriteVerification TestProjectProfileHistoricalContractsRetainImmutableIdentity TestProjectProfileHistoricalContractSelection TestProjectProfileRecordedFixtureEvidence TestRepositoryNativeProfileBindings TestNativeProfileValidationResponsibilities; do
+            grep -F -- "--- PASS: $name (" "$RUNNER_TEMP/native-profile-verification.log"
+          done
+          if grep -Eq '^[[:space:]]*--- SKIP:' "$RUNNER_TEMP/native-profile-verification.log"; then
+            echo "Unexpected skipped Profile verification" >&2
+            exit 1
+          fi
+      - name: Execute configured native work checks
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        shell: bash
+        env:
+          WORK_MODE: work-profile-native
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          mode = registry['work_modes'][os.environ['WORK_MODE']]
+          if mode['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or os.environ['GITHUB_REF'] != 'refs/heads/experiment/ptsip-verification-optimization' or mode['publication_authorized'] is not False:
+              raise SystemExit('work mode branch or authority mismatch')
+          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
+          if set(mode['checks']) != {'authority', *rust_scopes}:
+              raise SystemExit('work check matrix and configuration differ')
+          scope = os.environ['SCOPE']
+          check = mode['checks'][scope]
+          command = check['argv']
+          expected_tool = 'go' if scope == 'authority' else 'cargo'
+          if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
+              raise SystemExit('invalid configured native test command')
+          if scope == 'authority':
+              if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
+                  raise SystemExit('invalid Go test selection')
+              if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
+                  raise SystemExit('required Go test names missing')
+          if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
+              raise SystemExit('work mode is limited to the existing native test entrypoints')
+          log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
+          print('Executing:', command, flush=True)
+          with log.open('w', encoding='utf-8') as report:
+              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
+                  for line in process.stdout:
+                      print(line, end='', flush=True)
+                      report.write(line)
+                  code = process.wait()
+          print('Exit code:', code, flush=True)
+          if code:
+              raise SystemExit(code)
+          output = log.read_text(encoding='utf-8')
+          for name in check['required_pass']:
+              if '--- PASS: ' + name + ' (' not in output:
+                  raise SystemExit('required test did not actually pass: ' + name)
+          if scope in rust_scopes:
+              import re
+              if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
+                  raise SystemExit('no Rust test pass evidence')
+              for name in check.get('required_rust_pass', []):
+                  if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
+                      raise SystemExit('required Rust test did not actually pass: ' + name)
+          PY
+
+  benchmark-warm:
+    name: "Benchmark warm / ${{ matrix.variant }} / ${{ matrix.scope }} / ${{ needs.benchmark-mode-selection.outputs.runner }}"
+    if: ${{ always() && !cancelled() && needs.benchmark-mode-selection.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-windows') }}
+    needs: [benchmark-mode-selection, benchmark-cold]
+    runs-on: ${{ needs.benchmark-mode-selection.outputs.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.benchmark-mode-selection.outputs.matrix) }}
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ matrix.scope == 'history' && 1 || 0 }}
+      - name: Set isolated Go cache locations
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+        shell: bash
+        run: |
+          echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
+          echo "GOMODCACHE=$RUNNER_TEMP/ptsip-go-modules" >> "$GITHUB_ENV"
+      - name: Restore and save isolated Go module and build caches
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+        id: go_full_cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-bench-v4-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.benchmark-mode-selection.outputs.runner }}-${{ matrix.scope }}-${{ matrix.variant }}-go
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache: false
+      - uses: actions/setup-go@v6
+        if: ${{ !(matrix.scope == 'history' || matrix.scope == 'profile') }}
+        with:
+          go-version-file: developer/tests/go.mod
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'history' }}
+      - name: Configure shared test-only Cargo Target
+        if: ${{ matrix.scope == 'profile' && matrix.variant != 'EXP-00' }}
+        shell: bash
+        run: |
+          echo "PTSIP_BENCH_PROFILE_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Configure isolated compiler cache
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        shell: bash
+        run: |
+          echo "SCCACHE_DIR=$RUNNER_TEMP/ptsip-sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        with:
+          version: v0.21.0
+      - name: Restore and save isolated compiler cache
+        id: rust_compiler_cache
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-sccache
+          key: ptsip-bench-v4-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.benchmark-mode-selection.outputs.runner }}-${{ matrix.scope }}-${{ matrix.variant }}-sccache
+      - uses: actions/setup-python@v6
+        if: ${{ !(matrix.scope == 'history' || matrix.scope == 'profile') }}
+        with:
+          python-version: '3.12'
+      - name: Verify the registered history implementation
+        if: ${{ matrix.scope == 'history' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+      - name: Verify official Profile contracts and reject retired Draft operations
+        if: ${{ matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          for name in TestNativeProfileObservationVerification TestGoPilotReportsObservedStateBeforeAnExplicitWrite TestPP200ToPP300Projection TestProfileOperationRegistrationAndSourceClosure TestNativeProfileIdentityRewriteVerification TestProjectProfileHistoricalContractsRetainImmutableIdentity TestProjectProfileHistoricalContractSelection TestProjectProfileRecordedFixtureEvidence TestRepositoryNativeProfileBindings TestNativeProfileValidationResponsibilities; do
+            grep -F -- "--- PASS: $name (" "$RUNNER_TEMP/native-profile-verification.log"
+          done
+          if grep -Eq '^[[:space:]]*--- SKIP:' "$RUNNER_TEMP/native-profile-verification.log"; then
+            echo "Unexpected skipped Profile verification" >&2
+            exit 1
+          fi
+      - name: Execute configured native work checks
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        shell: bash
+        env:
+          WORK_MODE: work-profile-native
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          mode = registry['work_modes'][os.environ['WORK_MODE']]
+          if mode['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or os.environ['GITHUB_REF'] != 'refs/heads/experiment/ptsip-verification-optimization' or mode['publication_authorized'] is not False:
+              raise SystemExit('work mode branch or authority mismatch')
+          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
+          if set(mode['checks']) != {'authority', *rust_scopes}:
+              raise SystemExit('work check matrix and configuration differ')
+          scope = os.environ['SCOPE']
+          check = mode['checks'][scope]
+          command = check['argv']
+          expected_tool = 'go' if scope == 'authority' else 'cargo'
+          if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
+              raise SystemExit('invalid configured native test command')
+          if scope == 'authority':
+              if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
+                  raise SystemExit('invalid Go test selection')
+              if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
+                  raise SystemExit('required Go test names missing')
+          if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
+              raise SystemExit('work mode is limited to the existing native test entrypoints')
+          log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
+          print('Executing:', command, flush=True)
+          with log.open('w', encoding='utf-8') as report:
+              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
+                  for line in process.stdout:
+                      print(line, end='', flush=True)
+                      report.write(line)
+                  code = process.wait()
+          print('Exit code:', code, flush=True)
+          if code:
+              raise SystemExit(code)
+          output = log.read_text(encoding='utf-8')
+          for name in check['required_pass']:
+              if '--- PASS: ' + name + ' (' not in output:
+                  raise SystemExit('required test did not actually pass: ' + name)
+          if scope in rust_scopes:
+              import re
+              if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
+                  raise SystemExit('no Rust test pass evidence')
+              for name in check.get('required_rust_pass', []):
+                  if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
+                      raise SystemExit('required Rust test did not actually pass: ' + name)
+          PY
+      - name: Assert warm cache evidence after verification
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          EXPECT_GO: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+          EXPECT_RUST: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+          GO_HIT: ${{ steps.go_full_cache.outputs.cache-hit }}
+          RUST_HIT: ${{ steps.rust_compiler_cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          echo "Go full expected=$EXPECT_GO hit=$GO_HIT; Rust compiler expected=$EXPECT_RUST hit=$RUST_HIT"
+          [[ "$EXPECT_GO" != true || "$GO_HIT" == true ]]
+          [[ "$EXPECT_RUST" != true || "$RUST_HIT" == true ]]
+
+  benchmark-warm2:
+    name: "Benchmark warm2 / ${{ matrix.variant }} / ${{ matrix.scope }} / ${{ needs.benchmark-mode-selection.outputs.runner }}"
+    if: ${{ always() && !cancelled() && needs.benchmark-mode-selection.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-windows') }}
+    needs: [benchmark-mode-selection, benchmark-warm]
+    runs-on: ${{ needs.benchmark-mode-selection.outputs.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.benchmark-mode-selection.outputs.matrix) }}
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ matrix.scope == 'history' && 1 || 0 }}
+      - name: Set isolated Go cache locations
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+        shell: bash
+        run: |
+          echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
+          echo "GOMODCACHE=$RUNNER_TEMP/ptsip-go-modules" >> "$GITHUB_ENV"
+      - name: Restore and save isolated Go module and build caches
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+        id: go_full_cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-bench-v4-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.benchmark-mode-selection.outputs.runner }}-${{ matrix.scope }}-${{ matrix.variant }}-go
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache: false
+      - uses: actions/setup-go@v6
+        if: ${{ !(matrix.scope == 'history' || matrix.scope == 'profile') }}
+        with:
+          go-version-file: developer/tests/go.mod
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'history' }}
+      - name: Configure shared test-only Cargo Target
+        if: ${{ matrix.scope == 'profile' && matrix.variant != 'EXP-00' }}
+        shell: bash
+        run: |
+          echo "PTSIP_BENCH_PROFILE_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Configure isolated compiler cache
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        shell: bash
+        run: |
+          echo "SCCACHE_DIR=$RUNNER_TEMP/ptsip-sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        with:
+          version: v0.21.0
+      - name: Restore and save isolated compiler cache
+        id: rust_compiler_cache
+        if: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-sccache
+          key: ptsip-bench-v4-${{ github.run_id }}-${{ github.run_attempt }}-${{ needs.benchmark-mode-selection.outputs.runner }}-${{ matrix.scope }}-${{ matrix.variant }}-sccache
+      - uses: actions/setup-python@v6
+        if: ${{ !(matrix.scope == 'history' || matrix.scope == 'profile') }}
+        with:
+          python-version: '3.12'
+      - name: Verify the registered history implementation
+        if: ${{ matrix.scope == 'history' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+      - name: Verify official Profile contracts and reject retired Draft operations
+        if: ${{ matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          for name in TestNativeProfileObservationVerification TestGoPilotReportsObservedStateBeforeAnExplicitWrite TestPP200ToPP300Projection TestProfileOperationRegistrationAndSourceClosure TestNativeProfileIdentityRewriteVerification TestProjectProfileHistoricalContractsRetainImmutableIdentity TestProjectProfileHistoricalContractSelection TestProjectProfileRecordedFixtureEvidence TestRepositoryNativeProfileBindings TestNativeProfileValidationResponsibilities; do
+            grep -F -- "--- PASS: $name (" "$RUNNER_TEMP/native-profile-verification.log"
+          done
+          if grep -Eq '^[[:space:]]*--- SKIP:' "$RUNNER_TEMP/native-profile-verification.log"; then
+            echo "Unexpected skipped Profile verification" >&2
+            exit 1
+          fi
+      - name: Execute configured native work checks
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        shell: bash
+        env:
+          WORK_MODE: work-profile-native
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          mode = registry['work_modes'][os.environ['WORK_MODE']]
+          if mode['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or os.environ['GITHUB_REF'] != 'refs/heads/experiment/ptsip-verification-optimization' or mode['publication_authorized'] is not False:
+              raise SystemExit('work mode branch or authority mismatch')
+          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
+          if set(mode['checks']) != {'authority', *rust_scopes}:
+              raise SystemExit('work check matrix and configuration differ')
+          scope = os.environ['SCOPE']
+          check = mode['checks'][scope]
+          command = check['argv']
+          expected_tool = 'go' if scope == 'authority' else 'cargo'
+          if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
+              raise SystemExit('invalid configured native test command')
+          if scope == 'authority':
+              if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
+                  raise SystemExit('invalid Go test selection')
+              if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
+                  raise SystemExit('required Go test names missing')
+          if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
+              raise SystemExit('work mode is limited to the existing native test entrypoints')
+          log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
+          print('Executing:', command, flush=True)
+          with log.open('w', encoding='utf-8') as report:
+              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
+                  for line in process.stdout:
+                      print(line, end='', flush=True)
+                      report.write(line)
+                  code = process.wait()
+          print('Exit code:', code, flush=True)
+          if code:
+              raise SystemExit(code)
+          output = log.read_text(encoding='utf-8')
+          for name in check['required_pass']:
+              if '--- PASS: ' + name + ' (' not in output:
+                  raise SystemExit('required test did not actually pass: ' + name)
+          if scope in rust_scopes:
+              import re
+              if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
+                  raise SystemExit('no Rust test pass evidence')
+              for name in check.get('required_rust_pass', []):
+                  if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
+                      raise SystemExit('required Rust test did not actually pass: ' + name)
+          PY
+      - name: Assert warm cache evidence after verification
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          EXPECT_GO: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+          EXPECT_RUST: ${{ matrix.scope == 'profile' && matrix.variant == 'EXP-10' }}
+          GO_HIT: ${{ steps.go_full_cache.outputs.cache-hit }}
+          RUST_HIT: ${{ steps.rust_compiler_cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          echo "Go full expected=$EXPECT_GO hit=$GO_HIT; Rust compiler expected=$EXPECT_RUST hit=$RUST_HIT"
+          [[ "$EXPECT_GO" != true || "$GO_HIT" == true ]]
+          [[ "$EXPECT_RUST" != true || "$RUST_HIT" == true ]]
