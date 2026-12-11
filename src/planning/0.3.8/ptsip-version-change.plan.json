@@ -258,7 +258,7 @@
       "status": "USER_DIRECTED",
       "responsibility": "NATIVE_WHEEL_ENGINE_VERSION_SOURCE",
       "target": "developer/build/pypi/build.go",
-      "direction": "SRC_VERSION_CANONICAL_VALUES_PROJECT_TO_ENGINE_INDEX_THEN_SRC_BUILD_WHEEL_GO_ASSEMBLES_NATIVE_ENGINE_WHEEL",
+      "direction": "SRC_VERSION_CANONICAL_VALUES_BOUND_TO_DERIVED_ENGINE_INDEX_AND_INDEPENDENT_PYPI_BUILD_WITH_DEVELOPER_BUILD_NATIVE_ASSEMBLY",
       "index_role": "DERIVED_ENGINE_REGISTRATION_ROUTING_AND_VERSION_BINDING_NOT_INDEPENDENT_VERSION_AUTHORITY",
       "compiled_identity": "INHERITS_SRC_VERSION_AT_BUILD_TIME",
       "version_source": "src/VERSION",
@@ -275,7 +275,7 @@
       "flow_classification": "USER_DIRECTED_TARGET_RESPONSIBILITY_CHAIN_NOT_CLAIM_OF_EXISTING_PHYSICAL_CALL_GRAPH",
       "version_authority": "src/VERSION",
       "native_assembly_implementation": "developer/build/native.go",
-      "native_assembly_role": "SUBORDINATE_IMPLEMENTATION_CALLED_FROM_SRC_BUILD_WHEEL_GO",
+      "native_assembly_role": "SUBORDINATE_PRODUCT_ASSEMBLY_CALLED_BY_INDEPENDENT_PYPI_BUILD; SRC_BUILD_WHEEL_GO_IS_LEGACY_CLOSURE_INPUT",
       "legacy_installation_plan_relation": {
         "path": "src/ptsip/engines/contracts/installation-plan.json",
         "present_code_consumer": ".ptsip/engine/developer/Distribution/release/verification/engine/wheel.go",
@@ -926,7 +926,7 @@
       "responsibility": "REPLACE_TEMPORARY_LEGACY_RELEASE_COMPOSITION_CONTRACT",
       "current_legacy_contract": ".ptsip/contracts/release/Platform/Common/composition-contract.json",
       "legacy_classification": "USER_IDENTIFIED_TEMPORARY_LEGACY_NOT_RELIABLE_NEW_VERSION_PIPELINE_AUTHORITY",
-      "direction": "DESIGN_AND_CREATE_NEW_MACHINE_READABLE_RELEASE_COMPOSITION_CONTRACT_FROM_CURRENT_APPROVED_OWNER_SEMANTICS_NOT_LEGACY_CLONE",
+      "direction": "PRESERVE_PRODUCT_SOURCE_VERSION_RESOURCE_AND_VERIFICATION_OBLIGATIONS; REBIND_TO_INDEPENDENT_PLATFORM_CONTRACTS_UNDER_ACTIVE_DEVELOPER_BUILD_RELEASE_PLAN; NO_NEW_CENTRAL_COMPOSITION_CONTRACT",
       "replacement_contract_path": ".ptsip/contracts/release/Platform/Common/source-composition.json",
       "replacement_contract_schema": ".ptsip/contracts/schemas/release/source-composition.schema.json",
       "replacement_contract_design_ref": "#/approved_implementation_design/release_composition",
@@ -955,7 +955,59 @@
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
       },
-      "build_consumer_disposition": "Developer plan owns independent platform config/Build and verified legacy composition retirement; retain product version/resource obligations; no second active composition contract."
+      "build_consumer_disposition": "Developer plan owns independent platform config/Build and verified legacy composition retirement; retain product version/resource obligations; no second active composition contract.",
+      "current_release_owner_alignment_20261211": {
+        "reviewed_revision": "105a8a13ee6274f76b9268099be11bb56678e2c6",
+        "policy_refs": [
+          "developer/policy/ARCH/MPD-ARCH-5000.yaml#central_scope_20261202",
+          "developer/policy/ARCH/MPD-ARCH-5000.yaml#platform_invocation_model_20261204",
+          "developer/policy/ARCH/MPD-ARCH-5000.yaml#legacy_contract_disposition",
+          "src/policy/CNTR/SFP-CNTR-0009.yaml#canonical_version_source_partition_20261125",
+          "src/policy/CNTR/SFP-CNTR-0009.yaml#schema_publication_history_20261124"
+        ],
+        "policy_blobs": [
+          "6d76d174785028aeb70f1fc88f490b2c7a08c838",
+          "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911"
+        ],
+        "active_developer_plan": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml",
+        "registry": "developer/planning/0.3.8/index.yaml#plan-BR16",
+        "legacy_design_disposition": "Historical paths and required_contract_records under approved_implementation_design/release_composition are legacy closure inventory and obligations to trace, not instructions to create or retain a common active contract. Do not remove legacy consumers or historical evidence before verified reassignment. Retain exact final source snapshot and applicable graph verification gates; map them to each actual consuming build independently, without cross-service publication dependency.",
+        "actual_consumers": [
+          {
+            "path": "developer/build/source.go",
+            "blob": "f7ff6d936f1b96c103d6c636c0782955a4483dd5",
+            "observation": "OpenSource reads committed src/VERSION, verifies schema and common-contract owners, engineIndex compares engine versions; this is source inspection not build acceptance"
+          },
+          {
+            "path": "developer/build/pypi/build.go",
+            "blob": "f9ae81e310ed4c4fe146827759a9d3981ada76b7",
+            "observation": "Build verifies PackageVersionRef, invokes source.Native and passes DistributionVersion to Layout"
+          },
+          {
+            "path": "developer/build/native.go",
+            "blob": "c988c0b2acd573073160c1516f4caf4ef37c9498",
+            "observation": "Native embeds tool and engine origin versions and source SHA"
+          },
+          {
+            "path": ".github/workflows/tooling-release.yml",
+            "blob": "95c167d05abbdbc8dff9cd3b88b41629a5f02b56",
+            "observation": "pypi-publication needs github-publication and package-record couples results; already identified in active Build & Release plan S08, not duplicate VC implementation"
+          }
+        ],
+        "version_source_observation": {
+          "path": "src/VERSION",
+          "blob": "a73ded9347205a4e2bbfc2fcc136cbe48a21b27e",
+          "package": "0.3.8",
+          "tool": "T.0.3.8.b3",
+          "rbac": "ver.1.0",
+          "registry_revision": "v2",
+          "engine_index_blob": "f9f145dd6858e766400e2821023935cd5e85c8ec",
+          "engine_versions_match_index": true,
+          "no_version_mutation": true
+        },
+        "verification": "Historical run 47531973458 covers 5b833be8e37f85652f0149019cdcf62421875d46 only; current source inspection does not replace final source, per-service artifact installation and runtime evidence.",
+        "remaining": "VC01-VC13 actual consumer closure and current verification remain open; no approval or gate changed."
+      }
     }
   ],
   "directory_responsibilities": [
@@ -1290,7 +1342,7 @@
       "contract_path": ".ptsip/contracts/release/Platform/Common/source-composition.json",
       "schema_path": ".ptsip/contracts/schemas/release/source-composition.schema.json",
       "schema_version": "ptsip-release-source-composition/v1",
-      "authority": "RELEASE_VERIFICATION_CONTRACT; NO_POLICY_PUBLICATION_OR_EXECUTION_AUTHORITY",
+      "authority": "HISTORICAL_REPLACEMENT_DESIGN_AND_LEGACY_CONSUMER_CLOSURE_INPUT_ONLY; NOT_ACTIVE_CENTRAL_CONTRACT_AUTHORITY; PRESERVE_APPLICABLE_PRODUCT_VERIFICATION_OBLIGATIONS",
       "retired_policy_reference": "MPD-INFO-0005 has lifecycle RETIRED. Do not copy its pyproject version authority into the replacement.",
       "required_contract_records": {
         "version_source": "Exact src/VERSION path and owner-bound section mapping for package, tool, RBAC, common_contract, engines and schemas.",

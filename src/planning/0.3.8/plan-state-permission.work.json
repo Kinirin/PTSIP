@@ -225,6 +225,35 @@
   },
   "work": {
     "scope": "PREPARE_AND_VALIDATE_INDEPENDENT_PLAN_STATE_PERMISSION_DATA_CONTRACT_ONLY",
+    "current_release_scope_review_20261211": {
+      "reviewed_revision": "105a8a13ee6274f76b9268099be11bb56678e2c6",
+      "parent_plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+      "parent_work_unit": "WU-04",
+      "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01",
+      "policy_blob": "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911",
+      "rule_refs": [
+        "plan_state_permission_binding_20261128.status_permission_uniqueness",
+        "plan_state_permission_binding_20261128.permission_inheritance_suspension_20261129",
+        "plan_state_permission_binding_20261128.draft_specialized_state_transition_authority_20261129"
+      ],
+      "current_lifecycle": {
+        "path": "src/ptsip/schemas/plan/plan-lifecycle.schema.json",
+        "blob": "3dcb75fb2bc1a6758548d2adf05b73d1a24fb4da",
+        "status_count": 7,
+        "official_data_contract_internal_definition_present": false
+      },
+      "candidate": {
+        "status_count": 9,
+        "permission_count": 19,
+        "direct_bindings": 171,
+        "non_authorizing_classifications": 2,
+        "scope_support_count": 19,
+        "source": "#/work/decisions/approval/complete_catalog_0_3_8",
+        "official_admission": false
+      },
+      "boundary": "Temporary catalog approval is not official creation, schema admission or activation. Preserve separate atomic cutover approval and parent WU04 scope. The target status does not grant assignment authority; mutual specialized draft transitions require explicit user approval once registered. No inference of bulk transition approval or release authority.",
+      "remaining": "Actual release necessity, complete target scope/consumer verification and independently authorized atomic cutover remain open; no status, permission value or approval evidence changed."
+    },
     "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01",
     "registration_policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-02",
     "policy_baseline": "255c163b4bfbc11c5167b1dd60db4600dd13a864",
@@ -245,12 +274,12 @@
       },
       {
         "id": "SP-03",
-        "action": "Determine compatible hierarchy and atomize incompatible relationships; assign effective values for every status/permission; derive full comparison matrix.",
+        "action": "Preserve suspended permission inheritance; assign each independent permission directly for every status and use non-authorizing logical classifications only; derive full comparison matrix without inherited grants.",
         "acceptance": "All statuses as rows with kind, all permissions as uniformly sized wrapping columns with horizontal overflow, explicit true/false or registered Enum values; no invented uniqueness."
       },
       {
         "id": "SP-04",
-        "action": "Analyze missing rights, status equivalence and existing usages; propose new status only if genuine distinct permission set needed; compare existing state revision alternatives under policy.",
+        "action": "Analyze missing rights, status equivalence and actual usages; propose a new status only for a real effective permission difference or an explicit independent lifecycle responsibility, without artificial permissions; compare existing state revision alternatives under policy.",
         "acceptance": "No silent semantic change; present only real remaining user decisions with affected scope."
       },
       {
@@ -261,7 +290,7 @@
       {
         "id": "SP-06",
         "action": "Serialize confirmed catalog only within the temporary planning artifact after the normalized structure and SP-05 are approved. Validate strict JSON and deterministic semantic obligations; do not create the official data contract or claim official conformance.",
-        "acceptance": "No duplicate keys, invalid types/values/refs, cycle or incompatible inheritance; complete assignment, unique effective action/target sets, no policy/release/branch grant, reproducible full comparison table.; official schema directory unchanged; no official contract creation"
+        "acceptance": "No duplicate keys, invalid types/values/refs or authorizing inheritance edges; complete direct assignment, state distinction by real effective permission difference or explicit independent lifecycle responsibility; no implicit policy/release/branch grant; reproducible full comparison table; official schema directory unchanged; no official contract creation."
       },
       {
         "id": "SP-07",
