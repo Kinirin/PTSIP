@@ -553,7 +553,6 @@
         "R_ID_RAC_ID_AEC_ID_FORMAT_AND_UNIQUENESS",
         "EXACT_REGO_SOURCE_REF_REVISION_REF_ENTRYPOINT_VALUE_CONSTRAINTS",
         "PP_3_00_SCHEMA_REGISTRATION_AND_ROLE_BINDING",
-        "LEGACY_PP_1_00_SOURCE_CONTRACT_IDENTIFICATION",
         "LEGACY_PP_1_01_PP_1_02_PP_2_00_FIELD_LEVEL_MAPPING"
       ],
       "blocking_units": [
@@ -571,7 +570,8 @@
         "RAC_AND_AEC_MINIMUM_ONE_PER_RA",
         "RAC_AND_AEC_TUPLE_SEQUENCE_EXACTLY_ID_NAME"
       ],
-      "policy_sync_min_one_id_name_commit": "aa08140588da2ecc7a739e28941d0818294287d3"
+      "policy_sync_min_one_id_name_commit": "aa08140588da2ecc7a739e28941d0818294287d3",
+      "conditional_legacy_source_gate_ref": "#/new_policy_gates/6/conditional_scope_review_20261211"
     },
     {
       "id": "PROFILE_SELECTOR_DETAILS",
@@ -655,21 +655,71 @@
     {
       "id": "LEGACY_1_00_SOURCE_IDENTIFICATION",
       "domain": "OLDER_PROFILE_MIGRATION_SOURCE_CONTRACT",
-      "status": "SOURCE_REVISION_NOT_FOUND_IN_PROFILE_REGISTRY",
+      "status": "UNIDENTIFIED_LEGACY_SOURCE_CONDITIONAL_AFFECTED_INPUT_HOLD; NO_GENERAL_WU05_WU06_BLOCK",
       "requested_input_versions": [
         "1.00",
         "1.02"
       ],
       "registry_versions": [
-        "pp.0.00",
+        "pp.3.00",
         "pp.1.01",
         "pp.1.02",
         "pp.2.00"
       ],
       "possible_legacy_format": "UNRESOLVED_NO_SILENT_EQUIVALENCE",
-      "blocking_units": [
-        "WU-06"
-      ]
+      "blocking_units": [],
+      "discovery_identify_only": [
+        "pp.0.00"
+      ],
+      "conditional_scope_review_20261211": {
+        "source": "POLICY_COMPLIANT_PLAN_DETAIL_UNDER_OWNER_APPROVAL_20261211",
+        "reviewed_revision": "9194b64e34c2dbd17fbbb7dcb23f11e5322f9f24",
+        "prior_gate": {
+          "status": "SOURCE_REVISION_NOT_FOUND_IN_PROFILE_REGISTRY",
+          "registry_versions": [
+            "pp.0.00",
+            "pp.1.01",
+            "pp.1.02",
+            "pp.2.00"
+          ],
+          "blocking_units": [
+            "WU-06"
+          ],
+          "ra_unresolved": [
+            "DUPLICATE_REFERENCE_AND_ORDER_POLICY",
+            "R_ID_RAC_ID_AEC_ID_FORMAT_AND_UNIQUENESS",
+            "EXACT_REGO_SOURCE_REF_REVISION_REF_ENTRYPOINT_VALUE_CONSTRAINTS",
+            "PP_3_00_SCHEMA_REGISTRATION_AND_ROLE_BINDING",
+            "LEGACY_PP_1_00_SOURCE_CONTRACT_IDENTIFICATION",
+            "LEGACY_PP_1_01_PP_1_02_PP_2_00_FIELD_LEVEL_MAPPING"
+          ]
+        },
+        "source_evidence": [
+          {
+            "path": "src/ptsip/schemas/config.json",
+            "blob": "fa5a8b2218f337f258b57ebf22cf4ecd149a80d0"
+          },
+          {
+            "path": "src/ptsip/engines/discovery/profile-support.json",
+            "blob": "5a76a80c2f4d115e79cf9ad1798a5e4836e66d31"
+          },
+          {
+            "path": "src/policy/CHANGE/SFP-CHANGE-0001.yaml",
+            "blob": "d17ec384da2dd4cb272dd957620c9189443a2dbd",
+            "ref": "SRC-0009.legacy_source_profile_retirement"
+          }
+        ],
+        "related_plan_rule": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/current_release_nonblocking_contract_freedom/rules/7",
+        "approved_boundary": "PRESERVE_USER_REQUESTED_LEGACY_1_00_SOURCE_IDENTIFICATION; NO INVENTED_SCHEMA_OR_VERSION_EQUIVALENCE; FAIL_CLOSED_ONLY_AFFECTED_UNKNOWN_SOURCE",
+        "affected_units": [
+          "WU-05",
+          "WU-06"
+        ],
+        "hold_condition": "ACTUAL_REQUIRED_1_00_INPUT_OR_UNIDENTIFIED_LEGACY_SOURCE_REQUIRES_VERIFIED_MAPPING_OR_EXPLICIT_OWNER_DISPOSITION",
+        "unaffected": "FRESH_REGISTERED_RBAC_PROFILE_GENERATION_AND_SUPPORTED_SOURCE_PATCH; ALL_OTHER_APPLICABLE_GATES_PRESERVED",
+        "required_release_scope": "IF_ORIGINAL_USER_REQUIRED_1_00_CONVERSION_REMAINS_UNFULFILLED_RECORD_EXACT_RELEASE_IMPACT_AND_OBTAIN_OWNER_DISPOSITION; NO_IMPLICIT_WAIVER_OR_COMPLETION",
+        "test": "PRESERVE_UNKNOWN_SOURCE_NEGATIVE_CASE; NO_SYNTHETIC_PP100; TEST_SUPPORTED_INPUTS_INDEPENDENTLY"
+      }
     },
     {
       "id": "SCOPED_LEGACY_PYTHON_RETIREMENT",
@@ -10528,6 +10578,27 @@
                 ],
                 "remaining": "COMPLETE_ACTUAL_CONSUMER_TRACE_AND_REQUIRED_EXACT_CONTRACT_DELTA; NO_GATES_CLOSED_BY_PREFLIGHT",
                 "local_execution_blocker": "NO_REPOSITORY_CHECKOUT; GIT_LS_REMOTE_DNS_FAILURE; RUST_TOOLCHAIN_NOT_AVAILABLE"
+              },
+              "current_policy_basis_review_20261211": {
+                "reviewed_revision": "9194b64e34c2dbd17fbbb7dcb23f11e5322f9f24",
+                "state": "PARTIAL_RELEASE_FOCUSED_POLICY_TRACE; EXACT_ADMISSION_REMAINS_OPEN",
+                "finding_refs": [
+                  {
+                    "subject": "LEGACY_SOURCE_GATE_SCOPE",
+                    "ref": "#/new_policy_gates/6/conditional_scope_review_20261211"
+                  },
+                  {
+                    "subject": "ACTUAL_NUMERIC_CONSUMER_SCOPE",
+                    "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_equivalence_20261211",
+                    "policy_blob": "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911",
+                    "observation": {
+                      "candidate_definition_count": 20,
+                      "explicit_number_or_integer_type_paths": []
+                    },
+                    "disposition": "NO_UNIVERSAL_NUMERIC_TYPE_SYSTEM_EXPANSION_FROM_CANDIDATE_STRUCTURE_ALONE; TRACE_REFERENCED_ORIGINAL_AND_OPTIONAL_INLINE_DECISION_DATA_AND_LOGICAL_DIGEST_DOMAINS; APPROVED_COMMON_NUMBER_POLICY_PRESERVED; EXACT_REQUIRED_ADMISSION_NOT_WAIVED"
+                  }
+                ],
+                "next": "CONCRETIZE_ACTUAL_REQUIRED_WU02A_EXACT_CONTRACT_DELTA_AND_BATCH_ONLY_IMPORTANT_UNRESOLVED_POLICY; NO_REPEAT_OF_APPROVED_DIRECTION_DECISIONS"
               }
             }
           },
