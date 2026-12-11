@@ -362,6 +362,22 @@ Policy_Content:
           artifact_integrity_and_logical_equivalence: DISTINCT
           evidence_basis_digest_contract: SEPARATE_EXISTING_DECISION_PRESERVED
           implementation_and_release_authority: NOT_GRANTED_BY_THIS_RULE
+        official_document_number_precision_20261211:
+          decision_source: "USER_EXPLICIT_CHAT_2026_12_11_NUMBER_A_AND_A3"
+          parent_policy_ref: "official_document_common_interpretation_20261209"
+          product_version: "0.3.8"
+          scope: "SAME_AS_OFFICIAL_DOCUMENT_COMMON_INTERPRETATION"
+          subject: "NUMBER"
+          approved_precision_model: "UNIVERSAL_COMPATIBLE_PRECISION"
+          approved_exactness_model: "STRICT_LOSSLESS_COMMON_NUMBER"
+          admission: "ONLY_EXACT_NUMERIC_VALUES_SUPPORTED_WITH_IDENTICAL_VALUE_SEMANTICS_ACROSS_ADMITTED_INTEROPERABILITY_PROFILE"
+          inexact_or_unsupported_required_number: "FAIL_CLOSED_AFFECTED_SCOPE_REPORT_AND_PRESERVE_SOURCE"
+          silent_rounding_truncation_coercion: "FORBIDDEN"
+          consumer_project_numeric_type_freedom: "PRESERVED_OUTSIDE_OFFICIAL_COMMON_CONTRACT"
+          exact_numeric_domain_bounds_and_equivalence: "UNRESOLVED_PENDING_USER_REVIEW_AND_REGISTERED_CONTRACT_ADMISSION"
+          canonical_serialization_standard_and_profile: "UNRESOLVED_PENDING_USER_REVIEW_AND_LOSSLESS_FIT_PROOF"
+          existing_source_restore_and_historical_digest: "PRESERVED_NO_AUTOMATIC_MIGRATION_OR_REINTERPRETATION"
+          implementation_and_release_authority: "NOT_GRANTED_BY_THIS_RULE"
         canonical_version_source_partition_20261125:
           decision_source: "USER_EXPLICIT_CHAT_2026_11_25"
           scope: "SRC_VERSION_SYSTEM_AND_SCHEMA_VERSION_RESPONSIBILITIES"
@@ -652,7 +668,7 @@ Policy_Content:
           no_release_or_deployment_authority_implied: true
   source_document:
     path: "src/policy/CNTR/SFP-CNTR-0009.yaml"
-    sha256: "d8184347b38f5bcefd5ecc5b8d85001ea2ccd8ac759fb2e2f0cb7298f515ccca"
+    sha256: "dc8d5093b8bb709a3398bdb206902cf2d27c251877b4a512fe784bd530e152f6"
 Policy_Migration:
   baseline_head: "b8a830a58598ac1e72a1f5efba98b153f39ba43f"
   source_format: "ptsip-support-native-contract/v1"
