@@ -420,7 +420,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scope: [authority, validation-rust]
+        scope: [authority, validation-rust, discovery-rust, projection-rust, execution-rust]
         runner: [windows-2025, ubuntu-24.04]
     env:
       GIT_CONFIG_COUNT: 1
@@ -460,12 +460,13 @@ jobs:
               raise SystemExit('work mode branch or authority mismatch')
           if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
               raise SystemExit('work mode reuse jobs differ from the current workflow')
-          if set(mode['checks']) != {'authority', 'validation-rust'}:
+          rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
+          if set(mode['checks']) != {'authority', *rust_scopes}:
               raise SystemExit('work check matrix and configuration differ')
           scope = os.environ['SCOPE']
           check = mode['checks'][scope]
           command = check['argv']
-          expected_tool = {'authority': 'go', 'validation-rust': 'cargo'}[scope]
+          expected_tool = 'go' if scope == 'authority' else 'cargo'
           if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
               raise SystemExit('invalid configured native test command')
           if scope == 'authority':
@@ -473,7 +474,7 @@ jobs:
                   raise SystemExit('invalid Go test selection')
               if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
                   raise SystemExit('required Go test names missing')
-          if scope == 'validation-rust' and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/validation/Cargo.toml']:
+          if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
               raise SystemExit('work mode is limited to the existing native test entrypoints')
           log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
           print('Executing:', command, flush=True)
@@ -490,10 +491,13 @@ jobs:
           for name in check['required_pass']:
               if '--- PASS: ' + name + ' (' not in output:
                   raise SystemExit('required test did not actually pass: ' + name)
-          if scope == 'validation-rust':
+          if scope in rust_scopes:
               import re
               if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
                   raise SystemExit('no Rust test pass evidence')
+              for name in check.get('required_rust_pass', []):
+                  if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
+                      raise SystemExit('required Rust test did not actually pass: ' + name)
           PY
 
   developer-native-build-install:

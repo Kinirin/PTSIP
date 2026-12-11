@@ -3844,12 +3844,13 @@
       "gate": "Approved and recorded Rust-native NORMAL migration import design SATISFIED (2026-11-20). Resulting commit deletes all 22 tracked src/ptsip/profiles files and updates this plan atomically. Native runtime registration/implementation, caller rewiring, normal migration import, fixtures, User_Profile and formal distribution conformance are post-deletion obligations, not satisfied by source removal.",
       "priority": "DEPENDENCY_DRIVEN_EXECUTION_WITH_REMAINING_EXPLICIT_DECISION_GATES",
       "execution_status": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN",
-      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.",
+      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.",
       "remaining_blockers": [
         {
           "id": "LEGACY_VALIDATION_CONSUMER_CLOSURE",
           "kind": "APPROVED_NATIVE_ENGINE_RESPONSIBILITY_TRANSFER_AND_PYTHON_CONSUMER_REWIRE",
-          "state": "THREE_PROJECTION_OPERATIONS_AND_READ_ONLY_VALIDATION_VERIFIED;EVIDENCE_OWNERSHIP_APPROVED;NATIVE_WRITE_BINDING_OPEN;LEGACY_PYTHON_FILE_ALREADY_REMOVED"
+          "state": "THREE_PROJECTION_OPERATIONS_AND_READ_ONLY_VALIDATION_VERIFIED;EVIDENCE_OWNERSHIP_APPROVED;NATIVE_WRITE_BINDING_OPEN;LEGACY_PYTHON_FILE_ALREADY_REMOVED",
+          "ref": "#/work_units/13/native_transfer_evidence_2026_11_22/execution_write_handoff/residual_implementation_2026_12_12"
         },
         {
           "id": "GO_BUILD_CUTOVER",
@@ -4242,7 +4243,48 @@
           "native_requirement_evidence": "src/ptsip/engines/execution/src/authority.rs",
           "current_verification": "The native generic execution test invokes registered Context work and verifies actor and artifact rejection. The Profile identity pre-write and post-write tests use caller-written fixtures. No registered Profile write target, native write outcome or rollback receipt was observed.",
           "unresolved": "Implement Projection production of exact native approval evidence from existing admitted owner authority; Discovery lookup, Validation suitability evaluation, Projection-to-Execution transfer, and existing Execution authority checks. Exact request binding and safe rollback remain to be verified.",
-          "effect_and_rollback_acceptance": "OPEN;LEGACY_PYTHON_IDENTITY_REWRITE_SOURCE_ALREADY_REMOVED_IN_1863BFF03BA0607574FC57D5F536F9FC66A79FC4;DELETION_IS_NOT_PARITY_EVIDENCE"
+          "effect_and_rollback_acceptance": "OPEN;LEGACY_PYTHON_IDENTITY_REWRITE_SOURCE_ALREADY_REMOVED_IN_1863BFF03BA0607574FC57D5F536F9FC66A79FC4;DELETION_IS_NOT_PARITY_EVIDENCE",
+          "residual_implementation_2026_12_12": {
+            "reviewed_head": "f19f04679ca783333e4a6a41f0daf3dffff358f6",
+            "scope": "pp.1.02->pp.2.00 IDENTITY_ONLY",
+            "execution_status_retained": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN",
+            "implementation": {
+              "reused": [
+                "discovery/src/profile_write_approval.rs",
+                "validation/src/profile_write_approval.rs",
+                "projection/src/profile_write_approval.rs",
+                "execution/src/profile_write_transaction.rs"
+              ],
+              "native_validation_provider": "src/ptsip/engines/execution/src/profile_native_validation.rs",
+              "native_validation_operation": "validation.profile.identity-rewrite",
+              "call_path": "EXISTING execution.invoke; separately admitted exact PROPOSED and POST_WRITE requests; original PROPOSED reused for restored observation",
+              "registration": "Internal candidate only; official Profile write operation not registered",
+              "rollback": "Existing conditional transaction retained; original bytes and actual Native restoration verdict required; authority current",
+              "filesystem_provider": "Blocked: no confirmed existing owner-wide conditional replacement boundary; separate read and rename/write would not prevent external writer data loss",
+              "filesystem_boundary_review": {"policy": "SFP-REAL-0001/SRC-0009,SRC-0016; SFP-CTRL-0001/SUP_STALE_WRITER_AND_PREAUTHORIZED_TRANSITION_GATE", "reviewed": ["src/ptsip/app/store.go", "src/ptsip/app/authority_store.go", "src/ptsip/app/github.go", "src/ptsip/pilot/output.go", "src/ptsip/internal/localstate/path.go", "developer/tests/internal/testrepo/lifecycle.go"], "finding": "SQLite transaction is decision-store-only; GitHub ref CAS is remote authority/commit-only; report rename is not profile CAS; test fixture AtomicWrite is read then unconditional write; no established local Profile conditional replacement and writer coordination found."},
+              "approval_binding": "Existing owner admission and exact request/artifact checks preserved; no permission grant"
+            },
+            "verification": {
+              "prior_run": {
+                "id": 48806569834,
+                "head_sha": "f19f04679ca783333e4a6a41f0daf3dffff358f6",
+                "conclusion": "success",
+                "required_jobs": 8,
+                "scope": "Existing work-profile-native; not actual Profile write or rollback"
+              },
+              "current_scope": "Existing work-profile-native plus all four engine Rust suites and named candidate tests; actual Validation adapter observation fixture",
+              "current_run": "Pending at plan update; no pass claimed",
+              "actual_product_write_and_rollback": "Not verified; fixture observation does not replace product mutation",
+              "distribution": "Open; unchanged"
+            },
+            "open_conditions": [
+              "Existing admitted owner concurrency and conditional replacement mechanism not established; no forced project-wide locking or unsafe write",
+              "Exact official operation/transport/schema/registry and actual caller connection require registration approval where applicable",
+              "Existing write and recovery authority must explicitly cover exact mutation; no generic execution.invoke authority expansion",
+              "Version values and installation admission unchanged; separate approvals preserved",
+              "Actual integrated positive and negative Profile write/rollback verification pending"
+            ]
+          }
         }
       },
       "legacy_build_test_transition_20261202": {

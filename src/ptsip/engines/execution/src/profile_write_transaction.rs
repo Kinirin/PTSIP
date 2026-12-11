@@ -25,6 +25,7 @@ pub(crate) trait ConditionalProfileFile {
 pub(crate) trait NativeProfileValidation {
     fn proposed(&mut self, request: &Value) -> Result<(), String>;
     fn post_write(&mut self, request: &Value) -> Result<(), String>;
+    fn restored(&mut self, request: &Value) -> Result<(), String>;
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -131,6 +132,17 @@ pub(crate) fn execute(input: &Value, evidence: &Value, manifest: &Value, contrac
         || p.root.finish().is_ok() && p.consumed.current(&p.root)))
 }
 
+/// Future registered write entrypoint's internal handoff. This selects the
+/// real existing Native Validation adapter, not an injected success verdict.
+/// The filesystem provider and write/rollback admission remain prerequisites.
+pub(crate) fn execute_registered_validation(
+    input: &Value, evidence: &Value, manifest: &Value, contract: &Value,
+    file: &mut impl ConditionalProfileFile, proposed_call: Value, post_call: Value,
+) -> Result<TransactionResult, String> {
+    let mut validation = crate::profile_native_validation::RegisteredProfileValidation::new(proposed_call, post_call)?;
+    execute(input, evidence, manifest, contract, file, &mut validation)
+}
+
 fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl NativeProfileValidation,
     path: &Path, request: &Value, before: &[u8], after: &[u8], current: impl Fn() -> bool)
     -> TransactionResult
@@ -181,7 +193,9 @@ fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl Nat
     // revoked/expired authority is not an independent rollback grant.
     if current() {
         match file.replace_if_equal(path,after,before,&current) {
-            Ok(true) if file.read(path).ok().as_deref() == Some(before) => {
+            Ok(true) if file.read(path).ok().as_deref() == Some(before)
+                && validation.restored(request).is_ok()
+                && current() && file.read(path).ok().as_deref() == Some(before) => {
                 result.outcome = Outcome::RolledBack;
             }
             Ok(true) => result.reason.push_str("; restoration could not be verified"),
@@ -213,7 +227,7 @@ mod tests {
             Ok(true)
         }
     }
-    struct Validator { fail: bool, reject_proposed: bool }
+    struct Validator { fail: bool, reject_proposed: bool, reject_restored: bool }
     impl NativeProfileValidation for Validator {
         fn proposed(&mut self, request: &Value) -> Result<(),String> {
             assert_eq!(request["phase"],"PROPOSED");
@@ -223,6 +237,10 @@ mod tests {
             assert_eq!(request["phase"],"POST_WRITE");
             assert!(request.get("after_content").is_none());
             if self.fail { Err("post-validation rejected".into()) } else { Ok(()) }
+        }
+        fn restored(&mut self, request: &Value) -> Result<(), String> {
+            assert_eq!(request["phase"],"PROPOSED");
+            if self.reject_restored { Err("restoration validation rejected".into()) } else { Ok(()) }
         }
     }
     #[test]
@@ -235,7 +253,7 @@ mod tests {
             ("other actor",false,false,Outcome::DeniedBeforeWrite,"other actor",0),
         ] {
             let mut file = File{bytes:initial.as_bytes().to_vec(),conflict,calls:0};
-            let mut validator = Validator{fail,reject_proposed:false};
+            let mut validator = Validator{fail,reject_proposed:false,reject_restored:false};
             let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
                 b"before",b"after",|| true);
             assert_eq!(result.outcome,want);
@@ -248,7 +266,7 @@ mod tests {
         use std::cell::Cell;
         let request = json!({"phase":"PROPOSED","after_content":"after"});
         let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
-        let mut validator = Validator{fail:false,reject_proposed:true};
+        let mut validator = Validator{fail:false,reject_proposed:true,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
             b"before",b"after",|| true);
         assert_eq!(result.outcome,Outcome::DeniedBeforeWrite);
@@ -256,7 +274,7 @@ mod tests {
         assert_eq!(file.bytes.as_slice(),b"before");
 
         let checks = Cell::new(0);
-        let mut validator = Validator{fail:true,reject_proposed:false};
+        let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
             b"before",b"after",|| {
                 checks.set(checks.get()+1);
@@ -279,11 +297,22 @@ mod tests {
             }
         }
         let mut file = Unknown;
-        let mut validator = Validator{fail:false,reject_proposed:false};
+        let mut validator = Validator{fail:false,reject_proposed:false,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
             &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true);
         assert_eq!(result.outcome,Outcome::RecoveryRequired);
         assert!(result.reason.contains("write effect unknown"));
+    }
+
+    #[test]
+    fn restored_bytes_without_native_restoration_verdict_are_not_success() {
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
+        let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:true};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true);
+        assert_eq!(file.bytes.as_slice(),b"before");
+        assert_eq!(result.outcome,Outcome::RecoveryRequired);
+        assert!(result.reason.contains("restoration could not be verified"));
     }
 
 }
