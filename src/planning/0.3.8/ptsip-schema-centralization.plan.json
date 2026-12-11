@@ -3844,7 +3844,7 @@
       "gate": "Approved and recorded Rust-native NORMAL migration import design SATISFIED (2026-11-20). Resulting commit deletes all 22 tracked src/ptsip/profiles files and updates this plan atomically. Native runtime registration/implementation, caller rewiring, normal migration import, fixtures, User_Profile and formal distribution conformance are post-deletion obligations, not satisfied by source removal.",
       "priority": "DEPENDENCY_DRIVEN_EXECUTION_WITH_REMAINING_EXPLICIT_DECISION_GATES",
       "execution_status": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN",
-      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.\nFollow-up: Run 48810116262 completed successfully (14/14 required jobs) on eed2fb56e141e165a1c654148227b4e08cd0ab6b; actual registered read-only Validation observations and candidate unit tests passed. Subsequent source changes pin the official index and admitted owner across staged handoff, bind both Native read calls to the write actor/owner, deny generic execution.invoke use for the proposed write target, and fail closed for recovery without a proven recovery binding. Actual conditional file replacement, official registration and integrated write/rollback remain open.\nRun 48818026830 passed all 14 required jobs on 0e226b2264d50d642f53a5e165dd51e2ed7a3727; both Execution Rust suites passed 13 tests. Subsequent candidate changes require a provider-owned mutation receipt rather than digest alone, distinguish same-byte external replacement, and deny before write without recovery admission. No official activation or filesystem mutation claimed.\nIndependent Run 48823786078 succeeded on the reviewed head; independent review nevertheless reported a rollback outcome/evidence race. The candidate now hashes the actual final owned byte snapshot for Applied and RolledBack rather than replacing successful evidence with a later ordinary read. Regression and full work-mode verification pending at this source update. Actual write/rollback admission and distribution remain open.",
+      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.\nFollow-up: Run 48810116262 completed successfully (14/14 required jobs) on eed2fb56e141e165a1c654148227b4e08cd0ab6b; actual registered read-only Validation observations and candidate unit tests passed. Subsequent source changes pin the official index and admitted owner across staged handoff, bind both Native read calls to the write actor/owner, deny generic execution.invoke use for the proposed write target, and fail closed for recovery without a proven recovery binding. Actual conditional file replacement, official registration and integrated write/rollback remain open.\nRun 48818026830 passed all 14 required jobs on 0e226b2264d50d642f53a5e165dd51e2ed7a3727; both Execution Rust suites passed 13 tests. Subsequent candidate changes require a provider-owned mutation receipt rather than digest alone, distinguish same-byte external replacement, and deny before write without recovery admission. No official activation or filesystem mutation claimed.\nIndependent Run 48823786078 succeeded on the reviewed head; independent review nevertheless reported a rollback outcome/evidence race. The candidate now hashes the actual final owned byte snapshot for Applied and RolledBack rather than replacing successful evidence with a later ordinary read. Regression and full work-mode verification pending at this source update. Actual write/rollback admission and distribution remain open.\nRollback observation regression: RED Run 48827220404 reproduced the exact mismatch on both platforms (exit 101); GREEN Run 48827467965 on c4f5e31581185f2bfba1106a60e8a25eb859e534 passed all 18 Execution Rust tests on each platform (exit 0). Full work-mode observed state: completed/success; 14 successful, 0 failed, 0 pending. Actual Profile mutation and official registration remain open.",
       "remaining_blockers": [
         {
           "id": "LEGACY_VALIDATION_CONSUMER_CLOSURE",
@@ -4433,13 +4433,43 @@
               "source": "Reconstructed from the reported deterministic interleaving; Windows temporary probe files unavailable in this environment",
               "red_sha": "da43cecc0bc3b863d82741cd22f5e1b794c0756f",
               "red_run_id": 48827220404,
-              "red_result": "Pending at source update; no failure claimed",
+              "red_result": "Both platforms: 16 passed, 1 failed; exact rollback evidence assertion failed; Applied control passed; exit 101",
               "tests": [
                 "rollback_result_evidence_survives_later_external_write",
                 "applied_result_evidence_survives_later_external_write",
                 "unverified_final_restoration_snapshot_cannot_report_success"
               ],
-              "green_result": "Pending at source update; no pass claimed"
+              "green_result": "Both platforms: all 18 Execution Rust tests passed including three observation regression cases; exit 0",
+              "red_evidence": {
+                "run_id": 48827220404,
+                "conclusion": "failure",
+                "required_jobs_succeeded": 12,
+                "expected_failed_jobs": 2,
+                "windows_job": 150131621930,
+                "linux_job": 150131622585,
+                "actual_external_sha256": "120526cb68fce48b94def359a03407e3cd4f433956eb4cee57d90a0df337c8a5",
+                "expected_original_sha256": "6db7d803e74f1ffa7d8f5adc0bf95b3e15bf4c8373fffadf546227cc6c6742cb"
+              },
+              "green_evidence": {
+                "run_id": 48827467965,
+                "head_sha": "c4f5e31581185f2bfba1106a60e8a25eb859e534",
+                "windows_job": 150132521854,
+                "linux_job": 150132521510,
+                "passed_per_platform": 18,
+                "failed_per_platform": 0,
+                "exit_code": 0,
+                "work_profile_native": {
+                  "status": "completed",
+                  "conclusion": "success",
+                  "counts": {
+                    "success": 14,
+                    "failed": 0,
+                    "pending": 0,
+                    "skipped": 13
+                  },
+                  "pending_jobs": []
+                }
+              }
             },
             "remaining_blockers": [
               "Confirm existing owner-admitted file mutation boundary or obtain explicit policy decision if a new writer coordination requirement is needed",
