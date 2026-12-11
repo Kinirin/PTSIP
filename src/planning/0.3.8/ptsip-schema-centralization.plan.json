@@ -3835,7 +3835,7 @@
         "Preserve user-owned .ptsip/profiles; do not recreate src/ptsip/repository as a Python compatibility facade.",
         "After deletion, complete selected Rust engine implementations and native supported caller routing, then run tests verifying normal migration imports.",
         "After deletion, resolve fixture evidence from recorded immutable Git blobs, user-owned new target decisions, central Profile schemas, package manifests and obsolete validators; do not silently synthesize denied targets.",
-        "After deletion, verify no tracked paths under src/ptsip/profiles and execute supported consumer, history, native Rust, clean wheel/sdist, installed-smoke and available CI checks; record unresolved failures as defects rather than claiming release readiness.",
+        "After deletion, verify no tracked paths under src/ptsip/profiles and execute supported consumer, history, native Rust, independent clean GitHub native ZIP and PyPI wheel, installed-smoke and available CI checks; record unresolved failures as defects rather than claiming release readiness.",
         "WU-14 follow-up: trace and register real upstream consumer call graph for five legacy migration analysis/execution files before selecting replacement native owner, operation IDs or leaf file paths; reject importing deleted ptsip.validation or recreating legacy validation facades.",
         "WU-14 follow-up: supply product runtime/resource requirements to plan-BR16 S03-S06 through VC-06; developer/build/ owns new Build and developer/tests/build/ independent verification. Retire old build/frontend only under verified replacement and existing authority; public sdist is not required under current wheel-only policy.",
         "WU-14 follow-up: migrate pp.2.00 to pp.3.00 by explicit field/contract reference mapping and machine-readable change trace for supported fields and recognized user extensions; report unsupported custom field structures for independent migration without silent data loss or enforced user contract names.",
@@ -4049,7 +4049,7 @@
             "VERIFY_FIELD_MAPPING_AND_UNSUPPORTED_CUSTOM_MIGRATION_DIAGNOSTICS",
             "REVALIDATE_TWELVE_HISTORICAL_FIXTURE_EVIDENCE_OR_APPROVED_ALTERNATIVE",
             "RESOLVE_USER_PROFILE_SOURCE_DISPOSITION_WITHOUT_FIXED_USER_CONTRACT_NAME",
-            "PASS_CLEAN_WHEEL_SDIST_AND_EXTERNAL_INSTALLED_SMOKE"
+            "PASS_INDEPENDENT_CLEAN_GITHUB_NATIVE_ZIP_AND_PYPI_WHEEL_AND_EXTERNAL_INSTALLED_SMOKE"
           ],
           "source_implementation_mutation": "NOT_PART_OF_THIS_PLANNING_EDIT",
           "plan_dependency_scope": "WU14_ONLY_NO_CHANGES_TO_WU01_THROUGH_WU13"
@@ -4931,7 +4931,7 @@
         "wheel": "FAILED_STALE_PLANNING_ENTRY_MISMATCH_WITH_SIX_REGISTERED_NATIVE_ENGINES",
         "sdist": "PASS_TEN_SCHEMA_ASSETS_VERIFIED_RETIRED_PYTHON_SOURCES_ABSENT",
         "repair": "REMOVE_ONLY_STALE_PLANNING_ROW_FROM_CURRENT_PACKAGING_COMPOSITION;ALL_SIX_VERSIONS_MATCH_INDEX_AND_CARGO",
-        "followup": "VERIFY_WHEEL_AND_SDIST_ON_CLEAN_PACKAGING_FIX_COMMIT",
+        "followup": "VERIFY_CURRENT_GITHUB_NATIVE_ZIP_AND_PYPI_WHEEL_ON_EXACT_CLEAN_SOURCE; HISTORICAL_SDIST_PROBE_NOT_CURRENT_RELEASE_GATE",
         "clean_packaging_retry": {
           "sha": "e4d8bfe5fa9384227c705270ddab8dd3192eec26",
           "inventory": "PASS_SIX_REGISTERED_ENGINES",
@@ -6531,7 +6531,7 @@
     "all_removal_actions_prohibited_until": [
       "APPROVED_RECORDED_RUST_NATIVE_NORMAL_MIGRATION_IMPORT_DESIGN"
     ],
-    "subtree_absence_test": "In the resulting Git commit verify zero tracked blobs with path prefix src/ptsip/profiles/; this source deletion check is independent from later Rust native, import, fixture, User_Profile and wheel/sdist conformance checks.",
+    "subtree_absence_test": "In the resulting Git commit verify zero tracked blobs with path prefix src/ptsip/profiles/; this source deletion check is independent from later Rust native, import, fixture, User_Profile and independent GitHub native ZIP and PyPI wheel conformance checks.",
     "warning": "All 22 legacy src/ptsip/profiles files have been deleted by the approved design-trigger exception, with immutable Git blob SHA evidence retained only in this manifest and Git history. Native implementations, normal migration imports, selected Python callers, fixtures, User_Profile target and distribution may remain broken or incomplete and MUST be validated as separate post-deletion work. Do not restore or archive the old tree automatically and never touch a user's .ptsip/profiles.",
     "user_owned_profile_out_of_scope": ".ptsip/profiles/** in consuming repositories is not a deletion target",
     "explicit_go_root_vs_src_schema": "ALL_SIX_RUST_OWNER_PATHS_ANALYZED_USER_PREAUTHORIZED;NATIVE_ENGINE_SCHEMA_PATHS_SELECTED;NO_INDEPENDENT_GO_MODULE",
@@ -11372,6 +11372,67 @@
       "actual_blocker_condition": "ONLY_WHEN_CURRENTLY_AUTHORIZED_TARGET_REQUIRES_UNDECIDED_NON_OPTIONAL_SEMANTIC_AUTHORITY_OR_CONTRACT_AND_NO_EXISTING_CONTRACT_CAN_RESOLVE_IT",
       "blocker_effect": "HALT_AFFECTED_SLICE_ONLY_AND_ALLOW_OTHER_APPROVED_INDEPENDENT_WU_WORK"
     },
+    "release_required_consumer_scope_20261211": {
+      "reviewed_revision": "517898e1f19ba3690b1e1f34890c69c53b1cf650",
+      "state": "ADDITIONAL_RELEASE_SCOPE_REVIEW; NOT_FULL_RUNTIME_CLOSURE",
+      "policy_refs": [
+        "developer/policy/ARCH/MPD-ARCH-5000.yaml#distribution_format_and_target_selection_20261204",
+        "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_common_interpretation_20261209",
+        "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_equivalence_20261211"
+      ],
+      "findings": [
+        {
+          "id": "NB-038-01",
+          "authority_ref": "#/work_units/5/evidence_user_override",
+          "sources": [
+            {
+              "path": "src/ptsip/specdata/ptsip-normalized-evidence.schema.json",
+              "blob": "474016c5f54bae85b17cd59701a30fee32e7e983"
+            },
+            {
+              "path": "src/ptsip/specdata/ptsip-artifact-evidence.schema.json",
+              "blob": "953bb7ca93b9eee61f220faedc0a5cc88ff4e944"
+            },
+            {
+              "path": "src/ptsip/engines/execution/src/schemas/effect-evidence.schema.json",
+              "blob": "97a3320c35d5962872df4ea286071ef42637e436"
+            }
+          ],
+          "disposition": "Four standalone Evidence schema migrations explicitly not required in WU06; existing effect-evidence envelope has evidence_id/attempt_id/observation/source_ref, not generic top-level value. Do not invent standalone target or treat opaque value as waiver of required existing owner-local evidence. Actual new Basis/evidence consumer remains affected-scope exact admission."
+        },
+        {
+          "id": "NB-038-02",
+          "sources": [
+            {
+              "path": "developer/build/source.go",
+              "blob": "f7ff6d936f1b96c103d6c636c0782955a4483dd5"
+            },
+            {
+              "path": "src/ptsip/common_contract/source/plan_references.go",
+              "blob": "8979edc49d326acaaf78a013fd23e470c1286cbb"
+            },
+            {
+              "path": "src/ptsip/common_contract/source/document.go",
+              "blob": "7bf05df7bb5c24e81b169a302af5e014c3915fde"
+            }
+          ],
+          "disposition": "Existing Support Policy supply and Plan rule reference lookup are real required consumers; preserve existing source restoration, digest and registered policy interpretation, distinguish new common-format admission from inner value schema restrictions."
+        },
+        {
+          "id": "NB-038-03_TO_07_AND_10",
+          "disposition": "Preserve prior bounded source review and approved runtime validation/optional user contracts; current source and existing tests are evidence of code presence, not current installed PASS; no new semantic fields or operation IDs."
+        },
+        {
+          "id": "NB-038-08_09",
+          "disposition": "Preserve conditional hold for actual unknown legacy input and required conversion kind evidence; supported registered migrations and fresh v4 independent. No new source schema invented."
+        },
+        {
+          "id": "NB-038-11_12",
+          "disposition": "Prior corrections preserved; no repeat."
+        }
+      ],
+      "distribution_scope": "MPD-ARCH-5000 selects GitHub native package and PyPI wheel-only. Retain historical SDIST proposals/evidence as historical; current active verification obligations exclude public sdist, not internal source provenance or package closure."
+    },
     "current_rule_consumer_review_20261211": {
       "reviewed_revision": "4e0a7caeb441d87b10d7b09ef67fc0763fb069bd",
       "state": "RULE_BY_RULE_BOUNDED_SOURCE_REVIEW; ONE_STALE_SCOPE_CORRECTED; REMAINING_CLOSURE_AND_RUNTIME_VERIFICATION_NOT_CLAIMED",
@@ -12761,7 +12822,7 @@
           "ptsip/repository",
           "ptsip/specdata/project-profile-contracts.yaml"
         ],
-        "formal_distribution_scope": "INDEPENDENT_CLEAN_WHEEL_SDIST_AND_INSTALLED_SMOKE_GATE",
+        "formal_distribution_scope": "INDEPENDENT_CLEAN_GITHUB_NATIVE_ZIP_AND_PYPI_WHEEL_AND_INSTALLED_SMOKE_GATE",
         "runtime_assets": [
           "src/ptsip/engines/discovery/profile-support.json",
           "src/ptsip/engines/validation/profile-transitions.json"

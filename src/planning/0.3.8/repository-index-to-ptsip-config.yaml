@@ -4384,6 +4384,58 @@
               },
               "verification": "Pinned existing resource and dispatch inspection; prospective use sites not implemented or admitted; no runtime test or gate closure claimed."
             },
+            "release_input_scope_review_20261211": {
+              "reviewed_revision": "517898e1f19ba3690b1e1f34890c69c53b1cf650",
+              "state": "RELEASE_REQUIRED_SCOPE_AND_EXISTING_CONSUMER_BOUNDARY_CONFIRMED; EXACT_ADMISSION_NOT_CLOSED",
+              "policy_refs": [
+                "src/policy/CNTR/SFP-CNTR-0005.yaml#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery.profile_information_registration",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0008.profile_semantic_relationship_management",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_serialization_support_20261209",
+                "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_number_equivalence_20261211",
+                "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009.profile_contract_and_identity_transition.derived_contract_reference_transition",
+                "developer/policy/ARCH/MPD-ARCH-5000.yaml#distribution_format_and_target_selection_20261204"
+              ],
+              "required_038": [
+                "WU-03 exact registered CLI-first profile link and independent validation; WU-04 write only after admitted mapping/write handoff; WU-07 package required admitted resources; WU-08 installed external-repository evidence. Existing plan completion includes these; do not silently defer.",
+                "Consumer Decision original and dependency/inline proof are required for affected semantic mapping and verified reuse, not for ordinary registered profile lookup with no affected semantic transition. Optional inline copy is not a mandatory input for every link.",
+                "If a required official common document contains NUMBER, exact admitted numeric value and semantic type are required. Do not equate the absence of explicit numeric schema types with absence of numeric payload."
+              ],
+              "existing_consumers": [
+                {
+                  "path": "src/ptsip/engines/discovery/contract.json",
+                  "blob": "7b4fdc5544f4d3a6f015248c542a750eead75b4c",
+                  "observation": "Registered discovery.profile.contract/catalog/rules/candidates and repository.inspect; candidate discovery typed input root/source_path/candidate_paths, not Consumer Decision original/inline or new Basis."
+                },
+                {
+                  "path": "src/ptsip/engines/validation/contract.json",
+                  "blob": "82bd50cddabc5bd6dc536f0ded0e800d9cbc9f80",
+                  "observation": "Registered profile.identity takes selected_contract and version; profile.transition takes source/target version and transition evidence, not new field decision admission."
+                },
+                {
+                  "path": "src/ptsip/engines/projection/contract.json",
+                  "blob": "76d86cfca3258f6ae8c39aa1efc593ae6993a551",
+                  "observation": "Registered pp200-to-pp300 projection; not proof of new direct-reference Consumer Decision."
+                },
+                {
+                  "path": "developer/build/source.go",
+                  "blob": "f7ff6d936f1b96c103d6c636c0782955a4483dd5",
+                  "observation": "supportResources parses all registered existing Support Policies with source.Decode and ProjectSupport; source bytes or existing projection supplied. Numeric values in official policy inputs are not globally irrelevant."
+                },
+                {
+                  "path": "src/ptsip/common_contract/source/plan_references.go",
+                  "blob": "8979edc49d326acaaf78a013fd23e470c1286cbb",
+                  "observation": "CheckPlanPolicyReferences resolves exact owning Policy and Rule counts through existing source resource reader; not a new semantic NUMBER equivalence consumer."
+                },
+                {
+                  "path": "src/ptsip/common_contract/source/document.go",
+                  "blob": "7bf05df7bb5c24e81b169a302af5e014c3915fde",
+                  "observation": "Existing source Decode uses YAML scalar decoding including aliases and yes/on/no/off; float64 conversion. Preserve legacy source restore and existing integrity; new common profile must not silently reinterpret."
+                }
+              ],
+              "release_disposition": "Keep exact WU02A admission gate for required native-link semantic slices. Independent existing registered lookup, validation, supported projection and unrelated package evidence may proceed under their existing gates. Existing source integrity compatibility is mandatory, not an automatic new common-contract admission or waiver. Identify concrete newly admitted original/inline/document and logical digest input before assigning a numeric-specific block.",
+              "distribution": "Current independent GitHub native ZIP and PyPI wheel only; public sdist is outside current approved distribution. Preserve internal source/archive inventory, exact source evidence, installation, native parity and external patch checks.",
+              "remaining": "Exact admitted owner/namespace/resource, reference requirement rows, dependency record encoding, applicable numeric type/range/canonical profile and required write/RA gates remain open; no synthetic registry or policy decisions."
+            },
             "consumer_boundary_review_20261211": {
               "reviewed_revision": "453811e8889e696d89a10812d87b823c0a968856",
               "state": "PARTIAL_CONSUMER_TRACE_AND_INLINE_MEMBER_CONSISTENCY_CORRECTION; EXACT_ADMISSION_OPEN",
@@ -11622,7 +11674,7 @@
       ],
       "outputs": [
         "NATIVE_OPERATION_BINARIES_OR_LINKED_RUNTIME",
-        "NEUTRAL_SCHEMAS_IN_WHEEL_SDIST",
+        "NEUTRAL_SCHEMAS_IN_GITHUB_NATIVE_ZIP_AND_PYPI_WHEEL",
         "PUBLIC_SETUP_PATCH_DISCOVERY_CREATE_ENTRYPOINTS",
         "PP300_RBAC_PACKAGE_ASSET_AND_NATIVE_RESOLVER_INTEGRATION",
         "SCOPED_PYTHON_TO_RUST_GO_PUBLIC_API_HANDOFF_AND_RETIREMENT_EVIDENCE"
@@ -11662,7 +11714,7 @@
         "GO_CONTRACT_TESTS",
         "NATIVE_IO_CONTRACT_TESTS",
         "EXTERNAL_CONSUMER_REPO_FIXTURES",
-        "WHEEL_SDIST_INSTALL_PATCH_TEST_REPORT",
+        "INDEPENDENT_GITHUB_ZIP_PYPI_WHEEL_INSTALL_PATCH_TEST_REPORT",
         "RBAC_PP300_DUAL_NATIVE_CONTRACT_AND_EXTERNAL_MIGRATION_EVIDENCE"
       ],
       "test_matrix": [
@@ -11693,7 +11745,7 @@
       ],
       "actions": [
         "COMPILE_RUST_AND_GO_COMPONENTS_WITH_TESTS",
-        "BUILD_SDIST_WHEEL_AND_INSTALL_IN_FRESH_ENV",
+        "BUILD_INDEPENDENT_GITHUB_NATIVE_ZIP_AND_PYPI_WHEEL_AND_INSTALL_IN_FRESH_ENV; PUBLIC_SDIST_NOT_REQUIRED",
         "EXECUTE_SHIPPED_ENTRYPOINT_IN_SEPARATE_TEMP_USER_REPOSITORIES",
         "ASSERT_BEFORE_AFTER_CONSUMER_FILES_AND_NO_PRODUCT_CHECKOUT_MUTATION",
         "VERIFY_GITHUB_ACTIONS_BY_CHANGE_SCOPED_TEST_MODE",
@@ -12310,7 +12362,7 @@
       "target": "INSTALLED_PACKAGE_ON_USER_MACHINE",
       "change": "EMBED_NATIVE_RUST_GO_OPERATIONS_NEUTRAL_SCHEMAS_PATCH_DATA",
       "owner": "PACKAGE_BUILD",
-      "test": "SDIST_WHEEL_EXTERNAL_NO_SOURCE_CHECKOUT"
+      "test": "GITHUB_NATIVE_ZIP_AND_PYPI_WHEEL_EXTERNAL_NO_SOURCE_CHECKOUT"
     },
     {
       "surface": "TEST_VERIFICATION",

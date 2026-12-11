@@ -225,6 +225,19 @@
   },
   "work": {
     "scope": "PREPARE_AND_VALIDATE_INDEPENDENT_PLAN_STATE_PERMISSION_DATA_CONTRACT_ONLY",
+    "release_necessity_review_20261211": {
+      "reviewed_revision": "517898e1f19ba3690b1e1f34890c69c53b1cf650",
+      "policy_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#SFP-CNTR-0009/R-01/plan_state_permission_binding_20261128",
+      "policy_blob": "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911",
+      "required_for_official_cutover": [
+        "Approved independent JSON data contract at exact path; existing lifecycle internal $defs for data validation, not a new schema",
+        "Resolve exact consuming owner and effective instance scope; current registered status binding must not be bypassed",
+        "Verify registered resource integrity and installed resolution; preserve separate assignment and action authority"
+      ],
+      "observed": "Existing lifecycle schema has seven enum constants, no data-contract internal $defs; SP07 source inventory identifies Common Contract registry/validator and developer build supply, not current runtime permission activation. Current product tree has no official plan-state-permission.json. Candidate approval is not implementation or activation.",
+      "release_boundary": "Official state/permission contract and verified activation are required for claiming conformity of the new official permission feature. Preserve last valid existing structural Plan validation pending admission. No whole-release waiver or inference that official cutover is optional; if proposed to omit this approved 0.3.8 feature, require explicit owner release-scope disposition. Independent product work, developer-plan authority and publication authority are not blocked by unrelated SP07 actions.",
+      "remaining": "Exact runtime owner and scope binding must be derived from applicable policy; escalate only unresolved authority. Separate user cutover approval is required after complete exact plan and evidence; no cutover started."
+    },
     "current_release_scope_review_20261211": {
       "reviewed_revision": "105a8a13ee6274f76b9268099be11bb56678e2c6",
       "parent_plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",

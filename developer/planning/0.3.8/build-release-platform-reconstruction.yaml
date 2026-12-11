@@ -1194,6 +1194,14 @@ release_blocker_resolution_20261211:
     evidence_fields: ["SERVICE", "OS_ARCH_ABI", "SOURCE_SHA", "TOOLCHAIN", "ATTEMPT", "COMMAND", "RESULT", "ARTIFACT_DIGEST", "INSTALL_RUNTIME_PROOF", "FAILURE_CAUSE", "NEXT_REMEDIATION", "CI_RUN_REF"]
     verification: "Prefer existing .github/test_modes.yaml and tooling-test.yml; inspect effective runner/config wiring including test_modes.json where actually consumed; minimal executor changes; independent jobs parallel; logs transient outside Git."
     acceptance: "Every enumerated candidate accounted for independently per service. All admitted supported targets verified; no unproven support claim. Remaining unresolved required target blocks only applicable release scope."
+  cross_plan_release_prerequisites_20261211:
+    reviewed_revision: "517898e1f19ba3690b1e1f34890c69c53b1cf650"
+    policy_refs: ["SFP-CNTR-0005#official_version_sync_clean_build_handoff", "SFP-CNTR-0009#schema_publication_history_20261124", "MPD-ARCH-5000#distribution_format_and_target_selection_20261204"]
+    version_change_plan: "src/planning/0.3.8/ptsip-version-change.plan.json#VC-10"
+    wheel_build: "Require completed independent fresh derived-snapshot generation and source verification, exact final committed clean source, before Wheel build. Existing applicable dependency graph checks remain separate. No requirement inferred from an unrelated platform's publication status."
+    github_zip: "Require exact committed source and own applicable resource, native build, installed runtime and verification obligations; no automatic extension of a Wheel-specific gate without policy or consumer evidence."
+    history: "Verify history consumer mapping and dry-run before affected publication; capture actual changed contract history only after the relevant platform actually publishes. No synthetic history from CI success."
+    scope: "Wheel-only PyPI and independent GitHub native ZIP. Public sdist not a current gate; preserve internal source provenance and resource completeness. Existing G04-G06 unchanged; no publication authority granted."
   manual_publication:
     policy_ref: "MPD-ARCH-5000#R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
     task: "S08"
