@@ -4416,6 +4416,26 @@
             "official_execution_status_retained": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN"
           },
           "rollback_observation_consistency_2026_12_12": {
+            "final_independent_verification": {
+              "remote_evidence": {
+                "actions_run_id": 48829910848,
+                "head_sha": "102d0562c9f3afbd065f682012595b9654f735ab",
+                "required_jobs_passed": 14,
+                "conclusion": "success",
+                "execution_rust": {
+                  "windows_job": 150141203334,
+                  "linux_job": 150141203424,
+                  "passed_per_platform": 18,
+                  "failed_per_platform": 0
+                }
+              },
+              "reported_local_evidence": {
+                "reported_local_independent_probes_passed": 5,
+                "reported_additional_defects": 0,
+                "scope": "Reported by independent verifier (1번 담당자); local probe logs not independently retrieved in this session"
+              },
+              "scope": "Independent verification complete for rollback observation consistency defect only; remaining blockers, actual write and rollback, and WU-14 execution status retained."
+            },
             "reviewed_head": "2d6a1c3544a61dbfe6c3797b7c84c5e5505d6ae7",
             "independent_verification": {
               "actions_run_id": 48823786078,
