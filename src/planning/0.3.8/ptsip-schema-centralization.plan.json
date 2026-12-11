@@ -11371,6 +11371,133 @@
       "user_owned_contract_identity": "UNSPECIFIED_USER_NAMES_AND_USER_CONTRACT_SHAPES_ARE_DESIGN_FREEDOM_NOT_A_BLOCKER",
       "actual_blocker_condition": "ONLY_WHEN_CURRENTLY_AUTHORIZED_TARGET_REQUIRES_UNDECIDED_NON_OPTIONAL_SEMANTIC_AUTHORITY_OR_CONTRACT_AND_NO_EXISTING_CONTRACT_CAN_RESOLVE_IT",
       "blocker_effect": "HALT_AFFECTED_SLICE_ONLY_AND_ALLOW_OTHER_APPROVED_INDEPENDENT_WU_WORK"
+    },
+    "current_scope_analysis_20261211": {
+      "source": "USER_EXPLICIT_CHAT_2026_12_11_RELEASE_BLOCKER_PLAN_AMENDMENT",
+      "reviewed_revision": "31c96ab0902663b8333bbbf08e818d5778255314",
+      "state": "PLANNED_CURRENT_APPLICABILITY_REVIEW; EXISTING_RULES_PRESERVED_PENDING_EVIDENCE_AND_AUTHORIZED_RECONCILIATION",
+      "scope": "ALL_12_EXISTING_NONBLOCKING_RULES; ACTUAL_0_3_8_PRODUCT_PLAN_AND_CONSUMER_SCOPE",
+      "baseline_rule_refs": [
+        "NB-038-01",
+        "NB-038-02",
+        "NB-038-03",
+        "NB-038-04",
+        "NB-038-05",
+        "NB-038-06",
+        "NB-038-07",
+        "NB-038-08",
+        "NB-038-09",
+        "NB-038-10",
+        "NB-038-11",
+        "NB-038-12"
+      ],
+      "dependency_refs": [
+        "src/planning/0.3.8/repository-index-to-ptsip-config.yaml#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_constraints/owner_release_review_amendment_20261211",
+        "src/policy/CNTR/SFP-CNTR-0009.yaml",
+        "src/policy/CHANGE/SFP-CHANGE-0001.yaml"
+      ],
+      "method": [
+        "Resolve each rule to currently effective policy source and exact registered contract/version; distinguish historical or superseded meaning and current scope.",
+        "Inventory actual schema pointers, owner, operation, reader/writer, runtime and package consumers plus tests; do not infer responsibility from field name.",
+        "Separate opaque user value internals, common serialization admission, explicitly required semantic comparison/digest inputs and external consumer freedom; apply NUMBER constraints only to proven applicable scope.",
+        "Compare legacy and current plan obligations bidirectionally, including policy-required omissions and conflicts.",
+        "Classify each rule as CURRENT_APPLICABLE, PARTIALLY_APPLICABLE, SUPERSEDED_WITH_PROVEN_AUTHORITY, NOT_APPLICABLE_WITH_PROOF, or UNRESOLVED; report concrete impact, preserve until authorized correction.",
+        "Derive policy-compliant exact implementation plan changes; propose important provisional policy decisions in one batch only when existing authority insufficient."
+      ],
+      "work_items": [
+        {
+          "id": "NB-038-01",
+          "subject": "EVIDENCE_VALUE",
+          "analysis": "Evidence envelope, actual Evidence Basis digest domain and value use sites; distinguish opaque payload from explicitly required normalized digest inputs",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-02",
+          "subject": "POLICY_CONTENT_VALUE",
+          "analysis": "Policy content schema and source reconstruction/digest; preserve source value and user-defined content semantics",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-03",
+          "subject": "RAC_AEC_VALUE",
+          "analysis": "RA/RAC/AEC list schemas, inline value owners, actual condition evaluator/validation and projection; no inferred value internals",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-04",
+          "subject": "USER_RULE_ID",
+          "analysis": "Rule identity owner, exact registered reference, manual migration and user ID constraints",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-05",
+          "subject": "USER_CONTENT_ID",
+          "analysis": "Document-local ID reference and declared user contract",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-06",
+          "subject": "USER_EVALUATION",
+          "analysis": "Evaluation state declaration, actual verifier and optional semantics",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-07",
+          "subject": "CUSTOM_CONTRACT",
+          "analysis": "Registered user-owned contracts, optional custom shape and bootstrap boundaries",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-08",
+          "subject": "PP100",
+          "analysis": "Historical supported-profile registry and actual conversion consumers; do not synthesize missing version",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-09",
+          "subject": "LEGACY_CONDITION",
+          "analysis": "Actual legacy conversion inputs, source evidence and scope; no name inference",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-10",
+          "subject": "PVR09",
+          "analysis": "Existing six validation operations, registration and actual caller coverage; no reapproval by name",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-11",
+          "subject": "PLAN_ID",
+          "analysis": "Public Plan schema and user ID contract; no invented global pattern",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        },
+        {
+          "id": "NB-038-12",
+          "subject": "RETIRED_CONTRACT",
+          "analysis": "Actual retirement authority, supported history vs obsolete validator, replacement and consumer closure",
+          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+        }
+      ],
+      "evidence_fields": [
+        "RULE_ID",
+        "EFFECTIVE_POLICY_REF_AND_REVISION",
+        "SCHEMA_POINTER_AND_VERSION",
+        "ACTUAL_CONSUMER_PATH_AND_OPERATION",
+        "APPLICABILITY",
+        "REQUIRED_VS_OPTIONAL",
+        "CONFLICT_OR_GAP",
+        "TEST_VECTOR_OR_EXISTING_EVIDENCE",
+        "AFFECTED_WORK_UNIT",
+        "DISPOSITION"
+      ],
+      "acceptance": [
+        "ALL_12_RULES_ACCOUNTED_FOR_WITH_EXACT_SOURCE_AND_CONSUMER_EVIDENCE",
+        "NO_UNAUTHORIZED_USER_VALUE_INTERNAL_RESTRICTION",
+        "NO_INFERENCE_OF_NUMERIC_TYPE_FROM_SPELLING_OR_FIELD_NAME",
+        "NO_IMPLICIT_REPEAL_OR_SCOPE_EXPANSION",
+        "ALL_ACTUAL_REQUIRED_GAPS_LINKED_TO_EXISTING_PLAN_OR_EXPLICIT_PROVISIONAL_APPROVAL_CANDIDATE"
+      ],
+      "authorization": "PLAN_ANALYSIS_AND_POLICY_COMPLIANT_DETAIL_ONLY; NO_POLICY_MUTATION_OR_NEW_OFFICIAL_CONTRACT_ACTIVATION_BY_THIS_RECORD"
     }
   },
   "current_release_retirement_protocol": {

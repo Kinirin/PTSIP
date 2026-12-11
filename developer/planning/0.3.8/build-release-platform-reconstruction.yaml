@@ -761,9 +761,9 @@ work_unit:
           - ".github/workflows/tooling-release.yml"
         actions:
           - "Design new publisher entrypoints without importing legacy controller, registry, shipping, recovery or retired policy logic; use existing release domain boundary, no new engine."
-          - "Use tooling-release.yml as executor with minimal required change: independent service selection and invocation, no GitHub success prerequisite for PyPI, no all-service final publication gate."
+          - "Use tooling-release.yml as executor with minimal required change: owner manual workflow_dispatch; independent service selection and invocation, remove existing GitHub success prerequisite for PyPI and all-service final publication gate within approved policy; preserve per-service verification and source binding."
           - "Provide non-publishing dry-run/test paths and explicit per-service verification evidence/admission checks; actual upload, tag, release, token use for publishing and release authority remain denied until independent authorization and successor gate resolution."
-          - "Keep automatic release trigger suspended; do not activate main merge or version branch triggers. Current manual publication authority is not expanded."
+          - "Keep automatic release trigger suspended; do not activate main merge or version branch triggers. The project owner selects and manually dispatches tooling-release.yml; retain effective CTRL admission and per-service verification. Agent must not dispatch publication."
           - "Normal development tooling-test remains independent; necessary caller rewiring only under approved cutover."
         acceptance:
           - "GitHub and PyPI publisher dry-run independently; negative case another service failure does not prevent own authorized action."
@@ -1044,7 +1044,7 @@ planning_gates:
     owner: "CTRL"
     policy_ref: "SRC-0009"
     subject: "Actual publication successor authority and verification/approval timing"
-    disposition: "UNRESOLVED; PREPARATION_AND_NON_PUBLISHING_TESTS_ONLY; SEPARATE_EXPLICIT_USER_AUTHORITY"
+    disposition: "USER_SELECTED_OWNER_MANUAL_WORKFLOW_DISPATCH; PREPARATION_AND_NON_PUBLISHING_TESTS_AUTHORIZED; ACTUAL_PUBLICATION_REQUIRES_EFFECTIVE_CTRL_ADMISSION_AND_OWNER_ACTION; NO_AGENT_PUBLICATION"
     blocks:
       - "actual publication"
       - "activation of publisher admission"
@@ -1144,6 +1144,43 @@ policy_derived_plan_amendment:
     retired_verifier_executed: false
   decision_scope: "Finalize exact Build input resolution, independent platform invocation, target enumeration, artifact and verification interfaces, legacy reference closure and acceptance within approved policy; no product semantic authority, unauthorized version change, publication or branch creation."
   evidence: "Preserve prior probe and test evidence; record new exact-source local and CI results separately. No fabricated success; G04-G06 unchanged."
+release_blocker_resolution_20261211:
+  source: "USER_EXPLICIT_CHAT_2026_12_11_RELEASE_BLOCKER_PLAN_AMENDMENT"
+  reviewed_revision: "31c96ab0902663b8333bbbf08e818d5778255314"
+  state: "PLAN_AMENDMENT_AUTHORIZED; EXECUTION_AND_EVIDENCE_PENDING"
+  architecture_evidence_loop:
+    policy_refs: ["MPD-ARCH-5000#R-ID-90979E81712564BA855DFBC5FC25325A", "MPD-ARCH-5000#R-ID-D444ACDFECA3DBDE31788091E440D3D1"]
+    tasks: ["S03", "S04", "S05", "S06", "S10", "S11"]
+    baseline: "5 Windows and 27 Linux compiler candidates recorded; 2 amd64 previously verified; 30 other candidates require evidence. Re-enumerate from authoritative current toolchain and platform capability; do not hardcode candidate count as final support matrix."
+    scope: "Independent GitHub ZIP and PyPI Wheel target applicability; candidate compiler target is not proof of supported runtime or distribution target."
+    loop_steps:
+      - "Enumerate all current Windows and Linux candidates, exact toolchain/ABI/runtime/runner and per-service artifact requirements; reconcile against historical candidate inventory."
+      - "Run independent target-specific evidence probes and build/verification where supported; collect exact source SHA, commands, toolchain versions, output and failure classification."
+      - "Diagnose failures; repair approved implementation, target mapping, tool supply, CI/test config or packaging within existing authority; do not modify policy or version implicitly."
+      - "Repeat with a different justified remediation or evidence route; re-run affected target and regressions after source changes; independent jobs parallel where supported."
+      - "For supported targets require artifact ABI/tag and content integrity plus isolated installation and runtime/engine/contract smoke checks using suitable actual target execution environment; cross-compilation alone is insufficient."
+      - "Record per-service target result as VERIFIED, PROVEN_UNSUPPORTED, or UNRESOLVED; unsupported requires authoritative toolchain/platform evidence; no silent exclusion or fabricated success."
+    retry_control:
+      minimum_attempts_for_remediable_failure: 3
+      distinct_evidence_or_remediation_required: true
+      no_progress: "After three distinct unsuccessful evidence/remediation cycles, report actual blocker and evidence; continue independent targets; retry again when a new credible remediation or capability becomes available. Do not perform indefinite identical retries."
+      stop_affected_scope: "Policy conflict, unavailable required infrastructure, or proven unsupported capability; no false PASS. User decision only for genuine unresolved authority."
+      execution: "Agent-driven repeatable work loop in approved implementation; no background or scheduled execution implied."
+    evidence_fields: ["SERVICE", "OS_ARCH_ABI", "SOURCE_SHA", "TOOLCHAIN", "ATTEMPT", "COMMAND", "RESULT", "ARTIFACT_DIGEST", "INSTALL_RUNTIME_PROOF", "FAILURE_CAUSE", "NEXT_REMEDIATION", "CI_RUN_REF"]
+    verification: "Prefer existing .github/test_modes.yaml and tooling-test.yml; inspect effective runner/config wiring including test_modes.json where actually consumed; minimal executor changes; independent jobs parallel; logs transient outside Git."
+    acceptance: "Every enumerated candidate accounted for independently per service. All admitted supported targets verified; no unproven support claim. Remaining unresolved required target blocks only applicable release scope."
+  manual_publication:
+    policy_ref: "MPD-ARCH-5000#R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2"
+    task: "S08"
+    owner: "PROJECT_OWNER"
+    workflow: ".github/workflows/tooling-release.yml"
+    trigger: "workflow_dispatch"
+    agent_dispatch_or_publication: false
+    automatic_trigger: "SUSPENDED"
+    actual_workflow_gap: "Current pypi-publication needs github-publication; package-record also couples results. Align independent per-service admission, publication and actual-publication history while preserving owner control, verification and exact-source evidence."
+    authority: "Manual execution preference recorded; not a waiver of existing CTRL successor admission or publication verification. Owner manually initiates only after applicable effective gate is satisfied."
+    gates: ["G04", "G05_FOR_AUTOMATION", "G06_WHERE_POLICY_UNRESOLVED"]
+    acceptance: "Manual owner dispatch only; independent services; dry-run and negative verification prior to actual owner publication; no agent publication or automatic activation."
 scope_exclusions:
   - "New policy lifecycle or status/permission constants"
   - "policy contract or RA/RAC/AEC redesign"

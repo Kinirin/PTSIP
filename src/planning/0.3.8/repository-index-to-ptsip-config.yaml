@@ -1037,7 +1037,7 @@
             "depends_on": [
               "A01"
             ],
-            "state": "IN_PROGRESS_T01_READ_ONLY_ANALYSIS_RECORDED_EXACT_REVIEW_OPEN",
+            "state": "IN_PROGRESS_OWNER_AUTHORIZED_POLICY_COMPLIANT_EXACT_CONTRACT_CONCRETIZATION",
             "owner": "GO_COMMON_CONTRACT_WITH_RESPECTIVE_PROFILE_CONTRACT_OWNER",
             "actions": [
               "REASSESS_CURRENT_REGISTERED_FIELD_RESPONSIBILITIES_AND_APPROVED_DEFAULT_PROFILE_CONTRACT_DIRECTION_BEFORE_CHOOSING_EXACT_RESOURCE",
@@ -2173,7 +2173,7 @@
                 "EXACT_OWNER_NAMESPACE_AND_ROLE_REGISTRATION_REVIEW"
               ],
               "exit": "EXACT_CONTRACT_REVIEW; NO_NAME_INFERENCE; LINKED_CANDIDATE_NOT_ADMITTED",
-              "state": "D04_ALL_DIRECTION_DECISIONS_APPROVED_INTEGRATED_POLICY_AND_EXACT_CONTRACT_REVIEW_OPEN_USER_HOLD",
+              "state": "OWNER_AUTHORIZED_EXACT_CONTRACT_REVIEW_AND_PLAN_CONCRETIZATION; EXACT_ADMISSION_OPEN",
               "evidence_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/t01_analysis"
             },
             {
@@ -5457,7 +5457,9 @@
               "schema_or_registry_mutation": false,
               "runtime_implementation": false,
               "version_change": false,
-              "plan_audit": "REQUIRED"
+              "plan_audit": "INTEGRATED_REQUIRED_EXACT_CONTRACT_DELTA_AUDIT; POLICY_COMPLIANT_DETAIL_CONCRETIZATION_AUTHORIZED",
+              "plan_detail_concretization": true,
+              "approval_boundary_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_constraints/owner_release_review_amendment_20261211"
             },
             "historical_checkpoint_note": "Earlier USER_HOLD and pending next_work_unit strings are historical/stale following verified policy sync; do not treat them as current normative authority.",
             "reference_and_basis_design_status": {
@@ -10416,6 +10418,73 @@
               ],
               "scope_boundary": "THIS_RECORD_APPROVES_THE_REVIEW_AND_PLAN_CONCRETIZATION_APPROACH_ONLY; NO_SPECIFIC_UNRESOLVED_POLICY_APPROVED_OR RETIRED; NO_RUNTIME_SCHEMA_REGISTRY_VERSION_OR_RELEASE_MUTATION_AUTHORIZED",
               "next_review": "PRIORITIZE_ACTUAL_WU02A_CONSUMER_DEPENDENCIES_AND_REQUIRED_EXACT_ADMISSION; BUNDLE_IMPORTANT_UNRESOLVED_POLICY_CANDIDATES_FOR_USER_REVIEW; CONCRETIZE_POLICY_COVERED_DETAILS_IN_EXISTING_PLAN"
+            },
+            "owner_release_review_amendment_20261211": {
+              "source": "USER_EXPLICIT_CHAT_2026_12_11_RELEASE_BLOCKER_PLAN_AMENDMENT",
+              "reviewed_revision": "31c96ab0902663b8333bbbf08e818d5778255314",
+              "scope": "WU02A_EXACT_CONTRACT_PLAN_CONCRETIZATION_AND_AFFECTED_IMPLEMENTATION_APPROVAL_BOUNDARY",
+              "state": "OWNER_AUTHORIZED_PLAN_REASSESSMENT_AND_POLICY_COMPLIANT_DETAIL_CONCRETIZATION; EXACT_ADMISSION_AND_POLICY_GATES_REMAIN",
+              "prior_approval_ref": "#/identity/revision_0011_review",
+              "prior_authorization": {
+                "policy_source_change": false,
+                "schema_or_registry_mutation": false,
+                "runtime_implementation": false,
+                "version_change": false,
+                "plan_audit": "REQUIRED"
+              },
+              "prior_t01_state": "D04_ALL_DIRECTION_DECISIONS_APPROVED_INTEGRATED_POLICY_AND_EXACT_CONTRACT_REVIEW_OPEN_USER_HOLD",
+              "prior_checkpoint_a02": "D04_ALL_DIRECTION_DECISIONS_APPROVED_INTEGRATED_REVIEW_OPEN_USER_HOLD",
+              "prior_completion": "D01_D02_D03_APPROVALS_PRESERVED; D04_ALL_DIRECTION_DECISIONS_APPROVED; INTEGRATED_POLICY_AND_EXACT_CONTRACT_REVIEW_OPEN; POLICY_SYNC_HELD_PENDING_SUBORDINATE_DECISIONS",
+              "approval": {
+                "policy_compliant_plan_detail": "AGENT_AUTHORIZED_WITHIN_EXISTING_POLICY_AND_APPROVED_SCOPE; NO_REPEATED_SUBORDINATE_POLICY_APPROVAL_FOR_TECHNICAL_DETAILS",
+                "important_unresolved_policy": "BATCH_SCOPE_BOUNDED_PROVISIONAL_CANDIDATES_FOR_EXPLICIT_OWNER_APPROVAL_THEN_POLICY_SYNC",
+                "exact_admission": "OWNER_REVIEW_OF_COMPLETE_REQUIRED_CONTRACT_DELTA_AND_APPLICABLE_REGISTRATION_VERSION_AUTHORITY_RETAINED; NO_BLANKET_APPROVAL_OF_UNREVIEWED_CANDIDATES",
+                "implementation": "EXISTING_APPROVED_INDEPENDENT_UNBLOCKED_WORK_MAY_CONTINUE; AFFECTED_RUNTIME_ONLY_AFTER_APPLICABLE_EXACT_CONTRACT_ADMISSION_AND_APPROVAL",
+                "policy_source_change": false,
+                "unapproved_schema_registration_or_version_change": false,
+                "write_or_publication_authority": false
+              },
+              "review_tasks": [
+                {
+                  "id": "WU02A-R01",
+                  "responsibility": "TRACE_79_APPROVED_DECISIONS_TO_ACTUAL_SCHEMA_FIELDS_CONSUMERS_OPERATIONS_AND_TESTS; CLASSIFY_REQUIRED_OPTIONAL_OUT_OF_SCOPE",
+                  "outputs": [
+                    "POLICY_TO_PLAN_AND_PLAN_TO_POLICY_TRACE",
+                    "CONCRETE_CONTRACT_GAP_AND_CONFLICT_LIST"
+                  ]
+                },
+                {
+                  "id": "WU02A-R02",
+                  "responsibility": "CONSUME_SCHEMA_CENTRALIZATION_SCOPE_ANALYSIS; PROVE_NO_UNAUTHORIZED_VALUE_INTERNAL_RESTRICTION_OR_PP300_MUTATION",
+                  "input": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/current_release_nonblocking_contract_freedom/current_scope_analysis_20261211"
+                },
+                {
+                  "id": "WU02A-R03",
+                  "responsibility": "CONCRETIZE_REGISTRATION_OWNER_NAMESPACE_EXACT_RESOURCE_REFERENCE_ROLE_BINDING_EVENT_EVIDENCE_AND_BASIS_CONTRACT_WITHIN_EFFECTIVE_POLICY; PROVE_ACTUAL_NUMERIC_USE_BEFORE_EXTENDING_TYPE_SYSTEM",
+                  "outputs": [
+                    "EXACT_EXISTING_PLAN_CONTRACT_DELTA",
+                    "BATCH_IMPORTANT_PROVISIONAL_POLICY_CANDIDATES_ONLY_WHERE_REQUIRED",
+                    "DEFERRED_CANDIDATES_WITH_IMPACT"
+                  ]
+                },
+                {
+                  "id": "WU02A-R04",
+                  "responsibility": "VERIFY_EXACT_DELTA_AGAINST_EFFECTIVE_POLICY_AND_APPLICABLE_VERSION_AND_REGISTRATION_GATES; SUBMIT_SINGLE_INTEGRATED_OWNER_AUDIT_FOR_REMAINING_REQUIRED_ADMISSION",
+                  "outputs": [
+                    "REVIEWABLE_EXACT_PLAN",
+                    "BLOCKER_DISPOSITION_AND_TEST_VECTORS"
+                  ]
+                }
+              ],
+              "preserve": [
+                "ALL_79_EXISTING_APPROVAL_RECORDS",
+                "PP300_FREEZE",
+                "NO_NEW_PLAN_FILE",
+                "SOURCE_DIGEST",
+                "RA_RAC_AEC_OPERATION_AND_WRITE_AUTHORITY",
+                "EXISTING_VERIFICATION_AND_PUBLICATION_GATES"
+              ],
+              "stop": "NO_POLICY_OVERRIDE_NO_FALSE_ADMISSION; HOLD_ONLY_AFFECTED_ACTION; NO_IMPLEMENTATION_SUCCESS_CLAIM_FROM_PLAN_REVIEW"
             }
           },
           "field_identity_event_direction": {
@@ -11370,7 +11439,7 @@
     "work_units_completed": 1,
     "implementation_execution_permission_now": "AUTHORIZED_SUBJECT_TO_POLICY_AND_WORK_UNIT_GATES",
     "wu02a_rev0010": "POLICY_AND_PLAN_APPROVED; A02_DESIGN_CANDIDATE_RECORDED; EXACT_CONTRACT_VERSION_REGISTRATION_GATES_OPEN; NO_RUNTIME_SOURCE_CHANGE",
-    "wu02a_rev0011": "D01_D02_D03_APPROVALS_PRESERVED; D04_ALL_DIRECTION_DECISIONS_APPROVED; INTEGRATED_POLICY_AND_EXACT_CONTRACT_REVIEW_OPEN; POLICY_SYNC_HELD_PENDING_SUBORDINATE_DECISIONS"
+    "wu02a_rev0011": "D01_D02_D03_D04_APPROVALS_PRESERVED; POLICY_SYNC_COMPLETED_FOR_APPROVED_SCOPE; OWNER_AUTHORIZED_EXACT_PLAN_CONCRETIZATION; REMAINING_EXACT_ADMISSION_AND_AFFECTED_RUNTIME_GATES_OPEN"
   },
   "rbac_field_level_implementation": {
     "schema_state": "PP300_TUPLE_ID_NAME_MIN_ONE_APPROVED_NATIVE_MATERIALIZATION_REQUIRED_OTHER_REGISTRATION_GATES_OPEN",
@@ -12331,7 +12400,7 @@
         "read_only_preflight": "RECORDED",
         "detail_ref": "#/work_units/2/rev_0010_detail",
         "plan_approval": "USER_AUDITED_REV0011_APPROVED",
-        "a02": "D04_ALL_DIRECTION_DECISIONS_APPROVED_INTEGRATED_REVIEW_OPEN_USER_HOLD",
+        "a02": "OWNER_AUTHORIZED_EXACT_CONTRACT_REVIEW_AND_PLAN_CONCRETIZATION; EXACT_ADMISSION_OPEN",
         "approval_baseline": "00dead9f4c0af1ef7177dd3c71e18e056faeae12",
         "version_targets": "OWNER_CONFIRMED_CURRENT_SRC_VERSION_NO_HISTORICAL_MINOR_DOWNGRADE",
         "direct_reference_transition_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition",
@@ -12416,7 +12485,7 @@
       }
     ],
     "policy_gate_effect": "PRESERVED_NO_OVERRIDE_ARCH_SOURCE_CORRECTION_DEFERRED_BY_USER",
-    "next_work_unit": "WU_02A_CD02_D_3_CONSUMER_DECISION_EVIDENCE_REPRESENTATION_DECISION_REQUIRED",
+    "next_work_unit": "WU_02A_RELEASE_FOCUSED_POLICY_TRACE_AND_EXACT_PLAN_CONCRETIZATION",
     "current_policy_guard": {
       "head": "523fac6286825fff522bb5fcddc8d0e83cdb6d56",
       "run_id": 47633351567,
