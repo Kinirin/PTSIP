@@ -3,6 +3,7 @@ package verification
 import (
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -46,6 +47,17 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 		return "0" + s[1:]
 	}
 
+	historySource, unrelatedSync, changedVersionSync := wheelProofSyncHistory(t)
+	// The synthetic build commit must have exactly the same proof digests.
+	for _, item := range []struct{ path, want string }{
+		{snapshot, snapshotDigest}, {graph, graphDigest},
+	} {
+		raw, err := historySource.Read(item.path)
+		if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != item.want {
+			t.Fatalf("fixture changed proof input %s: %v", item.path, err)
+		}
+	}
+
 	// The required-resource exclusion is a tripwire at the start of Native:
 	// if the proof gate is removed or placed after Native, the error will
 	// identify this exclusion instead of the expected proof rejection.
@@ -65,18 +77,24 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 				Composition: pypi.Composition{ExcludePaths: []string{excluded}},
 			}
 			for _, tc := range []struct {
-				name, mode, field, value, want string
+				name, mode, field, value, want, sync string
 			}{
 				{name: "missing-path", mode: "unset", want: "Wheel build requires an absolute independent engine source proof path"},
 				{name: "missing-file", mode: "absent", want: "locate independent engine source proof"},
 				{name: "wrong-source-sha", field: "source_sha", value: different(source.Revision), want: "independent engine proof does not bind the exact Wheel source and sync revision"},
 				{name: "wrong-snapshot-digest", field: "snapshot_sha256", value: different(snapshotDigest), want: "independent engine source proof differs from committed " + snapshot},
 				{name: "wrong-graph-digest", field: "dependency_graph_sha256", value: different(graphDigest), want: "independent engine source proof differs from committed " + graph},
+				{name: "sync-not-ancestor", sync: unrelatedSync, want: "Wheel source must descend from the version synchronization commit"},
+				{name: "sync-version-differs", sync: changedVersionSync, want: "Wheel version source differs from the synchronized source"},
 				// A matching fixture may reach the Native tripwire, but it
 				// cannot compile, emit a Wheel or stand in for CI evidence.
 				{name: "matching-fixture-reaches-native-tripwire", want: nativeError},
 			} {
 				t.Run(tc.name, func(t *testing.T) {
+					buildSource, syncSHA := source, source.Revision
+					if tc.sync != "" {
+						buildSource, syncSHA = historySource, tc.sync
+					}
 					dir := t.TempDir()
 					filename := filepath.Join(dir, "engine-source-verification.json")
 					switch tc.mode {
@@ -86,7 +104,7 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 						// Leave the absolute path nonexistent.
 					default:
 						receipt := map[string]string{
-							"source_sha": source.Revision, "sync_sha": source.Revision,
+							"source_sha": buildSource.Revision, "sync_sha": syncSHA,
 							"snapshot_sha256": snapshotDigest, "dependency_graph_sha256": graphDigest,
 						}
 						if tc.field != "" {
@@ -102,9 +120,15 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 					}
 					t.Setenv("PTSIP_ENGINE_SOURCE_PROOF", filename)
 					out := t.TempDir()
-					result, err := pypibuild.Build(t.Context(), source, settings, target, out)
+					result, err := pypibuild.Build(t.Context(), buildSource, settings, target, out)
 					if err == nil || !strings.Contains(err.Error(), tc.want) {
 						t.Fatalf("expected %q before artifact production, got %+v, %v", tc.want, result, err)
+					}
+					if tc.sync != "" {
+						var exit *exec.ExitError
+						if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+							t.Fatalf("expected Git rejection exit 1, got %v", err)
+						}
 					}
 					if result.Path != "" {
 						t.Fatalf("failed Build returned an artifact: %s", result.Path)
@@ -113,9 +137,112 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 					if readErr != nil || len(entries) != 0 {
 						t.Fatalf("rejected Build emitted output: %v, %v", entries, readErr)
 					}
-					t.Logf("target=%s source=%s rejection=%v", target.PlatformTag, source.Revision, err)
+					t.Logf("target=%s source=%s sync=%s rejection=%v", target.PlatformTag, buildSource.Revision, syncSHA, err)
 				})
 			}
 		})
 	}
+}
+
+// wheelProofSyncHistory constructs two synchronization commits in an isolated
+// repository. The build commit has exactly the current product tree; only its
+// ancestry is synthetic. The checkout's object database is borrowed read-only
+// so no specific historic commit, network fetch or real branch is required.
+func wheelProofSyncHistory(t *testing.T) (*build.Source, string, string) {
+	t.Helper()
+	gitCommand := func(dir, input string, args ...string) ([]byte, error) {
+		cmd := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir}, args...)...)
+		cmd.Stdin = strings.NewReader(input)
+		return cmd.CombinedOutput()
+	}
+	git := func(dir, input string, args ...string) string {
+		t.Helper()
+		raw, err := gitCommand(dir, input, args...)
+		if err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, raw)
+		}
+		return strings.TrimSpace(string(raw))
+	}
+	objects := git(".", "", "rev-parse", "--path-format=absolute", "--git-path", "objects")
+	tree := git(".", "", "rev-parse", "HEAD^{tree}")
+	repo := t.TempDir()
+	git(repo, "", "init", "--object-format=sha1", "--template=")
+	git(repo, "", "config", "core.autocrlf", "false")
+	git(repo, "", "config", "core.longpaths", "true")
+	git(repo, "", "config", "user.name", "Wheel proof test fixture")
+	git(repo, "", "config", "user.email", "wheel-proof-fixture@example.invalid")
+	git(repo, "", "config", "commit.gpgsign", "false")
+	alternates := filepath.Join(repo, ".git", "objects", "info", "alternates")
+	if err := os.MkdirAll(filepath.Dir(alternates), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(alternates, []byte(filepath.ToSlash(objects)+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	// The unrelated commit has identical version and product contents, so
+	// rejection must be based on ancestry, not another proof field.
+	unrelated := git(repo, "", "commit-tree", tree, "-m", "unrelated synchronization fixture")
+
+	// The second sync commit differs only in the package version source.
+	// Restore the original tree in its child, keeping the build source valid.
+	version := git(repo, "", "show", tree+":src/VERSION")
+	const packagePrefix = "[package]\nversion = \""
+	before, rest, ok := strings.Cut(version, packagePrefix)
+	if !ok {
+		t.Fatal("missing package version in current source")
+	}
+	oldVersion, after, ok := strings.Cut(rest, "\"")
+	if !ok || oldVersion == "" {
+		t.Fatal("invalid package version in current source")
+	}
+	changedVersion := "0.0.0"
+	if oldVersion == changedVersion {
+		changedVersion = "0.0.1"
+	}
+	changed := before + packagePrefix + changedVersion + "\"" + after + "\n"
+	blob := git(repo, changed, "hash-object", "-w", "--stdin")
+	git(repo, "", "read-tree", tree)
+	git(repo, "", "update-index", "--cacheinfo", "100644", blob, "src/VERSION")
+	changedTree := git(repo, "", "write-tree")
+	ancestor := git(repo, "", "commit-tree", changedTree, "-m", "different version synchronization fixture")
+	target := git(repo, "", "commit-tree", tree, "-p", ancestor, "-m", "current product tree fixture")
+	git(repo, "", "checkout", "--detach", "--force", target)
+
+	// Establish both exact fixture preconditions, including Git's exit
+	// status 1 rather than an arbitrary command or missing-object failure.
+	assertExit := func(want int, args ...string) {
+		t.Helper()
+		raw, err := gitCommand(repo, "", args...)
+		code := 0
+		if err != nil {
+			exit, ok := err.(*exec.ExitError)
+			if !ok {
+				t.Fatalf("git %v: %v: %s", args, err, raw)
+			}
+			code = exit.ExitCode()
+		}
+		if code != want {
+			t.Fatalf("git %v: exit %d, want %d: %s", args, code, want, raw)
+		}
+	}
+	for _, sha := range []string{unrelated, ancestor, target} {
+		if git(repo, "", "cat-file", "-t", sha) != "commit" {
+			t.Fatalf("fixture is not a commit: %s", sha)
+		}
+	}
+	assertExit(1, "merge-base", "--is-ancestor", unrelated, target)
+	assertExit(0, "diff", "--quiet", unrelated, target, "--", "src/VERSION")
+	assertExit(0, "merge-base", "--is-ancestor", ancestor, target)
+	assertExit(1, "diff", "--quiet", ancestor, target, "--", "src/VERSION")
+	if git(repo, "", "rev-parse", "HEAD^{tree}") != tree ||
+		git(repo, "", "status", "--porcelain", "--untracked-files=all") != "" {
+		t.Fatal("fixture must be a clean checkout of the exact current product tree")
+	}
+	source, err := build.OpenSource(t.Context(), repo, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { source.Close() })
+	return source, unrelated, ancestor
 }
