@@ -895,6 +895,28 @@
         ],
         "remaining": "G06: no approved operational evidence supplier authenticating the producer handoff and independent verifier result for the exact published artifact; no active consumer registration. Owner-bound legacy/reference-view supply remains open. No GitHub ZIP integration, new policy/authority, publication or official History writes. Existing VC-12 and S09 lifecycle/gates retained."
       },
+      "work_01_history_verification_2026_12_12": {
+        "baseline_revision": "8729e013b66885681f12bc8c5a5266b71bd5d812",
+        "implementation_revision": "f4e311d3b0261fc7b59f3bfaef648c92e29ac011",
+        "s09_evidence_ref": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#/implementation_evidence/work_01_pypi_history_verification_2026_12_12",
+        "independent_baseline_verification": {
+          "windows_product_module": "go -C src/tests/ptsip test -mod=readonly -count=1 -v ./... exited 0 with 89 top-level passes and one Windows symlink-privilege skip.",
+          "product_contract_history": "https://github.com/Kinirin/PTSIP/actions/runs/48854874519",
+          "actions_result": "All four product History and Profile retirement jobs passed on Windows and Ubuntu at the baseline revision."
+        },
+        "defects_reproduced_and_corrected": [
+          "PublishedWheelVerifier returned success with an empty exact-revision inventory. It now rejects the empty inventory.",
+          "PrepareHistory without a verifier admitted fragment-only dynamic, recursive and nested-ID references. It now reuses the reference classifier used by FileAnchorHistoryVerifier. Ordinary root-local fragments retain their existing behavior."
+        ],
+        "self_verification": {
+          "windows_product_module": "go -C src/tests/ptsip test -mod=readonly -count=1 -v ./... exited 0 with 90 top-level passes and the same Windows symlink-privilege skip.",
+          "windows_history_suite": "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^TestSpecification' . exited 0 with all seven top-level tests passing.",
+          "product_contract_history": "https://github.com/Kinirin/PTSIP/actions/runs/48856828890",
+          "actions_result": "All four selected History and Profile retirement jobs passed on Windows and Ubuntu at the implementation revision."
+        },
+        "integrated_fixture": "Two distinct simulated PyPI publications reuse the registered Wheel member mapping, exact committed baseline and a revision-scoped fixture source. Producer and independent evidence are test-only. One changed AEC contract and its provenance are selected in the read-only plan. Unchanged registered contracts produce no entries. A source byte mismatch, contract version mismatch and a changed historical anchor target each fail. No official History files were created.",
+        "remaining": "The existing Common Contract Resolver does not authenticate or supply the published and historical reference views, and cannot stand in for the registered legacy resolver. Operational exact-artifact evidence and the owner-bound reference views remain open. The product History activation and existing lifecycle stay gated."
+      },
       "implementation_completion_requirement_20261125": {
         "state": "EXACT_REGISTERED_RESOURCE_BINDINGS_AND_FILE_ANCHOR_VERIFIER_IMPLEMENTED;ACTUAL_PUBLICATION_EVIDENCE_AND_LEGACY_REFERENCE_INTEGRATION_OPEN",
         "current_verification": "The product Go suite verifies registered inventory, simulated publication evidence, repeat/conflict behavior, exact file/anchor resolution and rejection when the owner resolver is missing. The GitHub and PyPI platform observations do not yet bind accepted published artifacts to exact source and both reference views. No live history files were generated.",

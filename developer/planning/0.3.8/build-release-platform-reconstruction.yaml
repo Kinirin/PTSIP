@@ -1122,6 +1122,25 @@ implementation_evidence:
       - "go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' ."
       - "tooling-test.yml developer-build-release-contracts and product-contract-history modes"
     remaining: "G06: no approved operational evidence supplier authenticating the producer handoff and independent verifier result for the exact published artifact; no active consumer registration. Owner-bound legacy/reference-view supply remains open. No GitHub ZIP integration, new policy/authority, publication or official History writes. Existing VC-12 and S09 lifecycle/gates retained."
+  work_01_pypi_history_verification_2026_12_12:
+    baseline_revision: "8729e013b66885681f12bc8c5a5266b71bd5d812"
+    implementation_revision: "f4e311d3b0261fc7b59f3bfaef648c92e29ac011"
+    tasks: ["S09", "S07"]
+    product_ref: "src/planning/0.3.8/ptsip-version-change.plan.json#/user_directed_requirements/11/work_01_history_verification_2026_12_12"
+    independent_baseline_verification:
+      windows_developer_suite: "go -C developer/tests/build test -mod=readonly -count=1 -v ./... exited 0. The two real installation tests require their dedicated environment."
+      developer_contracts_actions: "https://github.com/Kinirin/PTSIP/actions/runs/48854874652"
+      actions_result: "All 13 selected jobs passed at the baseline revision, including independent engine source proof and GitHub ZIP and PyPI Wheel build and isolated installation on Windows and Linux."
+    corrected: "The PyPI JSON API adapter used the last value for duplicate file lists, sizes and digests. It now uses the existing unique-key JSON decoder before the typed decode, and the regressions confirm zero download requests for each duplicate."
+    additional_coverage: "Ran separate prior and current PyPI fixture publications through the existing Observer, producer and independent Wheel consistency checks, PublishedWheelVerifier and registered History targets. The test checks exact source bytes, registered schema version, and published and historical file-and-anchor agreement in a temporary read-only History preparation."
+    self_verification:
+      windows_developer_suite: "go -C developer/tests/build test -mod=readonly -count=1 -v ./... exited 0 from the clean implementation checkout, including all 16 existing Wheel Proof subtests."
+      windows_release_compile: "go -C .ptsip/engine/developer/Distribution/release test -mod=readonly -count=1 ./... exited 0."
+      windows_build_compile: "go -C developer/build test -mod=readonly ./... exited 0."
+      developer_contracts_actions: "https://github.com/Kinirin/PTSIP/actions/runs/48856828921"
+      actions_result: "All 13 selected jobs passed at the implementation revision. Engine verification used sync run 45753003195. The four native build and isolated installation jobs passed for GitHub ZIP and PyPI Wheel on Windows amd64 and Linux amd64."
+    plan_check: "The registered Common Contract validates the Plan document structure. Resolution of the developer-policy reference is UNRESOLVED on both the baseline and updated Plan. The developer plan-status-check still reports LOCAL_RESOURCE_UNAVAILABLE for Plan_status_DRAFT.json on both inputs. No status transition or replacement registry was applied."
+    remaining: "G06 still requires an owner-approved supplier binding both producer and independent verifier evidence to the exact actually published artifact and repository revision. Existing Build outputs and platform presence do not establish that relationship. The registered legacy resolver and exact reference views are also outstanding. GitHub ZIP-to-History integration remains pending. No publication or official History materialization was performed."
 policy_derived_plan_amendment:
   approval:
     source: "USER_EXPLICIT_CHAT_2026_12_04"
