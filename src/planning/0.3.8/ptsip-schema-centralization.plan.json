@@ -9404,7 +9404,180 @@
     ],
     "contract_instances_from_this_repository": "NOT_AUTHORITATIVE_FOR_DISTRIBUTED_SCHEMA_FIELDS",
     "input_legacy_src_contracts": "READ_ONLY_SOURCES_FOR_MIGRATION_ANALYSIS_ONLY",
-    "existing_release_plan_reference": "src/planning/0.3.8/contract-first-migration/index.json",
+    "existing_release_plan_reference": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml",
+    "final_cross_plan_release_scope_review_20261211": {
+      "reviewed_revision": "c1eddc25ac3a85769a432ed3728127789bd0aae7",
+      "classification": "CROSS_PLAN_REVIEW_CLOSURE_RECORD_ONLY; NON_AUTHORITATIVE_INDEX_OF_EXISTING_PLAN_OBLIGATIONS; NOT_NEW_PLAN_OR_RELEASE_ADMISSION",
+      "existing_release_reference": {
+        "active": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml",
+        "registry": "developer/planning/0.3.8/index.yaml",
+        "registry_plan_id": "plan-BR16",
+        "registry_blob": "934d5fe0b0ae7fc11b51e024102eae5ddbd131ed",
+        "retired_historical_ref": "src/planning/0.3.8/contract-first-migration/index.json",
+        "retired_blob": "c15bfffa1f1b31fecb9fc4b02698c414a88f069e",
+        "retired_status": "Halt.Discontinued",
+        "retired_execution_authorized": false,
+        "authority": "NO_INHERITANCE_OF_APPROVALS; EACH_EXISTING_PLAN_RETAINS_OWN_SCOPE"
+      },
+      "feature_dependencies": [
+        {
+          "id": "PROFILE_LINK_EXISTING_REGISTERED_LOOKUP",
+          "feature": "Existing registered profile lookup, selection and identity validation",
+          "plan_ref": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml#/work_units/3",
+          "policy_refs": [
+            "SFP-CNTR-0005#SRC-0010.approved_decisions.registry_namespace_authority_and_derived_discovery",
+            "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management"
+          ],
+          "consumer_paths": [
+            "src/ptsip/engines/discovery/contract.json",
+            "src/ptsip/engines/validation/contract.json",
+            "src/ptsip/engines/projection/contract.json"
+          ],
+          "dependency": "NEW_NUMERIC_SEMANTIC_EQUIVALENCE_NOT_DEMONSTRATED_FOR_EXISTING_LOOKUP_OR_SUPPORTED_PROJECTION; PRESERVE_EXISTING_REGISTERED_CONTRACT_AND_VALIDATION",
+          "gate": "INDEPENDENT_EXISTING_GATES_PRESERVED"
+        },
+        {
+          "id": "PROFILE_LINK_NEW_SEMANTIC_TRANSITION",
+          "feature": "Approved native CLI-first link, direct official reference transition and affected Consumer Decision validation",
+          "plan_ref": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_candidate/release_input_scope_review_20261211",
+          "policy_refs": [
+            "SFP-CNTR-0009#SRC-0008.profile_semantic_relationship_management",
+            "SFP-CHANGE-0001#SRC-0009.profile_contract_and_identity_transition.derived_contract_reference_transition"
+          ],
+          "consumer_paths": [
+            "src/ptsip/engines/discovery/contract.json",
+            "src/ptsip/engines/validation/contract.json",
+            "src/ptsip/engines/projection/contract.json"
+          ],
+          "dependency": "EXACT_REFERENCE_ADMISSION_REQUIRED_FOR_APPROVED_NEW_LINK_AND_AFFECTED_TRANSITION; ORIGINAL_DECISION_AND_DEPENDENCY_OR_INLINE_PROOF_WHERE_APPLICABLE",
+          "evidence_gap": "NO_ADMITTED_NEW_CONSUMER_DECISION_OR_LOGICAL_BASIS_RUNTIME_INPUT_OR_DISPATCH_PROVEN_IN_EXISTING_CONTRACTS; NO_CONCRETE_NEW_NUMBER_TYPED_INPUT_OR_DIGEST_USE_ESTABLISHED_BY_PRIOR_TRACE",
+          "gate": "KEEP_AFFECTED_EXACT_ADMISSION_AND_WRITE_GATES; DO_NOT_DEFER_APPROVED_FEATURE_OR_BLOCK_UNRELATED_LOOKUP"
+        },
+        {
+          "id": "OFFICIAL_DOCUMENT_COMMON_NUMBER",
+          "feature": "Common JSON/YAML interpretation of official Policy and Plan documents, Consumer Decision original and optional inline data in 0.3.8",
+          "plan_refs": [
+            "src/planning/0.3.8/repository-index-to-ptsip-config.yaml#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_candidate/release_input_scope_review_20261211",
+            "src/planning/0.3.8/repository-index-to-ptsip-config.yaml#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_candidate/remaining_consumer_contract_use_site_review_20261211"
+          ],
+          "policy_refs": [
+            "SFP-CNTR-0009#SRC-0006.official_document_serialization_support_20261209",
+            "SFP-CNTR-0009#SRC-0006.official_document_common_interpretation_20261209",
+            "SFP-CNTR-0009#SRC-0006.official_document_number_equivalence_20261211"
+          ],
+          "consumer_paths": [
+            "developer/build/source.go::supportResources",
+            "src/ptsip/common_contract/source/document.go::Decode",
+            "src/ptsip/common_contract/source/restore.go::ProjectSupport",
+            "src/ptsip/common_contract/source/plan_references.go::CheckPlanPolicyReferences"
+          ],
+          "dependency": "EXISTING_SHIPPED_OFFICIAL_POLICY_NUMERIC_INPUTS_PROVEN_IN_PRIOR_RECORD; EXACT_COMMON_NUMBER_ADMISSION_REQUIRED_FOR_APPLICABLE_OFFICIAL_DOCUMENTS_NOT_ONLY_NEW_DECISION_RECORDS",
+          "evidence_gap": "EXISTING_SOURCE_PARSER_AND_RESTORE_PATH_NOT_PROOF_OF_NEW_EXPLICIT_NUMERIC_TYPE_BINDING_OR_LOGICAL_DIGEST_CONSUMPTION; EXACT_APPLICABILITY_COMPATIBILITY_AND_ADMISSION_REMAIN_OPEN",
+          "gate": "NO_AUTOMATIC_EXEMPTION_OR_WHOLE_RELEASE_BLOCK; PRESERVE_EXISTING_SOURCE_INTEGRITY_AND_FAIL_CLOSED_AFFECTED_REQUIRED_NEW_COMMON_SEMANTIC_ADMISSION; NO_SILENT_REINTERPRETATION"
+        },
+        {
+          "id": "EXISTING_OFFICIAL_PLAN_STRUCTURE",
+          "feature": "Registered Plan structure, IDs, lifecycle vocabulary/date and policy rule reference validation",
+          "plan_ref": "#/work_units/3",
+          "policy_refs": [
+            "SFP-CNTR-0009/R-01",
+            "SFP-CNTR-0009/R-02"
+          ],
+          "consumer_paths": [
+            "src/ptsip/common_contract/registry/manifest.json",
+            "src/ptsip/common_contract/registry/registry.go::Reference",
+            "src/ptsip/common_contract/validator/validator.go::Compile",
+            "src/ptsip/common_contract/source/plan_references.go::CheckPlanPolicyReferences",
+            "developer/build/source.go"
+          ],
+          "dependency": "SP07_OFFICIAL_PERMISSION_ACTIVATION_NOT_DEMONSTRATED_AS_PREREQUISITE_OF_EXISTING_STRUCTURAL_VALIDATION; PRESERVE_LAST_VALID_REGISTERED_CONTRACT",
+          "gate": "NO_NEW_PERMISSION_OR_APPROVAL_FROM_EXISTING_ENUM; NO_FALSE_NEW_FEATURE_CONFORMANCE"
+        },
+        {
+          "id": "OFFICIAL_PLAN_STATE_PERMISSION",
+          "feature": "New official Plan status-to-permission and effective target scope contract",
+          "plan_refs": [
+            "#/work_units/3",
+            "src/planning/0.3.8/plan-state-permission.work.json#/work/sp07_consumer_analysis",
+            "src/planning/0.3.8/plan-state-permission.work.json#/work/release_necessity_review_20261211"
+          ],
+          "policy_refs": [
+            "SFP-CNTR-0009/R-01#plan_state_permission_binding_20261128",
+            "SFP-CNTR-0009/R-01#consumer_implementation_boundary_20261130"
+          ],
+          "consumer_paths": [
+            "src/ptsip/common_contract/registry/registry.go",
+            "src/ptsip/common_contract/validator/validator.go",
+            "src/ptsip/schemas/plan/plan-lifecycle.schema.json",
+            "developer/build/source.go"
+          ],
+          "dependency": "SP07_EXACT_CONSUMER_AND_SCOPE_BINDING_AND_SEPARATELY_APPROVED_ATOMIC_CUTOVER_REQUIRED_FOR_NEW_OFFICIAL_PERMISSION_FEATURE; NOT_PROVEN_AS_INDEPENDENT_PACKAGE_BUILD_OR_DEVELOPER_PLAN_AUTHORITY_PREREQUISITE",
+          "evidence_gap": "NO_REGISTERED_OFFICIAL_DATA_RESOURCE_OR_CURRENT_RUNTIME_PERMISSION_RESOLVER_PROVEN; EXACT_RUNTIME_OWNER_AND_SCOPE_BINDING_OPEN",
+          "gate": "KEEP_EXISTING_APPROVED_FEATURE_SCOPE_AND_OFFICIAL_CREATION_PROHIBITION; NO_IMPLICIT_CUTOVER_APPROVAL_OR_OMISSION_FROM_RELEASE"
+        }
+      ],
+      "review_disposition": [
+        {
+          "plan": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml",
+          "status": "DECISION_AND_EXACT_ADMISSION_PENDING",
+          "remaining": "WU02A exact reference/registered contract concretization and admission, affected numeric policy decisions; other existing action-specific RBAC, selection, installation consent and write gates preserved as recorded; no renewed blanket decision request."
+        },
+        {
+          "plan": "src/planning/0.3.8/ptsip-schema-centralization.plan.json",
+          "status": "POLICY_REVIEW_CLOSED_FOR_REVIEWED_NB_AND_RELEASE_SCOPE_EXCEPT_WU04_AND_AFFECTED_COMMON_CONTRACT_ADMISSION",
+          "remaining": "Existing additional consumer closure and actual verification obligations remain under respective work units; no new decision established by NB review."
+        },
+        {
+          "plan": "src/planning/0.3.8/plan-state-permission.work.json",
+          "status": "DECISION_AND_EXACT_CUTOVER_PREPARATION_PENDING",
+          "remaining": "SP07 exact effective target/consumer binding; separate approval of official creation and verified atomic cutover. SP05/06 unchanged."
+        },
+        {
+          "plan": "src/planning/0.3.8/ptsip-version-change.plan.json",
+          "status": "POLICY_REVIEW_CLOSED_FOR_REVIEWED_VERSION_AND_BUILD_HANDOFF_SCOPE",
+          "remaining": "Existing exact source, independent snapshot, graph where applicable, resource and installed parity verification; no new policy decision from current handoff review."
+        },
+        {
+          "plan": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml",
+          "status": "POLICY_REVIEW_CLOSED_FOR_PREPARATION_AND_VERIFICATION_SCOPE; PUBLICATION_GATE_PENDING",
+          "remaining": "Existing target coverage, build/installation/runtime proof, snapshot handoff and independent service routing; G04 remains publication-only, G05 suspended, G06 affected evidence only."
+        },
+        {
+          "plan": "GO_SOURCE_DIGEST_SYNC",
+          "status": "EXISTING_COMPLETED_SCOPE_UNCHANGED",
+          "remaining": "Existing digest preservation; no rework authorized or required by this review."
+        }
+      ],
+      "owner_decisions_not_granted": [
+        {
+          "id": "NUMBER_SEMANTICS",
+          "source": "src/planning/0.3.8/repository-index-to-ptsip-config.yaml#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_candidate/pending_storage_and_role_review/consumer_decision/number_equivalence_open",
+          "items": [
+            "SIGNED_ZERO_SEMANTICS",
+            "NUMERIC_SEMANTIC_TYPE_CATALOG_OWNERSHIP_AND_ADMITTED_IDENTITIES",
+            "MISSING_OR_CONFLICTING_TYPE_DECLARATION_DISPOSITION"
+          ],
+          "prior_suggested_direction": "A/C/A_NOT_APPROVED_BY_THIS_REVIEW",
+          "remaining_exact_contract_review": "EXACT_RANGE_PROFILE_LEXICAL_ADMISSION_TYPE_AWARE_CANONICAL_ENCODING_AND_REGISTRATION; DERIVE_AFTER_SEMANTIC_DECISIONS; ESCALATE_ONLY_GENUINE_NEW_POLICY_OR_REQUIRED_ADMISSION"
+        },
+        {
+          "id": "SP07_OFFICIAL_CUTOVER",
+          "source": "src/planning/0.3.8/plan-state-permission.work.json#/work/decisions/approval/activation_gate",
+          "disposition": "SEPARATE_APPROVAL_REQUIRED_AFTER_EXACT_PLAN_AND_EVIDENCE; EXISTING_SCOPE_NOT_REDUCED"
+        },
+        {
+          "id": "G04",
+          "source": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#G04",
+          "disposition": "EXISTING_ACTUAL_PUBLICATION_ADMISSION_AND_TIMING_GATE_UNCHANGED"
+        },
+        {
+          "id": "RELEASE_SCOPE",
+          "disposition": "NO_CHANGE_OR_OMISSION_APPROVED; ONLY_REQUEST_OWNER_DISPOSITION_IF_ACTUAL_APPROVED_FEATURE_OR_REQUIRED_TARGET_SCOPE_MUST_CHANGE"
+        }
+      ],
+      "follow_on_not_executed": "Exact contract review is not runtime verification. Existing implementation, CI wiring, current-source build, external repository patch tests, platform target coverage, installation and runtime tests remain follow-on under respective existing plans and gates; no implementation/official contract creation/activation/MCP/publication in this review.",
+      "limitations": "Bounded review based on existing pinned consumer records; no repeat trace of numeric input or snapshot evidence, no exhaustive runtime call graph, no new policy adjudication, no final product conformance or release authorization claimed."
+    },
     "other_plan_approvals": "DO_NOT_INHERIT",
     "new_policy_file_writes": "NOT_AUTHORIZED_BY_THIS_PLAN",
     "schema_creation_and_deletion": "CREATE_APPROVED_SCHEMA_TARGETS_WITH_DECIDED_CONTRACTS;DELETE_AFTER_VERIFIED_REPLACEMENT_AND_CONSUMER_CLOSURE;EXCEPTION_SRC_PTSIP_PROFILES_22_DELETE_IMMEDIATELY_AFTER_RECORDED_RUST_NATIVE_NORMAL_MIGRATION_IMPORT_DESIGN_PER_USER_2026_11_19",
