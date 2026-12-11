@@ -330,6 +330,7 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 		SourcePath: contract.SourcePath, WheelPath: member,
 	}
 	gitBytes := contract.Bytes
+	registration := []specification.PublishedResource{resource}
 	verify := specification.PublishedWheelVerifier(
 		func(_ context.Context, platform, reference, version, sha, name, digest string) ([]byte, error) {
 			if platform != publication.Platform || reference != publication.Reference || version != publication.Version ||
@@ -342,7 +343,7 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 			if sha != publication.SourceSHA {
 				t.Fatalf("registration read from the wrong revision: %s", sha)
 			}
-			return []specification.PublishedResource{resource}, nil
+			return registration, nil
 		},
 		func(_ context.Context, sha, path string) ([]byte, error) {
 			if sha != publication.SourceSHA || path != contract.SourcePath {
@@ -359,9 +360,63 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 	if _, err := verify(context.Background(), publication); err == nil || !strings.Contains(err.Error(), "differs from exact source") {
 		t.Fatalf("wheel resource from another source revision was admitted: %v", err)
 	}
-	resource.WheelPath = "ptsip/schemas/plan/missing.schema.json"
+	registration[0].WheelPath = "ptsip/schemas/plan/missing.schema.json"
 	if _, err := verify(context.Background(), publication); err == nil || !strings.Contains(err.Error(), "missing from published wheel") {
 		t.Fatalf("missing published resource was admitted: %v", err)
+	}
+	registration = nil
+	if got, err := verify(context.Background(), publication); got != nil || err == nil || !strings.Contains(err.Error(), "inventory is empty") {
+		t.Fatalf("empty registration was reported as a verified publication: %v, %v", got, err)
+	}
+}
+
+func TestSpecificationHistoryRequiresVerifierForScopedReferences(t *testing.T) {
+	previous := specification.Publication{
+		Platform: "pypi", Reference: "PTSIP/0.3.7", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
+		ArtifactName: "ptsip-0.3.7.whl", ArtifactSHA256: strings.Repeat("a", 64),
+	}
+	current := specification.Publication{
+		Platform: "pypi", Reference: "PTSIP/0.3.8", Version: "0.3.8", SourceSHA: strings.Repeat("b", 40),
+		ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: strings.Repeat("b", 64),
+	}
+	prior := publishedHistoryContract("plan", historyFixturePlanID, "SCH.1.00", "string")
+	next := publishedHistoryContract("plan", historyFixturePlanID, "SCH.2.00", "integer")
+	targets, err := specification.RegisteredHistoryTargets([]specification.PublishedResource{{
+		Key: next.Key, Domain: next.Domain, ID: next.ID, Version: next.Version,
+		SourcePath: next.SourcePath, WheelPath: strings.TrimPrefix(next.SourcePath, "src/"),
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, schema  string
+		requiresOwner bool
+	}{
+		{"root fragment", `"$ref":"#/$defs/local","$defs":{"local":{"type":"integer"}}`, false},
+		{"dynamic fragment", `"$dynamicRef":"#stable","$dynamicAnchor":"stable"`, true},
+		{"recursive fragment", `"$recursiveRef":"#","$recursiveAnchor":true`, true},
+		{"scoped fragment", `"$defs":{"scope":{"$id":"urn:fixture:scope","$ref":"#target","$anchor":"target"}}`, true},
+		{"invalid reference value", `"$ref":null`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			contract := next
+			contract.Bytes = []byte(fmt.Sprintf(`{"$id":%q,"version":%q,%s}`, next.ID, next.Version, tc.schema))
+			contract.SHA256 = fmt.Sprintf("%x", sha256.Sum256(contract.Bytes))
+			verify := func(_ context.Context, p specification.Publication) ([]specification.PublishedContract, error) {
+				if p == previous {
+					return []specification.PublishedContract{prior}, nil
+				}
+				return []specification.PublishedContract{contract}, nil
+			}
+			plan, err := specification.PrepareHistory(context.Background(), t.TempDir(), previous, current, verify, targets, nil)
+			if tc.requiresOwner {
+				if err == nil || !strings.Contains(err.Error(), "reference resolution is unverified") || len(plan.Records()) != 0 {
+					t.Fatalf("scoped reference was admitted without its verifier: %v, %v", plan.Records(), err)
+				}
+			} else if err != nil || len(plan.Records()) != 1 {
+				t.Fatalf("root internal reference was rejected: %v, %v", plan.Records(), err)
+			}
+		})
 	}
 }
 

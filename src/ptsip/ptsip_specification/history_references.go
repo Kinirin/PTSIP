@@ -102,18 +102,16 @@ func collectHistoryFileAnchors(value any, root, inheritedScope bool, files map[s
 			reference, stringValue := child.(string)
 			switch key {
 			case "$ref":
-				if stringValue {
-					if !inheritedScope && strings.HasPrefix(reference, "#") {
-						continue
-					}
-					if !inheritedScope && isHistoryFileAnchor(reference) {
-						files[reference] = true
-					} else {
-						delegated = true
-					}
+				if !inheritedScope && stringValue && strings.HasPrefix(reference, "#") {
+					continue
+				}
+				if !inheritedScope && stringValue && isHistoryFileAnchor(reference) {
+					files[reference] = true
+				} else {
+					delegated = true
 				}
 			case "$dynamicRef", "$recursiveRef":
-				delegated = delegated || stringValue
+				delegated = true
 			}
 			if collectHistoryFileAnchors(child, false, inheritedScope, files) {
 				delegated = true

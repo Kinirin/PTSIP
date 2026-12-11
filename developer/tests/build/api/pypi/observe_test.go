@@ -67,3 +67,36 @@ func TestPyPIUnavailableCannotBeClaimedAsPublished(t *testing.T) {
 		}
 	}
 }
+
+func TestPyPIPublishedWheelRejectsAmbiguousMetadataBeforeDownload(t *testing.T) {
+	const filename = "ptsip-0.3.8b5-py3-none-win_amd64.whl"
+	digest := wheelDigest([]byte("a"))
+	valid := `{"info":{"name":"PTSIP","version":"0.3.8b5"},"urls":[{"filename":"` + filename +
+		`","packagetype":"bdist_wheel","size":1,"url":"https://test-files.pythonhosted.org/packages/` + filename +
+		`","digests":{"sha256":"` + digest + `"}}]}`
+	for _, fields := range []struct{ name, field, duplicate string }{
+		{"duplicate release file list", `"urls":`, `"urls":null,`},
+		{"duplicate file size", `"size":`, `"size":2,`},
+		{"duplicate file digest", `"sha256":`, `"sha256":"` + strings.Repeat("f", 64) + `",`},
+	} {
+		t.Run(fields.name, func(t *testing.T) {
+			const origin = "https://test.pypi.org"
+			raw := strings.Replace(valid, fields.field, fields.duplicate+fields.field, 1)
+			downloads := 0
+			observer, err := query.New(pypi.QueryInput{APIBaseURL: origin}, transportFunc(func(r *http.Request) (*http.Response, error) {
+				if r.URL.Host == "test-files.pythonhosted.org" {
+					downloads++
+					return &http.Response{StatusCode: 200, ContentLength: 1, Body: io.NopCloser(strings.NewReader("a"))}, nil
+				}
+				return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(raw))}, nil
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := observer.ObserveWheel(context.Background(), "PTSIP", "0.3.8b5", filename)
+			if got != nil || err == nil || !strings.Contains(err.Error(), "DUPLICATE_MAPPING_KEY") || downloads != 0 {
+				t.Fatalf("ambiguous metadata reached the wheel download: %q, %v, downloads=%d", got, err, downloads)
+			}
+		})
+	}
+}

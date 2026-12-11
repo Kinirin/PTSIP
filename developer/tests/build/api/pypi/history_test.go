@@ -4,11 +4,16 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"maps"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -75,7 +80,7 @@ func TestPyPIPublishedWheelHistoryConsumer(t *testing.T) {
 		t.Fatal(err)
 	}
 	version := source.Versions.DistributionVersion()
-	filename := "ptsip-"+version+"-py3-none-win_amd64.whl"
+	filename := "ptsip-" + version + "-py3-none-win_amd64.whl"
 	inventory, err := specification.RegisteredPublicationResources(ctx, revision, read)
 	if err != nil || len(inventory) == 0 {
 		t.Fatalf("registered source inventory: %v", err)
@@ -118,7 +123,7 @@ func TestPyPIPublishedWheelHistoryConsumer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	publication := specification.Publication{Platform: "pypi", Reference: "PTSIP/"+version, Version: version,
+	publication := specification.Publication{Platform: "pypi", Reference: "PTSIP/" + version, Version: version,
 		SourceSHA: revision, ArtifactName: filename, ArtifactSHA256: wheel.BytesSHA256}
 	// This is a test-only owner fixture. No real build, install, publication,
 	// attestation or runtime evidence-owner registration is asserted.
@@ -153,12 +158,12 @@ func TestPyPIPublishedWheelHistoryConsumer(t *testing.T) {
 		t.Fatalf("identical verified publication produced history: %v %v", plan.Records(), err)
 	}
 	for _, tc := range []struct {
-		name string
-		noOwner bool
-		ownerError bool
-		change func(*pypi.IndependentlyCheckedWheel)
+		name              string
+		noOwner           bool
+		ownerError        bool
+		change            func(*pypi.IndependentlyCheckedWheel)
 		changePublication func(*specification.Publication)
-		changeMetadata func(*query.Metadata)
+		changeMetadata    func(*query.Metadata)
 	}{
 		{name: "missing owner despite internal SHA", noOwner: true},
 		{name: "owner evidence unavailable", ownerError: true},
@@ -169,7 +174,7 @@ func TestPyPIPublishedWheelHistoryConsumer(t *testing.T) {
 		{name: "missing independent install", change: func(e *pypi.IndependentlyCheckedWheel) { e.InstallResults = nil }},
 		{name: "wrong requested SHA", changePublication: func(p *specification.Publication) { p.SourceSHA = strings.Repeat("0", 40) }},
 		{name: "wrong requested digest", changePublication: func(p *specification.Publication) { p.ArtifactSHA256 = strings.Repeat("0", 64) }},
-		{name: "wrong reference", changePublication: func(p *specification.Publication) { p.Reference = "other/"+version }},
+		{name: "wrong reference", changePublication: func(p *specification.Publication) { p.Reference = "other/" + version }},
 		{name: "CI success without publication", changeMetadata: func(m *query.Metadata) { m.Files = []query.DistributionFile{} }},
 		{name: "published other digest", changeMetadata: func(m *query.Metadata) { d := strings.Repeat("0", 64); m.Files[0].Digests.SHA256 = &d }},
 	} {
@@ -234,5 +239,219 @@ func TestPyPIPublishedWheelHistoryConsumer(t *testing.T) {
 	testVerifier := specification.PublishedWheelVerifier(history.Observer(testConfig, "PTSIP", testTransport, owner), register, read)
 	if got, err := testVerifier(ctx, publication); err == nil || got != nil || testDownloads != 0 {
 		t.Fatalf("TestPyPI was admitted as official history: %v %v", got, err)
+	}
+	t.Run("distinct publications", func(t *testing.T) {
+		verifyHistoryOfDistinctPyPIReleases(t, config, source)
+	})
+}
+
+type wheelPublicationFixture struct {
+	publication specification.Publication
+	handoff     pypi.WheelHandoff
+	independent pypi.IndependentlyCheckedWheel
+	body        []byte
+}
+
+func fixtureHistoryWheel(t *testing.T, config pypi.Config, revision, version string, members map[string][]byte) wheelPublicationFixture {
+	t.Helper()
+	var raw bytes.Buffer
+	archive := zip.NewWriter(&raw)
+	for _, name := range slices.Sorted(maps.Keys(members)) {
+		entry, err := archive.Create(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := entry.Write(members[name]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := archive.Close(); err != nil {
+		t.Fatal(err)
+	}
+	body := raw.Bytes()
+	wheel := pypi.WheelFile{Filename: "ptsip-" + version + "-py3-none-win_amd64.whl", Version: version, Revision: revision,
+		Compatibility: config.BuildInput().Targets[0], BytesSHA256: wheelDigest(body)}
+	production := pypi.WheelProduction{Project: "PTSIP", Release: version, GitCommit: revision, RequestedTag: wheel.Compatibility}
+	handoff, err := pypi.ValidateWheelOutput(production, wheel, bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return wheelPublicationFixture{
+		publication: specification.Publication{Platform: "pypi", Reference: "PTSIP/" + version, Version: version,
+			SourceSHA: revision, ArtifactName: wheel.Filename, ArtifactSHA256: wheel.BytesSHA256},
+		handoff: handoff,
+		independent: pypi.IndependentlyCheckedWheel{Wheel: wheel, MeasuredSize: handoff.Size(), ContentsPassed: true,
+			InstallResults: map[string]bool{"fixture-wheel-start": true}},
+		body: body,
+	}
+}
+
+func verifyHistoryOfDistinctPyPIReleases(t *testing.T, config pypi.Config, baseline *build.Source) {
+	ctx := context.Background()
+	const key = "AEC_list"
+	const schemaPath = "src/ptsip/schemas/storage/rbac/aec-list.schema.json"
+	const anchorPath = "src/ptsip/schemas/shared/history-fixture.schema.json"
+	const schemaVersion = "SCH.7.00"
+	const version = "1.1.0"
+	revision := strings.Repeat("a", 40)
+	anchor := []byte(`{"$defs":{"condition":{"$anchor":"stable","type":"object"}}}`)
+	const catalogPath = "src/ptsip/schemas/config.json"
+	catalog, err := baseline.Read(catalogPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var settings map[string]map[string]json.RawMessage
+	if err := json.Unmarshal(catalog, &settings); err != nil {
+		t.Fatal(err)
+	}
+	var rbac map[string]map[string]any
+	if err := json.Unmarshal(settings["storage"]["Responsibility-Authority"], &rbac); err != nil {
+		t.Fatal(err)
+	}
+	rbac[key]["version"] = schemaVersion
+	settings["storage"]["Responsibility-Authority"], err = json.Marshal(rbac)
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog, err = json.Marshal(settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	versionSource, err := baseline.Read("src/VERSION")
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldVersion := fmt.Sprintf("version = %q", baseline.Versions.PackageVersion)
+	oldSchemaVersion := fmt.Sprintf("%s = %q", key, baseline.Versions.Schemas[key])
+	if !bytes.Contains(versionSource, []byte(oldVersion)) || !bytes.Contains(versionSource, []byte(oldSchemaVersion)) {
+		t.Fatal("fixture version declarations do not match the baseline")
+	}
+	versionSource = bytes.Replace(versionSource, []byte(oldVersion), []byte(fmt.Sprintf("version = %q", version)), 1)
+	versionSource = bytes.Replace(versionSource, []byte(oldSchemaVersion), []byte(fmt.Sprintf("%s = %q", key, schemaVersion)), 1)
+	schema := []byte(fmt.Sprintf(`{"$id":"urn:ptsip:aec_list","version":%q,"$ref":"../../shared/history-fixture.schema.json#stable"}`, schemaVersion))
+	// The previous view is the committed source. Changes for the new simulated
+	// release exist only in this exact-revision fixture.
+	overlay := map[string][]byte{catalogPath: catalog, "src/VERSION": versionSource, schemaPath: schema, anchorPath: anchor}
+	read := func(_ context.Context, sha, name string) ([]byte, error) {
+		switch sha {
+		case baseline.Revision:
+			return baseline.Read(name)
+		case revision:
+			if body, ok := overlay[name]; ok {
+				return body, nil
+			}
+			return baseline.Read(name)
+		default:
+			return nil, fmt.Errorf("no fixture source for %s", sha)
+		}
+	}
+	register := func(ctx context.Context, sha string) ([]specification.PublishedResource, error) {
+		return specification.RegisteredPublicationResources(ctx, sha, read)
+	}
+	members := func(resources []specification.PublishedResource, sha string) map[string][]byte {
+		files := map[string][]byte{}
+		for _, resource := range resources {
+			body, err := read(ctx, sha, resource.SourcePath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			files[resource.WheelPath] = body
+		}
+		return files
+	}
+	priorInventory, err := register(ctx, baseline.Revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	currentInventory, err := register(ctx, revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targets, err := specification.RegisteredHistoryTargets(currentInventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previous := fixtureHistoryWheel(t, config, baseline.Revision, baseline.Versions.DistributionVersion(), members(priorInventory, baseline.Revision))
+	currentMembers := members(currentInventory, revision)
+	currentMembers[strings.TrimPrefix(anchorPath, "src/")] = anchor
+	next := fixtureHistoryWheel(t, config, revision, version, currentMembers)
+	root := t.TempDir()
+	readPublished := func(_ context.Context, publication specification.Publication, name string) ([]byte, error) {
+		if publication != next.publication || name != anchorPath {
+			return nil, fmt.Errorf("unverified reference target %s", name)
+		}
+		return currentMembers[strings.TrimPrefix(name, "src/")], nil
+	}
+	for _, tc := range []struct {
+		name, diagnostic                    string
+		badMember, badVersion, badReference bool
+	}{
+		{name: "only changed owner is archived"},
+		{name: "published contract differs from its source", badMember: true, diagnostic: "differs from exact source"},
+		{name: "schema version differs from its registration", badVersion: true, diagnostic: "identity or version differs"},
+		{name: "historical anchor resolves to different bytes", badReference: true, diagnostic: "changed between publication and history"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			current := next
+			if tc.badMember {
+				files := members(currentInventory, revision)
+				files[strings.TrimPrefix(schemaPath, "src/")] = append(bytes.Clone(schema), ' ')
+				current = fixtureHistoryWheel(t, config, revision, version, files)
+			}
+			if tc.badVersion {
+				overlay[schemaPath] = bytes.Replace(schema, []byte(schemaVersion), []byte("SCH.8.00"), 1)
+				t.Cleanup(func() { overlay[schemaPath] = schema })
+			}
+			owner := func(_ context.Context, project, version, sha, name, digest string) (pypi.WheelHandoff, pypi.IndependentlyCheckedWheel, error) {
+				for _, input := range []wheelPublicationFixture{previous, current} {
+					p := input.publication
+					if project == "PTSIP" && version == p.Version && sha == p.SourceSHA && name == p.ArtifactName && digest == p.ArtifactSHA256 {
+						return input.handoff, input.independent, nil
+					}
+				}
+				return pypi.WheelHandoff{}, pypi.IndependentlyCheckedWheel{}, errors.New("no producer and independent evidence for those coordinates")
+			}
+			const origin = "https://pypi.org"
+			transportFor := func(input wheelPublicationFixture, downloads *int) http.RoundTripper {
+				p := input.publication
+				metadata := publicationMetadata(p.Version, p.ArtifactName, "files.pythonhosted.org", input.body)
+				return wheelTransport(t, origin, p.Version, metadata, input.body, 200, nil, downloads)
+			}
+			var previousDownloads, currentDownloads int
+			priorTransport, currentTransport := transportFor(previous, &previousDownloads), transportFor(current, &currentDownloads)
+			transport := transportFunc(func(r *http.Request) (*http.Response, error) {
+				// Route the two requests for each simulated release independently.
+				if r.URL.Path == "/pypi/ptsip/"+version+"/json" || strings.HasSuffix(r.URL.Path, "/"+current.publication.ArtifactName) {
+					return currentTransport.RoundTrip(r)
+				}
+				return priorTransport.RoundTrip(r)
+			})
+			verify := specification.PublishedWheelVerifier(history.Observer(config, "PTSIP", transport, owner), register, read)
+			readHistorical := func(ctx context.Context, publication specification.Publication, name string) ([]byte, error) {
+				body, err := readPublished(ctx, publication, name)
+				if tc.badReference && err == nil {
+					body = bytes.Replace(body, []byte("object"), []byte("array"), 1)
+				}
+				return body, err
+			}
+			plan, err := specification.PrepareHistory(ctx, root, previous.publication, current.publication, verify, targets,
+				specification.FileAnchorHistoryVerifier(readPublished, readHistorical, nil))
+			records := plan.Records()
+			if tc.diagnostic != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.diagnostic) || len(records) != 0 {
+					t.Fatalf("expected %q, got %v, %v", tc.diagnostic, records, err)
+				}
+			} else if err != nil || len(records) != 1 || records[0].Key != key ||
+				records[0].Version != schemaVersion || records[0].Publication != next.publication ||
+				records[0].OriginalSHA != wheelDigest(schema) || records[0].ArchivePath != targets[key].ArchivePath {
+				t.Fatalf("unexpected planned archive: %v, %v", records, err)
+			}
+			if previousDownloads != 1 || currentDownloads != 1 {
+				t.Fatalf("both publications must be observed: previous=%d current=%d", previousDownloads, currentDownloads)
+			}
+		})
+	}
+	if entries, err := os.ReadDir(root); err != nil || len(entries) != 0 {
+		t.Fatalf("history dry run wrote files: %v, %v", entries, err)
 	}
 }

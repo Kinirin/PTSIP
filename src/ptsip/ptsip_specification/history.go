@@ -92,6 +92,9 @@ func PublishedWheelVerifier(
 		if err != nil {
 			return nil, err
 		}
+		if len(resources) == 0 {
+			return nil, errors.New("published contract inventory is empty")
+		}
 		archive, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 		if err != nil {
 			return nil, err
@@ -364,35 +367,17 @@ func prepareArchive(ctx context.Context, p Publication, c PublishedContract, t H
 		if err := verify(ctx, record, bytes.Clone(c.Bytes), bytes.Clone(archive)); err != nil {
 			return archiveEntry{}, fmt.Errorf("archive reference resolution differs for %s: %w", c.Key, err)
 		}
-	} else if hasOutboundReference(doc) {
-		return archiveEntry{}, fmt.Errorf("archive reference resolution is unverified for %s", c.Key)
+	} else {
+		files := map[string]bool{}
+		if delegated := collectHistoryFileAnchors(doc, true, false, files); delegated || len(files) != 0 {
+			return archiveEntry{}, fmt.Errorf("archive reference resolution is unverified for %s", c.Key)
+		}
 	}
 	evidence, err := json.MarshalIndent(record, "", "  ")
 	if err != nil {
 		return archiveEntry{}, err
 	}
 	return archiveEntry{record: record, archive: archive, evidence: append(evidence, '\n')}, nil
-}
-
-func hasOutboundReference(value any) bool {
-	switch v := value.(type) {
-	case map[string]any:
-		for key, child := range v {
-			switch key {
-			case "$ref", "$dynamicRef", "$recursiveRef":
-				ref, _ := child.(string)
-				if !strings.HasPrefix(ref, "#") {
-					return true
-				}
-			}
-			if hasOutboundReference(child) {
-				return true
-			}
-		}
-	case []any:
-		return slices.ContainsFunc(v, hasOutboundReference)
-	}
-	return false
 }
 
 type historyFile struct {
