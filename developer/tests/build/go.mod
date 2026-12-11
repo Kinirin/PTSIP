@@ -6,6 +6,7 @@ require (
 	github.com/Kinirin/PTSIP/.ptsip/engine/developer v0.0.0
 	github.com/Kinirin/PTSIP/developer/build v0.0.0
 	github.com/Kinirin/PTSIP/developer/tests v0.0.0
+	github.com/Kinirin/PTSIP/src/ptsip v0.0.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -22,5 +23,6 @@ replace (
 	github.com/Kinirin/PTSIP/.ptsip/engine/developer => ../../../.ptsip/engine/developer
 	github.com/Kinirin/PTSIP/developer/build => ../../build
 	github.com/Kinirin/PTSIP/developer/tests => ..
+	github.com/Kinirin/PTSIP/src/ptsip => ../../../src/ptsip
 	github.com/Kinirin/PTSIP/src/ptsip/common_contract => ../../../src/ptsip/common_contract
 )
