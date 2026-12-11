@@ -6465,6 +6465,69 @@
                 "number_equivalence_direction_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE",
                 "number_equivalence_model": "NUMERIC_SEMANTIC_TYPE_EQUIVALENCE",
                 "number_equivalence_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_equivalence_20261211",
+                "number_semantic_direction_approval_20261211": {
+                  "source": "USER_EXPLICIT_CHAT_2026_12_11_A_C_A_DIRECTION_ONLY",
+                  "reviewed_revision": "bc8825a7405df337a083b98be1b799808332c154",
+                  "state": "OWNER_APPROVED_DESIGN_DIRECTION_ONLY; NOT_EFFECTIVE_POLICY_OR_REGISTERED_CONTRACT",
+                  "effective_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_equivalence_20261211",
+                  "effective_policy_blob": "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911",
+                  "scope": "PTSIP_OFFICIAL_COMMON_NUMERIC_SEMANTICS_WITHIN_EXISTING_APPROVED_DOCUMENT_SCOPE",
+                  "directions": {
+                    "signed_zero": {
+                      "selection": "A",
+                      "comparison": "EQUAL_POSITIVE_AND_NEGATIVE_ZERO_WHEN_SAME_NUMERIC_SEMANTIC_TYPE_AND_ADMITTED_UNDER_APPLICABLE_CONTRACT",
+                      "original_representation": "PRESERVE",
+                      "original_and_historical_hashes": "UNCHANGED"
+                    },
+                    "semantic_type_ownership": {
+                      "selection": "C",
+                      "common_types_owner": "PTSIP_COMMON_SEMANTIC_TYPE_AUTHORITY",
+                      "extension_types_owner": "RESPECTIVE_INDIVIDUAL_CONTRACT_OWNER",
+                      "extension_overrides_common_type": false
+                    },
+                    "required_type_missing_or_conflicting": {
+                      "selection": "A",
+                      "affected_input_semantic_validation": "BLOCK",
+                      "original": "PRESERVE",
+                      "inference": false,
+                      "automatic_conversion": false,
+                      "unrelated_work": "DO_NOT_BLOCK"
+                    }
+                  },
+                  "authority": {
+                    "direction_review_and_record": true,
+                    "formal_policy_effect": false,
+                    "exact_numeric_range_approved": false,
+                    "serialization_standard_approved": false,
+                    "contract_registration_approved": false,
+                    "existing_data_conversion_approved": false,
+                    "implementation_approved_by_this_record": false,
+                    "publication_approved": false,
+                    "sp07_official_cutover_approved": false,
+                    "g04_approved": false,
+                    "release_scope_change_approved": false
+                  },
+                  "preserve": [
+                    "EFFECTIVE_POLICY_AND_ALL_EXISTING_ADMISSION_GATES",
+                    "RBAC",
+                    "INSTALL_CONSENT",
+                    "FORMAL_REGISTRATION",
+                    "WRITE_AUTHORITY",
+                    "EXISTING_SOURCE_AND_HISTORICAL_DIGEST",
+                    "INDEPENDENT_UNAFFECTED_WORK"
+                  ],
+                  "prior_candidate_disposition": "Prior signed-zero rejection or sign-distinct comparison proposals and rejected-token vectors are historical alternatives, not selected direction or effective admission tests. Retain their evidence; revise prospective comparison vectors under A only in a later exact contract review. No lexical admission, normalization encoding or digest algorithm approved here.",
+                  "remaining_decisions": [
+                    "EXACT_NUMERIC_DOMAIN_AND_INCLUSIVE_BOUNDS",
+                    "EXACT_TYPE_CATALOG_IDENTITIES_EXTENSION_AND_EXPLICIT_BINDING_CONTRACT",
+                    "EXACT_JSON_YAML_LEXICAL_ADMISSION_AND_TYPE_AWARE_CANONICAL_SERIALIZATION_STANDARD_PROFILE",
+                    "EXACT_BASIS_DOMAIN_INPUT_FRAMING_AND_APPLICABILITY",
+                    "FORMAL_POLICY_EFFECT_AND_REGISTERED_CONTRACT_ADMISSION_AFTER_SEPARATE_AUTHORIZATION"
+                  ],
+                  "consumer_scope_ref": "#/work_units/2/rev_0010_detail/rev_0011_direct_reference_transition/exact_contract_design_candidate/release_input_scope_review_20261211",
+                  "release_boundary": "NO_WHOLE_RELEASE_BLOCK_FROM_UNPROVEN_NEW_NUMERIC_CONSUMER; VERIFY_ACTUAL_REQUIRED_0_3_8_CONSUMER_AND_COMPATIBILITY_BEFORE_AFFECTED_SCOPE_DISPOSITION; NO_IMPLICIT_WAIVER",
+                  "verification": "DIRECTION_RECORD_ONLY; NO_RUNTIME_OR_CI_IMPLEMENTATION_OR_CONFORMANCE_EXECUTION"
+                },
                 "number_equivalence_open": [
                   "NUMERIC_SEMANTIC_TYPE_CATALOG_OWNERSHIP_AND_ADMITTED_IDENTITIES",
                   "EXACT_EXPLICIT_TYPE_BINDING_AND_MISSING_OR_CONFLICTING_DECLARATION_DISPOSITION",
