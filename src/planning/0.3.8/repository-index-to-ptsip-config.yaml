@@ -10484,7 +10484,51 @@
                 "RA_RAC_AEC_OPERATION_AND_WRITE_AUTHORITY",
                 "EXISTING_VERIFICATION_AND_PUBLICATION_GATES"
               ],
-              "stop": "NO_POLICY_OVERRIDE_NO_FALSE_ADMISSION; HOLD_ONLY_AFFECTED_ACTION; NO_IMPLEMENTATION_SUCCESS_CLAIM_FROM_PLAN_REVIEW"
+              "stop": "NO_POLICY_OVERRIDE_NO_FALSE_ADMISSION; HOLD_ONLY_AFFECTED_ACTION; NO_IMPLEMENTATION_SUCCESS_CLAIM_FROM_PLAN_REVIEW",
+              "owner_approval": {
+                "source": "USER_EXPLICIT_CHAT_2026_12_11_POLICY_FIRST_PLAN_AMENDMENT_APPROVAL",
+                "user_statement": "정책 기반으로 작업 계획서 변경 승인하며 정책 우선으로 구현을 하겠습니다. 작업 계획서 권한은 정책에 종속됩니다.",
+                "audited_revision": "bdef2e1064bd432eedeae039ec99b9104a46b22d",
+                "state": "APPROVED",
+                "scope": "EXACT_RELEASE_BLOCKER_PLAN_AMENDMENT_AT_AUDITED_REVISION_AND_POLICY_COMPLIANT_IN_SCOPE_EXECUTION",
+                "authority_precedence": "EFFECTIVE_POLICY_GT_PLAN_GT_IMPLEMENTATION",
+                "implementation": "AUTHORIZED_FOR_APPROVED_POLICY_COMPLIANT_UNBLOCKED_SCOPE",
+                "preserve": [
+                  "EXISTING_EXACT_CONTRACT_ADMISSION_AND_VERSION_GATES",
+                  "RA_RAC_AEC_AND_WRITE_AUTHORITY",
+                  "USER_APPROVAL_OF_UNRESOLVED_POLICY_AND_SPECIFIC_PROVISIONAL_DECISIONS",
+                  "NO_NEW_POLICY_SEMANTICS_BY_PLAN",
+                  "NO_BRANCH_CREATION",
+                  "OWNER_MANUAL_PUBLICATION_ONLY_WITH_EFFECTIVE_ADMISSION"
+                ],
+                "publication_authorized": false,
+                "policy_mutation_authorized": false
+              },
+              "execution_progress": {
+                "state": "STARTED_READ_ONLY_SOURCE_PREFLIGHT; NO_RUNTIME_OR_SCHEMA_CHANGE",
+                "source_revision": "bdef2e1064bd432eedeae039ec99b9104a46b22d",
+                "observations": [
+                  {
+                    "task": "WU02A-R02",
+                    "result": "PARTIAL_SOURCE_EVIDENCE_RECORDED_IN_SCHEMA_CENTRALIZATION",
+                    "ref": "src/planning/0.3.8/ptsip-schema-centralization.plan.json#/current_release_nonblocking_contract_freedom/current_scope_analysis_20261211/initial_source_evidence"
+                  },
+                  {
+                    "task": "WU02A-R03",
+                    "result": "CURRENT_PRODUCT_REGISTRY_HAS_PP300_AND_THREE_HISTORICAL_REGISTERED_PROFILES; NO_PROFILE_INFORMATION_CONTRACT_ADMITTED_IN_OBSERVED_REGISTRY",
+                    "path": "src/ptsip/schemas/config.json",
+                    "blob": "fa5a8b2218f337f258b57ebf22cf4ecd149a80d0"
+                  },
+                  {
+                    "task": "WU02A-R03",
+                    "result": "EXISTING_SOURCE_DIGEST_PRESERVATION_REQUIRED; LEGACY_DECODER_AND_CANONICAL_DIGEST_NOT_REPLACED_BY_NEW_NUMBER_POLICY",
+                    "path": "src/ptsip/common_contract/source/document.go",
+                    "blob": "7bf05df7bb5c24e81b169a302af5e014c3915fde"
+                  }
+                ],
+                "remaining": "COMPLETE_ACTUAL_CONSUMER_TRACE_AND_REQUIRED_EXACT_CONTRACT_DELTA; NO_GATES_CLOSED_BY_PREFLIGHT",
+                "local_execution_blocker": "NO_REPOSITORY_CHECKOUT; GIT_LS_REMOTE_DNS_FAILURE; RUST_TOOLCHAIN_NOT_AVAILABLE"
+              }
             }
           },
           "field_identity_event_direction": {

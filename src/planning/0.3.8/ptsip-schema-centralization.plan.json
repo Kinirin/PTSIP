@@ -11375,7 +11375,7 @@
     "current_scope_analysis_20261211": {
       "source": "USER_EXPLICIT_CHAT_2026_12_11_RELEASE_BLOCKER_PLAN_AMENDMENT",
       "reviewed_revision": "31c96ab0902663b8333bbbf08e818d5778255314",
-      "state": "PLANNED_CURRENT_APPLICABILITY_REVIEW; EXISTING_RULES_PRESERVED_PENDING_EVIDENCE_AND_AUTHORIZED_RECONCILIATION",
+      "state": "OWNER_APPROVED_ANALYSIS_STARTED; PARTIAL_SOURCE_EVIDENCE; NO_FINAL_APPLICABILITY_DISPOSITION",
       "scope": "ALL_12_EXISTING_NONBLOCKING_RULES; ACTUAL_0_3_8_PRODUCT_PLAN_AND_CONSUMER_SCOPE",
       "baseline_rule_refs": [
         "NB-038-01",
@@ -11415,13 +11415,13 @@
           "id": "NB-038-02",
           "subject": "POLICY_CONTENT_VALUE",
           "analysis": "Policy content schema and source reconstruction/digest; preserve source value and user-defined content semantics",
-          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+          "state": "PARTIAL_SOURCE_EVIDENCE_RECORDED_CONSUMER_AND_POLICY_TRACE_PENDING"
         },
         {
           "id": "NB-038-03",
           "subject": "RAC_AEC_VALUE",
           "analysis": "RA/RAC/AEC list schemas, inline value owners, actual condition evaluator/validation and projection; no inferred value internals",
-          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+          "state": "PARTIAL_SOURCE_EVIDENCE_RECORDED_CONSUMER_AND_POLICY_TRACE_PENDING"
         },
         {
           "id": "NB-038-04",
@@ -11451,7 +11451,7 @@
           "id": "NB-038-08",
           "subject": "PP100",
           "analysis": "Historical supported-profile registry and actual conversion consumers; do not synthesize missing version",
-          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+          "state": "PARTIAL_SOURCE_EVIDENCE_RECORDED_CONSUMER_AND_POLICY_TRACE_PENDING"
         },
         {
           "id": "NB-038-09",
@@ -11497,7 +11497,74 @@
         "NO_IMPLICIT_REPEAL_OR_SCOPE_EXPANSION",
         "ALL_ACTUAL_REQUIRED_GAPS_LINKED_TO_EXISTING_PLAN_OR_EXPLICIT_PROVISIONAL_APPROVAL_CANDIDATE"
       ],
-      "authorization": "PLAN_ANALYSIS_AND_POLICY_COMPLIANT_DETAIL_ONLY; NO_POLICY_MUTATION_OR_NEW_OFFICIAL_CONTRACT_ACTIVATION_BY_THIS_RECORD"
+      "authorization": "PLAN_ANALYSIS_AND_POLICY_COMPLIANT_DETAIL_ONLY; NO_POLICY_MUTATION_OR_NEW_OFFICIAL_CONTRACT_ACTIVATION_BY_THIS_RECORD",
+      "owner_approval": {
+        "source": "USER_EXPLICIT_CHAT_2026_12_11_POLICY_FIRST_PLAN_AMENDMENT_APPROVAL",
+        "user_statement": "정책 기반으로 작업 계획서 변경 승인하며 정책 우선으로 구현을 하겠습니다. 작업 계획서 권한은 정책에 종속됩니다.",
+        "audited_revision": "bdef2e1064bd432eedeae039ec99b9104a46b22d",
+        "state": "APPROVED",
+        "scope": "EXACT_RELEASE_BLOCKER_PLAN_AMENDMENT_AT_AUDITED_REVISION_AND_POLICY_COMPLIANT_IN_SCOPE_EXECUTION",
+        "authority_precedence": "EFFECTIVE_POLICY_GT_PLAN_GT_IMPLEMENTATION",
+        "implementation": "AUTHORIZED_FOR_APPROVED_POLICY_COMPLIANT_UNBLOCKED_SCOPE",
+        "preserve": [
+          "EXISTING_EXACT_CONTRACT_ADMISSION_AND_VERSION_GATES",
+          "RA_RAC_AEC_AND_WRITE_AUTHORITY",
+          "USER_APPROVAL_OF_UNRESOLVED_POLICY_AND_SPECIFIC_PROVISIONAL_DECISIONS",
+          "NO_NEW_POLICY_SEMANTICS_BY_PLAN",
+          "NO_BRANCH_CREATION",
+          "OWNER_MANUAL_PUBLICATION_ONLY_WITH_EFFECTIVE_ADMISSION"
+        ],
+        "publication_authorized": false,
+        "policy_mutation_authorized": false
+      },
+      "initial_source_evidence": {
+        "reviewed_revision": "bdef2e1064bd432eedeae039ec99b9104a46b22d",
+        "state": "PARTIAL_DIRECT_SOURCE_INSPECTION_NOT_FULL_CONSUMER_OR_POLICY_TRACE",
+        "findings": [
+          {
+            "id": "NB-038-02",
+            "schema": "src/ptsip/schemas/policy/content/PTSIP_policy_content.schema.json",
+            "blob": "9d825bf0e4c5d0d3e8316774c73041eb65a9fe00",
+            "pointer": "/properties/items/items/properties/value",
+            "observation": "EMPTY_SCHEMA; NO_INNER_VALUE_CONSTRAINT",
+            "policy_scope_ref": "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.official_document_common_interpretation_20261209",
+            "remaining": "TRACE_REGISTERED_POLICY_CONSUMER_AND_SOURCE_RESTORE; SEPARATE_LOGICAL_FORMAT_ADMISSION_FROM_USER_VALUE_SCHEMA; NO_FINAL_DISPOSITION"
+          },
+          {
+            "id": "NB-038-03",
+            "schemas": [
+              {
+                "path": "src/ptsip/schemas/storage/rbac/rac-list.schema.json",
+                "blob": "f324e00b3d9f915228d407cd5ab7954dc6c65a84",
+                "pointer": "/properties/RAC_list/items/properties/value"
+              },
+              {
+                "path": "src/ptsip/schemas/storage/rbac/aec-list.schema.json",
+                "blob": "d141afdf21d67caae0e5bfb5cebb5a46e2d02cd5",
+                "pointer": "/properties/AEC_list/items/properties/value"
+              }
+            ],
+            "observation": "DESCRIPTION_ONLY_AUTHOR_DEFINED_INLINE_VALUE; NO_INNER_TYPE_OR_REQUIRED_FIELDS",
+            "remaining": "TRACE_ACTUAL_EVALUATOR_PROJECTION_AND_POLICY_OWNER; NO_FINAL_DISPOSITION"
+          },
+          {
+            "id": "NB-038-08",
+            "sources": [
+              {
+                "path": "src/ptsip/schemas/config.json",
+                "blob": "fa5a8b2218f337f258b57ebf22cf4ecd149a80d0"
+              },
+              {
+                "path": "src/ptsip/engines/discovery/profile-support.json",
+                "blob": "5a76a80c2f4d115e79cf9ad1798a5e4836e66d31"
+              }
+            ],
+            "observation": "PP100_ABSENT_FROM_BOTH_REGISTRY_AND_DISCOVERY_SUPPORT; PP000_IDENTIFY_ONLY_IN_DISCOVERY; PP101_PP102_PP200_PP300_REGISTERED",
+            "remaining": "VERIFY_ALL_ACTUAL_CONVERSION_CALLERS_AND_RETIREMENT_AUTHORITY; NO_SYNTHETIC_PP100"
+          }
+        ],
+        "verification": "SOURCE_INSPECTION_ONLY; NO_RUNTIME_TESTS_EXECUTED"
+      }
     }
   },
   "current_release_retirement_protocol": {
