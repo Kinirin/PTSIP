@@ -6,6 +6,7 @@ require (
 	github.com/Kinirin/PTSIP/.ptsip/engine/developer v0.0.0
 	github.com/Kinirin/PTSIP/developer/build v0.0.0
 	github.com/Kinirin/PTSIP/developer/tests v0.0.0
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (
@@ -15,7 +16,6 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/text v0.14.0 // indirect
-	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
 replace (

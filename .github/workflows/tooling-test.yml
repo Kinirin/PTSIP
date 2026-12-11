@@ -438,11 +438,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification | tee "$RUNNER_TEMP/native-install-test.log"
+          grep -F -- "--- PASS: ${SELECTED_TEST} (" "$RUNNER_TEMP/native-install-test.log"
 
   developer-windows-wheel-install:
     name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
     needs: current-engine-proof
     runs-on: ${{ matrix.runner }}
     env:
@@ -487,11 +488,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification | tee "$RUNNER_TEMP/native-install-test.log"
+          grep -F -- "--- PASS: ${SELECTED_TEST} (" "$RUNNER_TEMP/native-install-test.log"
 
   developer-linux-wheel-install:
     name: "Build and install / pypi / Debian Bookworm amd64"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
     needs: current-engine-proof
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -524,7 +526,9 @@ jobs:
               curl --proto "=https" --tlsv1.2 -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh
               sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.100.1
               export PATH="/tmp/wheel-auditor/bin:/root/.cargo/bin:$PATH"
-              go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^TestPyPINativeBuildAndInstall$" ./verification
+              set -o pipefail
+              go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^TestPyPINativeBuildAndInstall$" ./verification | tee /tmp/native-install-test.log
+              grep -F -- "--- PASS: TestPyPINativeBuildAndInstall (" /tmp/native-install-test.log
             '
 
   mode-selection:
