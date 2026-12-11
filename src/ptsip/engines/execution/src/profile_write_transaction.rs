@@ -58,6 +58,7 @@ impl Prepared {
     fn resolve(input: &Value, evidence: &Value, manifest: &Value, contract: &Value) -> Result<Self, String> {
         let mut root = Root::new(source::text(input, "root")?)?;
         let id = source::text(input, "invocation_id")?;
+        let registry = root.bound(&input["registry_ref"])?;
         let (invocation, request, artifact) = source::invocation(&mut root, &input["registry_ref"], id)?;
         // Generic invocation permission must never become Profile write permission.
         if invocation["operation_id"] != OPERATION
@@ -85,6 +86,34 @@ impl Prepared {
                 return Err(format!("evidence/invocation mismatch: {field}"));
             }
         }
+        if registry["index_ref"] != "src/ptsip/engines/index.json"
+            || binding["index_ref"]["path"] != registry["index_ref"] {
+            return Err("official index binding required".into());
+        }
+        let index = root.file(&binding["index_ref"])?;
+        let entries: Vec<_> = index["official_engine_entries"].as_array().ok_or("official engine entries required")?
+            .iter().filter(|e| e["kind"] == "EXECUTION").collect();
+        if index["schema_version"] != "ptsip-official-engine-index/v1" || entries.len() != 1 {
+            return Err("exact official Execution registration required".into());
+        }
+        let entry = entries[0];
+        if entry["engine_id"] != invocation["engine_id"]
+            || entry["version"] != invocation["engine_version"]
+            || entry["capability_id"] != invocation["capability_id"]
+            || entry["manifest_ref"] != invocation["manifest_ref"]["path"]
+            || entry["contract_ref"] != invocation["contract_ref"]["path"]
+            || entry["execution_binding_ref"] != invocation["binding_ref"]["path"]
+            || !entry["operations"].as_array().ok_or("registered operations required")?
+                .iter().any(|op| op == OPERATION) {
+            return Err("Profile write invocation differs from official registration".into());
+        }
+        let owner = root.file(&input["profile_ref"])?;
+        if registry["owner_id"] != owner["owner_id"]
+            || binding["repository_id"] != owner["repository_id"]
+            || binding["owner_id"] != owner["owner_id"]
+            || binding["authority_owner_id"] != owner["owner_id"] {
+            return Err("Projection evidence and current admitted owner differ".into());
+        }
         if binding["manifest_ref"]["path"] != "src/ptsip/engines/execution/manifest.json"
             || binding["contract_ref"]["path"] != "src/ptsip/engines/execution/contract.json"
             || root.bound(&invocation["manifest_ref"])? != *manifest
@@ -103,7 +132,7 @@ impl Prepared {
         let path = root.path(relative)?;
         for reference in [&input["authority_ref"], &input["profile_ref"], &input["registry_ref"],
                           &invocation["manifest_ref"], &invocation["contract_ref"],
-                          &invocation["binding_ref"], &invocation["request_ref"], &invocation["artifact_ref"]] {
+                          &invocation["binding_ref"], &invocation["request_ref"], &invocation["artifact_ref"], &binding["index_ref"]] {
             if root.path(source::text(reference,"path")?)? == path {
                 return Err("Profile cannot overwrite an invocation or authority source".into());
             }
@@ -113,6 +142,7 @@ impl Prepared {
         if before == after || before.len() > 2_097_152 || after.len() > 2_097_152
             || payload["plan"]["source_sha256"] != source::hash(&before)
             || payload["after_sha256"] != source::hash(&after)
+            || evidence["profile_validation"]["errors"].as_array().is_none_or(|e| !e.is_empty())
             || evidence["profile_validation"]["observed_sha256"] != source::hash(&before)
         { return Err("exact Profile byte evidence required".into()); }
         root.finish()?;
@@ -129,7 +159,10 @@ pub(crate) fn execute(input: &Value, evidence: &Value, manifest: &Value, contrac
 {
     let p = Prepared::resolve(input,evidence,manifest,contract)?;
     Ok(transaction(file,validation,&p.path,&p.request,&p.before,&p.after,
-        || p.root.finish().is_ok() && p.consumed.current(&p.root)))
+        || p.root.finish().is_ok() && p.consumed.current(&p.root),
+        // No admitted recovery binding is wired yet. A current write grant
+        // alone does not prove the owner approved the inverse mutation.
+        || false))
 }
 
 /// Future registered write entrypoint's internal handoff. This selects the
@@ -139,12 +172,13 @@ pub(crate) fn execute_registered_validation(
     input: &Value, evidence: &Value, manifest: &Value, contract: &Value,
     file: &mut impl ConditionalProfileFile, proposed_call: Value, post_call: Value,
 ) -> Result<TransactionResult, String> {
-    let mut validation = crate::profile_native_validation::RegisteredProfileValidation::new(proposed_call, post_call)?;
+    let mut validation = crate::profile_native_validation::RegisteredProfileValidation::for_write(input, proposed_call, post_call)?;
     execute(input, evidence, manifest, contract, file, &mut validation)
 }
 
 fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl NativeProfileValidation,
-    path: &Path, request: &Value, before: &[u8], after: &[u8], current: impl Fn() -> bool)
+    path: &Path, request: &Value, before: &[u8], after: &[u8], current: impl Fn() -> bool,
+    recovery_admitted: impl Fn() -> bool)
     -> TransactionResult
 {
     let mut result = TransactionResult {outcome:Outcome::DeniedBeforeWrite,reason:String::new(),
@@ -191,11 +225,12 @@ fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl Nat
     result.reason = verified.err().unwrap_or_else(|| "post-write bytes or authority changed".into());
     // Do not restore over bytes that do not belong to this attempt. A
     // revoked/expired authority is not an independent rollback grant.
-    if current() {
-        match file.replace_if_equal(path,after,before,&current) {
+    let recovery_current = || current() && recovery_admitted();
+    if recovery_current() {
+        match file.replace_if_equal(path,after,before,&recovery_current) {
             Ok(true) if file.read(path).ok().as_deref() == Some(before)
                 && validation.restored(request).is_ok()
-                && current() && file.read(path).ok().as_deref() == Some(before) => {
+                && recovery_current() && file.read(path).ok().as_deref() == Some(before) => {
                 result.outcome = Outcome::RolledBack;
             }
             Ok(true) => result.reason.push_str("; restoration could not be verified"),
@@ -255,7 +290,7 @@ mod tests {
             let mut file = File{bytes:initial.as_bytes().to_vec(),conflict,calls:0};
             let mut validator = Validator{fail,reject_proposed:false,reject_restored:false};
             let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
-                b"before",b"after",|| true);
+                b"before",b"after",|| true,|| true);
             assert_eq!(result.outcome,want);
             assert_eq!(file.bytes,bytes.as_bytes());
             assert_eq!(file.calls,calls);
@@ -268,7 +303,7 @@ mod tests {
         let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
         let mut validator = Validator{fail:false,reject_proposed:true,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
-            b"before",b"after",|| true);
+            b"before",b"after",|| true,|| true);
         assert_eq!(result.outcome,Outcome::DeniedBeforeWrite);
         assert_eq!(file.calls,0);
         assert_eq!(file.bytes.as_slice(),b"before");
@@ -279,7 +314,7 @@ mod tests {
             b"before",b"after",|| {
                 checks.set(checks.get()+1);
                 checks.get() <= 3
-            });
+            },|| true);
         // Revocation after the replacement prevents unapproved recovery.
         assert_eq!(result.outcome,Outcome::RecoveryRequired);
         assert_eq!(file.calls,1);
@@ -299,7 +334,7 @@ mod tests {
         let mut file = Unknown;
         let mut validator = Validator{fail:false,reject_proposed:false,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
-            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true);
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| true);
         assert_eq!(result.outcome,Outcome::RecoveryRequired);
         assert!(result.reason.contains("write effect unknown"));
     }
@@ -309,10 +344,22 @@ mod tests {
         let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
         let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:true};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
-            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true);
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| true);
         assert_eq!(file.bytes.as_slice(),b"before");
         assert_eq!(result.outcome,Outcome::RecoveryRequired);
         assert!(result.reason.contains("restoration could not be verified"));
+    }
+
+    #[test]
+    fn current_write_authority_alone_does_not_admit_rollback() {
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
+        let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| false);
+        assert_eq!(result.outcome,Outcome::RecoveryRequired);
+        assert_eq!(file.calls,1);
+        assert_eq!(file.bytes.as_slice(),b"after");
+        assert!(result.reason.contains("current rollback authority unavailable"));
     }
 
 }

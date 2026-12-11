@@ -63,6 +63,11 @@ fn suitable(owner: &Value, approval: &Value, binding: &Value, manifest: &Value,
 pub(crate) fn evaluate(root_path: &str, binding: &Value) -> Result<Value, String> {
     let mut root = Root::new(root_path)?;
     let registry = root.bound(&binding["registry_ref"])?;
+    if registry["index_ref"] != "src/ptsip/engines/index.json"
+        || binding["index_ref"]["path"] != registry["index_ref"] {
+        return Err("official index binding required".into());
+    }
+    let index = root.file(&binding["index_ref"])?;
     let matches: Vec<_> = registry["invocations"].as_array().ok_or("invocations required")?
         .iter().filter(|entry| entry["id"] == binding["invocation_id"]).collect();
     if matches.len() != 1 { return Err("exact invocation required".into()); }
@@ -78,6 +83,22 @@ pub(crate) fn evaluate(root_path: &str, binding: &Value) -> Result<Value, String
     if binding["manifest_ref"]["path"] != "src/ptsip/engines/execution/manifest.json"
         || binding["contract_ref"]["path"] != "src/ptsip/engines/execution/contract.json" {
         return Err("existing Execution owner registration required".into());
+    }
+    let entries: Vec<_> = index["official_engine_entries"].as_array().ok_or("official engine entries required")?
+        .iter().filter(|e| e["kind"] == "EXECUTION").collect();
+    if index["schema_version"] != "ptsip-official-engine-index/v1" || entries.len() != 1 {
+        return Err("exact official Execution registration required".into());
+    }
+    let entry = entries[0];
+    if entry["engine_id"] != invocation["engine_id"]
+        || entry["version"] != invocation["engine_version"]
+        || entry["capability_id"] != invocation["capability_id"]
+        || entry["manifest_ref"] != invocation["manifest_ref"]["path"]
+        || entry["contract_ref"] != invocation["contract_ref"]["path"]
+        || entry["execution_binding_ref"] != invocation["binding_ref"]["path"]
+        || !entry["operations"].as_array().ok_or("registered operations required")?
+            .iter().any(|op| op == OPERATION) {
+        return Err("Profile write invocation differs from official registration".into());
     }
     let manifest = root.bound(&binding["manifest_ref"])?;
     let contract = root.bound(&binding["contract_ref"])?;
@@ -104,7 +125,8 @@ pub(crate) fn evaluate(root_path: &str, binding: &Value) -> Result<Value, String
         source::inline(&schemas[schema])?;
         jsonschema::validate(&schemas[schema], value).map_err(|e| format!("{schema}: {e}"))?;
     }
-    if binding["repository_id"] != owner["repository_id"] || binding["owner_id"] != owner["owner_id"]
+    if registry["owner_id"] != owner["owner_id"]
+        || binding["repository_id"] != owner["repository_id"] || binding["owner_id"] != owner["owner_id"]
         || binding["authority_owner_id"] != approval["owner_id"] {
         return Err("discovered owner identity changed".into());
     }
@@ -146,6 +168,7 @@ pub(crate) fn evaluate(root_path: &str, binding: &Value) -> Result<Value, String
     suitable(&owner, &approval, binding, &manifest, &contract, now_ms()?)?;
     let proposed = &request["input"];
     if proposed["phase"] != "PROPOSED"
+        || proposed["plan"]["kind"] != "PP_IDENTITY_ONLY_REWRITE"
         || proposed["plan"]["source_declared_version"] != "pp.1.02"
         || proposed["plan"]["target_contract"] != "pp.2.00"
         || fs::canonicalize(source::text(proposed, "root")?).map_err(|e| e.to_string())?

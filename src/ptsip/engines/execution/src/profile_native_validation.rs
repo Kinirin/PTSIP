@@ -33,6 +33,17 @@ impl RegisteredProfileValidation {
         Ok(Self { proposed_call, post_call, manifest, contract })
     }
 
+    /// Bind both independently admitted read calls to the actual write's
+    /// owner and actor, without transferring write authority to Validation.
+    pub(crate) fn for_write(write: &Value, proposed_call: Value, post_call: Value) -> Result<Self, String> {
+        for field in ["root", "profile_ref", "actor_id"] {
+            if write[field].is_null() || write[field] != proposed_call[field] || write[field] != post_call[field] {
+                return Err(format!("Validation call differs from write owner binding: {field}"));
+            }
+        }
+        Self::new(proposed_call, post_call)
+    }
+
     fn preflight(&self, call: &Value, input: &Value) -> Result<(Value, Value), String> {
         let operations = self.contract["operations"].as_array().ok_or("Execution operations required")?;
         let definition = operations.iter().find(|op| op["operation_id"] == "execution.invoke")
@@ -44,6 +55,10 @@ impl RegisteredProfileValidation {
         }
         let id = source::text(call, "invocation_id")?;
         let registry = root.bound(&call["registry_ref"])?;
+        let owner = root.file(&call["profile_ref"])?;
+        if registry["owner_id"] != owner["owner_id"] {
+            return Err("Validation registry and admitted owner differ".into());
+        }
         if registry["index_ref"] != INDEX {
             return Err("official engine index reference required".into());
         }
@@ -86,7 +101,9 @@ impl RegisteredProfileValidation {
             &input["plan"]["source_sha256"]
         } else { &input["after_sha256"] };
         verify_receipt(&receipt, call, expected)?;
-        self.preflight(call, input)?;
+        if self.preflight(call, input)? != (request_hash, artifact_hash) {
+            return Err("Native Validation binding changed during invocation".into());
+        }
         Ok(())
     }
 }
@@ -178,6 +195,24 @@ mod tests {
         assert!(adapter.proposed(&json!({"phase":"PROPOSED","root":"."})).is_err());
         assert!(adapter.post_write(&json!({"phase":"POST_WRITE","after_content":"caller"})).is_err());
     }
+    #[test]
+    fn validation_calls_cannot_be_rebound_to_another_write_owner_or_actor() {
+        let write = json!({"root":"root","profile_ref":{"path":"owner.json","sha256":"a".repeat(64)},"actor_id":"actor"});
+        let mut pre = write.clone();
+        pre["invocation_id"] = json!("pre");
+        pre["authority_ref"] = json!({"id":"pre"});
+        let mut post = write.clone();
+        post["invocation_id"] = json!("post");
+        post["authority_ref"] = json!({"id":"post"});
+        assert!(RegisteredProfileValidation::for_write(&write,pre.clone(),post.clone()).is_ok());
+        for (field, value) in [("actor_id",json!("other")),("root",json!("elsewhere")),
+            ("profile_ref",json!({"path":"different.json","sha256":"b".repeat(64)}))] {
+            let mut changed = post.clone();
+            changed[field] = value;
+            assert!(RegisteredProfileValidation::for_write(&write,pre.clone(),changed).is_err(),"{field}");
+        }
+    }
+
     // Actual registered Validation binary, not a fake process or a supplied
     // success verdict. Direct fixture writes only establish read observations;
     // this test does not assert that the Profile mutation provider exists.
@@ -312,6 +347,23 @@ mod tests {
         let mut altered = proposed.clone();
         altered["after_content"] = json!("caller altered request");
         assert!(adapter.proposed(&altered).is_err());
+        // A freshly hashed registry for a different owner is still not the
+        // caller's admitted registry, even with unchanged request/artifact.
+        let mut different_registry = source::parse(&fs::read(root.join("invocations.json")).unwrap()).unwrap();
+        different_registry["owner_id"] = json!("different-owner");
+        let different_ref = record(&root,"different-registry.json",&different_registry);
+        let mut different_calls = calls.clone();
+        for call in &mut different_calls { call["registry_ref"] = different_ref.clone(); }
+        let mut different = RegisteredProfileValidation::new(different_calls[0].clone(),different_calls[1].clone()).unwrap();
+        assert!(different.proposed(&proposed).unwrap_err().contains("registry and admitted owner differ"));
+        let original_index = fs::read(root.join(INDEX)).unwrap();
+        let mut missing_operation = source::parse(&original_index).unwrap();
+        let validation = missing_operation["official_engine_entries"].as_array_mut().unwrap().iter_mut()
+            .find(|e| e["kind"] == "VALIDATION").unwrap();
+        validation["operations"].as_array_mut().unwrap().retain(|op| op != OPERATION);
+        write(&root,INDEX,&serde_json::to_vec(&missing_operation).unwrap());
+        assert!(adapter.proposed(&proposed).unwrap_err().contains("differs from the official registration"));
+        write(&root,INDEX,&original_index);
         // Same authority reference with changed bytes must be rejected.
         fs::write(root.join("post-approval.json"),b"{}").unwrap();
         assert!(adapter.proposed(&proposed).is_err());

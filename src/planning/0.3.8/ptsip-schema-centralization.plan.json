@@ -3844,7 +3844,7 @@
       "gate": "Approved and recorded Rust-native NORMAL migration import design SATISFIED (2026-11-20). Resulting commit deletes all 22 tracked src/ptsip/profiles files and updates this plan atomically. Native runtime registration/implementation, caller rewiring, normal migration import, fixtures, User_Profile and formal distribution conformance are post-deletion obligations, not satisfied by source removal.",
       "priority": "DEPENDENCY_DRIVEN_EXECUTION_WITH_REMAINING_EXPLICIT_DECISION_GATES",
       "execution_status": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN",
-      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.",
+      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.\nFollow-up: Run 48810116262 completed successfully (14/14 required jobs) on eed2fb56e141e165a1c654148227b4e08cd0ab6b; actual registered read-only Validation observations and candidate unit tests passed. Subsequent source changes pin the official index and admitted owner across staged handoff, bind both Native read calls to the write actor/owner, deny generic execution.invoke use for the proposed write target, and fail closed for recovery without a proven recovery binding. Actual conditional file replacement, official registration and integrated write/rollback remain open.",
       "remaining_blockers": [
         {
           "id": "LEGACY_VALIDATION_CONSUMER_CLOSURE",
@@ -4274,7 +4274,41 @@
               },
               "current_scope": "Existing work-profile-native plus all four engine Rust suites and named candidate tests; actual Validation adapter observation fixture",
               "current_run": "Pending at plan update; no pass claimed",
+                "completed_run": {
+                  "run_id": 48810116262,
+                  "head_sha": "eed2fb56e141e165a1c654148227b4e08cd0ab6b",
+                  "conclusion": "success",
+                  "required_jobs": 14,
+                  "skipped_jobs": 13,
+                  "platforms": [
+                    "windows-2025",
+                    "ubuntu-24.04"
+                  ],
+                  "engine_rust": {
+                    "discovery": {
+                      "windows": 14,
+                      "linux": 15
+                    },
+                    "validation": {
+                      "windows": 30,
+                      "linux": 30
+                    },
+                    "projection": {
+                      "windows": 6,
+                      "linux": 6
+                    },
+                    "execution": {
+                      "windows": 11,
+                      "linux": 11
+                    }
+                  },
+                  "rust_exit_code": 0,
+                  "native_validation_test": "actual_registered_validation_observes_proposed_post_and_restored_bytes",
+                  "native_validation_test_result": "PASS_BOTH_PLATFORMS",
+                  "scope_limit": "Actual registered read-only Validation observations; no product Profile mutation or rollback"
+                },
               "actual_product_write_and_rollback": "Not verified; fixture observation does not replace product mutation",
+                "followup_source_evidence_ref": "#/work_units/13/native_transfer_evidence_2026_11_22/execution_write_handoff/followup_binding_2026_12_12",
               "distribution": "Open; unchanged"
             },
             "open_conditions": [
@@ -4283,6 +4317,45 @@
               "Existing write and recovery authority must explicitly cover exact mutation; no generic execution.invoke authority expansion",
               "Version values and installation admission unchanged; separate approvals preserved",
               "Actual integrated positive and negative Profile write/rollback verification pending"
+            ]
+          },
+          "followup_binding_2026_12_12": {
+            "base_sha": "eed2fb56e141e165a1c654148227b4e08cd0ab6b",
+            "scope": "Existing staged WU-14 implementation only",
+            "contract_details": {
+              "handoff_binding_fields": [
+                "index_ref",
+                "registry_ref",
+                "invocation_id",
+                "actor_id",
+                "profile_ref",
+                "authority_ref",
+                "manifest_ref",
+                "contract_ref",
+                "binding_ref",
+                "request_ref",
+                "artifact_ref",
+                "operation_id",
+                "repository_id",
+                "owner_id",
+                "authority_owner_id",
+                "execution_authorized"
+              ],
+              "index_ref": "Existing source path and SHA-256; same bytes reopened at Validation, Projection and Execution",
+              "operation_identity": "execution.profile.identity-rewrite (candidate only; no official registration)",
+              "owner_binding": "Registry owner and current admitted owner identical; actual Validation calls share write root/profile/actor; separate exact existing execution.invoke authority",
+              "proof": "Non-authorizing Projection evidence; final authority and exact byte validation independently checked",
+              "rollback": "Current write grant alone is not recovery admission; candidate execute passes no recovery admission until exact existing authority scope is established",
+              "generic_invoke": "Candidate write operation rejected through generic invocation"
+            },
+            "implementation": "Existing four engine candidates and Native Validation adapter strengthened; no policy, official contract, version or dispatch registration changed",
+            "verification": "New required tests added; execution pending at this record",
+            "open_conditions": [
+              "Owner-admitted local conditional replacement boundary for external writers",
+              "Official operation/transport/schema registration and caller connection",
+              "Exact recovery admission source and binding",
+              "Actual write and rollback integration verification",
+              "Distribution verification"
             ]
           }
         }
