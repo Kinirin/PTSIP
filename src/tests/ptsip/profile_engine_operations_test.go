@@ -67,6 +67,13 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	}
 	// Restored caches can carry future mtimes. Rebuild this package so native
 	// evidence always reflects the current included contracts and schemas.
+	target := filepath.Join(engine, "target")
+	if dir := os.Getenv("PTSIP_BENCH_PROFILE_TARGET"); dir != "" {
+		if os.Getenv("CARGO_TARGET_DIR") != dir {
+			t.Fatal("benchmark Cargo target configuration mismatch")
+		}
+		target = dir
+	}
 	buildCommand(t, cargo, "clean", "--manifest-path", filepath.Join(engine, "Cargo.toml"), "-p", "ptsip-engine-"+kind)
 	buildCommand(t, cargo, "build", "--locked", "--manifest-path", filepath.Join(engine, "Cargo.toml"))
 	root := filepath.Join(profileTestTemporary, kind)
@@ -75,7 +82,7 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 		t.Fatal(err)
 	}
 	buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
-	data, err := os.ReadFile(filepath.Join(engine, "target", "debug", "ptsip-engine-"+kind+suffix))
+	data, err := os.ReadFile(filepath.Join(target, "debug", "ptsip-engine-"+kind+suffix))
 	if err != nil {
 		t.Fatal(err)
 	}
