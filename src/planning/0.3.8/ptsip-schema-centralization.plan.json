@@ -11353,9 +11353,9 @@
       {
         "id": "NB-038-12",
         "subject": "RETIRED_UNUSED_CONTRACT_OR_VALIDATOR",
-        "scope": "REMOVE_AFTER_ACTIVE_REPLACEMENT_VERIFIED_WITHOUT_HISTORICAL_PRESERVATION",
+        "scope": "REMOVE_AUTHORIZED_RETIRED_UNUSED_RUNTIME_CONTRACT_OR_VALIDATOR_AFTER_ACTIVE_REPLACEMENT_VERIFIED_AND_REQUIRED_CONSUMER_CLOSURE; NO_ARCHIVE_FOR_UNUSED_ARTIFACT_WITHOUT_APPLICABLE_PUBLICATION_HISTORY_OR_OTHER_PRESERVATION_OBLIGATION; PRESERVE_REGISTERED_SUPPORTED_HISTORY_AND_IMMUTABLE_PUBLICATION_HISTORY",
         "prohibit": [
-          "PRESERVE_UNUSED_CONTRACT_FOR_ARCHIVE",
+          "PRESERVE_UNUSED_CONTRACT_FOR_ARCHIVE_WITHOUT_APPLICABLE_PRESERVATION_OBLIGATION",
           "KEEP_OBSOLETE_VALIDATOR_AS_GATE",
           "REQUIRE_LEGACY_COMPATIBILITY_WITH_RETIRED_IMPLEMENTATION"
         ]
@@ -11474,6 +11474,34 @@
         {
           "id": "NB-038-12",
           "subject": "RETIRED_CONTRACT",
+          "policy_scope_correction_20261211": {
+            "reviewed_revision": "79630204eb88c15b6a16ead39ba948fc2ce21192",
+            "policy_refs": [
+              "src/policy/CNTR/SFP-CNTR-0009.yaml#SRC-0006.schema_publication_history_20261124",
+              "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009.legacy_source_profile_retirement"
+            ],
+            "policy_blobs": [
+              "4adc4ed17bb8d9cf3ab4378a03b0b9faa32d7911",
+              "d17ec384da2dd4cb272dd957620c9189443a2dbd"
+            ],
+            "registry": {
+              "path": "src/ptsip/schemas/config.json",
+              "blob": "fa5a8b2218f337f258b57ebf22cf4ecd149a80d0",
+              "registered_deprecated_history": [
+                "pp.1.01",
+                "pp.1.02",
+                "pp.2.00"
+              ],
+              "active": "pp.3.00"
+            },
+            "consumer": {
+              "path": "src/ptsip/engines/discovery/src/profile.rs",
+              "blob": "b6476b9b520b2549ee9dc407a96378ef9f821e49",
+              "observation": "Consumes registry lifecycle and resource path, checks registered schema digest; deprecated registered profile resources are not unused by virtue of lifecycle alone"
+            },
+            "disposition": "PARTIALLY_APPLICABLE; RETIREMENT_SCOPE_CLARIFIED_WITHOUT_NEW_POLICY; NO_HISTORICAL_DELETION_AUTHORITY; REMAINING_PER_ARTIFACT_CONSUMER_CLOSURE_AND_VERIFICATION_OPEN",
+            "required_boundary": "Retire exact draft families 0.3.4-draft and 0.3.6-draft and legacy-only validation/projection per authorized scope after required transfer; do not generalize to supported historical registrations or immutable publication history. Verify applicable history, reference resolution and replacement before deletion."
+          },
           "analysis": "Actual retirement authority, supported history vs obsolete validator, replacement and consumer closure",
           "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
         }
