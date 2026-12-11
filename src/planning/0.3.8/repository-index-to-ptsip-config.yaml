@@ -5568,7 +5568,8 @@
               ],
               "common_number_precision_ref": "CD02-D-3-DECISION-NUMBER-PRECISION",
               "common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
-              "common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE"
+              "common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE",
+              "common_number_equivalence_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE"
             },
             "reference_composition_design": {
               "state": "APPROVED_COMPONENT_AND_REFERENCE_TYPE_DIRECTIONS_PENDING_EXACT_SCHEMA_AND_MATRIX",
@@ -6030,6 +6031,18 @@
                   "EXACT_JSON_YAML_SCALAR_LEXICAL_ADMISSION",
                   "EXACT_CANONICAL_SERIALIZATION_STANDARD_AND_PROFILE",
                   "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
+                ],
+                "number_equivalence_direction_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE",
+                "number_equivalence_model": "NUMERIC_SEMANTIC_TYPE_EQUIVALENCE",
+                "number_equivalence_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_equivalence_20261211",
+                "number_equivalence_open": [
+                  "NUMERIC_SEMANTIC_TYPE_CATALOG_OWNERSHIP_AND_ADMITTED_IDENTITIES",
+                  "EXACT_EXPLICIT_TYPE_BINDING_AND_MISSING_OR_CONFLICTING_DECLARATION_DISPOSITION",
+                  "EXACT_SIGNED_ZERO_SEMANTICS",
+                  "EXACT_NUMERIC_DOMAIN_STANDARD_PROFILE_AND_BOUND_VALUES",
+                  "EXACT_JSON_YAML_SCALAR_LEXICAL_ADMISSION",
+                  "EXACT_TYPE_AWARE_CANONICAL_SERIALIZATION_STANDARD_AND_PROFILE",
+                  "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
                 ]
               },
               "semantic_declaration": {
@@ -6459,7 +6472,8 @@
                     "approved_basis_digest_composition_ref": "CD02-RR-05-BASIS-DIGEST-COMPOSITION",
                     "approved_basis_canonicalization_direction_ref": "CD02-RR-05-BASIS-CANONICALIZATION-DIRECTION",
                     "approved_common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
-                    "approved_common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE"
+                    "approved_common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE",
+                    "approved_common_number_equivalence_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE"
                   }
                 ]
               },
@@ -6651,7 +6665,8 @@
                     "approved_decision_dependency_requiredness_ref": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS",
                     "approved_number_precision_ref": "CD02-D-3-DECISION-NUMBER-PRECISION",
                     "approved_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
-                    "approved_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE"
+                    "approved_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE",
+                    "approved_number_equivalence_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE"
                   }
                 ]
               },
@@ -10185,6 +10200,54 @@
                   "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
                 ],
                 "state": "USER_APPROVED_CONTIGUOUS_INTEROPERABLE_NUMERIC_RANGE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
+              },
+              {
+                "id": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE",
+                "source": "USER_EXPLICIT_CHAT_2026_12_11_NUMBER_EQUIVALENCE_B",
+                "scope": "OFFICIAL_COMMON_JSON_YAML_NUMBER",
+                "policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_equivalence_20261211",
+                "parent": "CD02-D-3-DECISION-NUMBER-RANGE",
+                "depends_on": [
+                  "CD02-D-3-DECISION-NUMBER-PRECISION",
+                  "CD02-D-3-DECISION-NUMBER-EXACTNESS",
+                  "CD02-D-3-DECISION-NUMBER-RANGE",
+                  "CD02-RR-05-BASIS-CANONICALIZATION-DIRECTION",
+                  "CD02-D-3-DECISION-COMMON-INTERPRETATION"
+                ],
+                "approved_model": "NUMERIC_SEMANTIC_TYPE_EQUIVALENCE",
+                "comparison_precondition": "BOTH_NUMBERS_ADMITTED_UNDER_EXISTING_RANGE_AND_STRICT_LOSSLESS_CONTRACT",
+                "equivalence_basis": "EXACT_MATHEMATICAL_VALUE_AND_EXPLICITLY_DECLARED_NUMERIC_SEMANTIC_TYPE_MUST_MATCH; SIGNED_ZERO_REMAINS_SEPARATE_UNRESOLVED_DECISION",
+                "semantic_type_authority": "EXPLICIT_REGISTERED_CONTRACT_DECLARATION_REQUIRED; NO_INFERENCE_FROM_LEXICAL_SPELLING_OR_HOST_LANGUAGE_STORAGE_TYPE",
+                "common_root_value_types": "PRESERVED; NO_NEW_ROOT_TYPE_OR_SCHEMA_FIELD_ADMITTED_BY_THIS_DECISION",
+                "canonical_serialization_boundary": "REQUIRE_PRESERVATION_OF_DECLARED_NUMERIC_SEMANTIC_TYPE_AND_EXACT_VALUE_IN_APPLICABLE_LOGICAL_DIGEST_INPUT; EXACT_BINDING_AND_ENCODING_PENDING",
+                "evidence_equivalence_boundary": "NUMERIC_EQUIVALENCE_ALONE_DOES_NOT_ESTABLISH_EVIDENCE_IDENTITY_PROVENANCE_AUTHORITY_OR_APPLICABILITY",
+                "not_selected_current_version": [
+                  "MATHEMATICAL_VALUE_EQUIVALENCE_WITHOUT_SEMANTIC_TYPE",
+                  "CONTRACT_DEFINED_NUMERIC_EQUIVALENCE_RULE"
+                ],
+                "preserve": [
+                  "STRICT_LOSSLESS_COMMON_NUMBER",
+                  "CONTIGUOUS_INTEROPERABLE_NUMERIC_RANGE",
+                  "CLOSED_JSON_YAML_OFFICIAL_SUPPORT",
+                  "SIX_COMMON_ROOT_VALUE_TYPES",
+                  "NO_IMPLICIT_TYPE_COERCION",
+                  "INTERNATIONAL_STANDARD_CANONICALIZATION_DIRECTION",
+                  "EXISTING_SOURCE_DIGEST",
+                  "DOMAIN_DIGEST_COMPOSITION",
+                  "EXISTING_SCHEMA_CANDIDATES",
+                  "PP_3_00_UNCHANGED"
+                ],
+                "open": [
+                  "NUMERIC_SEMANTIC_TYPE_CATALOG_OWNERSHIP_AND_ADMITTED_IDENTITIES",
+                  "EXACT_EXPLICIT_TYPE_BINDING_AND_MISSING_OR_CONFLICTING_DECLARATION_DISPOSITION",
+                  "EXACT_SIGNED_ZERO_SEMANTICS",
+                  "EXACT_NUMERIC_DOMAIN_STANDARD_PROFILE_AND_BOUND_VALUES",
+                  "EXACT_JSON_YAML_SCALAR_LEXICAL_ADMISSION",
+                  "EXACT_TYPE_AWARE_CANONICAL_SERIALIZATION_STANDARD_AND_PROFILE",
+                  "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
+                ],
+                "state": "USER_APPROVED_NUMERIC_SEMANTIC_TYPE_EQUIVALENCE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
                 "implementation_authorized_by_this_decision": false
               }
             ]

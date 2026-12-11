@@ -395,6 +395,23 @@ Policy_Content:
           canonical_serialization: "PRESERVE_INTERNATIONAL_STANDARD_DIRECTION_REQUIRE_EXACT_SEMANTIC_FIT; STANDARD_AND_PROFILE_NOT_SELECTED"
           existing_source_restore_and_historical_digest: "PRESERVED_NO_AUTOMATIC_MIGRATION_OR_REINTERPRETATION"
           implementation_and_release_authority: "NOT_GRANTED_BY_THIS_RULE"
+        official_document_number_equivalence_20261211:
+          decision_source: "USER_EXPLICIT_CHAT_2026_12_11_NUMBER_EQUIVALENCE_B"
+          parent_policy_ref: "official_document_number_range_20261211"
+          product_version: "0.3.8"
+          scope: "SAME_AS_OFFICIAL_DOCUMENT_COMMON_INTERPRETATION"
+          subject: "NUMBER"
+          approved_model: "NUMERIC_SEMANTIC_TYPE_EQUIVALENCE"
+          comparison_precondition: "BOTH_NUMBERS_ADMITTED_UNDER_EXISTING_RANGE_AND_STRICT_LOSSLESS_CONTRACT"
+          equivalence_basis: "EXACT_MATHEMATICAL_VALUE_AND_EXPLICITLY_DECLARED_NUMERIC_SEMANTIC_TYPE_MUST_MATCH; SIGNED_ZERO_REMAINS_SEPARATE_UNRESOLVED_DECISION"
+          semantic_type_authority: "EXPLICIT_REGISTERED_CONTRACT_DECLARATION_REQUIRED; NO_INFERENCE_FROM_LEXICAL_SPELLING_OR_HOST_LANGUAGE_STORAGE_TYPE"
+          semantic_type_catalog_ownership_binding_and_missing_type_disposition: "UNRESOLVED_PENDING_USER_REVIEW_AND_REGISTERED_CONTRACT_ADMISSION"
+          common_root_value_types: "PRESERVED; NO_NEW_ROOT_TYPE_OR_SCHEMA_FIELD_ADMITTED_BY_THIS_DECISION"
+          cross_root_type_coercion: "FORBIDDEN"
+          canonical_serialization_boundary: "REQUIRE_PRESERVATION_OF_DECLARED_NUMERIC_SEMANTIC_TYPE_AND_EXACT_VALUE_IN_APPLICABLE_LOGICAL_DIGEST_INPUT; EXACT_BINDING_AND_ENCODING_PENDING"
+          evidence_equivalence_boundary: "NUMERIC_EQUIVALENCE_ALONE_DOES_NOT_ESTABLISH_EVIDENCE_IDENTITY_PROVENANCE_AUTHORITY_OR_APPLICABILITY"
+          existing_source_restore_and_historical_digest: "PRESERVED_NO_AUTOMATIC_MIGRATION_OR_REINTERPRETATION"
+          implementation_and_release_authority: "NOT_GRANTED_BY_THIS_RULE"
         canonical_version_source_partition_20261125:
           decision_source: "USER_EXPLICIT_CHAT_2026_11_25"
           scope: "SRC_VERSION_SYSTEM_AND_SCHEMA_VERSION_RESPONSIBILITIES"
@@ -685,7 +702,7 @@ Policy_Content:
           no_release_or_deployment_authority_implied: true
   source_document:
     path: "src/policy/CNTR/SFP-CNTR-0009.yaml"
-    sha256: "9a2527cea557b50cb1d7c522a434f660449b072ce8f87bc1255cf7e90dc709f6"
+    sha256: "4c7e1f4956938ecd6972ae54e0d4dc338f0b2dd96b3990c4b58145dc9dd12e41"
 Policy_Migration:
   baseline_head: "b8a830a58598ac1e72a1f5efba98b153f39ba43f"
   source_format: "ptsip-support-native-contract/v1"
