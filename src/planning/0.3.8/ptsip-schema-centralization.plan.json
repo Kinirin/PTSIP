@@ -3844,7 +3844,7 @@
       "gate": "Approved and recorded Rust-native NORMAL migration import design SATISFIED (2026-11-20). Resulting commit deletes all 22 tracked src/ptsip/profiles files and updates this plan atomically. Native runtime registration/implementation, caller rewiring, normal migration import, fixtures, User_Profile and formal distribution conformance are post-deletion obligations, not satisfied by source removal.",
       "priority": "DEPENDENCY_DRIVEN_EXECUTION_WITH_REMAINING_EXPLICIT_DECISION_GATES",
       "execution_status": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN",
-      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.\nFollow-up: Run 48810116262 completed successfully (14/14 required jobs) on eed2fb56e141e165a1c654148227b4e08cd0ab6b; actual registered read-only Validation observations and candidate unit tests passed. Subsequent source changes pin the official index and admitted owner across staged handoff, bind both Native read calls to the write actor/owner, deny generic execution.invoke use for the proposed write target, and fail closed for recovery without a proven recovery binding. Actual conditional file replacement, official registration and integrated write/rollback remain open.",
+      "current_result": "Prior 22-file retirement remains verified. All twelve recorded fixtures conform to their registered historical Profile schemas. Three Projection operations replace Python source projection, repository coverage and target matching, and path-to-evidence correlation is retired. A fourth read-only Validation operation verifies identity-only changes and the registered target schema. The Go product source archive is reproducible; installed-product parity and the native write handoff remain open.\nCurrent amendment: prior 22-file retirement and recorded verified operations remain intact. The still-present Go source_compat module and two Draft bridges are approved retirement targets; implementation is not claimed.\n2026-12-12 WU-14 residual implementation: four internal approval/transaction candidates retained; registered read-only Validation provider added through independently admitted execution.invoke requests; restoration verdict required in addition to original byte equality. Official Profile write registration, conditional filesystem mutation boundary and full product integration remain open. Prior Run 48806569834 passed its selected eight jobs on f19f04679ca783333e4a6a41f0daf3dffff358f6; it did not prove actual Profile writes.\nFollow-up: Run 48810116262 completed successfully (14/14 required jobs) on eed2fb56e141e165a1c654148227b4e08cd0ab6b; actual registered read-only Validation observations and candidate unit tests passed. Subsequent source changes pin the official index and admitted owner across staged handoff, bind both Native read calls to the write actor/owner, deny generic execution.invoke use for the proposed write target, and fail closed for recovery without a proven recovery binding. Actual conditional file replacement, official registration and integrated write/rollback remain open.\nRun 48818026830 passed all 14 required jobs on 0e226b2264d50d642f53a5e165dd51e2ed7a3727; both Execution Rust suites passed 13 tests. Subsequent candidate changes require a provider-owned mutation receipt rather than digest alone, distinguish same-byte external replacement, and deny before write without recovery admission. No official activation or filesystem mutation claimed.",
       "remaining_blockers": [
         {
           "id": "LEGACY_VALIDATION_CONSUMER_CLOSURE",
@@ -4356,7 +4356,64 @@
               "Exact recovery admission source and binding",
               "Actual write and rollback integration verification",
               "Distribution verification"
-            ]
+            ],
+            "completed_run": {
+              "run_id": 48818026830,
+              "head_sha": "0e226b2264d50d642f53a5e165dd51e2ed7a3727",
+              "conclusion": "success",
+              "required_jobs": 14,
+              "skipped_jobs": 13,
+              "engine_rust": {
+                "discovery": {
+                  "windows": 14,
+                  "linux": 15
+                },
+                "validation": {
+                  "windows": 30,
+                  "linux": 30
+                },
+                "projection": {
+                  "windows": 6,
+                  "linux": 6
+                },
+                "execution": {
+                  "windows": 13,
+                  "linux": 13
+                }
+              },
+              "rust_exit_code": 0,
+              "actual_native_validation_observation": "PASS on Windows and Linux",
+              "scope_limit": "Candidate internal binding, admitted read-only Native calls and unit transaction behavior; no actual Profile write or rollback"
+            }
+          },
+          "mutation_ownership_2026_12_12": {
+            "base_sha": "0e226b2264d50d642f53a5e165dd51e2ed7a3727",
+            "scope": "WU-14 unregistered candidate transaction; no new authority or owner concurrency policy",
+            "implementation": {
+              "path": "src/ptsip/engines/execution/src/profile_write_transaction.rs",
+              "conditional_provider_requirements": {
+                "forward": "Atomic compare and replacement under admitted owner boundary; return opaque provider-owned mutation receipt or no-effect result",
+                "observation": "Verify receipt ownership and exact bytes under same admitted boundary",
+                "rollback": "Atomically compare receipt ownership, candidate bytes and current recovery admission; return separate restoration receipt",
+                "unknown_effect": "RecoveryRequired; no blind replacement",
+                "missing_recovery": "Deny before mutation; recheck recovery admission at mutation boundary",
+                "same_bytes_external_writer": "Do not restore or report success based solely on candidate digest"
+              },
+              "actual_filesystem_provider": "Not implemented: existing local owner concurrency boundary not established",
+              "registration": "Not activated; existing official Execution contract lacks candidate write operation",
+              "recovery": "Existing authority scope for inverse mutation not established; current internal entrypoint denies before any mutation"
+            },
+            "verification": {
+              "current_scope": "Existing work-profile-native; required tests include identical_bytes_from_another_writer_are_not_owned_for_rollback and recovery_admission_lost_after_write_does_not_restore",
+              "result": "Pending at source update; no pass claimed",
+              "fixture_limit": "In-memory provider models receipt identity, not a real filesystem CAS"
+            },
+            "remaining_authorization_conditions": [
+              "Confirm existing owner-admitted file mutation boundary or obtain explicit policy decision if a new writer coordination requirement is needed",
+              "Approve exact operation registration if independent registration approval is required; preserve version and installation gates",
+              "Identify existing approval scope covering exact inverse mutation; no new authority granted by evidence"
+            ],
+            "official_execution_status_retained": "POST_DELETION_PROFILE_FIXTURES_PROJECTION_VALIDATION_AND_GO_SOURCE_VERIFIED;AUTHORIZED_WRITE_AND_DISTRIBUTION_CUTOVER_OPEN"
           }
         }
       },

@@ -8,16 +8,29 @@ use std::path::{Path, PathBuf};
 const OPERATION: &str = "execution.profile.identity-rewrite";
 
 /// Implementations must make the comparison and replacement one operation
-/// under the admitted owner concurrency boundary. False means no mutation.
+/// under the admitted owner concurrency boundary. None means no mutation.
 /// An error is an unknown effect, not proof of absence. A separate read
 /// followed by an unconditional rename/write is not a conforming provider.
+/// A byte digest alone is not a mutation receipt: another writer can replace
+/// the file with identical bytes. Receipt identity is local to the provider
+/// and must be checked under the same admitted concurrency boundary.
 pub(crate) trait ConditionalProfileFile {
+    type WriteReceipt;
+
     // Read must reject aliases/non-regular files and enforce the Profile byte limit.
     fn read(&mut self, path: &Path) -> Result<Vec<u8>, String>;
-    // The provider must also enforce the current authority at the mutation
-    // boundary, not only during an earlier caller-side check.
+    // Enforce current authority at the mutation boundary, and return an
+    // opaque receipt for this particular successful replacement.
     fn replace_if_equal(&mut self, path: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool)
+        -> Result<Option<Self::WriteReceipt>, String>;
+    // Observe exact bytes AND the identity of this provider's last mutation.
+    fn observes_owned(&mut self, path: &Path, receipt: &Self::WriteReceipt, expected: &[u8])
         -> Result<bool, String>;
+    // Compare the write receipt, expected bytes and recovery authority under
+    // the mutation boundary. Never emulate this by calling replace_if_equal
+    // after an independent observes_owned check. Return a new restoration receipt.
+    fn restore_if_owned(&mut self, path: &Path, receipt: &Self::WriteReceipt, expected: &[u8],
+        original: &[u8], current: &dyn Fn() -> bool) -> Result<Option<Self::WriteReceipt>, String>;
 }
 
 /// Validation must be a real registered Native call, not a caller-supplied
@@ -176,16 +189,24 @@ pub(crate) fn execute_registered_validation(
     execute(input, evidence, manifest, contract, file, &mut validation)
 }
 
-fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl NativeProfileValidation,
+fn transaction<F: ConditionalProfileFile>(file: &mut F, validation: &mut impl NativeProfileValidation,
     path: &Path, request: &Value, before: &[u8], after: &[u8], current: impl Fn() -> bool,
     recovery_admitted: impl Fn() -> bool)
     -> TransactionResult
 {
     let mut result = TransactionResult {outcome:Outcome::DeniedBeforeWrite,reason:String::new(),
         before_sha256:source::hash(before),candidate_sha256:source::hash(after),observed_sha256:None};
-    let observed = |file: &mut dyn ConditionalProfileFile| file.read(path).ok().map(|v| source::hash(&v));
+    let observed = |file: &mut F| file.read(path).ok().map(|v| source::hash(&v));
     if !current() || file.read(path).ok().as_deref() != Some(before) {
         result.reason = "stale authority or original bytes".into();
+        result.observed_sha256 = observed(file);
+        return result;
+    }
+    // Do not start a reversible write when its required recovery admission
+    // has not been established. This is a candidate activation prerequisite,
+    // not a new owner grant or a change to other execution operations.
+    if !recovery_admitted() {
+        result.reason = "current rollback authority unavailable before write".into();
         result.observed_sha256 = observed(file);
         return result;
     }
@@ -198,8 +219,14 @@ fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl Nat
         result.reason = "authority changed after pre-validation".into();
         return result;
     }
-    match file.replace_if_equal(path,before,after,&current) {
-        Ok(false) => {
+    if !recovery_admitted() {
+        result.reason = "current rollback authority unavailable after pre-validation".into();
+        result.observed_sha256 = observed(file);
+        return result;
+    }
+    let forward_current = || current() && recovery_admitted();
+    let written = match file.replace_if_equal(path,before,after,&forward_current) {
+        Ok(None) => {
             result.reason = "concurrent source change".into();
             result.observed_sha256 = observed(file);
             return result;
@@ -210,13 +237,14 @@ fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl Nat
             result.observed_sha256 = observed(file);
             return result;
         }
-        Ok(true) => {}
-    }
+        Ok(Some(receipt)) => receipt,
+    };
     let mut post = request.clone();
     post["phase"] = Value::String("POST_WRITE".into());
     if let Some(fields) = post.as_object_mut() { fields.remove("after_content"); }
     let verified = validation.post_write(&post);
-    if verified.is_ok() && current() && file.read(path).ok().as_deref() == Some(after) {
+    if verified.is_ok() && current()
+        && file.observes_owned(path,&written,after).ok() == Some(true) {
         result.outcome = Outcome::Applied;
         result.observed_sha256 = Some(source::hash(after));
         return result;
@@ -227,14 +255,18 @@ fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl Nat
     // revoked/expired authority is not an independent rollback grant.
     let recovery_current = || current() && recovery_admitted();
     if recovery_current() {
-        match file.replace_if_equal(path,after,before,&recovery_current) {
-            Ok(true) if file.read(path).ok().as_deref() == Some(before)
-                && validation.restored(request).is_ok()
-                && recovery_current() && file.read(path).ok().as_deref() == Some(before) => {
-                result.outcome = Outcome::RolledBack;
+        match file.restore_if_owned(path,&written,after,before,&recovery_current) {
+            Ok(Some(restored)) => {
+                if file.observes_owned(path,&restored,before).ok() == Some(true)
+                    && validation.restored(request).is_ok()
+                    && recovery_current()
+                    && file.observes_owned(path,&restored,before).ok() == Some(true) {
+                    result.outcome = Outcome::RolledBack;
+                } else {
+                    result.reason.push_str("; restoration could not be verified");
+                }
             }
-            Ok(true) => result.reason.push_str("; restoration could not be verified"),
-            Ok(false) => result.reason.push_str("; concurrent change preserved"),
+            Ok(None) => result.reason.push_str("; concurrent change preserved or write ownership unproven"),
             Err(error) => result.reason.push_str(&format!("; rollback effect unknown: {error}")),
         }
     } else {
@@ -250,16 +282,36 @@ mod tests {
     use serde_json::json;
     // Unit tests for orchestration only. Not actual filesystem or installed
     // Native acceptance evidence.
-    struct File { bytes: Vec<u8>, conflict: bool, calls: usize }
+    // Generation here models a provider-issued ownership receipt only.
+    // It does not claim an OS filesystem supports this atomic boundary.
+    struct File { bytes: Vec<u8>, conflict: bool, same_bytes_conflict: bool, calls: usize, generation: u64 }
     impl ConditionalProfileFile for File {
+        type WriteReceipt = u64;
         fn read(&mut self, _: &Path) -> Result<Vec<u8>,String> { Ok(self.bytes.clone()) }
-        fn replace_if_equal(&mut self, _: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool) -> Result<bool,String> {
+        fn replace_if_equal(&mut self, _: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool) -> Result<Option<u64>,String> {
             self.calls += 1;
-            if !current() { return Ok(false); }
-            if self.conflict && self.calls == 2 { self.bytes = b"other actor".to_vec(); }
-            if self.bytes != expected { return Ok(false); }
+            if !current() || self.bytes != expected { return Ok(None); }
             self.bytes = replacement.to_vec();
-            Ok(true)
+            self.generation += 1;
+            Ok(Some(self.generation))
+        }
+        fn observes_owned(&mut self, _: &Path, receipt: &u64, expected: &[u8]) -> Result<bool,String> {
+            Ok(self.generation == *receipt && self.bytes == expected)
+        }
+        fn restore_if_owned(&mut self, _: &Path, receipt: &u64, expected: &[u8], original: &[u8], current: &dyn Fn() -> bool) -> Result<Option<u64>,String> {
+            self.calls += 1;
+            if self.conflict {
+                self.bytes = b"other actor".to_vec();
+                self.generation += 1;
+            }
+            if self.same_bytes_conflict {
+                // A different writer replaced the file with identical bytes.
+                self.generation += 1;
+            }
+            if !current() || self.generation != *receipt || self.bytes != expected { return Ok(None); }
+            self.bytes = original.to_vec();
+            self.generation += 1;
+            Ok(Some(self.generation))
         }
     }
     struct Validator { fail: bool, reject_proposed: bool, reject_restored: bool }
@@ -287,7 +339,7 @@ mod tests {
             ("before",true,true,Outcome::RecoveryRequired,"other actor",2),
             ("other actor",false,false,Outcome::DeniedBeforeWrite,"other actor",0),
         ] {
-            let mut file = File{bytes:initial.as_bytes().to_vec(),conflict,calls:0};
+            let mut file = File{bytes:initial.as_bytes().to_vec(),conflict,same_bytes_conflict:false,calls:0,generation:0};
             let mut validator = Validator{fail,reject_proposed:false,reject_restored:false};
             let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
                 b"before",b"after",|| true,|| true);
@@ -300,7 +352,7 @@ mod tests {
     fn rejected_prevalidation_and_revocation_never_report_success() {
         use std::cell::Cell;
         let request = json!({"phase":"PROPOSED","after_content":"after"});
-        let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0};
         let mut validator = Validator{fail:false,reject_proposed:true,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
             b"before",b"after",|| true,|| true);
@@ -326,9 +378,16 @@ mod tests {
     fn ambiguous_write_error_is_not_treated_as_no_effect() {
         struct Unknown;
         impl ConditionalProfileFile for Unknown {
+            type WriteReceipt = ();
             fn read(&mut self, _: &Path) -> Result<Vec<u8>,String> { Ok(b"before".to_vec()) }
-            fn replace_if_equal(&mut self, _: &Path, _: &[u8], _: &[u8], _: &dyn Fn() -> bool) -> Result<bool,String> {
+            fn replace_if_equal(&mut self, _: &Path, _: &[u8], _: &[u8], _: &dyn Fn() -> bool) -> Result<Option<()>,String> {
                 Err("provider lost result".into())
+            }
+            fn observes_owned(&mut self, _: &Path, _: &(), _: &[u8]) -> Result<bool,String> {
+                panic!("unknown effect must not be assumed to be owned")
+            }
+            fn restore_if_owned(&mut self, _: &Path, _: &(), _: &[u8], _: &[u8], _: &dyn Fn() -> bool) -> Result<Option<()>,String> {
+                panic!("unknown effect must not trigger blind restoration")
             }
         }
         let mut file = Unknown;
@@ -341,7 +400,7 @@ mod tests {
 
     #[test]
     fn restored_bytes_without_native_restoration_verdict_are_not_success() {
-        let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0};
         let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:true};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
             &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| true);
@@ -352,14 +411,46 @@ mod tests {
 
     #[test]
     fn current_write_authority_alone_does_not_admit_rollback() {
-        let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0};
         let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
             &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| false);
+        assert_eq!(result.outcome,Outcome::DeniedBeforeWrite);
+        assert_eq!(file.calls,0);
+        assert_eq!(file.bytes.as_slice(),b"before");
+        assert!(result.reason.contains("current rollback authority unavailable"));
+    }
+
+    #[test]
+    fn identical_bytes_from_another_writer_are_not_owned_for_rollback() {
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:true,calls:0,generation:0};
+        let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| true);
+        assert_eq!(result.outcome,Outcome::RecoveryRequired);
+        assert_eq!(file.calls,2);
+        assert_eq!(file.bytes.as_slice(),b"after");
+        assert_eq!(file.generation,2);
+        assert_eq!(result.observed_sha256,Some(source::hash(b"after")));
+        assert!(result.reason.contains("write ownership unproven"));
+    }
+
+    #[test]
+    fn recovery_admission_lost_after_write_does_not_restore() {
+        use std::cell::Cell;
+        let checks = Cell::new(0);
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0};
+        let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| {
+                checks.set(checks.get()+1);
+                checks.get() <= 3
+            });
         assert_eq!(result.outcome,Outcome::RecoveryRequired);
         assert_eq!(file.calls,1);
         assert_eq!(file.bytes.as_slice(),b"after");
         assert!(result.reason.contains("current rollback authority unavailable"));
     }
+
 
 }
