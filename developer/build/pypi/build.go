@@ -57,6 +57,9 @@ func Build(ctx context.Context, source *build.Source, settings contract.BuildInp
 	if _, err := wheelTags(target); err != nil {
 		return Output{}, err
 	}
+	if err := source.RequireWheelSourceProof(ctx, os.Getenv("PTSIP_ENGINE_SOURCE_PROOF")); err != nil {
+		return Output{}, err
+	}
 	project, err := ProjectMetadata(source)
 	if err != nil {
 		return Output{}, err

@@ -21,7 +21,7 @@ on:
         type: string
         default: ''
       engine_verification_run:
-        description: Engine version sync run that verified the committed sync lineage (for ptsip-common-contract)
+        description: Engine version sync run that verified the committed sync lineage (required for Wheel verification)
         type: string
         default: ''
 permissions:
@@ -29,7 +29,7 @@ permissions:
 jobs:
   current-engine-derivation:
     name: "Current engine source / ${{ matrix.derivation }}"
-    if: ${{ inputs.mode == 'ptsip-common-contract' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'developer-build-release-contracts' || (inputs.mode == 'ptsip-common-contract' && github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -88,8 +88,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
           [[ "$ENGINE_VERIFICATION_RUN" =~ ^[0-9]+$ ]]
           endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$ENGINE_VERIFICATION_RUN"
           gh api "$endpoint" > "$RUNNER_TEMP/prior-engine-run.json"
@@ -121,7 +121,10 @@ jobs:
           go -C "$controller" run -mod=readonly ./cmd/ptsip-release check-version -root "$GITHUB_WORKSPACE"
           go -C src/build run -mod=readonly . verify-engine-derived -root "$GITHUB_WORKSPACE" -sync-sha "$sync_sha" \
             > "$RUNNER_TEMP/engine-source-verification.json"
-          go -C src/tests/build run -mod=readonly . -root "$GITHUB_WORKSPACE" -stage prebuild
+      - name: Preserve existing common-contract prebuild verification
+        if: inputs.mode == 'ptsip-common-contract'
+        shell: bash
+        run: go -C src/tests/build run -mod=readonly . -root "$GITHUB_WORKSPACE" -stage prebuild
       - uses: actions/upload-artifact@v7
         with:
           name: current-engine-source-verification
@@ -130,6 +133,7 @@ jobs:
 
   ptsip-common-contract:
     name: "Customer common contracts / ${{ matrix.runner }}"
+    if: ${{ inputs.mode == 'ptsip-common-contract' }}
     needs: current-engine-proof
     runs-on: ${{ matrix.runner }}
     env:
@@ -411,7 +415,6 @@ jobs:
         include:
           - {platform: github, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestGitHubNativeBuildAndInstall}
           - {platform: github, runner: ubuntu-24.04, rust-target: x86_64-unknown-linux-gnu, test: TestGitHubNativeBuildAndInstall}
-          - {platform: pypi, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestPyPINativeBuildAndInstall}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -424,10 +427,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust-target }}
-      - uses: actions/setup-python@v6
-        if: matrix.platform == 'pypi'
-        with:
-          python-version: '3.12'
       - name: Build the committed source and verify the isolated installation
         shell: bash
         env:
@@ -441,21 +440,78 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
 
+  developer-windows-wheel-install:
+    name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    needs: current-engine-proof
+    runs-on: ${{ matrix.runner }}
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: pypi, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestPyPINativeBuildAndInstall}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          cache-dependency-path: developer/tests/build/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: current-engine-source-verification
+          path: ${{ runner.temp }}/wheel-engine-proof
+      - name: Build the committed source and verify the isolated installation
+        shell: bash
+        env:
+          PTSIP_ENGINE_SOURCE_PROOF: ${{ runner.temp }}/wheel-engine-proof/engine-source-verification.json
+          PTSIP_NATIVE_BUILD_PLATFORM: ${{ matrix.platform }}
+          PTSIP_NATIVE_BUILD_REVISION: ${{ github.sha }}
+          PTSIP_NATIVE_BUILD_PYTHON: python
+          PTSIP_NATIVE_BUILD_WHEEL_TAG: win_amd64
+          SELECTED_TEST: ${{ matrix.test }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
+
   developer-linux-wheel-install:
     name: "Build and install / pypi / Debian Bookworm amd64"
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    needs: current-engine-proof
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: current-engine-source-verification
+          path: ${{ runner.temp }}/wheel-engine-proof
       - name: Audit the native Wheel and verify the isolated installation
         shell: bash
         run: |
           set -euo pipefail
           docker run --rm --platform linux/amd64 --volume "$GITHUB_WORKSPACE:/repo:ro" --workdir /repo \
+            --volume "$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro" \
+            --env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json \
             --env PTSIP_NATIVE_BUILD_PLATFORM=pypi --env PTSIP_NATIVE_BUILD_REVISION="$GITHUB_SHA" \
             --env PTSIP_NATIVE_BUILD_PYTHON=python3 --env PTSIP_NATIVE_BUILD_WHEEL_TAG=manylinux_2_34_x86_64 \
             golang@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 bash -ec '
