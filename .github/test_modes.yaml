@@ -221,3 +221,6 @@ work_modes:
           - current_write_authority_alone_does_not_admit_rollback
           - identical_bytes_from_another_writer_are_not_owned_for_rollback
           - recovery_admission_lost_after_write_does_not_restore
+          - rollback_result_evidence_survives_later_external_write
+          - applied_result_evidence_survives_later_external_write
+          - unverified_final_restoration_snapshot_cannot_report_success

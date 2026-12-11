@@ -23,9 +23,12 @@ pub(crate) trait ConditionalProfileFile {
     // opaque receipt for this particular successful replacement.
     fn replace_if_equal(&mut self, path: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool)
         -> Result<Option<Self::WriteReceipt>, String>;
-    // Observe exact bytes AND the identity of this provider's last mutation.
+    // Under the admitted concurrency boundary, return the actual observed
+    // bytes only if both their value and the mutation receipt match. None
+    // means ownership or bytes were not established. The returned snapshot
+    // remains evidence of that observation, not a claim about later writes.
     fn observes_owned(&mut self, path: &Path, receipt: &Self::WriteReceipt, expected: &[u8])
-        -> Result<bool, String>;
+        -> Result<Option<Vec<u8>>, String>;
     // Compare the write receipt, expected bytes and recovery authority under
     // the mutation boundary. Never emulate this by calling replace_if_equal
     // after an independent observes_owned check. Return a new restoration receipt.
@@ -55,6 +58,8 @@ pub(crate) struct TransactionResult {
     pub reason: String,
     pub before_sha256: String,
     pub candidate_sha256: String,
+    // Applied/RolledBack: digest of the final owned observation that proved
+    // the outcome. Other outcomes: optional diagnostic observation only.
     pub observed_sha256: Option<String>,
 }
 
@@ -189,6 +194,16 @@ pub(crate) fn execute_registered_validation(
     execute(input, evidence, manifest, contract, file, &mut validation)
 }
 
+// Hash the actual snapshot returned by the ownership observation, never
+// the requested bytes alone and never a separate later filesystem read.
+fn owned_observed_digest<F: ConditionalProfileFile>(file: &mut F, path: &Path,
+    receipt: &F::WriteReceipt, expected: &[u8]) -> Option<String>
+{
+    let bytes = file.observes_owned(path,receipt,expected).ok().flatten()?;
+    if bytes.as_slice() != expected { return None; }
+    Some(source::hash(&bytes))
+}
+
 fn transaction<F: ConditionalProfileFile>(file: &mut F, validation: &mut impl NativeProfileValidation,
     path: &Path, request: &Value, before: &[u8], after: &[u8], current: impl Fn() -> bool,
     recovery_admitted: impl Fn() -> bool)
@@ -243,11 +258,12 @@ fn transaction<F: ConditionalProfileFile>(file: &mut F, validation: &mut impl Na
     post["phase"] = Value::String("POST_WRITE".into());
     if let Some(fields) = post.as_object_mut() { fields.remove("after_content"); }
     let verified = validation.post_write(&post);
-    if verified.is_ok() && current()
-        && file.observes_owned(path,&written,after).ok() == Some(true) {
-        result.outcome = Outcome::Applied;
-        result.observed_sha256 = Some(source::hash(after));
-        return result;
+    if verified.is_ok() && current() {
+        if let Some(digest) = owned_observed_digest(file,path,&written,after) {
+            result.outcome = Outcome::Applied;
+            result.observed_sha256 = Some(digest);
+            return result;
+        }
     }
     result.outcome = Outcome::RecoveryRequired;
     result.reason = verified.err().unwrap_or_else(|| "post-write bytes or authority changed".into());
@@ -257,14 +273,18 @@ fn transaction<F: ConditionalProfileFile>(file: &mut F, validation: &mut impl Na
     if recovery_current() {
         match file.restore_if_owned(path,&written,after,before,&recovery_current) {
             Ok(Some(restored)) => {
-                if file.observes_owned(path,&restored,before).ok() == Some(true)
+                if owned_observed_digest(file,path,&restored,before).is_some()
                     && validation.restored(request).is_ok()
-                    && recovery_current()
-                    && file.observes_owned(path,&restored,before).ok() == Some(true) {
-                    result.outcome = Outcome::RolledBack;
-                } else {
-                    result.reason.push_str("; restoration could not be verified");
+                    && recovery_current() {
+                    if let Some(digest) = owned_observed_digest(file,path,&restored,before) {
+                        result.outcome = Outcome::RolledBack;
+                        result.observed_sha256 = Some(digest);
+                        // Do not replace proven restoration evidence with a
+                        // later unowned diagnostic read.
+                        return result;
+                    }
                 }
+                result.reason.push_str("; restoration could not be verified");
             }
             Ok(None) => result.reason.push_str("; concurrent change preserved or write ownership unproven"),
             Err(error) => result.reason.push_str(&format!("; rollback effect unknown: {error}")),
@@ -295,8 +315,8 @@ mod tests {
             self.generation += 1;
             Ok(Some(self.generation))
         }
-        fn observes_owned(&mut self, _: &Path, receipt: &u64, expected: &[u8]) -> Result<bool,String> {
-            Ok(self.generation == *receipt && self.bytes == expected)
+        fn observes_owned(&mut self, _: &Path, receipt: &u64, expected: &[u8]) -> Result<Option<Vec<u8>>,String> {
+            Ok((self.generation == *receipt && self.bytes == expected).then(|| self.bytes.clone()))
         }
         fn restore_if_owned(&mut self, _: &Path, receipt: &u64, expected: &[u8], original: &[u8], current: &dyn Fn() -> bool) -> Result<Option<u64>,String> {
             self.calls += 1;
@@ -383,7 +403,7 @@ mod tests {
             fn replace_if_equal(&mut self, _: &Path, _: &[u8], _: &[u8], _: &dyn Fn() -> bool) -> Result<Option<()>,String> {
                 Err("provider lost result".into())
             }
-            fn observes_owned(&mut self, _: &Path, _: &(), _: &[u8]) -> Result<bool,String> {
+            fn observes_owned(&mut self, _: &Path, _: &(), _: &[u8]) -> Result<Option<Vec<u8>>,String> {
                 panic!("unknown effect must not be assumed to be owned")
             }
             fn restore_if_owned(&mut self, _: &Path, _: &(), _: &[u8], _: &[u8], _: &dyn Fn() -> bool) -> Result<Option<()>,String> {
@@ -461,6 +481,7 @@ mod tests {
         observe_count: usize,
         change_after: usize,
         changed: bool,
+        corrupt_snapshot: bool,
     }
     impl ConditionalProfileFile for AfterObservation {
         type WriteReceipt = u64;
@@ -468,15 +489,18 @@ mod tests {
         fn replace_if_equal(&mut self, path: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool) -> Result<Option<u64>,String> {
             self.inner.replace_if_equal(path,expected,replacement,current)
         }
-        fn observes_owned(&mut self, path: &Path, receipt: &u64, expected: &[u8]) -> Result<bool,String> {
+        fn observes_owned(&mut self, path: &Path, receipt: &u64, expected: &[u8]) -> Result<Option<Vec<u8>>,String> {
             let observed = self.inner.observes_owned(path,receipt,expected)?;
-            if observed {
+            if observed.is_some() {
                 self.observe_count += 1;
                 if self.observe_count == self.change_after {
                     self.inner.bytes = b"later external writer".to_vec();
                     self.inner.generation += 1;
                     self.changed = true;
                 }
+            }
+            if self.corrupt_snapshot && self.changed {
+                return Ok(Some(b"unverified snapshot".to_vec()));
             }
             Ok(observed)
         }
@@ -487,7 +511,7 @@ mod tests {
     fn observation_race(rollback: bool) {
         let mut file = AfterObservation {
             inner: File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0},
-            observe_count:0,change_after:if rollback {2} else {1},changed:false
+            observe_count:0,change_after:if rollback {2} else {1},changed:false,corrupt_snapshot:false
         };
         let mut validator = Validator{fail:rollback,reject_proposed:false,reject_restored:false};
         let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
@@ -506,5 +530,22 @@ mod tests {
 
     #[test]
     fn applied_result_evidence_survives_later_external_write() { observation_race(false); }
+
+    #[test]
+    fn unverified_final_restoration_snapshot_cannot_report_success() {
+        let mut file = AfterObservation {
+            inner: File{bytes:b"before".to_vec(),conflict:false,same_bytes_conflict:false,calls:0,generation:0},
+            observe_count:0,change_after:2,changed:false,corrupt_snapshot:true
+        };
+        let mut validator = Validator{fail:true,reject_proposed:false,reject_restored:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true,|| true);
+        assert!(file.changed);
+        assert_eq!(result.outcome,Outcome::RecoveryRequired);
+        assert_eq!(file.inner.calls,2);
+        assert_eq!(file.inner.bytes.as_slice(),b"later external writer");
+        assert_eq!(result.observed_sha256,Some(source::hash(b"later external writer")));
+        assert!(result.reason.contains("restoration could not be verified"));
+    }
 
 }
