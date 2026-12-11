@@ -5567,7 +5567,8 @@
                 "EXACT_GO_RUST_JSON_YAML_CONFORMANCE_VECTORS_AND_REGISTERED_ADMISSION"
               ],
               "common_number_precision_ref": "CD02-D-3-DECISION-NUMBER-PRECISION",
-              "common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS"
+              "common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
+              "common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE"
             },
             "reference_composition_design": {
               "state": "APPROVED_COMPONENT_AND_REFERENCE_TYPE_DIRECTIONS_PENDING_EXACT_SCHEMA_AND_MATRIX",
@@ -6019,6 +6020,16 @@
                   "EXACT_JSON_YAML_SCALAR_LEXICAL_ADMISSION",
                   "EXACT_CANONICAL_SERIALIZATION_STANDARD_AND_PROFILE",
                   "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
+                ],
+                "number_range_direction_ref": "CD02-D-3-DECISION-NUMBER-RANGE",
+                "number_range_model": "CONTIGUOUS_INTEROPERABLE_NUMERIC_RANGE",
+                "number_range_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_range_20261211",
+                "number_range_open": [
+                  "EXACT_NUMERIC_DOMAIN_STANDARD_PROFILE_AND_BOUND_VALUES",
+                  "EXACT_NUMERIC_EQUIVALENCE_AND_SIGNED_ZERO",
+                  "EXACT_JSON_YAML_SCALAR_LEXICAL_ADMISSION",
+                  "EXACT_CANONICAL_SERIALIZATION_STANDARD_AND_PROFILE",
+                  "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
                 ]
               },
               "semantic_declaration": {
@@ -6447,7 +6458,8 @@
                     "approved_evidence_deduplication_ref": "CD02-RR-05-EVIDENCE-DEDUPLICATION",
                     "approved_basis_digest_composition_ref": "CD02-RR-05-BASIS-DIGEST-COMPOSITION",
                     "approved_basis_canonicalization_direction_ref": "CD02-RR-05-BASIS-CANONICALIZATION-DIRECTION",
-                    "approved_common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS"
+                    "approved_common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
+                    "approved_common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE"
                   }
                 ]
               },
@@ -6638,7 +6650,8 @@
                     "approved_decision_dependency_target_ref": "CD02-RR-05-DECISION-DEPENDENCY-TARGET",
                     "approved_decision_dependency_requiredness_ref": "CD02-RR-05-DECISION-DEPENDENCY-REQUIREDNESS",
                     "approved_number_precision_ref": "CD02-D-3-DECISION-NUMBER-PRECISION",
-                    "approved_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS"
+                    "approved_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
+                    "approved_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE"
                   }
                 ]
               },
@@ -10134,6 +10147,45 @@
                   "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
                 ],
                 "state": "USER_APPROVED_STRICT_LOSSLESS_COMMON_NUMBER_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING"
+              },
+              {
+                "id": "CD02-D-3-DECISION-NUMBER-RANGE",
+                "source": "USER_EXPLICIT_CHAT_2026_12_11_NUMBER_RANGE_A3_1",
+                "scope": "OFFICIAL_COMMON_JSON_YAML_NUMBER",
+                "policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_range_20261211",
+                "parent": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
+                "depends_on": [
+                  "CD02-D-3-DECISION-NUMBER-PRECISION",
+                  "CD02-D-3-DECISION-NUMBER-EXACTNESS",
+                  "CD02-RR-05-BASIS-CANONICALIZATION-DIRECTION"
+                ],
+                "approved_model": "CONTIGUOUS_INTEROPERABLE_NUMERIC_RANGE",
+                "integer_range": "BOUND_BY_ADMITTED_COMMON_CONTIGUOUS_EXACT_INTEGER_INTEROPERABILITY_RANGE; REJECT_OUTSIDE_RANGE_EVEN_IF_INDIVIDUALLY_EXACT",
+                "fractional_range": "ADMIT_ONLY_EXACTLY_REPRESENTABLE_NUMERIC_VALUES_WITHIN_SAME_NUMERIC_BOUNDARY",
+                "rejection": "FAIL_CLOSED_AFFECTED_SCOPE_REPORT_AND_PRESERVE_SOURCE",
+                "not_selected_current_version": [
+                  "INDIVIDUAL_NUMERIC_EXACTNESS_RANGE_MODEL",
+                  "INDEPENDENT_EXPLICIT_COMMON_NUMERIC_PROFILE_RANGE_MODEL"
+                ],
+                "preserve": [
+                  "STRICT_LOSSLESS_COMMON_NUMBER",
+                  "UNIVERSAL_COMPATIBLE_PRECISION",
+                  "CLOSED_JSON_YAML_OFFICIAL_SUPPORT",
+                  "INTERNATIONAL_STANDARD_CANONICALIZATION_DIRECTION",
+                  "EXISTING_SOURCE_DIGEST",
+                  "DOMAIN_DIGEST_COMPOSITION",
+                  "EXISTING_SCHEMA_CANDIDATES",
+                  "PP_3_00_UNCHANGED"
+                ],
+                "open": [
+                  "EXACT_NUMERIC_DOMAIN_STANDARD_PROFILE_AND_BOUND_VALUES",
+                  "EXACT_NUMERIC_EQUIVALENCE_AND_SIGNED_ZERO",
+                  "EXACT_JSON_YAML_SCALAR_LEXICAL_ADMISSION",
+                  "EXACT_CANONICAL_SERIALIZATION_STANDARD_AND_PROFILE",
+                  "GO_RUST_CROSS_FORMAT_CONFORMANCE_AND_REGISTERED_ADMISSION"
+                ],
+                "state": "USER_APPROVED_CONTIGUOUS_INTEROPERABLE_NUMERIC_RANGE_DIRECTION_EXACT_CONTRACT_ADMISSION_PENDING",
+                "implementation_authorized_by_this_decision": false
               }
             ]
           },

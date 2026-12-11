@@ -378,6 +378,23 @@ Policy_Content:
           canonical_serialization_standard_and_profile: "UNRESOLVED_PENDING_USER_REVIEW_AND_LOSSLESS_FIT_PROOF"
           existing_source_restore_and_historical_digest: "PRESERVED_NO_AUTOMATIC_MIGRATION_OR_REINTERPRETATION"
           implementation_and_release_authority: "NOT_GRANTED_BY_THIS_RULE"
+        official_document_number_range_20261211:
+          decision_source: "USER_EXPLICIT_CHAT_2026_12_11_NUMBER_RANGE_A3_1"
+          parent_policy_ref: "official_document_number_precision_20261211"
+          product_version: "0.3.8"
+          scope: "SAME_AS_OFFICIAL_DOCUMENT_COMMON_INTERPRETATION"
+          subject: "NUMBER"
+          approved_model: "CONTIGUOUS_INTEROPERABLE_NUMERIC_RANGE"
+          integer_range: "BOUND_BY_ADMITTED_COMMON_CONTIGUOUS_EXACT_INTEGER_INTEROPERABILITY_RANGE; REJECT_OUTSIDE_RANGE_EVEN_IF_INDIVIDUALLY_EXACT"
+          fractional_range: "ADMIT_ONLY_EXACTLY_REPRESENTABLE_NUMERIC_VALUES_WITHIN_SAME_NUMERIC_BOUNDARY"
+          numeric_domain_and_exact_bounds: "PENDING_EXACT_STANDARD_PROFILE_AND_REGISTERED_CONTRACT_ADMISSION"
+          numeric_equivalence_and_signed_zero: "UNRESOLVED_SEPARATE_USER_DECISION"
+          inexact_or_out_of_range_required_number: "FAIL_CLOSED_AFFECTED_SCOPE_REPORT_AND_PRESERVE_SOURCE"
+          silent_rounding_truncation_coercion: "FORBIDDEN"
+          consumer_project_numeric_type_freedom: "PRESERVED_OUTSIDE_OFFICIAL_COMMON_CONTRACT"
+          canonical_serialization: "PRESERVE_INTERNATIONAL_STANDARD_DIRECTION_REQUIRE_EXACT_SEMANTIC_FIT; STANDARD_AND_PROFILE_NOT_SELECTED"
+          existing_source_restore_and_historical_digest: "PRESERVED_NO_AUTOMATIC_MIGRATION_OR_REINTERPRETATION"
+          implementation_and_release_authority: "NOT_GRANTED_BY_THIS_RULE"
         canonical_version_source_partition_20261125:
           decision_source: "USER_EXPLICIT_CHAT_2026_11_25"
           scope: "SRC_VERSION_SYSTEM_AND_SCHEMA_VERSION_RESPONSIBILITIES"
@@ -668,7 +685,7 @@ Policy_Content:
           no_release_or_deployment_authority_implied: true
   source_document:
     path: "src/policy/CNTR/SFP-CNTR-0009.yaml"
-    sha256: "dc8d5093b8bb709a3398bdb206902cf2d27c251877b4a512fe784bd530e152f6"
+    sha256: "9a2527cea557b50cb1d7c522a434f660449b072ce8f87bc1255cf7e90dc709f6"
 Policy_Migration:
   baseline_head: "b8a830a58598ac1e72a1f5efba98b153f39ba43f"
   source_format: "ptsip-support-native-contract/v1"
