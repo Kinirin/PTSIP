@@ -13,6 +13,9 @@ mod profile_candidates;
 mod repository;
 mod rule_records;
 mod cli;
+// WU-14 source candidate; no dispatch or registration until exact admission.
+#[allow(dead_code)]
+mod profile_write_approval;
 
 fn evaluate(operation: &str, input: &Value) -> Result<Value, String> {
     match operation {

@@ -1,0 +1,289 @@
+//! WU-14 candidate transaction orchestration. Not registered or externally
+//! callable. A real conditional file-replacement provider and a registered
+//! Native Validation invocation are required before activation.
+use crate::{authority::Consumed, source::{self, Root}};
+use serde_json::Value;
+use std::path::{Path, PathBuf};
+
+const OPERATION: &str = "execution.profile.identity-rewrite";
+
+/// Implementations must make the comparison and replacement one operation
+/// under the admitted owner concurrency boundary. False means no mutation.
+/// An error is an unknown effect, not proof of absence. A separate read
+/// followed by an unconditional rename/write is not a conforming provider.
+pub(crate) trait ConditionalProfileFile {
+    // Read must reject aliases/non-regular files and enforce the Profile byte limit.
+    fn read(&mut self, path: &Path) -> Result<Vec<u8>, String>;
+    // The provider must also enforce the current authority at the mutation
+    // boundary, not only during an earlier caller-side check.
+    fn replace_if_equal(&mut self, path: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool)
+        -> Result<bool, String>;
+}
+
+/// Validation must be a real registered Native call, not a caller-supplied
+/// verdict. It must independently inspect the actual file and exact bytes.
+pub(crate) trait NativeProfileValidation {
+    fn proposed(&mut self, request: &Value) -> Result<(), String>;
+    fn post_write(&mut self, request: &Value) -> Result<(), String>;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Outcome {
+    Applied,
+    DeniedBeforeWrite,
+    RolledBack,
+    RecoveryRequired,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct TransactionResult {
+    pub outcome: Outcome,
+    pub reason: String,
+    pub before_sha256: String,
+    pub candidate_sha256: String,
+    pub observed_sha256: Option<String>,
+}
+
+struct Prepared {
+    root: Root,
+    consumed: Consumed,
+    path: PathBuf,
+    request: Value,
+    before: Vec<u8>,
+    after: Vec<u8>,
+}
+
+impl Prepared {
+    fn resolve(input: &Value, evidence: &Value, manifest: &Value, contract: &Value) -> Result<Self, String> {
+        let mut root = Root::new(source::text(input, "root")?)?;
+        let id = source::text(input, "invocation_id")?;
+        let (invocation, request, artifact) = source::invocation(&mut root, &input["registry_ref"], id)?;
+        // Generic invocation permission must never become Profile write permission.
+        if invocation["operation_id"] != OPERATION
+            || invocation["engine_id"] != manifest["engine_id"]
+            || invocation["engine_version"] != manifest["implementation_version"]
+            || invocation["capability_id"] != contract["contract_id"]
+            || invocation["contract_version"] != contract["version"]
+        { return Err("exact registered Profile write operation required".into()); }
+        let current = std::fs::canonicalize(std::env::current_exe().map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
+        if artifact != current { return Err("Profile write artifact is not the executing native binary".into()); }
+        let binding = &evidence["binding"];
+        if evidence["evidence_producer"] != "PROJECTION"
+            || evidence["execution_authorized"] != false || evidence["new_permission_granted"] != false
+            || evidence["profile_validation"]["valid"] != true
+            || binding["execution_authorized"] != false
+        { return Err("non-authorizing Projection evidence required".into()); }
+        for field in ["registry_ref", "invocation_id", "actor_id", "profile_ref", "authority_ref"] {
+            if binding[field].is_null() || binding[field] != input[field] {
+                return Err(format!("evidence/input mismatch: {field}"));
+            }
+        }
+        for field in ["manifest_ref", "contract_ref", "binding_ref", "request_ref", "artifact_ref", "operation_id"] {
+            if binding[field].is_null() || binding[field] != invocation[field] {
+                return Err(format!("evidence/invocation mismatch: {field}"));
+            }
+        }
+        if binding["manifest_ref"]["path"] != "src/ptsip/engines/execution/manifest.json"
+            || binding["contract_ref"]["path"] != "src/ptsip/engines/execution/contract.json"
+            || root.bound(&invocation["manifest_ref"])? != *manifest
+            || root.bound(&invocation["contract_ref"])? != *contract {
+            return Err("registered and executing Profile write contracts differ".into());
+        }
+        let consumed = Consumed::check(&mut root,input,manifest,contract,OPERATION,id,
+            &invocation["request_ref"]["sha256"],&invocation["artifact_ref"]["sha256"])?;
+        let payload = request["input"].clone();
+        if payload["phase"] != "PROPOSED" || payload["plan"]["kind"] != "PP_IDENTITY_ONLY_REWRITE"
+            || payload["plan"]["source_declared_version"] != "pp.1.02"
+            || payload["plan"]["target_contract"] != "pp.2.00"
+            || std::fs::canonicalize(source::text(&payload,"root")?).map_err(|e| e.to_string())? != root.directory()
+        { return Err("unsupported or cross-owner Profile write request".into()); }
+        let relative = source::text(&payload["plan"],"source_path")?;
+        let path = root.path(relative)?;
+        for reference in [&input["authority_ref"], &input["profile_ref"], &input["registry_ref"],
+                          &invocation["manifest_ref"], &invocation["contract_ref"],
+                          &invocation["binding_ref"], &invocation["request_ref"], &invocation["artifact_ref"]] {
+            if root.path(source::text(reference,"path")?)? == path {
+                return Err("Profile cannot overwrite an invocation or authority source".into());
+            }
+        }
+        let before = source::text(&payload,"before_content")?.as_bytes().to_vec();
+        let after = source::text(&payload,"after_content")?.as_bytes().to_vec();
+        if before == after || before.len() > 2_097_152 || after.len() > 2_097_152
+            || payload["plan"]["source_sha256"] != source::hash(&before)
+            || payload["after_sha256"] != source::hash(&after)
+            || evidence["profile_validation"]["observed_sha256"] != source::hash(&before)
+        { return Err("exact Profile byte evidence required".into()); }
+        root.finish()?;
+        if !consumed.current(&root) { return Err("approval changed before Profile write".into()); }
+        Ok(Self {root,consumed,path,request:payload,before,after})
+    }
+}
+
+/// This candidate calls the existing final authority check; the transaction
+/// rechecks current source closure and authority at every write boundary.
+pub(crate) fn execute(input: &Value, evidence: &Value, manifest: &Value, contract: &Value,
+    file: &mut impl ConditionalProfileFile, validation: &mut impl NativeProfileValidation)
+    -> Result<TransactionResult, String>
+{
+    let p = Prepared::resolve(input,evidence,manifest,contract)?;
+    Ok(transaction(file,validation,&p.path,&p.request,&p.before,&p.after,
+        || p.root.finish().is_ok() && p.consumed.current(&p.root)))
+}
+
+fn transaction(file: &mut impl ConditionalProfileFile, validation: &mut impl NativeProfileValidation,
+    path: &Path, request: &Value, before: &[u8], after: &[u8], current: impl Fn() -> bool)
+    -> TransactionResult
+{
+    let mut result = TransactionResult {outcome:Outcome::DeniedBeforeWrite,reason:String::new(),
+        before_sha256:source::hash(before),candidate_sha256:source::hash(after),observed_sha256:None};
+    let observed = |file: &mut dyn ConditionalProfileFile| file.read(path).ok().map(|v| source::hash(&v));
+    if !current() || file.read(path).ok().as_deref() != Some(before) {
+        result.reason = "stale authority or original bytes".into();
+        result.observed_sha256 = observed(file);
+        return result;
+    }
+    if let Err(error) = validation.proposed(request) {
+        result.reason = error;
+        result.observed_sha256 = observed(file);
+        return result;
+    }
+    if !current() {
+        result.reason = "authority changed after pre-validation".into();
+        return result;
+    }
+    match file.replace_if_equal(path,before,after,&current) {
+        Ok(false) => {
+            result.reason = "concurrent source change".into();
+            result.observed_sha256 = observed(file);
+            return result;
+        }
+        Err(error) => {
+            result.outcome = Outcome::RecoveryRequired;
+            result.reason = format!("write effect unknown: {error}");
+            result.observed_sha256 = observed(file);
+            return result;
+        }
+        Ok(true) => {}
+    }
+    let mut post = request.clone();
+    post["phase"] = Value::String("POST_WRITE".into());
+    if let Some(fields) = post.as_object_mut() { fields.remove("after_content"); }
+    let verified = validation.post_write(&post);
+    if verified.is_ok() && current() && file.read(path).ok().as_deref() == Some(after) {
+        result.outcome = Outcome::Applied;
+        result.observed_sha256 = Some(source::hash(after));
+        return result;
+    }
+    result.outcome = Outcome::RecoveryRequired;
+    result.reason = verified.err().unwrap_or_else(|| "post-write bytes or authority changed".into());
+    // Do not restore over bytes that do not belong to this attempt. A
+    // revoked/expired authority is not an independent rollback grant.
+    if current() {
+        match file.replace_if_equal(path,after,before,&current) {
+            Ok(true) if file.read(path).ok().as_deref() == Some(before) => {
+                result.outcome = Outcome::RolledBack;
+            }
+            Ok(true) => result.reason.push_str("; restoration could not be verified"),
+            Ok(false) => result.reason.push_str("; concurrent change preserved"),
+            Err(error) => result.reason.push_str(&format!("; rollback effect unknown: {error}")),
+        }
+    } else {
+        result.reason.push_str("; current rollback authority unavailable");
+    }
+    result.observed_sha256 = observed(file);
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    // Unit tests for orchestration only. Not actual filesystem or installed
+    // Native acceptance evidence.
+    struct File { bytes: Vec<u8>, conflict: bool, calls: usize }
+    impl ConditionalProfileFile for File {
+        fn read(&mut self, _: &Path) -> Result<Vec<u8>,String> { Ok(self.bytes.clone()) }
+        fn replace_if_equal(&mut self, _: &Path, expected: &[u8], replacement: &[u8], current: &dyn Fn() -> bool) -> Result<bool,String> {
+            self.calls += 1;
+            if !current() { return Ok(false); }
+            if self.conflict && self.calls == 2 { self.bytes = b"other actor".to_vec(); }
+            if self.bytes != expected { return Ok(false); }
+            self.bytes = replacement.to_vec();
+            Ok(true)
+        }
+    }
+    struct Validator { fail: bool, reject_proposed: bool }
+    impl NativeProfileValidation for Validator {
+        fn proposed(&mut self, request: &Value) -> Result<(),String> {
+            assert_eq!(request["phase"],"PROPOSED");
+            if self.reject_proposed { Err("pre-validation rejected".into()) } else { Ok(()) }
+        }
+        fn post_write(&mut self, request: &Value) -> Result<(),String> {
+            assert_eq!(request["phase"],"POST_WRITE");
+            assert!(request.get("after_content").is_none());
+            if self.fail { Err("post-validation rejected".into()) } else { Ok(()) }
+        }
+    }
+    #[test]
+    fn transaction_denies_stale_input_and_preserves_concurrent_change() {
+        let request = json!({"phase":"PROPOSED","after_content":"after"});
+        for (initial,fail,conflict,want,bytes,calls) in [
+            ("before",false,false,Outcome::Applied,"after",1),
+            ("before",true,false,Outcome::RolledBack,"before",2),
+            ("before",true,true,Outcome::RecoveryRequired,"other actor",2),
+            ("other actor",false,false,Outcome::DeniedBeforeWrite,"other actor",0),
+        ] {
+            let mut file = File{bytes:initial.as_bytes().to_vec(),conflict,calls:0};
+            let mut validator = Validator{fail,reject_proposed:false};
+            let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
+                b"before",b"after",|| true);
+            assert_eq!(result.outcome,want);
+            assert_eq!(file.bytes,bytes.as_bytes());
+            assert_eq!(file.calls,calls);
+        }
+    }
+    #[test]
+    fn rejected_prevalidation_and_revocation_never_report_success() {
+        use std::cell::Cell;
+        let request = json!({"phase":"PROPOSED","after_content":"after"});
+        let mut file = File{bytes:b"before".to_vec(),conflict:false,calls:0};
+        let mut validator = Validator{fail:false,reject_proposed:true};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
+            b"before",b"after",|| true);
+        assert_eq!(result.outcome,Outcome::DeniedBeforeWrite);
+        assert_eq!(file.calls,0);
+        assert_eq!(file.bytes.as_slice(),b"before");
+
+        let checks = Cell::new(0);
+        let mut validator = Validator{fail:true,reject_proposed:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),&request,
+            b"before",b"after",|| {
+                checks.set(checks.get()+1);
+                checks.get() <= 3
+            });
+        // Revocation after the replacement prevents unapproved recovery.
+        assert_eq!(result.outcome,Outcome::RecoveryRequired);
+        assert_eq!(file.calls,1);
+        assert_eq!(file.bytes.as_slice(),b"after");
+        assert!(result.reason.contains("current rollback authority unavailable"));
+    }
+
+    #[test]
+    fn ambiguous_write_error_is_not_treated_as_no_effect() {
+        struct Unknown;
+        impl ConditionalProfileFile for Unknown {
+            fn read(&mut self, _: &Path) -> Result<Vec<u8>,String> { Ok(b"before".to_vec()) }
+            fn replace_if_equal(&mut self, _: &Path, _: &[u8], _: &[u8], _: &dyn Fn() -> bool) -> Result<bool,String> {
+                Err("provider lost result".into())
+            }
+        }
+        let mut file = Unknown;
+        let mut validator = Validator{fail:false,reject_proposed:false};
+        let result = transaction(&mut file,&mut validator,Path::new("ptsip.yaml"),
+            &json!({"phase":"PROPOSED","after_content":"after"}),b"before",b"after",|| true);
+        assert_eq!(result.outcome,Outcome::RecoveryRequired);
+        assert!(result.reason.contains("write effect unknown"));
+    }
+
+}
