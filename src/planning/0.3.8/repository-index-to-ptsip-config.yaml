@@ -4295,7 +4295,43 @@
               "physical_packaging": "SINGLE_INTEGRATED_SCHEMA",
               "integrated_schema_path_candidate": "src/ptsip/schemas/storage/profile/information/profile-information.schema.json",
               "physical_path_status": "CANDIDATE_NOT_REGISTERED",
-              "prior_independent_schema_file_layout": "SUPERSEDED_BY_CD02_C_2"
+              "prior_independent_schema_file_layout": "SUPERSEDED_BY_CD02_C_2",
+              "existing_product_registration_review_20261211": {
+                "state": "READ_ONLY_EVIDENCE_AND_OPTIONS_FOR_OWNER_REVIEW",
+                "reviewed_revision": "db726259b07b282e9ab714de58be94f85fc0887b",
+                "observed": {
+                  "registry": "src/ptsip/schemas/config.json",
+                  "registered_profile_versions": [
+                    "pp.3.00",
+                    "pp.1.01",
+                    "pp.1.02",
+                    "pp.2.00"
+                  ],
+                  "frozen_current_profile_blob": "882853a75410895b0630b185e4ee9582f66079d5",
+                  "frozen_current_profile_sha256": "cf6defad601cdc946619d61ffb5e53e43c5895343513982b2f1df1a2972645bb",
+                  "approved_owner_and_information_namespaces": "NO_ACTIVE_PRODUCT_REGISTRATION_FOUND",
+                  "existing_readers": [
+                    "src/ptsip/engines/discovery/src/profile.rs",
+                    "src/ptsip/common_contract/registry/registry.go"
+                  ],
+                  "loader_evidence": "Discovery selects the registered current or historical Profile by version and verifies its exact schema. The Go Common Contract registry checks registered schema IDs against the selected root ID. Verify the new bundle or embedded-resource lookup independently for each approved information namespace."
+                },
+                "options_for_review": [
+                  {
+                    "model": "PIN_ONE_BUNDLE_WITH_EXACT_PER_RESPONSIBILITY_POINTER_BINDINGS",
+                    "proof_required": "Extend the proposed registration with an explicit mapping from each approved namespace and contract identity to the exact bundle version, bytes and definition pointer. Verify the pointer, expected type and owner as one resolution result."
+                  },
+                  {
+                    "model": "PIN_ONE_BUNDLE_WITH_EXPLICIT_PER_RESPONSIBILITY_EMBEDDED_RESOURCE_IDS",
+                    "proof_required": "Prove deterministic lookup and validation of each embedded resource ID with its own schema scope and the shared bundle integrity. Verify uniqueness and reject ambiguous IDs or resolver fallback."
+                  }
+                ],
+                "admission_open": [
+                  "EXACT_PRODUCT_REGISTRATION_CONTRACT_AND_VERSION",
+                  "EXACT_RESOURCE_REFERENCE_FORM",
+                  "EXACT_ROLE_AND_OPERATION_BINDING"
+                ]
+              }
             },
             "identity_format": {
               "prefixes": {
@@ -5569,7 +5605,108 @@
               "common_number_precision_ref": "CD02-D-3-DECISION-NUMBER-PRECISION",
               "common_number_exactness_ref": "CD02-D-3-DECISION-NUMBER-EXACTNESS",
               "common_number_range_ref": "CD02-D-3-DECISION-NUMBER-RANGE",
-              "common_number_equivalence_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE"
+              "common_number_equivalence_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE",
+              "number_and_basis_profile_review_20261211": {
+                "state": "EXACT_PROFILE_PROPOSAL_PENDING_OWNER_REVIEW_AND_ADMISSION",
+                "reviewed_revision": "db726259b07b282e9ab714de58be94f85fc0887b",
+                "basis_direction_ref": "CD02-RR-05-BASIS-CANONICALIZATION-DIRECTION",
+                "proposed_number_domain": {
+                  "representation": "FINITE_EXACT_IEEE_754_BINARY64_VALUE",
+                  "inclusive_minimum": "-9007199254740991",
+                  "inclusive_maximum": "9007199254740991",
+                  "bound_basis": "RFC 8259 section 6 identifies this contiguous interval for exact integer interoperability. This proposal applies the same bound to fractions, with an independent exact-value test.",
+                  "admission": "Read the original numeric token as an exact mathematical value. Require it to equal the exact finite binary64 value and lie within the proposed bounds. Compare before exposing the value to schema validation or Digest input.",
+                  "signed_zero_review": "Compare explicit rejection before conversion with preserving the sign in admitted values and Digest inputs. Keep signed-zero semantics open until the owner selects one rule.",
+                  "lexical_candidate": "Apply RFC 8259 section 6 numeric grammar to JSON number tokens and to plain YAML scalars admitted as NUMBER. Fail closed on a number field with a YAML-specific spelling or an inexact, out-of-range or non-finite value.",
+                  "equivalence": "Both NUMBER values must pass admission, have the same exact mathematical value and carry the same explicitly declared numeric semantic type. The token spellings 1, 1.0 and 1e0 do not supply a semantic type. Quoted numerals retain their STRING type."
+                },
+                "canonical_serialization_options": [
+                  {
+                    "model": "RFC_8949_CORE_DETERMINISTIC_CBOR_WITH_NATIVE_NUMERIC_VALUES",
+                    "direction": "RECOMMENDED_FOR_OWNER_REVIEW",
+                    "mapping": "Use a CBOR integer when the admitted value is mathematically integral. For a nonintegral admitted value use the shortest standard floating-point encoding that preserves the exact value. Apply RFC 8949 section 4.2.1 deterministic map ordering and preferred serialization.",
+                    "scope": "Serialize the already normalized logical Digest input. Persisted official documents stay JSON or YAML.",
+                    "type_binding": "Encode the verified logical type binding alongside the exact numeric value under the selected Basis binding model. Encoding width or CBOR major type cannot establish registered semantic type."
+                  },
+                  {
+                    "model": "RFC_8949_CORE_DETERMINISTIC_CBOR_WITH_EXACT_DECIMAL_FRACTION_TAG",
+                    "direction": "ALTERNATIVE_FOR_OWNER_REVIEW",
+                    "mapping": "Use an integer for integral values. For an admitted nonintegral value define one normalized exponent and mantissa pair for tag 4 as specified in RFC 8949 section 3.4.4. Prove normalization and deterministic handling of any large mantissa before admission.",
+                    "scope": "Uses the same proposed NUMBER domain and requires additional type and encoding rules for the Digest input.",
+                    "type_binding": "Encode the verified logical type binding alongside the exact numeric value under the selected Basis binding model. Encoding width or CBOR major type cannot establish registered semantic type."
+                  }
+                ],
+                "jcs_comparison": "RFC 8785 is Informational. Its ECMAScript round-trip rule preserves binary64 bits. The numeric probe found that its shortest decimal can be a different exact rational from that binary64 value, which would require a narrower input profile for exact decimal re-entry.",
+                "implementation_observations": [
+                  "src/ptsip/common_contract/jsondoc/json.go uses UseNumber for JSON token preservation. A conforming path must validate the input token before lossy conversion.",
+                  "src/ptsip/engines/discovery/src/source.rs uses typed numeric JSON visitors and YAML scalar events. Perform exact numeric admission before typed conversion. Establish the same boundary in each actual consumer.",
+                  "src/ptsip/common_contract/source/document.go and restore.go own existing policy source Digests. Preserve that algorithm and the distinction between source, artifact and Basis Digests."
+                ],
+                "design_probe": {
+                  "scope": "Mathematical scalar checks and ECMAScript output comparison. Full Go/Rust profile conformance remains open.",
+                  "shortest_decimal_counterexample": {
+                    "exact_input": "0.50000000000000011102230246251565404236316680908203125",
+                    "observed_ecmascript_output": "0.5000000000000001",
+                    "exact_native_cbor_scalar_bytes_hex": "fb3fe0000000000001"
+                  },
+                  "proposed_admitted_numeric_tokens_before_semantic_type_checks": [
+                    "9007199254740991",
+                    "-9007199254740991",
+                    "0.5",
+                    "0.125",
+                    "1",
+                    "1.0",
+                    "1e0"
+                  ],
+                  "proposed_rejected_tokens_under_reject_signed_zero_candidate": [
+                    "9007199254740992",
+                    "18014398509481984",
+                    "0.1",
+                    "1e-400",
+                    "-0",
+                    "-0.0",
+                    "-0e0",
+                    "0.",
+                    "0x10",
+                    "+1",
+                    "01"
+                  ],
+                  "required_type_equivalence_vectors": [
+                    "The same admitted value represented by 1, 1.0 and 1e0 with the same registered type must have equal numeric meaning and Basis input.",
+                    "The same admitted value with distinct registered numeric semantic types must have distinct Basis inputs.",
+                    "Missing or conflicting type declarations require a test for the owner-approved disposition. Numeric spelling must not supply a fallback type."
+                  ]
+                },
+                "still_open": [
+                  "OWNER_SELECTION_OF_NUMERIC_AND_SERIALIZATION_PROFILE",
+                  "NUMERIC_SEMANTIC_TYPE_CATALOG_OWNER_BINDING_AND_MISSING_CONFLICTING_DECLARATIONS",
+                  "DOMAIN_DIGEST_FRAMING_AND_APPLICABILITY_ENCODING",
+                  "EXACT_GO_RUST_CROSS_FORMAT_ACCEPTANCE_AND_REJECTION_VECTORS",
+                  "REGISTERED_ADMISSION"
+                ],
+                "standards": [
+                  "https://www.rfc-editor.org/rfc/rfc8259.html#section-6",
+                  "https://yaml.org/spec/1.2.2/#1022-tag-resolution",
+                  "https://datatracker.ietf.org/doc/html/rfc8949#section-4.2",
+                  "https://www.rfc-editor.org/rfc/rfc8785.html"
+                ],
+                "number_equivalence_policy_ref": "SFP-CNTR-0009#SRC-0006.official_document_number_equivalence_20261211",
+                "number_equivalence_decision_ref": "CD02-D-3-DECISION-NUMBER-EQUIVALENCE",
+                "type_binding_review": {
+                  "authority": "Use the applicable registered contract's explicit numeric semantic type declaration. The catalog owner, type identities, exact reference, declaration lookup and disposition of missing or conflicting declarations require review.",
+                  "basis_binding_options": [
+                    {
+                      "model": "PAIR_EXACT_VALUE_AND_DECLARED_TYPE_IN_THE_NORMALIZED_BASIS",
+                      "proof_required": "Represent the verified type reference with its numeric value at each applicable logical Basis position. Verify that equal values with different registered types yield distinct inputs."
+                    },
+                    {
+                      "model": "PIN_A_TYPE_BINDING_MAP_IN_THE_SAME_DIGEST_DOMAIN",
+                      "proof_required": "Bind each applicable numeric occurrence to its exact verified type reference by a deterministic scope and position. Prove one-to-one coverage, ordering, and failure on missing or conflicting bindings."
+                    }
+                  ],
+                  "scope": "Both options concern the internal logical Digest input. The current NUMBER root type and Consumer Decision document field set are preserved."
+                }
+              }
             },
             "reference_composition_design": {
               "state": "APPROVED_COMPONENT_AND_REFERENCE_TYPE_DIRECTIONS_PENDING_EXACT_SCHEMA_AND_MATRIX",
