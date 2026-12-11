@@ -865,6 +865,36 @@
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
       },
+      "pypi_history_supply_2026_12_12": {
+        "source_commit": "f574ae82ee2765c8563c51dcb2bfc4241aca0cef",
+        "test_commit": "3607dbe12c3e230ea0a0873b9b54bfdbe4310b1b",
+        "implementation": [
+          "query.Client.ObserveWheel reads configured PyPI release metadata and obtains matching wheel bytes; validates filename, type, unique selection, SHA-256, size, index-specific HTTPS file origin, response and redirect bounds.",
+          "Config.CheckIndependentWheel reuses the existing producer/independent Build evidence consistency checks; upload admission remains unchanged.",
+          "platforms/pypi/history.Observer joins selected production PyPI artifact bytes with supplied existing Build evidence and implements the existing PublishedWheelVerifier observation callback; missing owner or mismatching evidence fails closed."
+        ],
+        "consumer_fixture": "developer/tests/build/api/pypi/history_test.go calls the existing PublishedWheelVerifier, RegisteredPublicationResources, RegisteredHistoryTargets and read-only PrepareHistory with build.OpenSource/Source.Read. The test-only owner fixture is not operational evidence. Product source and History materialization unchanged.",
+        "tests_written": [
+          "developer/tests/build/api/pypi/wheel_test.go",
+          "developer/tests/build/api/pypi/history_test.go"
+        ],
+        "partial_execution": {
+          "environment": "Go 1.23.2 linux/amd64; isolated module with the existing QueryInput declaration only, HTTP mocks, four exact repository source/test blob SHAs checked",
+          "command": "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -v ./api/pypi",
+          "exit_code": 0,
+          "top_level_passed": 5,
+          "subtests_passed": 25,
+          "log_sha256": "1de625c94694cb96293f1ef97054fb2f7c7f77bb37f2622c1fd4a5c72f3c64b5",
+          "scope": "Partial query execution only; not full repository module, History integration, independent CI, actual publication or installation evidence."
+        },
+        "unexecuted": [
+          "go -C developer/tests/build test -mod=readonly -count=1 ./pypi/... ./api/pypi/...",
+          "go -C developer/tests/build test -mod=readonly -count=1 -run '^TestPyPI' ./verification/...",
+          "go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .",
+          "tooling-test.yml developer-build-release-contracts and product-contract-history modes"
+        ],
+        "remaining": "G06: no approved operational evidence supplier authenticating the producer handoff and independent verifier result for the exact published artifact; no active consumer registration. Owner-bound legacy/reference-view supply remains open. No GitHub ZIP integration, new policy/authority, publication or official History writes. Existing VC-12 and S09 lifecycle/gates retained."
+      },
       "implementation_completion_requirement_20261125": {
         "state": "EXACT_REGISTERED_RESOURCE_BINDINGS_AND_FILE_ANCHOR_VERIFIER_IMPLEMENTED;ACTUAL_PUBLICATION_EVIDENCE_AND_LEGACY_REFERENCE_INTEGRATION_OPEN",
         "current_verification": "The product Go suite verifies registered inventory, simulated publication evidence, repeat/conflict behavior, exact file/anchor resolution and rejection when the owner resolver is missing. The GitHub and PyPI platform observations do not yet bind accepted published artifacts to exact source and both reference views. No live history files were generated.",
