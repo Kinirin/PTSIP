@@ -162,3 +162,35 @@ modes:
     execution:
       pytest:
         - src/tests/ptsip/test_modes
+
+# Current migration work verification. This section is consumed directly by
+# tooling-test.yml, not by the retired Test Mode Registry resolver.
+# Selection does not create a new verification owner or permission.
+work_modes:
+  work-profile-native:
+    branch: refs/heads/work/ptsip-0.3.8-wheel-proof
+    reuse_jobs:
+      - product-contract-history
+      - product-profile-retirement
+    publication_authorized: false
+    checks:
+      authority:
+        argv:
+          - go
+          - -C
+          - developer/tests
+          - test
+          - -mod=readonly
+          - -count=1
+          - -timeout=35m
+          - -v
+          - -run
+          - '^TestNative(DiscoveryAndActualEngineInvocation|ExecutionExistingAuthorityDenials|RuntimeInputCannotSelfIssueAuthority)$'
+          - ./engines
+        required_pass:
+          - TestNativeDiscoveryAndActualEngineInvocation
+          - TestNativeExecutionExistingAuthorityDenials
+          - TestNativeRuntimeInputCannotSelfIssueAuthority
+      validation-rust:
+        argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/validation/Cargo.toml]
+        required_pass: []

@@ -1,15 +1,19 @@
 name: tooling-test
 on:
   push:
-    branches: [main]
+    branches: [main, work/ptsip-0.3.8-wheel-proof]
     paths:
       - '.github/workflows/tooling-test.yml'
       - '.ptsip/engine/developer/policy/contract/update/**'
       - 'developer/tests/policy/contract/update/**'
+      - '.github/test_modes.yaml'
+      - 'src/ptsip/**'
+      - 'src/tests/ptsip/**'
+      - 'developer/tests/engines/**'
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts and product-contract-history
+        description: Test mode, including developer-build-release-contracts, product-contract-history and work-profile-native
         type: string
         default: ''
       targets:
@@ -233,7 +237,7 @@ jobs:
 
   developer-schema-contracts:
     name: "Developer schema contracts / ${{ matrix.runner }}"
-    if: ${{ github.event_name == 'push' || inputs.mode == 'developer-schema-contracts' }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.mode == 'developer-schema-contracts' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     strategy:
@@ -350,7 +354,7 @@ jobs:
 
   product-contract-history:
     name: "Product contract history / ${{ matrix.runner }}"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 12
     strategy:
@@ -375,7 +379,7 @@ jobs:
 
   product-profile-retirement:
     name: "Product Profile retirement / ${{ matrix.runner }}"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     strategy:
@@ -402,7 +406,95 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' .
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          grep -F -- '--- PASS: TestNativeProfileIdentityRewriteVerification (' "$RUNNER_TEMP/native-profile-verification.log"
+
+  # Work-scoped verification reuses the two product history jobs above.
+  # Only additional, existing Native test commands are selected from the
+  # work-mode configuration. This is not legacy registry activation.
+  work-native-verification:
+    name: "Native work verification / ${{ matrix.scope }} / ${{ matrix.runner }}"
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [authority, validation-rust]
+        runner: [windows-2025, ubuntu-24.04]
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/go.mod
+          cache-dependency-path: developer/tests/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Execute configured native work checks
+        shell: bash
+        env:
+          WORK_MODE: work-profile-native
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          mode = registry['work_modes'][os.environ['WORK_MODE']]
+          if mode['branch'] != os.environ['GITHUB_REF'] or mode['publication_authorized'] is not False:
+              raise SystemExit('work mode branch or authority mismatch')
+          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          if set(mode['checks']) != {'authority', 'validation-rust'}:
+              raise SystemExit('work check matrix and configuration differ')
+          scope = os.environ['SCOPE']
+          check = mode['checks'][scope]
+          command = check['argv']
+          expected_tool = {'authority': 'go', 'validation-rust': 'cargo'}[scope]
+          if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
+              raise SystemExit('invalid configured native test command')
+          if scope == 'authority':
+              if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
+                  raise SystemExit('invalid Go test selection')
+              if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
+                  raise SystemExit('required Go test names missing')
+          if scope == 'validation-rust' and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/validation/Cargo.toml']:
+              raise SystemExit('work mode is limited to the existing native test entrypoints')
+          log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
+          print('Executing:', command, flush=True)
+          with log.open('w', encoding='utf-8') as report:
+              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
+                  for line in process.stdout:
+                      print(line, end='', flush=True)
+                      report.write(line)
+                  code = process.wait()
+          print('Exit code:', code, flush=True)
+          if code:
+              raise SystemExit(code)
+          output = log.read_text(encoding='utf-8')
+          for name in check['required_pass']:
+              if '--- PASS: ' + name + ' (' not in output:
+                  raise SystemExit('required test did not actually pass: ' + name)
+          if scope == 'validation-rust':
+              import re
+              if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
+                  raise SystemExit('no Rust test pass evidence')
+          PY
 
   developer-native-build-install:
     name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
@@ -532,7 +624,7 @@ jobs:
             '
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
