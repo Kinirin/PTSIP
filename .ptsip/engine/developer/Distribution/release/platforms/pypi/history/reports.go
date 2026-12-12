@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"reflect"
 
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/pypi"
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
@@ -21,13 +22,25 @@ type producerReport struct {
 }
 
 func strictReport(raw []byte, result any) error {
-	if _, err := jsondoc.Decode(raw); err != nil {
+	actual, err := jsondoc.Decode(raw)
+	if err != nil {
 		return fmt.Errorf("invalid or duplicate-key measurement report: %w", err)
 	}
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(result); err != nil {
 		return fmt.Errorf("invalid measurement report structure: %w", err)
+	}
+	// Go's JSON decoder accepts case-insensitive aliases and null for some
+	// scalar fields. Compare with the exact existing serialization shape
+	// to reject missing/aliased fields or values that were silently coerced.
+	canonical, err := json.Marshal(result)
+	if err != nil {
+		return err
+	}
+	expected, err := jsondoc.Decode(canonical)
+	if err != nil || !reflect.DeepEqual(actual, expected) {
+		return fmt.Errorf("measurement report differs from existing serialization")
 	}
 	return nil
 }
