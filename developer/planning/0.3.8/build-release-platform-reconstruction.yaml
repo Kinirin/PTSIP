@@ -1259,6 +1259,38 @@ implementation_evidence:
         - An authenticated ZIP evidence source and exact ZIP member mapping.
       remaining: S09 and VC-12 remain in progress. Independent evidence and publication facts still need an authenticated operational join;
         normal verification artifacts have finite availability. G04/G05/G06 and Release Note responsibilities are preserved.
+      agent_2_operational_supplier_2026_12_12:
+        starting_revision: "c66ab19cc55422738863b4132271d4d2c74932e9"
+        implementation_revision: "df47d776879f7f5d1295b0b8f147cd33a52b0f2e"
+        implementation_commits:
+          - "f541911264581e219c3a6c02d9e4478d1252c710"
+          - "32fbb5bff513a4141e56281cdd1b2ebb64ef8151"
+        test_commits:
+          - "14e0529b1133b4bc143f4bb5a2656bdd98edf0af"
+          - "1014fb0dd94a4ab69a74e7de15fba2f7685a70c2"
+        proof_scope_correction: "df47d776879f7f5d1295b0b8f147cd33a52b0f2e"
+        implementation: "GitHub query obtains repository/workflow/run/attempt/job facts and paginated run artifact identities; downloads a bounded archive via an isolated signed-storage transport and compares size and authoritative SHA-256. PyPI History ActionsSupplier.Inspect checks the two existing reports, reconstructs the producer handoff via ValidateWheelOutput using actual observed PyPI Wheel bytes, and checks independent measurements via Config.CheckIndependentWheel. ActionsSupplier.Observer connects the existing callback but Evidence returns zero handoff and an explicit G06 error because the authoritative REST artifact record lacks producing job and attempt association and the native fixture does not establish operational composition. Required Wheel source-proof jobs remain required; unrelated GitHub ZIP success is not a PyPI evidence gate."
+        reference_regressions: "Persisted the two overlay cases in developer/tests/build/api/pypi/history_test.go: exact source anchor exists but published Wheel member is absent or modified. Existing PreparePublishedWheelHistory distinct-publication fixture is reused; no materialization."
+        service_observation:
+          run_id: 48935448242
+          workflow_id: 330449385
+          source_revision: "d2d04030d37092b43bff79f24b7bb9185c40f73a"
+          run_attempt: 1
+          repository_id: 1327447827
+          windows: "Job 150507973714 observed successful; artifact 16599958722 downloaded 1067 bytes; actual archive SHA256 bb075416528aa60d784cdeca9553c1672afa1d98308356ea256765b4e68561bd matches service metadata. Producer and independent report coordinates and four successful checks match handoff."
+          linux: "Job 150507973723 observed successful; artifact 16599134724 downloaded 1052 bytes; actual archive SHA256 2ab94172269fe423c3a2b232691c1e94018885116d4b2f8b557234f97ac2b032 matches service metadata. Producer and independent report coordinates and four successful checks match handoff."
+          limitation: "These are direct read-only connector observations and ZIP inspection, not execution of the new supplier against live service. Artifact REST records authenticate run membership only. Both lack actual Wheel binaries and producing-job/attempt binding. No actual PyPI byte comparison performed; no claim of actual publication."
+        partial_execution:
+          environment: "Linux amd64 Go 1.23.2; isolated module, exact three GitHub query/JSON source blobs and exact persistent GitHub query test blob matched repository. Existing github QueryInput/Repository declarations extracted; full repository module unavailable."
+          temporary_probe: "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -v ./.ptsip/engine/developer/Distribution/release/platforms/github/query; exit 0; 18 leaf cases with two real downloaded archives and HTTP mocks; log SHA256 73cabd5a3c980acaedd12a69d46cb2d0beecc80b08cf6ba78ccc099a1dfa6094."
+          persistent_query_test: "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -v ./developer/tests/build/api/github; exit 0; TestActionsArtifactArchiveTransport with 12 subtests; log SHA256 117d9f9fbb5c97ef993c36140373ef6d71a99c5875c3f737d28a6f23c1390643."
+          git_ls_remote_exit: 128
+          scope: "No full repository or supplier/history test result; no new Actions run or independent verification. Logs transient and not committed."
+        unexecuted:
+          - "go -C developer/tests/build test -mod=readonly -count=1 -v -run '^TestActionsArtifactArchiveTransport$' ./api/github"
+          - "go -C developer/tests/build test -mod=readonly -count=1 -v -run '^TestPyPIActions|^TestPyPIPublishedWheelHistoryConsumer$' ./api/pypi"
+          - "Full release module compilation and required independent verification at new HEAD"
+        remaining: "G06: no registered authoritative route linking archive ID/digest to actual producing job and attempt, and effective operational composition not authenticated by native fixture reports. No admitted operational supplier result or official History. Deferred historical view reader, owner legacy resolver and GitHub ZIP supply unchanged. G04/G05/G06 and official lifecycle states unchanged."
 policy_derived_plan_amendment:
   approval:
     source: "USER_EXPLICIT_CHAT_2026_12_04"
