@@ -224,3 +224,14 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
+
+# Temporary performance experiment configuration, not a product policy.
+benchmark_modes:
+  benchmark-ubuntu:
+    runner: ubuntu-24.04
+    profile: EXP-10
+    targets: [baseline, priority, lean, native-cache, shared-target, combined, sdk]
+  benchmark-windows:
+    runner: windows-2025
+    profile: EXP-10
+    targets: [baseline, priority, lean, native-cache, shared-target, combined, sdk]
