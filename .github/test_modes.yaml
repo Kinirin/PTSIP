@@ -224,3 +224,14 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
+
+# Temporary verification configuration; not a product policy or experiment report.
+benchmark_modes:
+  benchmark-ubuntu:
+    runner: ubuntu-24.04
+    profile: EXP-10
+    targets: [combined]
+  benchmark-windows:
+    runner: windows-2025
+    profile: EXP-10
+    targets: [combined]
