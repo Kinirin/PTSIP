@@ -352,95 +352,124 @@ jobs:
             *) exit 2 ;;
           esac
 
-  product-contract-history:
-    name: "Product contract history / ${{ matrix.runner }}"
-    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history') }}
+  # Work verification shares the same steps as standalone product verification.
+  # Each OS matrix schedules the long-running scopes first, independently.
+  work-native-verification:
+    name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 12
+    timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
-        runner: [windows-2025, ubuntu-24.04]
-    steps:
+        scope: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+        runner: [windows-2025]
+    env: &native_verification_env
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps: &native_verification_steps
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: ${{ matrix.scope == 'history' && 1 || 0 }}
+      - name: Set History Go module and compilation cache locations
+        if: ${{ matrix.scope == 'history' }}
+        shell: bash
+        run: |
+          echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
+          echo "GOMODCACHE=$RUNNER_TEMP/ptsip-go-modules" >> "$GITHUB_ENV"
       - uses: actions/setup-go@v6
+        id: history_go
+        if: ${{ matrix.scope == 'history' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache: false
+      - name: Restore and save History Go caches
+        if: ${{ matrix.scope == 'history' }}
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-native-go-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.history_go.outputs.go-version }}-${{ hashFiles('src/tests/ptsip/go.mod', 'src/tests/ptsip/go.sum', 'src/ptsip/**/go.mod', 'src/ptsip/**/go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            ptsip-native-go-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.history_go.outputs.go-version }}-${{ hashFiles('src/tests/ptsip/go.mod', 'src/tests/ptsip/go.sum', 'src/ptsip/**/go.mod', 'src/ptsip/**/go.sum') }}-
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'profile' }}
         with:
           go-version-file: src/tests/ptsip/go.mod
           cache-dependency-path: src/tests/ptsip/go.sum
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'authority' }}
+        with:
+          go-version-file: developer/tests/go.mod
+          cache-dependency-path: developer/tests/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'history' }}
+      - name: Configure shared Profile test-only Cargo Target
+        if: ${{ matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          echo "PTSIP_PROFILE_TEST_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Configure shared Execution test-only Cargo Target
+        if: ${{ matrix.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          echo "PTSIP_EXECUTION_TEST_TARGET=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
+      - name: Resolve active Rust compiler cache identity
+        id: rust_identity
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc -vV
+          echo "digest=$(rustc -vV | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Configure isolated compiler cache
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          echo "SCCACHE_DIR=$RUNNER_TEMP/ptsip-sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        with:
+          version: v0.21.0
+      - name: Restore and save Rust compiler cache
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-sccache
+          key: ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-
+      - uses: actions/setup-python@v6
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        with:
+          python-version: '3.12'
       - name: Verify the registered history implementation
+        if: ${{ matrix.scope == 'history' }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
-
-  product-profile-retirement:
-    name: "Product Profile retirement / ${{ matrix.runner }}"
-    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) || (github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history') }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [windows-2025, ubuntu-24.04]
-    env:
-      GIT_CONFIG_COUNT: 1
-      GIT_CONFIG_KEY_0: core.autocrlf
-      GIT_CONFIG_VALUE_0: 'false'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: src/tests/ptsip/go.mod
-          cache-dependency-path: src/tests/ptsip/go.sum
-      - uses: dtolnay/rust-toolchain@stable
       - name: Verify official Profile contracts and reject retired Draft operations
+        if: ${{ matrix.scope == 'profile' }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
           grep -F -- '--- PASS: TestNativeProfileIdentityRewriteVerification (' "$RUNNER_TEMP/native-profile-verification.log"
-
-  # Work-scoped verification reuses the two product history jobs above.
-  # Only additional, existing Native test commands are selected from the
-  # work-mode configuration. This is not legacy registry activation.
-  work-native-verification:
-    name: "Native work verification / ${{ matrix.scope }} / ${{ matrix.runner }}"
-    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        scope: [authority, validation-rust, discovery-rust, projection-rust, execution-rust]
-        runner: [windows-2025, ubuntu-24.04]
-    env:
-      GIT_CONFIG_COUNT: 1
-      GIT_CONFIG_KEY_0: core.autocrlf
-      GIT_CONFIG_VALUE_0: 'false'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: developer/tests/go.mod
-          cache-dependency-path: developer/tests/go.sum
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
       - name: Execute configured native work checks
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
         shell: bash
         env:
           WORK_MODE: work-profile-native
@@ -458,8 +487,8 @@ jobs:
           mode = registry['work_modes'][os.environ['WORK_MODE']]
           if mode['branch'] != os.environ['GITHUB_REF'] or mode['publication_authorized'] is not False:
               raise SystemExit('work mode branch or authority mismatch')
-          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
-              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          if mode['priority'] != ['execution-rust', 'profile', 'authority', 'validation-rust', 'discovery-rust', 'projection-rust', 'history'] or mode['matrix_max_parallel'] != 4:
+              raise SystemExit('work mode scheduling configuration differs from the current workflow')
           rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
           if set(mode['checks']) != {'authority', *rust_scopes}:
               raise SystemExit('work check matrix and configuration differ')
@@ -499,6 +528,46 @@ jobs:
                   if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
                       raise SystemExit('required Rust test did not actually pass: ' + name)
           PY
+
+  work-native-verification-ubuntu:
+    name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scope: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+        runner: [ubuntu-24.04]
+    env: *native_verification_env
+    steps: *native_verification_steps
+
+  product-contract-history:
+    name: "Product contract history / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [history]
+        runner: [windows-2025, ubuntu-24.04]
+    env: *native_verification_env
+    steps: *native_verification_steps
+
+  product-profile-retirement:
+    name: "Product Profile retirement / ${{ matrix.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [profile]
+        runner: [windows-2025, ubuntu-24.04]
+    env: *native_verification_env
+    steps: *native_verification_steps
 
   developer-native-build-install:
     name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"

@@ -245,7 +245,17 @@ mod tests {
         let fixture = Fixture(temporary);
         let root = fs::canonicalize(&fixture.0).unwrap();
         let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-        let target = root.join("validator-target");
+        // Share only the explicitly configured job-local test target.
+        // Outside optimized verification, retain the isolated fixture target.
+        let target = match std::env::var_os("PTSIP_EXECUTION_TEST_TARGET") {
+            Some(dir) => {
+                assert_eq!(std::env::var_os("CARGO_TARGET_DIR").as_ref(), Some(&dir));
+                let path = PathBuf::from(dir);
+                assert!(path.is_absolute(), "shared test target must be absolute");
+                path
+            }
+            None => root.join("validator-target"),
+        };
         let result = Command::new(cargo).arg("build").arg("--locked").arg("--manifest-path")
             .arg(repository.join("src/ptsip/engines/validation/Cargo.toml"))
             .arg("--target-dir").arg(&target).output().unwrap();

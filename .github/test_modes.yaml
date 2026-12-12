@@ -169,9 +169,8 @@ modes:
 work_modes:
   work-profile-native:
     branch: refs/heads/work/ptsip-0.3.8-wheel-proof
-    reuse_jobs:
-      - product-contract-history
-      - product-profile-retirement
+    priority: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+    matrix_max_parallel: 4
     publication_authorized: false
     checks:
       authority:
