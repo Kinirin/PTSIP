@@ -122,7 +122,7 @@ func inspectResource(request record,root string) record {
     result["structure"]=record{"status":"VALID"}
     if instance,present:=request["instance"];present {
         result["status"]="VALID"
-        if err:=compiled.Validate(instance);err!=nil {
+        if err := validator.ValidateInstance(id, compiled, instance); err != nil {
             result["status"]="INVALID"
             result["structure"]=record{"status":"INVALID","problem":err.Error()}
         }
