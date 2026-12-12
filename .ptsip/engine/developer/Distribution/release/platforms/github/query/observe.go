@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github"
+	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 )
 
 const maxResponse = 4 << 20
@@ -185,6 +186,10 @@ func (c *Client) ReleaseAssets(ctx context.Context, releaseID int64, page int) (
 }
 
 type WorkflowRun struct {
+	Repository RepositoryIdentity `json:"repository"`
+	HeadRepository RepositoryIdentity `json:"head_repository"`
+	Path string `json:"path"`
+	Event string `json:"event"`
 	ID         int64     `json:"id"`
 	WorkflowID int64     `json:"workflow_id"`
 	Attempt    int       `json:"run_attempt"`
@@ -210,6 +215,8 @@ func (c *Client) WorkflowRun(ctx context.Context, runID int64) (WorkflowRun, err
 }
 
 type WorkflowJob struct {
+	Attempt int `json:"run_attempt"`
+	Steps []WorkflowStep `json:"steps"`
 	ID         int64   `json:"id"`
 	RunID      int64   `json:"run_id"`
 	HeadSHA    string  `json:"head_sha"`
@@ -218,7 +225,14 @@ type WorkflowJob struct {
 	Conclusion *string `json:"conclusion"`
 }
 
+type WorkflowStep struct {
+	Name string `json:"name"`
+	Status string `json:"status"`
+	Conclusion *string `json:"conclusion"`
+}
+
 type WorkflowJobPage struct {
+	TotalCount *int `json:"total_count"`
 	RunID      int64         `json:"run_id"`
 	Attempt    int           `json:"attempt"`
 	Jobs       []WorkflowJob `json:"jobs"`
@@ -235,6 +249,7 @@ func (c *Client) WorkflowJobs(ctx context.Context, runID int64, attempt, page in
 	}
 	var observed struct {
 		Jobs []WorkflowJob `json:"jobs"`
+		TotalCount *int `json:"total_count"`
 	}
 	endpoint := fmt.Sprintf("/actions/runs/%d/attempts/%d/jobs?per_page=100&page=%d", runID, attempt, page)
 	header, err := c.get(ctx, endpoint, &observed)
@@ -251,7 +266,7 @@ func (c *Client) WorkflowJobs(ctx context.Context, runID int64, attempt, page in
 		}
 		seen[job.ID] = true
 	}
-	return WorkflowJobPage{RunID: runID, Attempt: attempt, Jobs: observed.Jobs, Page: page, HasNext: hasNextPage(header), ObservedAt: time.Now().UTC()}, nil
+	return WorkflowJobPage{TotalCount: observed.TotalCount, RunID: runID, Attempt: attempt, Jobs: observed.Jobs, Page: page, HasNext: hasNextPage(header), ObservedAt: time.Now().UTC()}, nil
 }
 
 func hasNextPage(headers http.Header) bool {
@@ -286,6 +301,9 @@ func (c *Client) get(ctx context.Context, endpoint string, result any) (http.Hea
 	}
 	if len(raw) > maxResponse {
 		return nil, fmt.Errorf("GitHub response exceeds the supported size")
+	}
+	if _, err := jsondoc.Decode(raw); err != nil {
+		return nil, fmt.Errorf("invalid or duplicate-key GitHub response: %w", err)
 	}
 	if err := json.Unmarshal(raw, result); err != nil {
 		return nil, fmt.Errorf("invalid GitHub response: %w", err)
