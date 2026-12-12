@@ -102,12 +102,20 @@ func (s *ActionsSupplier) acquire(ctx context.Context, sel ActionsSelection) (gi
 	if run.Repository.ID != repository.ID || run.HeadRepository.ID != repository.ID ||
 		!strings.EqualFold(run.Repository.FullName, repository.FullName) || !strings.EqualFold(run.HeadRepository.FullName, repository.FullName) ||
 		run.WorkflowID != workflow.ID || run.Path != workflow.Path || run.Event != "workflow_dispatch" ||
-		run.HeadSHA != sel.Revision || run.Attempt != sel.Attempt || !succeeded(run.Status, run.Conclusion) {
+		run.HeadSHA != sel.Revision || run.Attempt != sel.Attempt || run.Status != "completed" || run.Conclusion == nil ||
+		(*run.Conclusion != "success" && *run.Conclusion != "failure") {
 		return empty, nil, fmt.Errorf("repository, workflow, revision, run attempt or conclusion differs")
 	}
 	// A successful job is independently observed, but its success cannot
 	// establish that this particular archive was produced by that job.
 	seenJobs := map[int64]bool{}
+	// The Wheel job depends on current-engine-proof and both fresh
+	// derivations. Do not gate PyPI on the unrelated GitHub ZIP result.
+	requiredProof := map[string]int{
+		"Current engine source / engine-snapshot": 0,
+		"Current engine source / engine-dependency-graph": 0,
+		"Verify exact committed engine source": 0,
+	}
 	jobMatches, nameMatches, jobTotal := 0, 0, -1
 	for page := 1; ; page++ {
 		if page > 100 {
@@ -126,6 +134,12 @@ func (s *ActionsSupplier) acquire(ctx context.Context, sel ActionsSelection) (gi
 				return empty, nil, fmt.Errorf("duplicate Actions job across pages")
 			}
 			seenJobs[job.ID] = true
+			if _, required := requiredProof[job.Name]; required {
+				if job.HeadSHA != sel.Revision || job.Attempt != sel.Attempt || !succeeded(job.Status, job.Conclusion) {
+					return empty, nil, fmt.Errorf("required Wheel source-proof job did not succeed at the selected revision and attempt")
+				}
+				requiredProof[job.Name]++
+			}
 			if job.Name == jobName {
 				nameMatches++
 			}
@@ -155,6 +169,11 @@ func (s *ActionsSupplier) acquire(ctx context.Context, sel ActionsSelection) (gi
 	}
 	if jobMatches != 1 || nameMatches != 1 || len(seenJobs) != jobTotal {
 		return empty, nil, fmt.Errorf("missing or ambiguous Actions producing job")
+	}
+	for _, count := range requiredProof {
+		if count != 1 {
+			return empty, nil, fmt.Errorf("missing or ambiguous required Wheel source-proof job")
+		}
 	}
 	artifactName := fmt.Sprintf("%s-attempt-%d", artifactPrefix, sel.Attempt)
 	seenArtifacts := map[int64]bool{}

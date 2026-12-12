@@ -62,6 +62,7 @@ type supplierFixture struct {
 	producer, independent map[string]any
 	archiveMutation string
 	artifactMutation string
+	proofMutation string
 	missingPublication, extraCheck, duplicateSelection, badStorage, badArchiveDigest, paginated bool
 }
 
@@ -135,7 +136,17 @@ func (f *supplierFixture) supplier(t *testing.T) (*history.ActionsSupplier, *int
 		case "/repos/Kinirin/PTSIP/actions/workflows/tooling-test.yml": return jsonResponse(f.workflow,nil)
 		case "/repos/Kinirin/PTSIP/actions/runs/101": return jsonResponse(f.run,nil)
 		case "/repos/Kinirin/PTSIP/actions/runs/101/attempts/1/jobs":
-			return jsonResponse(map[string]any{"total_count":1,"jobs":[]any{f.job}},nil)
+			jobs := []any{f.job}
+			for i, name := range []string{"Current engine source / engine-snapshot", "Current engine source / engine-dependency-graph", "Verify exact committed engine source"} {
+				if f.proofMutation == "missing" && i == 2 { continue }
+				conclusion := "success"
+				if f.proofMutation == "failed" && i == 2 { conclusion = "failure" }
+				jobs = append(jobs, map[string]any{"id":501+i,"run_id":101,"run_attempt":1,"head_sha":f.sel.Revision,"name":name,"status":"completed","conclusion":conclusion})
+			}
+			if f.run["conclusion"] == "failure" {
+				jobs = append(jobs, map[string]any{"id":600,"run_id":101,"run_attempt":1,"head_sha":f.sel.Revision,"name":"Build and install / github / windows-2025","status":"completed","conclusion":"failure"})
+			}
+			return jsonResponse(map[string]any{"total_count":len(jobs),"jobs":jobs},nil)
 		case "/repos/Kinirin/PTSIP/actions/runs/101/artifacts":
 			items := []any{f.artifact}
 			switch f.artifactMutation {
@@ -186,6 +197,8 @@ func TestPyPIActionsMeasurementAcquisitionAndProvenanceGate(t *testing.T) {
 		t.Run(target.NativeTarget.OS,func(t *testing.T){
 			f:=newSupplierFixture(target)
 			f.paginated=true
+			// A failed unrelated GitHub ZIP job does not invalidate the PyPI measurement.
+			if target.NativeTarget.OS == "linux" { f.run["conclusion"] = "failure" }
 			s,downloads:=f.supplier(t)
 			got,err:=s.Inspect(ctx,f.sel)
 			if err!=nil || got.ArtifactID!=f.sel.ArtifactID || got.WheelDigest!=f.sel.Digest || got.MeasuredSize!=int64(len(f.wheel)) || *downloads!=1 {
@@ -216,7 +229,9 @@ func TestPyPIActionsSupplierRejectsInvalidEvidence(t *testing.T) {
 		{"job",func(f *supplierFixture){f.job["id"]=99}},
 		{"job attempt",func(f *supplierFixture){f.job["run_attempt"]=2}},
 		{"revision",func(f *supplierFixture){f.run["head_sha"]=strings.Repeat("b",40)}},
-		{"failed run",func(f *supplierFixture){f.run["conclusion"]="failure"}},
+		{"cancelled run",func(f *supplierFixture){f.run["conclusion"]="cancelled"}},
+		{"missing Wheel source proof",func(f *supplierFixture){f.proofMutation="missing"}},
+		{"failed Wheel source proof",func(f *supplierFixture){f.proofMutation="failed"}},
 		{"failed job",func(f *supplierFixture){f.job["conclusion"]="failure"}},
 		{"missing step",func(f *supplierFixture){delete(f.job,"steps")}},
 		{"missing artifact",func(f *supplierFixture){f.artifactMutation="missing"}},
