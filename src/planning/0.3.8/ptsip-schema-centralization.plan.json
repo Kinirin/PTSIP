@@ -3283,7 +3283,6 @@
         "Reject direct .ptsip.yaml rename to .schema.json: profile fixtures are data, validation schemas define allowed fields and $defs",
         "pp.1.00 missing from src/ptsip/profiles/history: record as blocked rather than inventing",
         "Inspect each template YAML only to preserve compatible template branch if needed; remove separate distributed template example and index entry after consumer analysis",
-        "Preserve canonical pp.2.00 historical contract and expose the new direct official pp.3.00 current schema after the current authorized contract-first transition.",
         "No RA-list policy-document usage fields, no policy target/subject refs; only Policy Documents own their RA usage links",
         "Classify legacy condition_id C-ID records by actual registered condition role before RAC_ids or AEC_ids conversion; no name-based guessing",
         "RA_title is intended human title; previous component_bindings[*].rule observed, component_bindings.vrule not found in inspected sample; audit exact original before mapping",
@@ -3520,9 +3519,7 @@
         "Replace registered profile schema lookup hard-coded in profiles/contracts.py without retaining retired module as a production dependency",
         "Do not create any dedicated Profile Go module, subdirectory, go.mod or binary. Existing src/ptsip/CLI.go is a native engine router only.",
         "Another session's coding agent analyzes the actual responsibilities, functions and consumers of ALL SIX src/ptsip/profiles Python modules, reads registered Rust engine contracts, assigns owner engine(s) and paths with evidence, records results under profile_rust_engine_assignment.source_modules, applies user's automatic approval and ONLY THEN implements.",
-        "Another session's coding agent analyzes the actual responsibilities, functions and consumers of ALL SIX src/ptsip/profiles Python modules, reads registered Rust engine contracts, assigns owner engine(s) and paths with evidence, records results under profile_rust_engine_assignment.source_modules, applies user's automatic approval and ONLY THEN implements.",
         "EXCLUDE src/ptsip/cli.py and src/ptsip/clarification/resolution/profile_projection.py from edits; existing projection errors tolerated",
-        "Another session's coding agent analyzes the actual responsibilities, functions and consumers of ALL SIX src/ptsip/profiles Python modules, reads registered Rust engine contracts, assigns owner engine(s) and paths with evidence, records results under profile_rust_engine_assignment.source_modules, applies user's automatic approval and ONLY THEN implements.",
         "PTSIP View derived accountability cache uses policy document RA_id references; RA List stores no policy usage reverse field",
         "Before claiming supported consumer import closure, analyze removed ptsip.repository module/function dependencies and select native Rust engine ownership based on actual function and registered engine responsibilities (Validation/Storage/Discovery/Projection are candidates, not assigned); rewire supported migration consumer imports without Python repository compatibility shims; test normal supported import.",
         "User-approved 2026-11-20: register exactly context.repository.snapshot; discovery.repository.inspect; discovery.profile.candidates; validation.repository.snapshot; validation.profile.path; validation.profile.transition-state; validation.profile.convergence with typed I/O contracts scoped to the recorded native_operations fields and the selected Rust engine-local schemas. No Storage, Execution or Projection Repository operation; do not invent eighth ID.",
@@ -5517,7 +5514,7 @@
         "source_blob_sha": "7b84e4a382ae6bf661557a7289639309c28fcc8a",
         "source_sha256": "ba9b3e41c44d8f80421a02f48171f87fed938df13506dc98bcb2b7ad7da2f0ed",
         "version": "v1",
-        "owner_evidence": "Validation handoff.rs verifies consumer/contract relations and source.rs and the registered validation.planning.impact operation check dependency graph and impact results; these files express relation/cardinality and validation-owned results.",
+        "owner_evidence": "Validation: handoff.rs verifies consumer/contract relations; source.rs and registered validation.planning.impact check dependency graph/impact results. Schemas express relation/cardinality and Validation results.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/validation/src/handoff.rs",
@@ -5539,7 +5536,7 @@
         "source_blob_sha": "5c502f0a31d7a0203c1a276b7f8afb662097048a",
         "source_sha256": "9f8932c6e13f767f24bfdb04d71da67392e5d0b93300c83aeabab0de313e54ee",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5561,7 +5558,7 @@
         "source_blob_sha": "5d1637876c637c35c9ec28bc1f794e5e09ce529a",
         "source_sha256": "8aa4be8d07711bb1baae744e075524048e1282fc940526a6038448e8e63b2f53",
         "version": "v1",
-        "owner_evidence": "Validation handoff.rs verifies consumer/contract relations and source.rs and the registered validation.planning.impact operation check dependency graph and impact results; these files express relation/cardinality and validation-owned results.",
+        "owner_evidence": "Validation: handoff.rs verifies consumer/contract relations; source.rs and registered validation.planning.impact check dependency graph/impact results. Schemas express relation/cardinality and Validation results.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/validation/src/handoff.rs",
@@ -5583,7 +5580,7 @@
         "source_blob_sha": "9cd63ff3b78ebb79e3403ec777632a4e8fb47eaa",
         "source_sha256": "2e2bb03941e06a114ff3277e5c48b92fda9337a1bd171d6ddfcdbee8a541d704",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5605,7 +5602,7 @@
         "source_blob_sha": "97a3320c35d5962872df4ea286071ef42637e436",
         "source_sha256": "27fdf7bca528aacf49ac09a300af1ef34cd5a5d7a23f0950a9ffda554c1865fb",
         "version": "v1",
-        "owner_evidence": "Execution main.rs assesses attempts/effects/stop acknowledgements/results, invocation.rs emits stop records, and authority.rs consumes runtime authority; schemas describe execution-owned behavior and evidence.",
+        "owner_evidence": "Execution: main.rs assesses attempts/effects/stop acknowledgements/results; invocation.rs emits stop records; authority.rs consumes runtime authority. Schemas describe its behavior/evidence.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/execution/src/main.rs",
@@ -5632,7 +5629,7 @@
         "source_blob_sha": "d388e50fa9bfefb7de51f41a46d358233a7aa71d",
         "source_sha256": "4dd06bbbe29a0b645a8ba7cfb666e3f2a4a8c55101c7f1fa56392de3f70e3c38",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5654,7 +5651,7 @@
         "source_blob_sha": "c88283ebf60dc38999a0e2101a64a003590bd2ce",
         "source_sha256": "8617197d7e7ba6d41ea565d4a568a2d4c31a25b18e81a9a4b688f473293834cf",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5676,7 +5673,7 @@
         "source_blob_sha": "b8248d4c69c1235862ce326b9e825fb728673972",
         "source_sha256": "f9d989ee23cbd852e4eaca090148507fccbd6a65d8893ea83065545e91b54f5f",
         "version": "v1",
-        "owner_evidence": "Validation handoff.rs verifies consumer/contract relations and source.rs and the registered validation.planning.impact operation check dependency graph and impact results; these files express relation/cardinality and validation-owned results.",
+        "owner_evidence": "Validation: handoff.rs verifies consumer/contract relations; source.rs and registered validation.planning.impact check dependency graph/impact results. Schemas express relation/cardinality and Validation results.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/validation/src/handoff.rs",
@@ -5698,7 +5695,7 @@
         "source_blob_sha": "430b6f3746d88fabe00d4324d8b2655ea0108e48",
         "source_sha256": "813e22968b630202a8a899320befccb53708830b02d83ce596fa6bd38c3cbb89",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5720,7 +5717,7 @@
         "source_blob_sha": "6667c10d42696a43865388d5d4fb34a14ff07fed",
         "source_sha256": "f15d6852d96593bc618e4d7dfa3bde6310206c706d417c2e10fdaa88c383d716",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5742,7 +5739,7 @@
         "source_blob_sha": "fbaabab9f03dccf4b8c3b8e4ac6df9fb4ba14800",
         "source_sha256": "d2673dad8dfc82252e0ffa06d9c244cb78a524b0aa2eff10612eaeb4ba57c569",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5764,7 +5761,7 @@
         "source_blob_sha": "0fa93693641bc83494cf5d1a31438978a86856b6",
         "source_sha256": "c784d1774f1f269ea3b612f65cbff80b34b0b492a9a1c6b92fd4499c048e6948",
         "version": "v1",
-        "owner_evidence": "Execution main.rs assesses attempts/effects/stop acknowledgements/results, invocation.rs emits stop records, and authority.rs consumes runtime authority; schemas describe execution-owned behavior and evidence.",
+        "owner_evidence": "Execution: main.rs assesses attempts/effects/stop acknowledgements/results; invocation.rs emits stop records; authority.rs consumes runtime authority. Schemas describe its behavior/evidence.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/execution/src/main.rs",
@@ -5791,7 +5788,7 @@
         "source_blob_sha": "08217c3c7c1710d4e049656d91c6b8e72e361b74",
         "source_sha256": "9f06ca92d235d414303dd3c8d310a364d6b7cd5fd497d869b9f8228800e6a1af",
         "version": "v1",
-        "owner_evidence": "Execution main.rs assesses attempts/effects/stop acknowledgements/results, invocation.rs emits stop records, and authority.rs consumes runtime authority; schemas describe execution-owned behavior and evidence.",
+        "owner_evidence": "Execution: main.rs assesses attempts/effects/stop acknowledgements/results; invocation.rs emits stop records; authority.rs consumes runtime authority. Schemas describe its behavior/evidence.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/execution/src/main.rs",
@@ -5818,7 +5815,7 @@
         "source_blob_sha": "d87f18ea7e69a89ad873c6b05959c6e28cd9baaa",
         "source_sha256": "036c0de05b205030b6fce06aaff849913f0aecc93421ddf0854f411a37c868e1",
         "version": "v1",
-        "owner_evidence": "Execution main.rs assesses attempts/effects/stop acknowledgements/results, invocation.rs emits stop records, and authority.rs consumes runtime authority; schemas describe execution-owned behavior and evidence.",
+        "owner_evidence": "Execution: main.rs assesses attempts/effects/stop acknowledgements/results; invocation.rs emits stop records; authority.rs consumes runtime authority. Schemas describe its behavior/evidence.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/execution/src/main.rs",
@@ -5845,7 +5842,7 @@
         "source_blob_sha": "2063bee0378b9ea2cc50a3e29fd670647a0311f4",
         "source_sha256": "87cc948d882c423bad79fbac13bcf427df50825515d36652c8874f56aca5fecd",
         "version": "v1",
-        "owner_evidence": "Execution main.rs assesses attempts/effects/stop acknowledgements/results, invocation.rs emits stop records, and authority.rs consumes runtime authority; schemas describe execution-owned behavior and evidence.",
+        "owner_evidence": "Execution: main.rs assesses attempts/effects/stop acknowledgements/results; invocation.rs emits stop records; authority.rs consumes runtime authority. Schemas describe its behavior/evidence.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/execution/src/main.rs",
@@ -5894,7 +5891,7 @@
         "source_blob_sha": "cf9528ede798dce1d9eb15bfecc35184f50b2da9",
         "source_sha256": "4aeab606e1f6c114231f8b5eff9b3bbf6a98b602918f585d8174a42ddb162a2f",
         "version": "draft",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -5916,7 +5913,7 @@
         "source_blob_sha": "63928e868e9347b0eea76b0a598a322cb929f43a",
         "source_sha256": "3b4dccb29cea7c52f36c76e1a735545a6967ec7f721748f97caa13a9f58a37a2",
         "version": "v1",
-        "owner_evidence": "Discovery registry.rs verifies exact manifests/capability/execution bindings and source.rs verifies invocation registration; source closure and snapshot ownership are Discovery responsibilities. TPBG typed graph is produced by Discovery.",
+        "owner_evidence": "Discovery: registry.rs verifies exact manifest/capability/execution bindings; source.rs verifies invocation registration. Owns source closure and snapshots; produces the typed TPBG graph.",
         "implementation_evidence": [
           {
             "path": "src/ptsip/engines/discovery/src/registry.rs",
@@ -6208,8 +6205,7 @@
       "No supported Go CLI, packaging, release gate or admitted schema consumer depends on retired folder; two explicitly excluded unmodified Python caller imports may remain broken",
       "No user project .ptsip/profiles data is deleted",
       "Profile historical pp1.01 pp1.02 pp2.00 validation and exact identity transitions remain testable",
-      "rule_records.py is removed for BOTH private .ptsip contract import and Python-not-Rust engine reason; independent Rust module current contract and tests must pass after immediate design-triggered removal.",
-      "All six Python Profile module responsibilities tested in the future agent-selected Rust engine(s); profile capabilities meet the required managed always-on background availability without a standalone Go Profile module."
+      "rule_records.py is removed for BOTH private .ptsip contract import and Python-not-Rust engine reason; independent Rust module current contract and tests must pass after immediate design-triggered removal."
     ],
     "excluded_python_paths": [
       "src/ptsip/cli.py",
