@@ -1141,6 +1141,124 @@ implementation_evidence:
       actions_result: "All 13 selected jobs passed at the implementation revision. Engine verification used sync run 45753003195. The four native build and isolated installation jobs passed for GitHub ZIP and PyPI Wheel on Windows amd64 and Linux amd64."
     plan_check: "The registered Common Contract validates the Plan document structure. Resolution of the developer-policy reference is UNRESOLVED on both the baseline and updated Plan. The developer plan-status-check still reports LOCAL_RESOURCE_UNAVAILABLE for Plan_status_DRAFT.json on both inputs. No status transition or replacement registry was applied."
     remaining: "G06 still requires an owner-approved supplier binding both producer and independent verifier evidence to the exact actually published artifact and repository revision. Existing Build outputs and platform presence do not establish that relationship. The registered legacy resolver and exact reference views are also outstanding. GitHub ZIP-to-History integration remains pending. No publication or official History materialization was performed."
+    migration_followup:
+      baseline_revision: 8e67a7431edf1ff5a34a767da5b032c4f7b24852
+      implementation_revision: d2d04030d37092b43bff79f24b7bb9185c40f73a
+      baseline_evidence: Independent baseline run 48858240372 passed 13 jobs, including four installations. The baseline artifact inventory
+        carried engine source proof but no producer and independent Wheel measurement reports.
+      integration: The existing native build and isolated installation now use Config.VerificationInput and Config.CheckIndependentWheel.
+        Each successful Wheel job exports the existing producer output (including Size) and independently measured Wheel/size/four install
+        results via Actions artifacts.
+      self_verification:
+        windows: go -C developer/tests/build test -mod=readonly -count=1 -v ./... exited 0, 24 top-level passes; two native installations
+          require their dedicated jobs. The pre-commit dirty-checkout run rejected six Wheel Proof cases; the clean implementation revision
+          passed all 16 cases.
+        build_compile: go -C developer/build test -mod=readonly ./... exited 0; Go compiled four packages with no test files.
+        actions:
+          url: https://github.com/Kinirin/PTSIP/actions/runs/48935448242
+          passed_jobs: 13
+        sync_run: 45753003195
+        measurements:
+          windows:
+            artifact_id: 16599958722
+            job_id: 150507973714
+            run_attempt: 1
+            evidence_zip_sha256: sha256:bb075416528aa60d784cdeca9553c1672afa1d98308356ea256765b4e68561bd
+            wheel: ptsip-0.3.8-py3-none-win_amd64.whl
+            version: 0.3.8
+            size: 34819886
+            wheel_sha256: 5e564e28c98c50c46dd70abbddb0b1075f1417b7b5a7e42748eb8aa0632c46f2
+            install_checks:
+            - common-contract-lookup
+            - installed-version
+            - official-engine-installation
+            - registered-profile-verification
+          linux:
+            artifact_id: 16599134724
+            job_id: 150507973723
+            run_attempt: 1
+            evidence_zip_sha256: sha256:2ab94172269fe423c3a2b232691c1e94018885116d4b2f8b557234f97ac2b032
+            wheel: ptsip-0.3.8-py3-none-manylinux_2_34_x86_64.whl
+            version: 0.3.8
+            size: 36713132
+            wheel_sha256: 4257e1a8761908ba1c4d7f6580601d419eafd85f4d4f0fd0cf45eaa34e62e7c4
+            install_checks:
+            - common-contract-lookup
+            - installed-version
+            - official-engine-installation
+            - registered-profile-verification
+      plan_validation: The registered Common Contract reports VALID structure. Its developer-policy reference result remains UNRESOLVED
+        for MPD-ARCH-5000 as at baseline.
+      agent_2_handoff:
+      - official_plan_id: plan-BR16
+        work_unit_or_task_ref: WU-BR-016 / S09 (S06 and S07)
+        responsibility: Authenticate the source of producer and independent measurements before supplying them to PyPI History.
+        owning_directory: .ptsip/engine/developer/Distribution/release/platforms/pypi/history/; service-specific fact retrieval under platforms/*/query/.
+        existing_consumer: history.Observer evidence callback -> Config.CheckIndependentWheel -> query.Client.ObserveWheel -> product History.
+        reusable_implementation:
+        - WheelHandoff
+        - IndependentlyCheckedWheel
+        - Config.CheckIndependentWheel
+        - query.Client.ObserveWheel
+        - GitHub query.Client.WorkflowRun and WorkflowJobs
+        - Existing platform-specific Wheel verification artifacts
+        missing_component: A trusted cross-run acquisition adapter for the two reports from the exact repository, workflow, attempt, producing
+          job and artifact. The transient reports are measurements and cannot authenticate themselves.
+        implementation_requirement: Acquire archived measurement bytes by service identity and digest, bind repository/source revision/version/filename/size/Wheel
+          digest/target/checks to the actually observed PyPI bytes, and rebuild the typed producer handoff only via its existing validation.
+          Handle evidence unavailable at consumption. GitHub Release publication is independent.
+        applicable_policy_refs:
+        - MPD-ARCH-5000/SRC-0005
+        - MPD-ARCH-5000/SRC-0008
+        - MPD-ARCH-5000/SRC-0010
+        - MPD-ARCH-5000/SRC-0011
+        - SFP-CNTR-0009/SRC-0006/schema_publication_history_20261124
+        required_positive_cases:
+        - Verified Windows and Linux measurements tied to the same observed PyPI Wheel for each target without a GitHub Release
+        required_negative_cases:
+        - Wrong repository, workflow, attempt, job, or source
+        - Missing/expired or tampered evidence, missing install checks, size/digest/name mismatch or unobserved publication
+        - Caller SHA, Wheel metadata, logs or a successful job alone
+        affected_execution_boundary: Admission of evidence to the operational PyPI History observer only. Builds and isolated installs remain
+          independent.
+        blocking_dependencies:
+        - Registered evidence owner and an authenticated lookup for the measurements; refer any additional trust or retention policy to
+          the policy owner.
+      - official_plan_id: plan-BR16
+        work_unit_or_task_ref: WU-BR-016 / S07 and S09, consuming VC-12
+        responsibility: Supply separately observed GitHub Release ZIP bytes and authenticated Build and installation evidence to registered
+          History inventory.
+        owning_directory: .ptsip/engine/developer/Distribution/release/platforms/github/ (query and History integration); product comparison
+          remains in src/ptsip/ptsip_specification/.
+        existing_consumer: PrepareHistory via PublicationVerifier
+        reusable_implementation:
+        - ReleaseByTag
+        - TagReference
+        - AnnotatedTag
+        - ReleaseAssets
+        - NativePackageHandoff
+        - VerifiedReleasePackage
+        - RegisteredPublicationResources
+        - PrepareHistory
+        missing_component: Exact GitHub asset byte observation, independent ZIP evidence acquisition, and a ZIP member mapping/verification
+          adapter for the History consumer.
+        implementation_requirement: Bind the published release, tag source revision, asset identity/size/digest/bytes and both verified
+          ZIP reports before selecting contracts. Keep independent of PyPI.
+        applicable_policy_refs:
+        - MPD-ARCH-5000/SRC-0005
+        - MPD-ARCH-5000/SRC-0008
+        - MPD-ARCH-5000/SRC-0010
+        - MPD-ARCH-5000/SRC-0011
+        - SFP-CNTR-0009/SRC-0006/schema_publication_history_20261124
+        required_positive_cases:
+        - Published release and exact verified ZIP resolve to the changed registered contracts
+        required_negative_cases:
+        - Draft or missing release, incorrect source, asset substitution, missing measurements, missing registered member
+        affected_execution_boundary: GitHub ZIP to published-contract History only.
+        blocking_dependencies:
+        - An authenticated ZIP evidence source and exact ZIP member mapping.
+      remaining: S09 and VC-12 remain in progress. Independent evidence and publication facts still need an authenticated operational join;
+        normal verification artifacts have finite availability. G04/G05/G06 and Release Note responsibilities are preserved.
 policy_derived_plan_amendment:
   approval:
     source: "USER_EXPLICIT_CHAT_2026_12_04"

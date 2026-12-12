@@ -915,7 +915,57 @@
           "actions_result": "All four selected History and Profile retirement jobs passed on Windows and Ubuntu at the implementation revision."
         },
         "integrated_fixture": "Two distinct simulated PyPI publications reuse the registered Wheel member mapping, exact committed baseline and a revision-scoped fixture source. Producer and independent evidence are test-only. One changed AEC contract and its provenance are selected in the read-only plan. Unchanged registered contracts produce no entries. A source byte mismatch, contract version mismatch and a changed historical anchor target each fail. No official History files were created.",
-        "remaining": "The existing Common Contract Resolver does not authenticate or supply the published and historical reference views, and cannot stand in for the registered legacy resolver. Operational exact-artifact evidence and the owner-bound reference views remain open. The product History activation and existing lifecycle stay gated."
+        "remaining": "The existing Common Contract Resolver does not authenticate or supply the published and historical reference views, and cannot stand in for the registered legacy resolver. Operational exact-artifact evidence and the owner-bound reference views remain open. The product History activation and existing lifecycle stay gated.",
+        "migration_followup": {
+          "baseline_revision": "8e67a7431edf1ff5a34a767da5b032c4f7b24852",
+          "implementation_revision": "d2d04030d37092b43bff79f24b7bb9185c40f73a",
+          "baseline_evidence": "Prior independent product run 48858240831 passed four selected jobs. The existing PyPI History integration and handoff tests also passed before edits.",
+          "implementation": "History now reads registered contracts and referenced JSON members from the same digest-checked observed Wheel and compares them with exact-revision source. The archive view is supplied independently. Immutable preparation still uses RegisteredHistoryTargets and PrepareHistory.",
+          "self_verification": {
+            "windows": "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^TestSpecification' . exited 0, 7 top-level tests passed.",
+            "actions": {
+              "url": "https://github.com/Kinirin/PTSIP/actions/runs/48935451489",
+              "passed_jobs": 4
+            },
+            "automatic_push_checks": {
+              "url": "https://github.com/Kinirin/PTSIP/actions/runs/48935439674",
+              "passed_jobs": 14
+            },
+            "fixture": "Existing distinct-publication PyPI integration passed its changed-only selection, wrong source, wrong version and differing archive-anchor cases. Fixture transport; no live publication or official History."
+          },
+          "manual_reference_checks": "Two manual Go -overlay runs reused the existing bad-member subtest. Removing only the anchor or changing only its bytes while exact source remained valid both caused the expected published-reference rejection (exit 0 each). Persistent regression coverage is deferred.",
+          "agent_2_handoff": {
+            "official_plan_id": "PTSIP-0.3.8-VERSION-CHANGE",
+            "work_unit_or_task_ref": "VC-12",
+            "responsibility": "Supply the independent immutable archive view and owner resolver for references outside ordinary root-local fragments and exact file/anchor references.",
+            "owning_directory": "src/ptsip/ptsip_specification/ (History consumer); src/ptsip/common_contract/ only for existing registered reference semantics.",
+            "existing_consumer": "PreparePublishedWheelHistory -> FileAnchorHistoryVerifier -> HistoryResourceReader / HistoryReferenceVerifier",
+            "reusable_implementation": [
+              "RegisteredPublicationResources",
+              "RegisteredHistoryTargets",
+              "FileAnchorHistoryVerifier",
+              "PrepareHistory"
+            ],
+            "missing_component": "Operational archive-view reader bound to the selected publication and an owner adapter for supported non-file references. A resolver that only reads current registrations does not supply either historical view.",
+            "implementation_requirement": "Read both views at their bound identities. Verify the same target and anchor at the archived location. Delegate URN/dynamic/recursive/nested-ID scope only when supported by an explicit owner. Do not substitute checkout bytes.",
+            "applicable_policy_refs": [
+              "SFP-CNTR-0009/SRC-0006/schema_publication_history_20261124"
+            ],
+            "required_positive_cases": [
+              "Distinct publications, changed registered contract, identical published/archived anchor target",
+              "Owner-resolved legacy target with its original scope preserved"
+            ],
+            "required_negative_cases": [
+              "Missing or changed anchor member in the actual Wheel even when present in exact source",
+              "Wrong archive revision, relocated or ambiguous anchor, changed bytes, missing owner or unsupported reference scope",
+              "Working-tree substitution and conflicting immutable history"
+            ],
+            "affected_execution_boundary": "Only the affected History preparation/materialization; no official writes in this assignment.",
+            "blocking_dependencies": [
+              "An independently selectable archive view and supported registered resolver semantics."
+            ]
+          }
+        }
       },
       "implementation_completion_requirement_20261125": {
         "state": "EXACT_REGISTERED_RESOURCE_BINDINGS_AND_FILE_ANCHOR_VERIFIER_IMPLEMENTED;ACTUAL_PUBLICATION_EVIDENCE_AND_LEGACY_REFERENCE_INTEGRATION_OPEN",
