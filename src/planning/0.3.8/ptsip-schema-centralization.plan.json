@@ -3031,6 +3031,37 @@
         "current_runtime": "CURRENT_REGISTERED_PLAN_CONTRACT_UNCHANGED; STATE_PERMISSION_CANDIDATE_NOT_ACTIVE"
       },
       "schema_registry_diagnostic_binding": {
+        "diagnostic_verification": {
+          "baseline_revision": "b586d64944cf4551f3c13f2f50964f095ee7a628",
+          "implementation_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+          "regression": "With WU-AB-001 and WU-CD-002 in one document, validate reported INVALID while inspect-resource for Plan_Document reported VALID.",
+          "result": "Both paths now apply the registered structural check. inspect-resource accepts a shared prefix and identifies work_unit[1].id for a mixed prefix. Its binding remains DIAGNOSTIC_ONLY; validate owns exact Policy rule reference resolution.",
+          "checks": [
+            "go -C src/ptsip/common_contract test -mod=readonly -count=1 -v ./...",
+            "go -C developer/tests test -mod=readonly -count=1 -v -run '^TestPlanDraftDiagnosticBindingsAndVocabulary$' ./policy/verification"
+          ],
+          "local_exit_codes": [
+            0,
+            0
+          ],
+          "policy_contract_guard": "https://github.com/Kinirin/PTSIP/actions/runs/48992848804",
+          "release_admission_contract_check": "https://github.com/Kinirin/PTSIP/actions/runs/48992848725",
+          "ci_result": "Both workflows passed on the implementation revision, including the shared Go contract suite."
+        },
+        "selective_migration_20261213": {
+          "starting_revision": "e801627b4839fab9da6267d82b759a3250faf37d",
+          "migration_source_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+          "implementation_revision": "a1a1702af7b394c9582b905496a546885f7cbb8c",
+          "main_evidence_record_revision": "6a0053d56302dc605f38ca5eb19c5f41e0a9ebd3",
+          "source_blobs": {
+            "src/ptsip/common_contract/cmd/ptsip-common-contract/main.go": "5399f1c752f1f45b3720086123c29ffe83b60f2b",
+            "src/ptsip/common_contract/cmd/ptsip-common-contract/inspect_test.go": "bacfe3e7d886ff6b869ef160000420d06495845a"
+          },
+          "migration_method": "Exact corrected source and regression blobs reused because both target originals matched common baseline. Only diagnostic correction, no registration or permission activation.",
+          "source_verification": "Main runs 48992848804 and 48992848725 completed successfully at migration source; final main policy guard 48994311615 completed successfully at evidence revision. These are historical evidence, not target execution.",
+          "target_verification": "Pending target-specific Common Contract regression, full module and existing developer diagnostic checks. Local git ls-remote failed DNS (128); connector has no workflow dispatch action. Existing automatic push verification does not replace required Common Contract checks.",
+          "optimization_baseline": "Run 48995887428 completed successfully at e801627b4839fab9da6267d82b759a3250faf37d, all 14 required jobs passed; workflow and configuration unchanged."
+        },
         "state": "ROOT_REGISTERED_AND_FOUR_RESOURCE_DIAGNOSTICS_CONNECTED",
         "central_config": "src/ptsip/schemas/config.json::plan",
         "common_contract_manifest": "src/ptsip/common_contract/registry/manifest.json::diagnostics",
@@ -11920,6 +11951,23 @@
           "remaining": "Actual full common document admission and new logical numeric use trace; no existing source digest change."
         },
         {
+          "main_migration_evidence_20261212": {
+            "main_evidence_record_revision": "6a0053d56302dc605f38ca5eb19c5f41e0a9ebd3",
+            "original_record_path": "/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/2/registered_consumer_trace",
+            "registered_consumer_trace": {
+              "source_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+              "registry": "src/ptsip/engines/index.json",
+              "call_path": [
+                "src/ptsip/engines/validation/src/user_contracts.rs",
+                "src/ptsip/common_contract/user_contracts/operations.go",
+                "src/ptsip/common_contract/user_contracts/references.go"
+              ],
+              "result": "The four registered RBAC operations check structure, duplicate IDs and ownership of references and names. The registered Projection and Execution operations declare no evaluator for inner RAC or AEC values.",
+              "runtime_evidence_ref": "#/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/9/follow_up_verification"
+            },
+            "target_applicability": "NOT_RECONFIRMED_AT_TARGET; HISTORICAL_EVIDENCE_ONLY",
+            "remaining": "Target has newer Validation and Projection dispatcher changes; original trace preserved without asserting absence of all current inner-value evaluators."
+          },
           "id": "NB-038-03",
           "disposition": "CURRENT_APPLICABLE_FOR_REGISTERED_RAC_AEC_STRUCTURE_AND_REFERENCE_CHECKS; NO_RULE_CHANGE",
           "authority_ref": "#/approval_gates/46",
@@ -12033,6 +12081,27 @@
           "observation": "Explicit adopting project root, missing-only bootstrap, standard target bindings, custom x-ptsip-target declaration and UNCONFIGURED result preserve user-owned optional semantics. Existing explicitly configured invalid/unbound/unsupported contracts still produce applicable errors; no bypass of mandatory requirements."
         },
         {
+          "main_migration_evidence_20261212": {
+            "main_evidence_record_revision": "6a0053d56302dc605f38ca5eb19c5f41e0a9ebd3",
+            "original_record_path": "/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/7/registered_consumer_trace",
+            "registered_consumer_trace": {
+              "source_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+              "converter": "src/ptsip/CLI.go routes projection.migration.pp200-to-pp300 to src/ptsip/engines/projection/src/main.rs and profile_conversion::project. The converter takes the registered pp.2.00 source.",
+              "transition_readers": "The Validation dispatcher, profile_identity_rewrite.rs and profile_state.rs use profile::transition. The owned table declares pp.1.01 to pp.1.02 and pp.1.02 to pp.2.00. Caller-supplied tables only check a relationship.",
+              "source_boundary": "No registered converter requiring pp.1.00 was found. Discovery identifies pp.0.00 only. If an actual required pp.1.00 or unidentified source is presented, its mapping or owner disposition is still required.",
+              "checks": [
+                "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^TestProjectProfileRegistryPinsSelectedSourceAndCurrentVersion$' .",
+                "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^(TestDiscoveryProfileNative|TestPP200ToPP300Projection)$' ."
+              ],
+              "local_exit_codes": [
+                0,
+                0
+              ],
+              "result": "Discovery selected the four registered versions and rejected pp.1.00. The existing pp.2.00 projection passed all 11 subtests, including tampered target rejection."
+            },
+            "target_applicability": "NOT_RECONFIRMED_AT_TARGET; HISTORICAL_EVIDENCE_ONLY",
+            "remaining": "Target has newer Validation/Projection dispatch and profile identity changes; original converter and discovery evidence preserved without current full caller closure."
+          },
           "id": "NB-038-08",
           "disposition": "PARTIALLY_APPLICABLE_EXISTING_CONDITIONAL_HOLD_PRESERVED_NO_RULE_CHANGE",
           "authority_ref": "src/policy/CHANGE/SFP-CHANGE-0001.yaml#SRC-0009.legacy_source_profile_retirement",
@@ -12067,6 +12136,18 @@
           "remaining": "Trace any actual required legacy condition conversion and exact authoritative kind evidence; do not infer from names."
         },
         {
+          "main_migration_evidence_20261212": {
+            "main_evidence_record_revision": "6a0053d56302dc605f38ca5eb19c5f41e0a9ebd3",
+            "original_record_path": "/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/9/follow_up_verification",
+            "follow_up_verification": {
+              "source_revision": "b586d64944cf4551f3c13f2f50964f095ee7a628",
+              "command": "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^(TestRegisteredOperationsThroughGoRustAndSameGoWorker|TestRegisteredOperationAndSourcePinClosure)$' .",
+              "exit_code": 0,
+              "result": "All six operations passed through the public Go caller, the Rust Validation engine and the same Go worker. All 13 invocation subtests and the separate operation and source-pin check passed."
+            },
+            "target_applicability": "NOT_RECONFIRMED_AT_TARGET; HISTORICAL_EVIDENCE_ONLY",
+            "remaining": "Original run used common baseline; target has changed Validation dispatcher and newer profile changes. No execution at migrated revision is asserted."
+          },
           "id": "NB-038-10",
           "disposition": "CURRENT_APPLICABLE_FOR_SIX_REGISTERED_OPERATIONS_NO_REAPPROVAL",
           "authority_refs": [
