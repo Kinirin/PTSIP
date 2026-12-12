@@ -1,4 +1,5 @@
 name: tooling-test
+run-name: ${{ startsWith(inputs.mode, 'benchmark-') && format('A benchmark / {0} / {1}', inputs.mode, inputs.targets) || github.workflow }}
 on:
   push:
     branches: [main, work/ptsip-0.3.8-wheel-proof]
@@ -13,11 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts, product-contract-history and work-profile-native
+        description: Test mode, including benchmark-windows, benchmark-ubuntu and benchmark-integrated on the experiment branch
         type: string
         default: ''
       targets:
-        description: Registered selection; empty uses registry default
+        description: "Registered selection; benchmark modes require an explicit target"
         type: string
         default: ''
       optional_platforms:
@@ -645,7 +646,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && !startsWith(inputs.mode, 'benchmark-') }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
@@ -809,3 +810,317 @@ jobs:
           name: verification-package-${{ matrix.platform }}-${{ github.sha }}
           path: .artifacts/release/package/${{ matrix.platform }}
           if-no-files-found: error
+
+  bench-windows-select:
+    name: "Benchmark selection / windows-2025"
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') }}
+    runs-on: windows-2025
+    timeout-minutes: 5
+    outputs:
+      primary: ${{ steps.selection.outputs.primary }}
+      secondary: ${{ steps.selection.outputs.secondary }}
+      parallel: ${{ steps.selection.outputs.parallel }}
+      split: ${{ steps.selection.outputs.split }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Resolve experiment configuration
+        id: selection
+        shell: bash
+        env:
+          BENCH_OS: windows
+          BENCH_MODE: ${{ inputs.mode }}
+          BENCH_TARGET: ${{ inputs.targets }}
+          OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
+          ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          import yaml
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          native = registry['work_modes']['work-profile-native']
+          if native['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or native['publication_authorized'] is not False:
+              raise SystemExit('work mode authority mismatch')
+          if native['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse mismatch')
+          if set(native['checks']) != set(["authority","validation-rust","discovery-rust","projection-rust","execution-rust"]):
+              raise SystemExit('work scope changed')
+          if os.environ['OPTIONAL_PLATFORMS'] or os.environ['ENGINE_VERIFICATION_RUN']:
+              raise SystemExit('benchmark accepts no publication or platform override')
+          config = registry['benchmark_modes']
+          target = os.environ['BENCH_TARGET']
+          mode = os.environ['BENCH_MODE']
+          os_name = os.environ['BENCH_OS']
+          if (target == 'os-integrated') != (mode == 'benchmark-integrated'):
+              raise SystemExit('integrated target requires integrated mode and vice versa')
+          if mode not in ('benchmark-' + os_name, 'benchmark-integrated') or target not in config['targets']:
+              raise SystemExit('invalid benchmark mode/target')
+          selected = config['targets'][target]
+          expected = set(['history', 'profile', *native['checks']])
+          order = config['os_orders'][os_name] if selected['order'] == 'os' else config['default_order']
+          if len(order) != len(expected) or set(order) != expected:
+              raise SystemExit('scope coverage mismatch')
+          split = selected['split']
+          limit = selected['parallel']
+          if type(split) is not bool or type(limit) is not int or (split and limit != 2) or (not split and limit not in (3,4,5,6,7)):
+              raise SystemExit('invalid resource allocation')
+          primary = [s for s in order if not split or s in ('history','profile')]
+          secondary = [s for s in order if s not in primary]
+          if set(primary) & set(secondary) or set(primary + secondary) != expected:
+              raise SystemExit('partition coverage mismatch')
+          outputs = {'primary': json.dumps({'scope': primary}), 'secondary': json.dumps({'scope': secondary or ['history']}), 'parallel': str(limit), 'split': str(split).lower()}
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              for key, value in outputs.items():
+                  print(key + '=' + value, file=f)
+          print(json.dumps({'mode': mode, 'target': target, 'os': os_name, 'primary': primary, 'secondary': secondary, 'parallel_per_group': limit}, indent=2))
+          PY
+
+  bench-windows-cold-primary:
+    name: "cold / windows / primary / ${{ matrix.scope }}"
+    if: ${{ needs.bench-windows-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') }}
+    needs: [bench-windows-select]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-windows-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-windows-select.outputs.primary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: windows-2025
+      scope: ${{ matrix.scope }}
+      phase: cold
+
+  bench-windows-cold-secondary:
+    name: "cold / windows / secondary / ${{ matrix.scope }}"
+    if: ${{ needs.bench-windows-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') && needs.bench-windows-select.outputs.split == 'true' }}
+    needs: [bench-windows-select]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-windows-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-windows-select.outputs.secondary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: windows-2025
+      scope: ${{ matrix.scope }}
+      phase: cold
+
+  bench-windows-warm-primary:
+    name: "warm / windows / primary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-windows-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') }}
+    needs: [bench-windows-select, bench-windows-cold-primary, bench-windows-cold-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-windows-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-windows-select.outputs.primary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: windows-2025
+      scope: ${{ matrix.scope }}
+      phase: warm
+
+  bench-windows-warm-secondary:
+    name: "warm / windows / secondary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-windows-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') && needs.bench-windows-select.outputs.split == 'true' }}
+    needs: [bench-windows-select, bench-windows-cold-primary, bench-windows-cold-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-windows-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-windows-select.outputs.secondary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: windows-2025
+      scope: ${{ matrix.scope }}
+      phase: warm
+
+  bench-windows-warm2-primary:
+    name: "warm2 / windows / primary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-windows-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') }}
+    needs: [bench-windows-select, bench-windows-warm-primary, bench-windows-warm-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-windows-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-windows-select.outputs.primary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: windows-2025
+      scope: ${{ matrix.scope }}
+      phase: warm2
+
+  bench-windows-warm2-secondary:
+    name: "warm2 / windows / secondary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-windows-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-windows' || inputs.mode == 'benchmark-integrated') && needs.bench-windows-select.outputs.split == 'true' }}
+    needs: [bench-windows-select, bench-windows-warm-primary, bench-windows-warm-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-windows-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-windows-select.outputs.secondary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: windows-2025
+      scope: ${{ matrix.scope }}
+      phase: warm2
+
+  bench-ubuntu-select:
+    name: "Benchmark selection / ubuntu-24.04"
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      primary: ${{ steps.selection.outputs.primary }}
+      secondary: ${{ steps.selection.outputs.secondary }}
+      parallel: ${{ steps.selection.outputs.parallel }}
+      split: ${{ steps.selection.outputs.split }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Resolve experiment configuration
+        id: selection
+        shell: bash
+        env:
+          BENCH_OS: ubuntu
+          BENCH_MODE: ${{ inputs.mode }}
+          BENCH_TARGET: ${{ inputs.targets }}
+          OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
+          ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          import yaml
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          native = registry['work_modes']['work-profile-native']
+          if native['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or native['publication_authorized'] is not False:
+              raise SystemExit('work mode authority mismatch')
+          if native['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse mismatch')
+          if set(native['checks']) != set(["authority","validation-rust","discovery-rust","projection-rust","execution-rust"]):
+              raise SystemExit('work scope changed')
+          if os.environ['OPTIONAL_PLATFORMS'] or os.environ['ENGINE_VERIFICATION_RUN']:
+              raise SystemExit('benchmark accepts no publication or platform override')
+          config = registry['benchmark_modes']
+          target = os.environ['BENCH_TARGET']
+          mode = os.environ['BENCH_MODE']
+          os_name = os.environ['BENCH_OS']
+          if (target == 'os-integrated') != (mode == 'benchmark-integrated'):
+              raise SystemExit('integrated target requires integrated mode and vice versa')
+          if mode not in ('benchmark-' + os_name, 'benchmark-integrated') or target not in config['targets']:
+              raise SystemExit('invalid benchmark mode/target')
+          selected = config['targets'][target]
+          expected = set(['history', 'profile', *native['checks']])
+          order = config['os_orders'][os_name] if selected['order'] == 'os' else config['default_order']
+          if len(order) != len(expected) or set(order) != expected:
+              raise SystemExit('scope coverage mismatch')
+          split = selected['split']
+          limit = selected['parallel']
+          if type(split) is not bool or type(limit) is not int or (split and limit != 2) or (not split and limit not in (3,4,5,6,7)):
+              raise SystemExit('invalid resource allocation')
+          primary = [s for s in order if not split or s in ('history','profile')]
+          secondary = [s for s in order if s not in primary]
+          if set(primary) & set(secondary) or set(primary + secondary) != expected:
+              raise SystemExit('partition coverage mismatch')
+          outputs = {'primary': json.dumps({'scope': primary}), 'secondary': json.dumps({'scope': secondary or ['history']}), 'parallel': str(limit), 'split': str(split).lower()}
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              for key, value in outputs.items():
+                  print(key + '=' + value, file=f)
+          print(json.dumps({'mode': mode, 'target': target, 'os': os_name, 'primary': primary, 'secondary': secondary, 'parallel_per_group': limit}, indent=2))
+          PY
+
+  bench-ubuntu-cold-primary:
+    name: "cold / ubuntu / primary / ${{ matrix.scope }}"
+    if: ${{ needs.bench-ubuntu-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') }}
+    needs: [bench-ubuntu-select]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-ubuntu-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-ubuntu-select.outputs.primary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: ubuntu-24.04
+      scope: ${{ matrix.scope }}
+      phase: cold
+
+  bench-ubuntu-cold-secondary:
+    name: "cold / ubuntu / secondary / ${{ matrix.scope }}"
+    if: ${{ needs.bench-ubuntu-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') && needs.bench-ubuntu-select.outputs.split == 'true' }}
+    needs: [bench-ubuntu-select]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-ubuntu-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-ubuntu-select.outputs.secondary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: ubuntu-24.04
+      scope: ${{ matrix.scope }}
+      phase: cold
+
+  bench-ubuntu-warm-primary:
+    name: "warm / ubuntu / primary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-ubuntu-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') }}
+    needs: [bench-ubuntu-select, bench-ubuntu-cold-primary, bench-ubuntu-cold-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-ubuntu-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-ubuntu-select.outputs.primary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: ubuntu-24.04
+      scope: ${{ matrix.scope }}
+      phase: warm
+
+  bench-ubuntu-warm-secondary:
+    name: "warm / ubuntu / secondary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-ubuntu-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') && needs.bench-ubuntu-select.outputs.split == 'true' }}
+    needs: [bench-ubuntu-select, bench-ubuntu-cold-primary, bench-ubuntu-cold-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-ubuntu-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-ubuntu-select.outputs.secondary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: ubuntu-24.04
+      scope: ${{ matrix.scope }}
+      phase: warm
+
+  bench-ubuntu-warm2-primary:
+    name: "warm2 / ubuntu / primary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-ubuntu-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') }}
+    needs: [bench-ubuntu-select, bench-ubuntu-warm-primary, bench-ubuntu-warm-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-ubuntu-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-ubuntu-select.outputs.primary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: ubuntu-24.04
+      scope: ${{ matrix.scope }}
+      phase: warm2
+
+  bench-ubuntu-warm2-secondary:
+    name: "warm2 / ubuntu / secondary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.bench-ubuntu-select.result == 'success' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && startsWith(inputs.mode, 'benchmark-') && (inputs.mode == 'benchmark-ubuntu' || inputs.mode == 'benchmark-integrated') && needs.bench-ubuntu-select.outputs.split == 'true' }}
+    needs: [bench-ubuntu-select, bench-ubuntu-warm-primary, bench-ubuntu-warm-secondary]
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.bench-ubuntu-select.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.bench-ubuntu-select.outputs.secondary) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      runner: ubuntu-24.04
+      scope: ${{ matrix.scope }}
+      phase: warm2

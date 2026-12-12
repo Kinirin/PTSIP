@@ -224,3 +224,23 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
+
+# Temporary experiment configuration only; no publication or policy authority.
+benchmark_modes:
+  runners: {windows: windows-2025, ubuntu: ubuntu-24.04}
+  default_order: ["execution-rust","profile","authority","validation-rust","discovery-rust","projection-rust","history"]
+  os_orders:
+    windows: ["profile","authority","validation-rust","execution-rust","projection-rust","discovery-rust","history"]
+    ubuntu: ["execution-rust","authority","profile","validation-rust","discovery-rust","projection-rust","history"]
+  targets:
+    p3: {parallel: 3, order: default, split: false}
+    p4: {parallel: 4, order: default, split: false}
+    p5: {parallel: 5, order: default, split: false}
+    p6: {parallel: 6, order: default, split: false}
+    p7: {parallel: 7, order: default, split: false}
+    priority-base: {parallel: 4, order: default, split: false}
+    priority-os: {parallel: 4, order: os, split: false}
+    os-split: {parallel: 4, order: default, split: false}
+    os-integrated: {parallel: 4, order: default, split: false}
+    partition-base: {parallel: 4, order: default, split: false}
+    partition-2-2: {parallel: 2, order: default, split: true}

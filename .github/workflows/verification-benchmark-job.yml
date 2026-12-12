@@ -1,0 +1,195 @@
+name: Temporary verification benchmark job
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+      scope:
+        required: true
+        type: string
+      phase:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: "${{ inputs.phase }} / ${{ inputs.scope }} / ${{ inputs.runner }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 40
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ inputs.scope == 'history' && 1 || 0 }}
+      - name: Set isolated Go cache locations
+        if: ${{ inputs.scope == 'history' || inputs.scope == 'profile' || inputs.scope == 'authority' }}
+        shell: bash
+        run: |
+          echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
+          echo "GOMODCACHE=$RUNNER_TEMP/ptsip-go-modules" >> "$GITHUB_ENV"
+      - name: Restore and save isolated Go module and build caches
+        if: ${{ inputs.scope == 'history' || inputs.scope == 'profile' || inputs.scope == 'authority' }}
+        id: go_full_cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-a-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.runner }}-${{ inputs.scope }}-go
+      - uses: actions/setup-go@v6
+        if: ${{ inputs.scope == 'history' || inputs.scope == 'profile' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache: false
+      - uses: actions/setup-go@v6
+        if: ${{ inputs.scope == 'authority' }}
+        with:
+          go-version-file: developer/tests/go.mod
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ inputs.scope != 'history' }}
+      - name: Configure shared test-only Cargo Target
+        if: ${{ inputs.scope == 'profile' }}
+        shell: bash
+        run: |
+          echo "PTSIP_BENCH_PROFILE_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Configure execution test-local shared Cargo Target
+        if: ${{ inputs.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          echo "PTSIP_BENCH_EXECUTION_TARGET=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
+      - name: Configure isolated compiler cache
+        if: ${{ inputs.scope == 'profile' || inputs.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          echo "SCCACHE_DIR=$RUNNER_TEMP/ptsip-sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        if: ${{ inputs.scope == 'profile' || inputs.scope == 'execution-rust' }}
+        with:
+          version: v0.21.0
+      - name: Restore and save isolated compiler cache
+        id: rust_compiler_cache
+        if: ${{ inputs.scope == 'profile' || inputs.scope == 'execution-rust' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-sccache
+          key: ptsip-a-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.runner }}-${{ inputs.scope }}-sccache
+      - uses: actions/setup-python@v6
+        if: ${{ inputs.scope != 'history' && inputs.scope != 'profile' }}
+        with:
+          python-version: '3.12'
+      - name: Verify the registered history implementation
+        if: ${{ inputs.scope == 'history' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+      - name: Verify official Profile contracts and reject retired Draft operations
+        if: ${{ inputs.scope == 'profile' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          grep -F -- '--- PASS: TestNativeProfileIdentityRewriteVerification (' "$RUNNER_TEMP/native-profile-verification.log"
+          for name in TestNativeProfileObservationVerification TestGoPilotReportsObservedStateBeforeAnExplicitWrite TestPP200ToPP300Projection TestProfileOperationRegistrationAndSourceClosure TestNativeProfileIdentityRewriteVerification TestProjectProfileHistoricalContractsRetainImmutableIdentity TestProjectProfileHistoricalContractSelection TestProjectProfileRecordedFixtureEvidence TestRepositoryNativeProfileBindings TestNativeProfileValidationResponsibilities; do
+            grep -F -- "--- PASS: $name (" "$RUNNER_TEMP/native-profile-verification.log"
+          done
+          if grep -Eq '^[[:space:]]*--- SKIP:' "$RUNNER_TEMP/native-profile-verification.log"; then
+            echo 'Unexpected skipped Profile verification' >&2
+            exit 1
+          fi
+      - name: Execute configured native work checks
+        if: ${{ inputs.scope != 'history' && inputs.scope != 'profile' }}
+        shell: bash
+        env:
+          WORK_MODE: work-profile-native
+          SCOPE: ${{ inputs.scope }}
+          RUST_TEST_NOCAPTURE: ${{ inputs.scope == 'execution-rust' && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          mode = registry['work_modes'][os.environ['WORK_MODE']]
+          if mode['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or os.environ['GITHUB_REF'] != 'refs/heads/experiment/ptsip-verification-optimization' or mode['publication_authorized'] is not False:
+              raise SystemExit('work mode branch or authority mismatch')
+          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
+              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
+          if set(mode['checks']) != {'authority', *rust_scopes}:
+              raise SystemExit('work check matrix and configuration differ')
+          scope = os.environ['SCOPE']
+          check = mode['checks'][scope]
+          command = check['argv']
+          expected_tool = 'go' if scope == 'authority' else 'cargo'
+          if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
+              raise SystemExit('invalid configured native test command')
+          if scope == 'authority':
+              if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
+                  raise SystemExit('invalid Go test selection')
+              if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
+                  raise SystemExit('required Go test names missing')
+          if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
+              raise SystemExit('work mode is limited to the existing native test entrypoints')
+          log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
+          print('Executing:', command, flush=True)
+          with log.open('w', encoding='utf-8') as report:
+              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
+                  for line in process.stdout:
+                      print(line, end='', flush=True)
+                      report.write(line)
+                  code = process.wait()
+          print('Exit code:', code, flush=True)
+          if code:
+              raise SystemExit(code)
+          output = log.read_text(encoding='utf-8')
+          for name in check['required_pass']:
+              if '--- PASS: ' + name + ' (' not in output:
+                  raise SystemExit('required test did not actually pass: ' + name)
+          if scope in rust_scopes:
+              import re
+              if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
+                  raise SystemExit('no Rust test pass evidence')
+              for name in check.get('required_rust_pass', []):
+                  if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
+                      raise SystemExit('required Rust test did not actually pass: ' + name)
+          PY
+      - name: Verify expected cache state after actual verification
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          EXPECT_GO: ${{ inputs.scope == 'history' || inputs.scope == 'profile' || inputs.scope == 'authority' }}
+          EXPECT_RUST: ${{ inputs.scope == 'profile' || inputs.scope == 'execution-rust' }}
+          GO_HIT: ${{ steps.go_full_cache.outputs.cache-hit }}
+          RUST_HIT: ${{ steps.rust_compiler_cache.outputs.cache-hit }}
+          PHASE: ${{ inputs.phase }}
+        run: |
+          set -euo pipefail
+          echo "phase=$PHASE Go expected=$EXPECT_GO hit=$GO_HIT Rust expected=$EXPECT_RUST hit=$RUST_HIT"
+          if [[ "$PHASE" == cold ]]; then
+            [[ "$EXPECT_GO" != true || "$GO_HIT" != true ]]
+            [[ "$EXPECT_RUST" != true || "$RUST_HIT" != true ]]
+          else
+            [[ "$EXPECT_GO" != true || "$GO_HIT" == true ]]
+            [[ "$EXPECT_RUST" != true || "$RUST_HIT" == true ]]
+          fi
