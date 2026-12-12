@@ -126,11 +126,7 @@ func run(ctx context.Context, args []string) error {
 		if err != nil {
 			return err
 		}
-		return encoder.Encode(struct {
-			WheelPath        string                   `json:"wheel_path"`
-			Wheel            pypicontract.WheelFile   `json:"wheel"`
-			ProductionChecks pypicontract.WheelChecks `json:"production_checks"`
-		}{result.Path, result.Handoff.Wheel(), result.Handoff.Checks()})
+		return encoder.Encode(result)
 	default:
 		return fmt.Errorf("unrecognized distribution platform %q", *platform)
 	}

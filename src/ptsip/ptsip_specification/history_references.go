@@ -33,9 +33,6 @@ func FileAnchorHistoryVerifier(readPublished, readHistorical HistoryResourceRead
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if readPublished == nil || readHistorical == nil {
-			return errors.New("exact published and historical resource readers required")
-		}
 		if !source.Relative(record.SourcePath) || !source.Relative(record.ArchivePath) || !strings.HasPrefix(record.ArchivePath, historyRoot+"/") {
 			return errors.New("invalid published or archive resource path")
 		}
@@ -62,6 +59,9 @@ func FileAnchorHistoryVerifier(readPublished, readHistorical HistoryResourceRead
 		}
 		files := map[string]bool{}
 		delegated := collectHistoryFileAnchors(after, true, false, files)
+		if len(files) > 0 && (readPublished == nil || readHistorical == nil) {
+			return errors.New("exact published and historical resource readers required")
+		}
 		for _, ref := range slices.Sorted(maps.Keys(files)) {
 			if err := ctx.Err(); err != nil {
 				return err

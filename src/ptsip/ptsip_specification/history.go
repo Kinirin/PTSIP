@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"net/url"
 	"os"
 	"path"
@@ -69,71 +70,135 @@ type PublishedResource struct {
 	Key, Domain, ID, Version, SourcePath, WheelPath string
 }
 
+// A Wheel observation returns bytes bound by the release evidence owner to
+// the selected platform, reference, version, revision, filename and digest.
+type wheelObservation = func(context.Context, string, string, string, string, string, string) ([]byte, error)
+type revisionReader = func(context.Context, string, string) ([]byte, error)
+type wheelRegistration = func(context.Context, string) ([]PublishedResource, error)
+
+type publishedWheelView struct {
+	publication Publication
+	members     map[string]*zip.File
+	resources   []PublishedResource
+	contracts   []PublishedContract
+	readSource  revisionReader
+}
+
 // PublishedWheelVerifier joins an actual platform observation with the owner
-// registry and exact Git source. In particular a reused wheel component only
-// qualifies when its contract bytes match the declared source revision.
-func PublishedWheelVerifier(
-	observe func(context.Context, string, string, string, string, string, string) ([]byte, error),
-	registration func(context.Context, string) ([]PublishedResource, error),
-	readSource func(context.Context, string, string) ([]byte, error),
-) PublicationVerifier {
+// registry and exact Git source.
+func PublishedWheelVerifier(observe wheelObservation, registration wheelRegistration, readSource revisionReader) PublicationVerifier {
 	return func(ctx context.Context, p Publication) ([]PublishedContract, error) {
-		if observe == nil || registration == nil || readSource == nil || !validPublication(p) {
-			return nil, errors.New("published wheel observation and exact-source registration required")
-		}
-		raw, err := observe(ctx, p.Platform, p.Reference, p.Version, p.SourceSHA, p.ArtifactName, p.ArtifactSHA256)
+		view, err := openPublishedWheel(ctx, p, observe, registration, readSource)
 		if err != nil {
 			return nil, err
 		}
-		if digestHistory(raw) != p.ArtifactSHA256 {
-			return nil, errors.New("published wheel digest differs")
-		}
-		resources, err := registration(ctx, p.SourceSHA)
-		if err != nil {
-			return nil, err
-		}
-		if len(resources) == 0 {
-			return nil, errors.New("published contract inventory is empty")
-		}
-		archive, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
-		if err != nil {
-			return nil, err
-		}
-		files := make(map[string]*zip.File, len(archive.File))
-		for _, f := range archive.File {
-			if files[f.Name] != nil {
-				return nil, fmt.Errorf("duplicate published wheel member: %s", f.Name)
-			}
-			files[f.Name] = f
-		}
-		result := make([]PublishedContract, 0, len(resources))
-		wheelPaths := map[string]bool{}
-		for _, resource := range resources {
-			if err := ctx.Err(); err != nil {
-				return nil, err
-			}
-			if !source.Relative(resource.SourcePath) || !source.Relative(resource.WheelPath) || wheelPaths[resource.WheelPath] {
-				return nil, fmt.Errorf("invalid published wheel resource mapping for %s", resource.Key)
-			}
-			wheelPaths[resource.WheelPath] = true
-			member, err := readWheelContract(files[resource.WheelPath])
-			if err != nil {
-				return nil, fmt.Errorf("read published %s: %w", resource.Key, err)
-			}
-			expected, err := readSource(ctx, p.SourceSHA, resource.SourcePath)
-			if err != nil {
-				return nil, err
-			}
-			if !bytes.Equal(member, expected) {
-				return nil, fmt.Errorf("published wheel member differs from exact source: %s", resource.SourcePath)
-			}
-			result = append(result, PublishedContract{
-				Key: resource.Key, Domain: resource.Domain, ID: resource.ID, Version: resource.Version,
-				SourcePath: resource.SourcePath, SHA256: digestHistory(member), Bytes: member,
-			})
-		}
-		return result, nil
+		return view.contracts, nil
 	}
+}
+
+func openPublishedWheel(ctx context.Context, p Publication, observe wheelObservation, registration wheelRegistration, readSource revisionReader) (*publishedWheelView, error) {
+	if observe == nil || registration == nil || readSource == nil || !validPublication(p) {
+		return nil, errors.New("published wheel observation and exact-source registration required")
+	}
+	raw, err := observe(ctx, p.Platform, p.Reference, p.Version, p.SourceSHA, p.ArtifactName, p.ArtifactSHA256)
+	if err != nil {
+		return nil, err
+	}
+	if digestHistory(raw) != p.ArtifactSHA256 {
+		return nil, errors.New("published wheel digest differs")
+	}
+	resources, err := registration(ctx, p.SourceSHA)
+	if err != nil {
+		return nil, err
+	}
+	if len(resources) == 0 {
+		return nil, errors.New("published contract inventory is empty")
+	}
+	archive, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		return nil, err
+	}
+	files := make(map[string]*zip.File, len(archive.File))
+	for _, f := range archive.File {
+		if files[f.Name] != nil {
+			return nil, fmt.Errorf("duplicate published wheel member: %s", f.Name)
+		}
+		files[f.Name] = f
+	}
+	view := &publishedWheelView{publication: p, members: files, resources: resources, readSource: readSource}
+	result := make([]PublishedContract, 0, len(resources))
+	wheelPaths := map[string]bool{}
+	for _, resource := range resources {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if !source.Relative(resource.SourcePath) || !source.Relative(resource.WheelPath) || wheelPaths[resource.WheelPath] {
+			return nil, fmt.Errorf("invalid published wheel resource mapping for %s", resource.Key)
+		}
+		wheelPaths[resource.WheelPath] = true
+		member, err := view.read(ctx, resource.SourcePath, resource.WheelPath)
+		if err != nil {
+			return nil, fmt.Errorf("verify published %s: %w", resource.Key, err)
+		}
+		result = append(result, PublishedContract{
+			Key: resource.Key, Domain: resource.Domain, ID: resource.ID, Version: resource.Version,
+			SourcePath: resource.SourcePath, SHA256: digestHistory(member), Bytes: member,
+		})
+	}
+	view.contracts = result
+	return view, nil
+}
+
+func (v *publishedWheelView) read(ctx context.Context, sourcePath, wheelPath string) ([]byte, error) {
+	member, err := readWheelContract(v.members[wheelPath])
+	if err != nil {
+		return nil, err
+	}
+	expected, err := v.readSource(ctx, v.publication.SourceSHA, sourcePath)
+	if err != nil {
+		return nil, err
+	}
+	if !bytes.Equal(member, expected) {
+		return nil, fmt.Errorf("published wheel member differs from exact source: %s", sourcePath)
+	}
+	return member, nil
+}
+
+func (v *publishedWheelView) readReference(ctx context.Context, p Publication, name string) ([]byte, error) {
+	if p != v.publication || !source.Relative(name) || !strings.HasPrefix(name, "src/ptsip/") || !strings.HasSuffix(name, ".json") {
+		return nil, fmt.Errorf("reference outside the published product view: %s", name)
+	}
+	return v.read(ctx, name, strings.TrimPrefix(name, "src/"))
+}
+
+// PreparePublishedWheelHistory uses the same authenticated Wheel observation
+// for its registered contracts and their referenced resources. The caller
+// supplies the independent historical view and any owner-specific resolver.
+func PreparePublishedWheelHistory(ctx context.Context, root string, previous, current Publication, observe wheelObservation, readSource revisionReader, readHistorical HistoryResourceReader, legacy HistoryReferenceVerifier) (HistoryPlan, error) {
+	register := func(ctx context.Context, sha string) ([]PublishedResource, error) {
+		return RegisteredPublicationResources(ctx, sha, readSource)
+	}
+	targets := make(map[string]HistoryTarget)
+	var readCurrent HistoryResourceReader
+	verify := func(ctx context.Context, p Publication) ([]PublishedContract, error) {
+		view, err := openPublishedWheel(ctx, p, observe, register, readSource)
+		if err != nil {
+			return nil, err
+		}
+		if p == current {
+			leaves, err := RegisteredHistoryTargets(view.resources)
+			if err != nil {
+				return nil, err
+			}
+			maps.Copy(targets, leaves)
+			readCurrent = view.readReference
+		}
+		return view.contracts, nil
+	}
+	verifyRefs := func(ctx context.Context, record HistoryRecord, published, archived []byte) error {
+		return FileAnchorHistoryVerifier(readCurrent, readHistorical, legacy)(ctx, record, published, archived)
+	}
+	return PrepareHistory(ctx, root, previous, current, verify, targets, verifyRefs)
 }
 
 func readWheelContract(file *zip.File) ([]byte, error) {

@@ -376,12 +376,6 @@ func verifyHistoryOfDistinctPyPIReleases(t *testing.T, config pypi.Config, basel
 	currentMembers[strings.TrimPrefix(anchorPath, "src/")] = anchor
 	next := fixtureHistoryWheel(t, config, revision, version, currentMembers)
 	root := t.TempDir()
-	readPublished := func(_ context.Context, publication specification.Publication, name string) ([]byte, error) {
-		if publication != next.publication || name != anchorPath {
-			return nil, fmt.Errorf("unverified reference target %s", name)
-		}
-		return currentMembers[strings.TrimPrefix(name, "src/")], nil
-	}
 	for _, tc := range []struct {
 		name, diagnostic                    string
 		badMember, badVersion, badReference bool
@@ -426,16 +420,17 @@ func verifyHistoryOfDistinctPyPIReleases(t *testing.T, config pypi.Config, basel
 				}
 				return priorTransport.RoundTrip(r)
 			})
-			verify := specification.PublishedWheelVerifier(history.Observer(config, "PTSIP", transport, owner), register, read)
-			readHistorical := func(ctx context.Context, publication specification.Publication, name string) ([]byte, error) {
-				body, err := readPublished(ctx, publication, name)
-				if tc.badReference && err == nil {
-					body = bytes.Replace(body, []byte("object"), []byte("array"), 1)
+			readHistorical := func(_ context.Context, publication specification.Publication, name string) ([]byte, error) {
+				if publication != next.publication || name != anchorPath {
+					return nil, fmt.Errorf("unknown historical fixture resource %s", name)
 				}
-				return body, err
+				if tc.badReference {
+					return bytes.Replace(anchor, []byte("object"), []byte("array"), 1), nil
+				}
+				return bytes.Clone(anchor), nil
 			}
-			plan, err := specification.PrepareHistory(ctx, root, previous.publication, current.publication, verify, targets,
-				specification.FileAnchorHistoryVerifier(readPublished, readHistorical, nil))
+			plan, err := specification.PreparePublishedWheelHistory(ctx, root, previous.publication, current.publication,
+				history.Observer(config, "PTSIP", transport, owner), read, readHistorical, nil)
 			records := plan.Records()
 			if tc.diagnostic != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.diagnostic) || len(records) != 0 {

@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/csv"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -25,6 +26,17 @@ import (
 type Output struct {
 	Path    string
 	Handoff contract.WheelHandoff
+}
+
+// MarshalJSON preserves the producer's Build report and includes the measured
+// byte count needed to compare it with the independent installation report.
+func (o Output) MarshalJSON() ([]byte, error) {
+	return json.Marshal(struct {
+		WheelPath        string               `json:"wheel_path"`
+		Wheel            contract.WheelFile   `json:"wheel"`
+		ProductionChecks contract.WheelChecks `json:"production_checks"`
+		Size             int64                `json:"size"`
+	}{o.Path, o.Handoff.Wheel(), o.Handoff.Checks(), o.Handoff.Size()})
 }
 
 type Metadata struct {

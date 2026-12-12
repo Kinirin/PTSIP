@@ -579,6 +579,7 @@ jobs:
           PTSIP_NATIVE_BUILD_PLATFORM: ${{ matrix.platform }}
           PTSIP_NATIVE_BUILD_REVISION: ${{ github.sha }}
           PTSIP_NATIVE_BUILD_PYTHON: python
+          PTSIP_WHEEL_EVIDENCE_DIR: ${{ runner.temp }}/wheel-evidence
           PTSIP_NATIVE_BUILD_WHEEL_TAG: win_amd64
           SELECTED_TEST: ${{ matrix.test }}
         run: |
@@ -586,6 +587,13 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification | tee "$RUNNER_TEMP/native-install-test.log"
           grep -F -- "--- PASS: ${SELECTED_TEST} (" "$RUNNER_TEMP/native-install-test.log"
+
+      - name: Preserve producer and independent Wheel measurements
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-verification-windows-amd64-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wheel-evidence/*.json
+          if-no-files-found: error
 
   developer-linux-wheel-install:
     name: "Build and install / pypi / Debian Bookworm amd64"
@@ -607,8 +615,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wheel-evidence"
           docker run --rm --platform linux/amd64 --volume "$GITHUB_WORKSPACE:/repo:ro" --workdir /repo \
             --volume "$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro" \
+            --volume "$RUNNER_TEMP/wheel-evidence:/wheel-evidence" --env PTSIP_WHEEL_EVIDENCE_DIR=/wheel-evidence \
             --env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json \
             --env PTSIP_NATIVE_BUILD_PLATFORM=pypi --env PTSIP_NATIVE_BUILD_REVISION="$GITHUB_SHA" \
             --env PTSIP_NATIVE_BUILD_PYTHON=python3 --env PTSIP_NATIVE_BUILD_WHEEL_TAG=manylinux_2_34_x86_64 \
@@ -626,6 +636,13 @@ jobs:
               go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^TestPyPINativeBuildAndInstall$" ./verification | tee /tmp/native-install-test.log
               grep -F -- "--- PASS: TestPyPINativeBuildAndInstall (" /tmp/native-install-test.log
             '
+
+      - name: Preserve producer and independent Wheel measurements
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-verification-linux-amd64-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wheel-evidence/*.json
+          if-no-files-found: error
 
   mode-selection:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
