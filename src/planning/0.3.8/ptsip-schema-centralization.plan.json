@@ -3048,6 +3048,20 @@
         "official_registration": true,
         "child_resolution": "DIRECT_ROOT_REFERENCES; REGISTERED_DIAGNOSTIC_RESOURCE_MAPPING",
         "observed_source_revision": "fc5f0a64867271c61dfca21d06463747e99a79aa",
+        "diagnostic_verification": {
+          "baseline_revision": "b586d64944cf4551f3c13f2f50964f095ee7a628",
+          "implementation_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+          "regression": "With WU-AB-001 and WU-CD-002 in one document, validate reported INVALID while inspect-resource for Plan_Document reported VALID.",
+          "result": "Both paths now apply the registered structural check. inspect-resource accepts a shared prefix and identifies work_unit[1].id for a mixed prefix. Its binding remains DIAGNOSTIC_ONLY; validate owns exact Policy rule reference resolution.",
+          "checks": [
+            "go -C src/ptsip/common_contract test -mod=readonly -count=1 -v ./...",
+            "go -C developer/tests test -mod=readonly -count=1 -v -run '^TestPlanDraftDiagnosticBindingsAndVocabulary$' ./policy/verification"
+          ],
+          "local_exit_codes": [0, 0],
+          "policy_contract_guard": "https://github.com/Kinirin/PTSIP/actions/runs/48992848804",
+          "release_admission_contract_check": "https://github.com/Kinirin/PTSIP/actions/runs/48992848725",
+          "ci_result": "Both workflows passed on the implementation revision, including the shared Go contract suite."
+        },
         "new_data_contract_registration": "DEFERRED_TO_SEPARATE_APPROVED_CUTOVER",
         "gate": "PRESERVE_CURRENT_REGISTERED_RESOURCES; APPLY_EXISTING_REFERENCE_POLICY_ON_AFFECTED_FOLLOW_ON"
       },
@@ -11686,7 +11700,18 @@
             }
           ],
           "observation": "Description-only value contracts; EvaluateOperation validates list structure and duplicate IDs; rbacIndex and conditionReferences verify owning list ID/name relationships, not condition-value evaluation. Do not infer or add mandatory inner fields.",
-          "remaining": "Any actual evaluator/projection outside inspected operation paths must be traced before claim of complete consumer closure."
+          "remaining": "Any actual evaluator/projection outside inspected operation paths must be traced before claim of complete consumer closure.",
+          "registered_consumer_trace": {
+            "source_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+            "registry": "src/ptsip/engines/index.json",
+            "call_path": [
+              "src/ptsip/engines/validation/src/user_contracts.rs",
+              "src/ptsip/common_contract/user_contracts/operations.go",
+              "src/ptsip/common_contract/user_contracts/references.go"
+            ],
+            "result": "The four registered RBAC operations check structure, duplicate IDs and ownership of references and names. The registered Projection and Execution operations declare no evaluator for inner RAC or AEC values.",
+            "runtime_evidence_ref": "#/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/9/follow_up_verification"
+          }
         },
         {
           "id": "NB-038-04",
@@ -11791,7 +11816,19 @@
             }
           ],
           "observation": "Registered transitions pp1.01 to pp1.02 and pp1.02 to pp2.00, separate pp2.00 to pp3.00 projection. No pp1.00 path in these sources. Existing WU06 affected-input-only hold unchanged.",
-          "remaining": "Exhaustive converter caller and required legacy source inventory open."
+          "remaining": "Exhaustive converter caller and required legacy source inventory open.",
+          "registered_consumer_trace": {
+            "source_revision": "c6b586e8461512a346a2efaa4ab66e2b453cb14e",
+            "converter": "src/ptsip/CLI.go routes projection.migration.pp200-to-pp300 to src/ptsip/engines/projection/src/main.rs and profile_conversion::project. The converter takes the registered pp.2.00 source.",
+            "transition_readers": "The Validation dispatcher, profile_identity_rewrite.rs and profile_state.rs use profile::transition. The owned table declares pp.1.01 to pp.1.02 and pp.1.02 to pp.2.00. Caller-supplied tables only check a relationship.",
+            "source_boundary": "No registered converter requiring pp.1.00 was found. Discovery identifies pp.0.00 only. If an actual required pp.1.00 or unidentified source is presented, its mapping or owner disposition is still required.",
+            "checks": [
+              "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^TestProjectProfileRegistryPinsSelectedSourceAndCurrentVersion$' .",
+              "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^(TestDiscoveryProfileNative|TestPP200ToPP300Projection)$' ."
+            ],
+            "local_exit_codes": [0, 0],
+            "result": "Discovery selected the four registered versions and rejected pp.1.00. The existing pp.2.00 projection passed all 11 subtests, including tampered target rejection."
+          }
         },
         {
           "id": "NB-038-09",
@@ -11843,7 +11880,13 @@
             "validation.rbac.aec",
             "validation.rbac.references"
           ],
-          "observation": "All six registered and mapped by private Rust adapter to Go worker. Existing registered-operation integration test exists; not executed at reviewed HEAD. Registration does not confer execution grant."
+          "observation": "All six registered and mapped by private Rust adapter to Go worker. Existing registered-operation integration test exists; not executed at reviewed HEAD. Registration does not confer execution grant.",
+          "follow_up_verification": {
+            "source_revision": "b586d64944cf4551f3c13f2f50964f095ee7a628",
+            "command": "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^(TestRegisteredOperationsThroughGoRustAndSameGoWorker|TestRegisteredOperationAndSourcePinClosure)$' .",
+            "exit_code": 0,
+            "result": "All six operations passed through the public Go caller, the Rust Validation engine and the same Go worker. All 13 invocation subtests and the separate operation and source-pin check passed."
+          }
         },
         {
           "id": "NB-038-11",
@@ -11926,7 +11969,8 @@
           "id": "NB-038-03",
           "subject": "RAC_AEC_VALUE",
           "analysis": "RA/RAC/AEC list schemas, inline value owners, actual condition evaluator/validation and projection; no inferred value internals",
-          "state": "PARTIAL_SOURCE_EVIDENCE_RECORDED_CONSUMER_AND_POLICY_TRACE_PENDING"
+          "state": "CURRENT_APPLICABLE",
+          "evidence_ref": "#/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/2/registered_consumer_trace"
         },
         {
           "id": "NB-038-04",
@@ -11956,7 +12000,8 @@
           "id": "NB-038-08",
           "subject": "PP100",
           "analysis": "Historical supported-profile registry and actual conversion consumers; do not synthesize missing version",
-          "state": "PARTIAL_SOURCE_EVIDENCE_RECORDED_CONSUMER_AND_POLICY_TRACE_PENDING"
+          "state": "PARTIALLY_APPLICABLE",
+          "evidence_ref": "#/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/7/registered_consumer_trace"
         },
         {
           "id": "NB-038-09",
@@ -11968,7 +12013,8 @@
           "id": "NB-038-10",
           "subject": "PVR09",
           "analysis": "Existing six validation operations, registration and actual caller coverage; no reapproval by name",
-          "state": "PENDING_SOURCE_AND_CONSUMER_EVIDENCE"
+          "state": "CURRENT_APPLICABLE",
+          "evidence_ref": "#/current_release_nonblocking_contract_freedom/current_rule_consumer_review_20261211/findings/9/follow_up_verification"
         },
         {
           "id": "NB-038-11",
