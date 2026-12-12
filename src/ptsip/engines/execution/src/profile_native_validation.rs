@@ -245,23 +245,11 @@ mod tests {
         let fixture = Fixture(temporary);
         let root = fs::canonicalize(&fixture.0).unwrap();
         let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-        // Experiment only: use the current job's fresh target for both native builds.
-        // The default remains an isolated fixture-local target.
-        let target = match std::env::var_os("PTSIP_BENCH_EXECUTION_TARGET") {
-            Some(dir) => {
-                assert_eq!(std::env::var_os("CARGO_TARGET_DIR").as_ref(), Some(&dir));
-                let path = PathBuf::from(dir);
-                assert!(path.is_absolute(), "benchmark target must be absolute");
-                path
-            }
-            None => root.join("validator-target"),
-        };
-        let started = std::time::Instant::now();
+        let target = root.join("validator-target");
         let result = Command::new(cargo).arg("build").arg("--locked").arg("--manifest-path")
             .arg(repository.join("src/ptsip/engines/validation/Cargo.toml"))
             .arg("--target-dir").arg(&target).output().unwrap();
         assert!(result.status.success(), "actual Validation build failed: {}",String::from_utf8_lossy(&result.stderr));
-        eprintln!("PTSIP_BENCH nested_validation_build_ms={}", started.elapsed().as_millis());
         let binary_name = format!("ptsip-engine-validation{}",std::env::consts::EXE_SUFFIX);
         let artifact_path = format!("artifacts/{binary_name}");
         fs::create_dir_all(root.join("artifacts")).unwrap();
