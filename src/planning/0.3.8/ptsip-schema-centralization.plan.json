@@ -3059,7 +3059,62 @@
           },
           "migration_method": "Exact corrected source and regression blobs reused because both target originals matched common baseline. Only diagnostic correction, no registration or permission activation.",
           "source_verification": "Main runs 48992848804 and 48992848725 completed successfully at migration source; final main policy guard 48994311615 completed successfully at evidence revision. These are historical evidence, not target execution.",
-          "target_verification": "Pending target-specific Common Contract regression, full module and existing developer diagnostic checks. Local git ls-remote failed DNS (128); connector has no workflow dispatch action. Existing automatic push verification does not replace required Common Contract checks.",
+          "target_verification": "COMPLETED_AT_TARGET; independent local checks reported PASS; remote Actions confirmed PASS; exact evidence in target_verification_evidence.",
+          "target_verification_evidence": {
+            "verified_revision": "5a260bdb63c7359472e59414b80311b1700deff1",
+            "implementation_revision": "a1a1702af7b394c9582b905496a546885f7cbb8c",
+            "local_verification": {
+              "source": "AGENT_HANDOFF_REPORT_20261213; RAW_LOCAL_LOGS_NOT_INSPECTED_BY_AGENT_3",
+              "environment": "Windows isolated checkout",
+              "checks": [
+                {
+                  "command": "go -C src/ptsip/common_contract test -mod=readonly -count=1 -v -run '^TestDiagnosticResourceSources$' ./cmd/ptsip-common-contract",
+                  "exit_code": 0,
+                  "passed_subtests": 9
+                },
+                {
+                  "command": "go -C src/ptsip/common_contract test -mod=readonly -count=1 ./...",
+                  "exit_code": 0,
+                  "passed_test_packages": 4
+                },
+                {
+                  "command": "go -C developer/tests test -mod=readonly -count=1 -v -run '^TestPlanDraftDiagnosticBindingsAndVocabulary$' ./policy/verification",
+                  "exit_code": 0,
+                  "passed_subtests": 4
+                }
+              ],
+              "clean_worktree_reported": true
+            },
+            "remote_verification": {
+              "source": "AGENT_3_GITHUB_RUN_AND_JOB_READBACK",
+              "runs": [
+                {
+                  "id": 48998345837,
+                  "required_jobs_passed": 14,
+                  "conclusion": "success"
+                },
+                {
+                  "id": 49008797078,
+                  "required_jobs_passed": 1,
+                  "conclusion": "success",
+                  "comparison_base": "e801627b4839fab9da6267d82b759a3250faf37d"
+                },
+                {
+                  "id": 49008802998,
+                  "required_jobs_passed": 4,
+                  "conclusion": "success"
+                }
+              ]
+            },
+            "migration_source_blobs_match": true,
+            "remaining": [
+              "NB-038-03",
+              "NB-038-08",
+              "NB-038-10",
+              "SP-07 formal activation"
+            ],
+            "scope": "WU-04 selective migration and target regression verification only; existing lifecycle and approval gates preserved"
+          },
           "optimization_baseline": "Run 48995887428 completed successfully at e801627b4839fab9da6267d82b759a3250faf37d, all 14 required jobs passed; workflow and configuration unchanged."
         },
         "state": "ROOT_REGISTERED_AND_FOUR_RESOURCE_DIAGNOSTICS_CONNECTED",
