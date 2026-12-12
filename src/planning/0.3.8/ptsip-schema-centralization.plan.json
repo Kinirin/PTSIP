@@ -437,7 +437,7 @@
       "id": "PROFILE-RUST-OWNER-AUTOAPPROVAL-01",
       "scope": "profile_rust_engine_assignment.source_modules",
       "state": "ANALYZED_USER_PREAUTHORIZATION_APPLIED",
-      "note": "All six source/function/caller and current registered Rust engine evidence, exact owner-local paths and user-preauthorized assignments are recorded under profile_rust_engine_assignment. No unrelated policy or denied target is approved."
+      "note": "profile_rust_engine_assignment records all six source/function/caller and registered Rust engine evidence, exact owner-local paths and user-preapproved assignments. No unrelated policy or denied target approved."
     },
     {
       "id": "PROFILE-RUST-NATIVE-TRANSPORT-01",
@@ -456,7 +456,7 @@
         "src/ptsip/profiles/rule_records.py"
       ],
       "state": "ANALYZED_USER_PREAUTHORIZATION_APPLIED",
-      "note": "All six source/function/caller and current registered Rust engine evidence, exact owner-local paths and user-preauthorized assignments are recorded under profile_rust_engine_assignment. No unrelated policy or denied target is approved."
+      "note": "profile_rust_engine_assignment records all six source/function/caller and registered Rust engine evidence, exact owner-local paths and user-preapproved assignments. No unrelated policy or denied target approved."
     },
     {
       "id": "PROFILE-RUST-SIX-MODULE-RETIRE-01",
@@ -486,7 +486,7 @@
       "id": "PROFILE-RUST-CHILD-PATH-01",
       "scope": "src/ptsip/engines/**/src/schemas/**",
       "state": "ANALYZED_USER_PREAUTHORIZATION_APPLIED",
-      "note": "All six source/function/caller and current registered Rust engine evidence, exact owner-local paths and user-preauthorized assignments are recorded under profile_rust_engine_assignment. No unrelated policy or denied target is approved."
+      "note": "profile_rust_engine_assignment records all six source/function/caller and registered Rust engine evidence, exact owner-local paths and user-preapproved assignments. No unrelated policy or denied target approved."
     },
     {
       "id": "CLI-MAIN-01",
@@ -562,7 +562,7 @@
         "src/ptsip/profiles/metadata.py"
       ],
       "state": "ANALYZED_USER_PREAUTHORIZATION_APPLIED",
-      "note": "All six source/function/caller and current registered Rust engine evidence, exact owner-local paths and user-preauthorized assignments are recorded under profile_rust_engine_assignment. No unrelated policy or denied target is approved."
+      "note": "profile_rust_engine_assignment records all six source/function/caller and registered Rust engine evidence, exact owner-local paths and user-preapproved assignments. No unrelated policy or denied target approved."
     },
     {
       "id": "PYTHON-SOURCE-EXCLUSIONS-01",
@@ -576,7 +576,7 @@
       "id": "PROFILE-RUST-CLI-ROUTE-01",
       "scope": "src/ptsip/CLI.go",
       "state": "ANALYZED_USER_PREAUTHORIZATION_APPLIED",
-      "note": "All six source/function/caller and current registered Rust engine evidence, exact owner-local paths and user-preauthorized assignments are recorded under profile_rust_engine_assignment. No unrelated policy or denied target is approved."
+      "note": "profile_rust_engine_assignment records all six source/function/caller and registered Rust engine evidence, exact owner-local paths and user-preapproved assignments. No unrelated policy or denied target approved."
     },
     {
       "id": "RBAC-PP300-SCHEMA-RETENTION-01",
@@ -878,7 +878,7 @@
       "id": "PLAN-CONTRACT-SEPARATION-20261120",
       "scope": "WU-04::Plan Identity|Plan Lifecycle|Plan Unit|Plan public structure",
       "state": "APPROVED_HISTORICAL_PATH_AND_SEPARATION_DECISION_CURRENTLY_IMPLEMENTED",
-      "note": "Four exact Plan schema paths exist; separate responsibilities preserved. Central registry topology superseded by decisions_0008 root-only registration; use current WU-04 binding, no new scope authorization."
+      "note": "Four exact Plan schema paths and separate duties retained. decisions_0008 supersedes topology with root-only registration; use current WU-04 binding. No new scope approval."
     },
     {
       "id": "PLAN-IDENTITY-UNIT-PATHS-20261121",
@@ -887,7 +887,7 @@
         "src/ptsip/schemas/plan/plan-unit.schema.json"
       ],
       "state": "APPROVED_HISTORICAL_PATH_AND_SEPARATION_DECISION_CURRENTLY_IMPLEMENTED",
-      "note": "Four exact Plan schema paths exist; separate responsibilities preserved. Central registry topology superseded by decisions_0008 root-only registration; use current WU-04 binding, no new scope authorization."
+      "note": "Four exact Plan schema paths and separate duties retained. decisions_0008 supersedes topology with root-only registration; use current WU-04 binding. No new scope approval."
     },
     {
       "id": "WU04-FIELD-OWNERSHIP-20261121",
@@ -2086,7 +2086,7 @@
       "gate": "PRESERVE_OLD_SCHEMA_FILE_UNCHANGED_WHILE_PP300_MANIFEST_REFERENCES_IT",
       "action": "OLD_PP300_SOURCE_RETAINED_NOT_V4_FIELD_BASIS",
       "retention": "IMMUTABLE_PP300_HISTORICAL_SOURCE",
-      "migration_note": "New schema gets independent identity and RA relationship/registration semantics; old file remains because unchanged pp.3.00.contract.json still references its versioned basename"
+      "migration_note": "New schema: independent identity and RA relationship/registration semantics. Retain old file: unchanged pp.3.00.contract.json references its versioned basename."
     },
     {
       "source_path": "src/ptsip/compile_sealed_rbac/rac.pp.3.00.schema.json",
@@ -2097,7 +2097,7 @@
       "gate": "PRESERVE_OLD_SCHEMA_FILE_UNCHANGED_WHILE_PP300_MANIFEST_REFERENCES_IT",
       "action": "REVIEW_CONTRACT_MEANING_FOR_NEW_RBAC_SCHEMA_NOT_COPY_OR_DELETE_OLD_PP300",
       "retention": "IMMUTABLE_PP300_HISTORICAL_SOURCE",
-      "migration_note": "New schema gets independent identity and RA relationship/registration semantics; old file remains because unchanged pp.3.00.contract.json still references its versioned basename"
+      "migration_note": "New schema: independent identity and RA relationship/registration semantics. Retain old file: unchanged pp.3.00.contract.json references its versioned basename."
     },
     {
       "source_path": "src/ptsip/engines/contracts/schemas/attempt-result.schema.json",
@@ -10393,14 +10393,14 @@
         "id": "F-POL-031",
         "name": "sha256",
         "status": "REMOVED_BY_EXPLICIT_USER_DECISION",
-        "decision": "Removed from Policy_Content.items[] because content lives within own policy document and source/provenance fields overlap policy identity. No replacement required in Content record; maintain historical ledger only.",
+        "decision": "Removed from Policy_Content.items[]: content is in its own policy; source/provenance duplicates policy identity. No Content replacement; historical ledger only.",
         "previous_status": "APPROVED_MOVED"
       },
       {
         "id": "F-POL-032",
         "name": "revision_ref",
         "status": "REMOVED_BY_EXPLICIT_USER_DECISION",
-        "decision": "Removed from Policy_Content.items[] because content lives within own policy document and source/provenance fields overlap policy identity. No replacement required in Content record; maintain historical ledger only.",
+        "decision": "Removed from Policy_Content.items[]: content is in its own policy; source/provenance duplicates policy identity. No Content replacement; historical ledger only.",
         "previous_status": "APPROVED_MOVED"
       },
       {
@@ -10491,127 +10491,127 @@
         "id": "F-RAC-002",
         "name": "entries",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-003",
         "name": "RAC_id",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-004",
         "name": "RAC_name",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-005",
         "name": "RAC_description",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-006",
         "name": "RAC_purpose",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-007",
         "name": "value",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-008",
         "name": "source_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-009",
         "name": "revision_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-010",
         "name": "entrypoint",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-011",
         "name": "RAC_source_evidence_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-001",
         "name": "AEC_list",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-002",
         "name": "entries",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-003",
         "name": "AEC_id",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-004",
         "name": "AEC_name",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-005",
         "name": "AEC_description",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-006",
         "name": "AEC_purpose",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-007",
         "name": "value",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-008",
         "name": "source_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-009",
         "name": "revision_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-010",
         "name": "entrypoint",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-011",
         "name": "AEC_source_evidence_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-PLN-001",
@@ -10881,37 +10881,37 @@
         "id": "F-RAC-012",
         "name": "RAC_definition_contract_id",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-013",
         "name": "RAC_definition_file_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-RAC-014",
         "name": "RAC_definition_revision_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-012",
         "name": "AEC_definition_contract_id",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-013",
         "name": "AEC_definition_file_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-AEC-014",
         "name": "AEC_definition_revision_ref",
         "status": "REJECTED_FULL_PRIOR_RAC_AEC_PROPOSAL",
-        "decision": "User explicitly rejected the entire prior RAC/AEC List candidate set, including old candidate names and new contract locator fields. Reanalyze independently; do not carry forward approval by omission."
+        "decision": "User rejected all prior RAC/AEC List candidates (old names and new locator fields). Reanalyze independently; no implicit carryover approval."
       },
       {
         "id": "F-PLN-041",
