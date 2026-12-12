@@ -30,6 +30,25 @@ func TestDiagnosticResourceSources(t *testing.T) {
 	if invalid["status"] != "INVALID" {
 		t.Fatalf("invalid status %#v", invalid)
 	}
+	// The diagnostic checks the same document structure as validate while
+	// leaving policy-reference resolution and authority to their owners.
+	plan := record{"SchemaVersion": "SCH.1.00", "policy_refs": []any{"unregistered#rule"}}
+	unit := record{"id": "WU-AB-002", "task_id": []any{}}
+	plan["work_unit"] = []any{record{"id": "WU-AB-001", "task_id": []any{}}, unit}
+	for _, tc := range []struct{ id, status string }{
+		{"WU-AB-002", "VALID"},
+		{"WU-CD-002", "INVALID"},
+	} {
+		unit["id"] = tc.id
+		report := dispatch(record{"format": protocol, "operation": "inspect-resource", "field": "Plan_Document", "instance": plan}, root)
+		structure := report["structure"].(record)
+		if report["binding"] != "DIAGNOSTIC_ONLY" || report["status"] != tc.status || structure["status"] != tc.status {
+			t.Fatalf("Plan diagnostic for %s: %#v", tc.id, report)
+		}
+		if tc.status == "INVALID" && !strings.Contains(structure["problem"].(string), "work_unit[1].id") {
+			t.Fatalf("missing Work Unit diagnostic: %v", structure)
+		}
+	}
 	unknown := dispatch(record{"format": protocol, "operation": "inspect-resource", "field": "Unknown"}, root)
 	stage, _ := unknown["reference_resolution"].(record)
 	if unknown["status"] != "UNRESOLVED" || !strings.Contains(stage["problem"].(string), "UNREGISTERED_DIAGNOSTIC_FIELD") {

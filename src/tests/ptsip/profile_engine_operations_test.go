@@ -68,9 +68,9 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	// Restored caches can carry future mtimes. Rebuild this package so native
 	// evidence always reflects the current included contracts and schemas.
 	target := filepath.Join(engine, "target")
-	if dir := os.Getenv("PTSIP_BENCH_PROFILE_TARGET"); dir != "" {
-		if !filepath.IsAbs(dir) || os.Getenv("CARGO_TARGET_DIR") != dir {
-			t.Fatal("benchmark Cargo target configuration mismatch")
+	if dir := os.Getenv("PTSIP_PROFILE_TEST_TARGET"); dir != "" {
+		if os.Getenv("CARGO_TARGET_DIR") != dir || !filepath.IsAbs(dir) {
+			t.Fatal("shared Profile test Cargo target configuration mismatch")
 		}
 		target = dir
 	}

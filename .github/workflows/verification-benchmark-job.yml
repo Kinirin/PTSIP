@@ -60,13 +60,13 @@ jobs:
         if: ${{ inputs.scope == 'profile' }}
         shell: bash
         run: |
-          echo "PTSIP_BENCH_PROFILE_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "PTSIP_PROFILE_TEST_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
       - name: Configure execution test-local shared Cargo Target
         if: ${{ inputs.scope == 'execution-rust' }}
         shell: bash
         run: |
-          echo "PTSIP_BENCH_EXECUTION_TARGET=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
+          echo "PTSIP_EXECUTION_TEST_TARGET=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
       - name: Configure isolated compiler cache
         if: ${{ inputs.scope == 'profile' || inputs.scope == 'execution-rust' }}
@@ -133,8 +133,8 @@ jobs:
           mode = registry['work_modes'][os.environ['WORK_MODE']]
           if mode['branch'] != 'refs/heads/work/ptsip-0.3.8-wheel-proof' or os.environ['GITHUB_REF'] != 'refs/heads/experiment/ptsip-verification-optimization' or mode['publication_authorized'] is not False:
               raise SystemExit('work mode branch or authority mismatch')
-          if mode['reuse_jobs'] != ['product-contract-history', 'product-profile-retirement']:
-              raise SystemExit('work mode reuse jobs differ from the current workflow')
+          if mode['matrix_max_parallel'] != 4 or mode['priority'] != registry['benchmark_modes']['default_order']:
+              raise SystemExit('work mode baseline scheduling mismatch')
           rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
           if set(mode['checks']) != {'authority', *rust_scopes}:
               raise SystemExit('work check matrix and configuration differ')
