@@ -379,17 +379,30 @@ func verifyHistoryOfDistinctPyPIReleases(t *testing.T, config pypi.Config, basel
 	for _, tc := range []struct {
 		name, diagnostic                    string
 		badMember, badVersion, badReference bool
+		missingPublishedReference, changedPublishedReference bool
 	}{
 		{name: "only changed owner is archived"},
 		{name: "published contract differs from its source", badMember: true, diagnostic: "differs from exact source"},
 		{name: "schema version differs from its registration", badVersion: true, diagnostic: "identity or version differs"},
 		{name: "historical anchor resolves to different bytes", badReference: true, diagnostic: "changed between publication and history"},
+		{name: "reference present in source but absent from published Wheel", missingPublishedReference: true, diagnostic: "read published reference target"},
+		{name: "reference present in source but modified in published Wheel", changedPublishedReference: true, diagnostic: "differs from exact source"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			current := next
 			if tc.badMember {
 				files := members(currentInventory, revision)
 				files[strings.TrimPrefix(schemaPath, "src/")] = append(bytes.Clone(schema), ' ')
+				current = fixtureHistoryWheel(t, config, revision, version, files)
+			}
+			if tc.missingPublishedReference || tc.changedPublishedReference {
+				files := maps.Clone(currentMembers)
+				member := strings.TrimPrefix(anchorPath, "src/")
+				if tc.missingPublishedReference {
+					delete(files, member)
+				} else {
+					files[member] = bytes.Replace(anchor, []byte("object"), []byte("array"), 1)
+				}
 				current = fixtureHistoryWheel(t, config, revision, version, files)
 			}
 			if tc.badVersion {
@@ -421,7 +434,7 @@ func verifyHistoryOfDistinctPyPIReleases(t *testing.T, config pypi.Config, basel
 				return priorTransport.RoundTrip(r)
 			})
 			readHistorical := func(_ context.Context, publication specification.Publication, name string) ([]byte, error) {
-				if publication != next.publication || name != anchorPath {
+				if publication != current.publication || name != anchorPath {
 					return nil, fmt.Errorf("unknown historical fixture resource %s", name)
 				}
 				if tc.badReference {
