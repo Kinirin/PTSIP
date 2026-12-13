@@ -8,6 +8,12 @@ on:
       phase:
         required: true
         type: string
+      variant:
+        type: string
+        default: legacy
+      shard:
+        type: string
+        default: all
 permissions:
   contents: read
 jobs:
@@ -26,6 +32,23 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: ${{ inputs.scope == 'history' && 1 || 0 }}
+      - name: Validate experiment worker inputs
+        shell: bash
+        env:
+          VARIANT: ${{ inputs.variant }}
+          SHARD: ${{ inputs.shard }}
+          SCOPE: ${{ inputs.scope }}
+          PHASE: ${{ inputs.phase }}
+        run: |
+          set -euo pipefail
+          case "$VARIANT" in legacy|baseline|wide|reuse|split) ;; *) exit 1 ;; esac
+          case "$SCOPE" in execution-rust|profile|authority|validation-rust|discovery-rust|projection-rust|history) ;; *) exit 1 ;; esac
+          case "$PHASE" in cold|warm|warm2) ;; *) exit 1 ;; esac
+          if [[ "$VARIANT" == split && "$SCOPE" == profile ]]; then
+            [[ "$SHARD" == observation || "$SHARD" == remaining ]]
+          else
+            [[ "$SHARD" == all ]]
+          fi
       - name: Set isolated Go cache locations
         if: ${{ inputs.scope == 'history' || inputs.scope == 'profile' || inputs.scope == 'authority' }}
         shell: bash
@@ -40,7 +63,7 @@ jobs:
           path: |
             ${{ runner.temp }}/ptsip-go-modules
             ${{ runner.temp }}/ptsip-go-build
-          key: ptsip-order-p6-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-go
+          key: ptsip-order-p6-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-go${{ inputs.variant != 'legacy' && format('-{0}-{1}', inputs.variant, inputs.shard) || '' }}
       - uses: actions/setup-go@v6
         if: ${{ inputs.scope == 'history' || inputs.scope == 'profile' }}
         with:
@@ -59,6 +82,13 @@ jobs:
         run: |
           echo "PTSIP_PROFILE_TEST_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Restore and save exact-run Profile Cargo Target
+        if: ${{ inputs.scope == 'profile' && (inputs.variant == 'reuse' || inputs.variant == 'split') }}
+        id: profile_target_cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-profile-target
+          key: ptsip-final-v1-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.variant }}-${{ inputs.shard }}-target
       - name: Configure shared Execution test-only Cargo Target
         if: ${{ inputs.scope == 'execution-rust' }}
         shell: bash
@@ -83,7 +113,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ptsip-sccache
-          key: ptsip-order-p6-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-sccache
+          key: ptsip-order-p6-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-sccache${{ inputs.variant != 'legacy' && format('-{0}-{1}', inputs.variant, inputs.shard) || '' }}
       - uses: actions/setup-python@v6
         if: ${{ inputs.scope != 'history' && inputs.scope != 'profile' }}
         with:
@@ -98,11 +128,35 @@ jobs:
       - name: Verify official Profile contracts and reject retired Draft operations
         if: ${{ inputs.scope == 'profile' }}
         shell: bash
+        env:
+          PROFILE_SHARD: ${{ inputs.shard }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
-          for name in TestNativeProfileObservationVerification TestGoPilotReportsObservedStateBeforeAnExplicitWrite TestPP200ToPP300Projection TestProfileOperationRegistrationAndSourceClosure TestNativeProfileIdentityRewriteVerification TestProjectProfileHistoricalContractsRetainImmutableIdentity TestProjectProfileHistoricalContractSelection TestProjectProfileRecordedFixtureEvidence TestRepositoryNativeProfileBindings TestNativeProfileValidationResponsibilities; do
+          pattern='^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)'
+          required=(TestNativeProfileObservationVerification TestGoPilotReportsObservedStateBeforeAnExplicitWrite TestPP200ToPP300Projection TestProfileOperationRegistrationAndSourceClosure TestNativeProfileIdentityRewriteVerification TestProjectProfileHistoricalContractsRetainImmutableIdentity TestProjectProfileHistoricalContractSelection TestProjectProfileRecordedFixtureEvidence TestRepositoryNativeProfileBindings TestNativeProfileValidationResponsibilities)
+          if [[ "$PROFILE_SHARD" != all ]]; then
+            # Enumerate the original selector, then form two disjoint complete partitions.
+            go -C src/tests/ptsip test -mod=readonly -list "$pattern" . | tee "$RUNNER_TEMP/profile-list.log"
+            grep -E '^Test[A-Za-z0-9_]+$' "$RUNNER_TEMP/profile-list.log" | sort -u > "$RUNNER_TEMP/profile-all.txt"
+            for name in "${required[@]}"; do
+              grep -Fx -- "$name" "$RUNNER_TEMP/profile-all.txt"
+            done
+            if [[ "$PROFILE_SHARD" == observation ]]; then
+              grep -Fx TestNativeProfileObservationVerification "$RUNNER_TEMP/profile-all.txt" > "$RUNNER_TEMP/profile-selected.txt"
+            elif [[ "$PROFILE_SHARD" == remaining ]]; then
+              grep -Fvx TestNativeProfileObservationVerification "$RUNNER_TEMP/profile-all.txt" > "$RUNNER_TEMP/profile-selected.txt"
+            else
+              exit 1
+            fi
+            mapfile -t required < "$RUNNER_TEMP/profile-selected.txt"
+            [[ "${#required[@]}" -gt 0 ]]
+            pattern="^($(paste -sd '|' "$RUNNER_TEMP/profile-selected.txt"))$"
+            echo "PTSIP_PROFILE_SHARD=$PROFILE_SHARD selector=$pattern"
+            cat "$RUNNER_TEMP/profile-selected.txt"
+          fi
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run "$pattern" . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          for name in "${required[@]}"; do
             grep -F -- "--- PASS: $name (" "$RUNNER_TEMP/native-profile-verification.log"
           done
           if grep -Eq '^[[:space:]]*--- SKIP:' "$RUNNER_TEMP/native-profile-verification.log"; then
@@ -179,8 +233,18 @@ jobs:
           GO_HIT: ${{ steps.go_full_cache.outputs.cache-hit }}
           RUST_HIT: ${{ steps.rust_compiler_cache.outputs.cache-hit }}
           PHASE: ${{ inputs.phase }}
+          EXPECT_TARGET: ${{ inputs.scope == 'profile' && (inputs.variant == 'reuse' || inputs.variant == 'split') }}
+          TARGET_HIT: ${{ steps.profile_target_cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
+          echo "Profile Cargo Target expected=$EXPECT_TARGET hit=$TARGET_HIT"
+          if [[ "$EXPECT_TARGET" == true ]]; then
+            if [[ "$PHASE" == cold ]]; then
+              [[ "$TARGET_HIT" != true ]]
+            else
+              [[ "$TARGET_HIT" == true ]]
+            fi
+          fi
           echo "phase=$PHASE Go expected=$EXPECT_GO hit=$GO_HIT Rust expected=$EXPECT_RUST hit=$RUST_HIT"
           if [[ "$PHASE" == cold ]]; then
             [[ "$EXPECT_GO" != true || "$GO_HIT" != true ]]
