@@ -917,9 +917,11 @@ jobs:
           import heapq, itertools, json, math, os, re, unittest
           from datetime import datetime
           from pathlib import Path
-          from urllib.parse import quote
           from urllib.request import Request, urlopen
           import yaml
+          import sys
+          sys.path.insert(0, str(Path('.github/experiments').resolve()))
+          from snapshot import SnapshotTests, verify_snapshot
           
           PHASES = ("cold", "warm", "warm2")
           SCOPES = ("execution-rust", "profile", "authority", "validation-rust",
@@ -1113,7 +1115,9 @@ jobs:
                   return json.load(response)
           
           def main():
-              suite = unittest.defaultTestLoader.loadTestsFromTestCase(SchedulingTests)
+              suite = unittest.TestSuite()
+              for case in (SchedulingTests, SnapshotTests):
+                  suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(case))
               require(unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful(), "simulation tests failed")
               cfg = yaml.safe_load(Path(".github/test_modes.yaml").read_text(encoding="utf-8"))
               config = cfg["benchmark_windows_order"]
@@ -1130,11 +1134,10 @@ jobs:
               target = os.environ["BENCH_TARGET"]
               match = re.fullmatch(r"(compare|simulate):([1-9][0-9]*)", target)
               require(target == "baseline" or match is not None, "target must be baseline, compare:<run-id> or simulate:<run-id>")
-              source_head = api("/branches/" + quote(config["source_branch"], safe=""))["commit"]["sha"]
-              print(json.dumps({"source_sha": config["source_sha"], "current_source_head": source_head,
+              source = verify_snapshot(config, os.environ["GITHUB_SHA"], api)
+              print(json.dumps({"source_sha": source, "snapshot_authority": "pinned_source_ancestry",
                                 "experiment_sha": os.environ["GITHUB_SHA"], "target": target}, sort_keys=True))
               if target == "baseline":
-                  require(source_head == config["source_sha"], "source HEAD changed before new experiment set; synchronize first")
                   selected = {p: baseline for p in PHASES}
                   execute = True
               else:
@@ -1149,8 +1152,6 @@ jobs:
                                                           "job_evidence": evidence, "simulation": analysis}, sort_keys=True))
                   selected = analysis["selected"]["orders"]
                   execute = match[1] == "compare"
-                  if source_head != config["source_sha"]:
-                      print("Original advanced after baseline; same two-run comparison set only; do not start a new topic.")
               with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
                   for p in PHASES:
                       order = validate_order(selected[p])

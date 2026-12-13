@@ -4,10 +4,10 @@ import os
 import re
 import unittest
 from pathlib import Path
-from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import yaml
+from snapshot import SnapshotTests, verify_snapshot
 
 BRANCH = "experiment/ptsip-verification-optimization"
 WORKFLOW = ".github/workflows/tooling-test.yml"
@@ -124,9 +124,11 @@ def api(path):
 
 
 def main():
-    require(unittest.TextTestRunner(verbosity=2).run(
-        unittest.defaultTestLoader.loadTestsFromTestCase(SelectionTests)).wasSuccessful(),
-        "selector self-tests failed")
+    suite = unittest.TestSuite()
+    for case in (SelectionTests, SnapshotTests):
+        suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(case))
+    require(unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful(),
+            "selector self-tests failed")
     cfg = yaml.safe_load(Path(".github/test_modes.yaml").read_text(encoding="utf-8"))
     config = cfg["benchmark_final_time"]
     native = cfg["work_modes"]["work-profile-native"]
@@ -143,8 +145,7 @@ def main():
     for name, (parallel, reuse, shards) in VARIANTS.items():
         require(config["variants"][name] == dict(max_parallel=parallel, profile_target_cache=reuse,
                                                   profile_shards=shards), "variant mismatch")
-    source = api("/branches/" + quote(config["source_branch"], safe=""))["commit"]["sha"]
-    require(source == config["source_sha"], "source HEAD changed; experiment must be reviewed")
+    source = verify_snapshot(config, os.environ["GITHUB_SHA"], api)
     target = os.environ["BENCH_TARGET"]
     if target == "baseline":
         variant = "baseline"

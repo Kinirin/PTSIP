@@ -4,9 +4,9 @@ import os
 import re
 import unittest
 from pathlib import Path
-from urllib.parse import quote
 
 import yaml
+from snapshot import SnapshotTests, verify_snapshot
 from final_time import (BRANCH, ORDER, PHASES, SelectionTests, api, require,
                         verify_baseline)
 
@@ -56,7 +56,7 @@ class V2Tests(unittest.TestCase):
 
 def main():
     suite = unittest.TestSuite()
-    for case in (SelectionTests, V2Tests):
+    for case in (SelectionTests, V2Tests, SnapshotTests):
         suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(case))
     require(unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful(),
             "selector self-tests failed")
@@ -73,8 +73,7 @@ def main():
             and native["publication_authorized"] is False
             and set(native["checks"]) == set(ORDER)-{"history", "profile"}
             and tuple(native["priority"]) == ORDER, "native scope/authority mismatch")
-    source = api("/branches/" + quote(config["source_branch"], safe=""))["commit"]["sha"]
-    require(source == config["source_sha"], "source HEAD changed; experiment must be reviewed")
+    source = verify_snapshot(config, os.environ["GITHUB_SHA"], api)
     target = os.environ["BENCH_TARGET"]
     variant, run_id = parse_target(target)
     if run_id is not None:
