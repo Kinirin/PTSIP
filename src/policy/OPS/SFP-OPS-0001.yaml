@@ -99,6 +99,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0012
+  - id: SUP_NATIVE_PROFILE_AUTHORIZED_RECOVERY_CONTINUITY
+    identity_scheme: "DECLARED"
+    kind: "SEMANTIC_UNIT"
+    source_ref: "SRC-0014"
+    contract_bindings:
+      RA:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0014"
+      RAC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0014"
+      AEC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0014"
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -167,9 +184,37 @@ Policy_Content:
       amends: []
       extends: []
       depends_on: []
+  - id: SRC-0014
+    source_pointer: "/authority_semantics/native_profile_write_recovery_2026_12_13"
+    value:
+      id: "SUP_NATIVE_PROFILE_AUTHORIZED_RECOVERY_CONTINUITY"
+      decision_source: "PROJECT_OWNER_EXPLICIT_CHAT_2026_12_13"
+      decision_scope: "NATIVE_PROFILE_WRITE_AND_RECOVERY"
+      comparison_base_revision: "8a9cc93e59c4e5692da1c3f8382d5606547b8a33"
+      policy_sync_only: true
+      product_implementation_authorized: false
+      contract_activation_authorized: false
+      operation_registration_authorized: false
+      recovery_continuity:
+        cross_invocation_recovery: "EXPLICIT_PREAUTHORIZED_SCOPE_ONLY"
+        current_recovery_authority: "REQUIRED"
+        current_mutation_ownership: "REQUIRED"
+        idempotent_retry_and_reconciliation: "PRESERVE_EXISTING_CONTRACT"
+        unknown_work_effect: "EXPLICIT_UNCERTAINTY"
+        unknown_effect_as_confirmed_success: "FORBIDDEN"
+        unresolved_guarantees: "FAIL_CLOSED_AFFECTED_OPERATION"
+        unaffected_independent_capabilities: "PRESERVED"
+        reserved_persistence_activation: "NOT_AUTHORIZED"
+      policy_refs:
+        - "SFP-CTRL-0001#SUP_NATIVE_PROFILE_INDEPENDENT_MUTATION_AUTHORITY"
+        - "SFP-REAL-0001#SUP_NATIVE_PROFILE_MANAGED_CONDITIONAL_MUTATION"
+        - "SFP-RECORD-0001#SUP_NATIVE_PROFILE_DURABLE_MUTATION_OWNERSHIP_EVIDENCE"
+        - "SFP-CNTR-0005#SUP_NATIVE_PROFILE_WRITE_RECOVERY_CAPABILITY_CONTRACTS"
+        - "SFP-OPS-0001#SUP_OPERATIONAL_RECOVERY_WITH_AUTHORITY_PRESERVATION"
+        - "SFP-OPS-0001#SUP_IDEMPOTENT_RETRY_AND_RECONCILIATION"
   source_document:
     path: src/policy/OPS/SFP-OPS-0001.yaml
-    sha256: 7fd01b56d9b3aafcf3fc0deff71b7ab98d1cb6900edacd88a19c1aea3ab5056e
+    sha256: 779f90562798f0db4ffda85b53f2736161ad59aed7e3302b48417afefb88bedd
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

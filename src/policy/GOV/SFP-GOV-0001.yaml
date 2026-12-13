@@ -286,6 +286,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0023
+  - id: SUP_NATIVE_PROFILE_UNIFIED_APPROVAL_SCOPE
+    identity_scheme: "DECLARED"
+    kind: "SEMANTIC_UNIT"
+    source_ref: "SRC-0025"
+    contract_bindings:
+      RA:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0025"
+      RAC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0025"
+      AEC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0025"
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -410,9 +427,37 @@ Policy_Content:
       amends: []
       extends: []
       depends_on: []
+  - id: SRC-0025
+    source_pointer: "/authority_semantics/native_profile_write_recovery_2026_12_13"
+    value:
+      id: "SUP_NATIVE_PROFILE_UNIFIED_APPROVAL_SCOPE"
+      decision_source: "PROJECT_OWNER_EXPLICIT_CHAT_2026_12_13"
+      decision_scope: "NATIVE_PROFILE_WRITE_AND_RECOVERY"
+      comparison_base_revision: "8a9cc93e59c4e5692da1c3f8382d5606547b8a33"
+      policy_sync_only: true
+      product_implementation_authorized: false
+      contract_activation_authorized: false
+      operation_registration_authorized: false
+      decisions:
+        PW-03: "B"
+      approval:
+        model: "UNIFIED_APPROVAL"
+        authority_semantics: "INDEPENDENT_FORWARD_AND_RECOVERY"
+        owner_authority: "EXISTING_ADMITTED_OWNER"
+        forward_scope: "EXPLICIT"
+        recovery_scope: "EXPLICIT"
+        cross_invocation_recovery_scope: "EXPLICIT_IF_AUTHORIZED"
+        implicit_permission_derivation: "FORBIDDEN"
+        authority_scope_expansion: "FORBIDDEN"
+        preserve_subject_role_and_coordinated_winner: true
+      user_project_autonomy: "REQUIRED"
+      policy_refs:
+        - "SFP-CTRL-0001#SUP_NATIVE_PROFILE_INDEPENDENT_MUTATION_AUTHORITY"
+        - "SFP-GOV-0001#SUP_SUBJECT_ROLE_AND_DECISION_MANDATE"
+        - "SFP-GOV-0001#SUP_COORDINATED_WINNER_AND_AUTHORITY_SCOPE"
   source_document:
     path: src/policy/GOV/SFP-GOV-0001.yaml
-    sha256: a0686482787a53c80f651802110cb3c53715d057359796fad625ad0ecd23c14e
+    sha256: d00f4fe6eeccf0b31de56d25aef0f5c5cb9350210949937e16abda796bdbb629
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

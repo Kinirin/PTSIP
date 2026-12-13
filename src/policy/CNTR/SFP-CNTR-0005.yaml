@@ -82,6 +82,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0011
+  - id: SUP_NATIVE_PROFILE_WRITE_RECOVERY_CAPABILITY_CONTRACTS
+    identity_scheme: "DECLARED"
+    kind: "SEMANTIC_UNIT"
+    source_ref: "SRC-0013"
+    contract_bindings:
+      RA:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0013"
+      RAC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0013"
+      AEC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0013"
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -2066,9 +2083,52 @@ Policy_Content:
         scope: PRESERVED_SHIPPED_OPERATION_COMPATIBILITY
       - policy: SFP-CNTR-0007
         scope: REGISTERED_CLI_ACTIVE_BOUNDARY_AND_0_3_8_GENERALIZED_TRANSPORT_EXCLUSION
+  - id: SRC-0013
+    source_pointer: "/authority_semantics/native_profile_write_recovery_2026_12_13"
+    value:
+      id: "SUP_NATIVE_PROFILE_WRITE_RECOVERY_CAPABILITY_CONTRACTS"
+      decision_source: "PROJECT_OWNER_EXPLICIT_CHAT_2026_12_13"
+      decision_scope: "NATIVE_PROFILE_WRITE_AND_RECOVERY"
+      comparison_base_revision: "8a9cc93e59c4e5692da1c3f8382d5606547b8a33"
+      policy_sync_only: true
+      product_implementation_authorized: false
+      contract_activation_authorized: false
+      operation_registration_authorized: false
+      decisions:
+        PW-01: "B"
+        PW-01-1: "C"
+        PW-04: "B"
+      capability_selection: "VERIFIED_PROVIDER_CAPABILITY"
+      capability_evidence_reuse: "PROVIDER_CONTRACT_BASED"
+      provider_evidence_owner: "INDEPENDENT_EXPLICIT_PROVIDER_OWNER"
+      consumer_environment_verification: "REQUIRED"
+      provider_selection: "DECLARED_COMPATIBILITY_PERMISSIONS_AND_VERSIONED_BINDING"
+      unverified_capability_or_environment: "FAIL_CLOSED_AFFECTED_OPERATION"
+      provider_ownership_transfer: "FORBIDDEN"
+      storage_mediation_scope: "EXISTING_DECLARED_OFFICIAL_STORAGE_CAPABILITY_OPERATIONS_ONLY"
+      global_file_io_interception: "FORBIDDEN"
+      operations:
+        model: "INDEPENDENT_FORWARD_AND_RECOVERY"
+        semantic_owner: "EXECUTION"
+        independent_operation_contracts: "REQUIRED"
+        independent_authority_evaluation: "REQUIRED"
+        mutation_event_evidence_linkage: "REQUIRED"
+        registered_invocation_binding: "REQUIRED"
+        registration_as_permission: "FORBIDDEN"
+        generic_invocation_authority_expansion: "FORBIDDEN"
+        unregistered_operation: "FAIL_CLOSED"
+        typed_operation_transport_and_exact_registration: "PLAN_DERIVED_SEPARATELY_AUTHORIZED"
+      preserve_existing_profile_write_evidence_ownership: true
+      preserve_existing_registration_and_installation_consent: true
+      policy_refs:
+        - "SFP-REAL-0001#SUP_NATIVE_PROFILE_MANAGED_CONDITIONAL_MUTATION"
+        - "SFP-CTRL-0001#SUP_NATIVE_PROFILE_INDEPENDENT_MUTATION_AUTHORITY"
+        - "SFP-RECORD-0001#SUP_NATIVE_PROFILE_DURABLE_MUTATION_OWNERSHIP_EVIDENCE"
+        - "SFP-CNTR-0001#SUP_OPERATION_REQUEST_RESULT_OBLIGATIONS"
+        - "SFP-CNTR-0001#SUP_CAPABILITY_AVAILABILITY_AND_COMPATIBILITY"
   source_document:
     path: src/policy/CNTR/SFP-CNTR-0005.yaml
-    sha256: 33a494a01e396c621272dffe3c1b3a0815cf6e79f7136c25ca0fbb1c5d2f676c
+    sha256: 472ae342aba040b90697336e6c583c44b0c5617d5de27a2b9d338a602c1e57bc
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
