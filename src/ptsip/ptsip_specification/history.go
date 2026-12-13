@@ -145,6 +145,9 @@ func openPublishedWheel(ctx context.Context, p Publication, observe wheelObserva
 			SourcePath: resource.SourcePath, SHA256: digestHistory(member), Bytes: member,
 		})
 	}
+	if _, err := validatePublishedContracts(result); err != nil {
+		return nil, err
+	}
 	view.contracts = result
 	return view, nil
 }
@@ -341,6 +344,12 @@ func readPublishedContracts(ctx context.Context, p Publication, verify Publicati
 	if err != nil {
 		return nil, err
 	}
+	return validatePublishedContracts(contracts)
+}
+
+// validatePublishedContracts applies the same inventory evidence checks to
+// both the Wheel verifier and History's independently supplied verifier.
+func validatePublishedContracts(contracts []PublishedContract) (map[string]PublishedContract, error) {
 	if len(contracts) == 0 {
 		return nil, errors.New("published contract inventory is empty")
 	}

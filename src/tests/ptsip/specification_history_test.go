@@ -600,3 +600,113 @@ func TestSpecificationHistoryFileAnchorVerifier(t *testing.T) {
 		t.Fatalf("registered owner resolution was not exercised: %v", err)
 	}
 }
+
+func TestSpecificationPublishedWheelContractSourceBindingInventory(t *testing.T) {
+	type fixture struct {
+		resource specification.PublishedResource
+		body     []byte
+	}
+	schema := func(key, id string) fixture {
+		c := publishedHistoryContract(key, id, "SCH.2.00", "integer")
+		return fixture{specification.PublishedResource{Key: c.Key, Domain: c.Domain, ID: c.ID, Version: c.Version, SourcePath: c.SourcePath, WheelPath: strings.TrimPrefix(c.SourcePath, "src/")}, c.Bytes}
+	}
+	primary := schema("plan", historyFixturePlanID)
+	other := schema("other", "urn:ptsip:contract:plan:other")
+	profile := fixture{specification.PublishedResource{Key: "profile", Domain: "profile", ID: "urn:ptsip:fixture:profile", Version: "pp.3.00", SourcePath: "src/ptsip/schemas/storage/profile/fixture.schema.json", WheelPath: "ptsip/schemas/storage/profile/fixture.schema.json"}, []byte(`{"$id":"urn:ptsip:fixture:profile","properties":{"ptsip":{"properties":{"version":{"const":"pp.3.00"}}}}}`)}
+	engine := fixture{specification.PublishedResource{Key: "engines/validation", Domain: "engines/validation", ID: "urn:ptsip:fixture:validation", Version: "4.5.0", SourcePath: "src/ptsip/engines/validation/contract.json", WheelPath: "ptsip/engines/validation/contract.json"}, []byte(`{"contract_id":"urn:ptsip:fixture:validation","version":"4.5.0"}`)}
+	badID := primary
+	badID.resource.ID = "urn:ptsip:contract:plan:wrong"
+	badVersion := primary
+	badVersion.resource.Version = "SCH.1.00"
+	malformed := primary
+	malformed.body = []byte(`{"$id":`)
+	duplicateKey := other
+	duplicateKey.resource.Key = primary.resource.Key
+	duplicateID := schema("other", primary.resource.ID)
+	badProfile := profile
+	badProfile.resource.Version = "pp.2.00"
+	badEngine := engine
+	badEngine.resource.ID = "urn:ptsip:fixture:other-engine"
+	cases := []struct {
+		name     string
+		fixtures []fixture
+		reject   bool
+	}{
+		{"valid_schema_profile_engine", []fixture{primary, other, profile, engine}, false},
+		{"wrong_registered_id", []fixture{badID}, true},
+		{"wrong_registered_version", []fixture{badVersion}, true},
+		{"malformed_matching_json", []fixture{malformed}, true},
+		{"duplicate_key_distinct_members", []fixture{primary, duplicateKey}, true},
+		{"duplicate_identity_distinct_members", []fixture{primary, duplicateID}, true},
+		{"wrong_profile_version", []fixture{badProfile}, true},
+		{"wrong_engine_identity", []fixture{badEngine}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var raw bytes.Buffer
+			zw := zip.NewWriter(&raw)
+			sourceBytes := map[string][]byte{}
+			resources := make([]specification.PublishedResource, 0, len(tc.fixtures))
+			for _, f := range tc.fixtures {
+				if _, exists := sourceBytes[f.resource.SourcePath]; exists {
+					t.Fatal("fixture source paths must be distinct")
+				}
+				sourceBytes[f.resource.SourcePath] = f.body
+				resources = append(resources, f.resource)
+				w, err := zw.Create(f.resource.WheelPath)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err = w.Write(f.body); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := zw.Close(); err != nil {
+				t.Fatal(err)
+			}
+			p := specification.Publication{Platform: "pypi", Reference: "PTSIP/0.3.8", Version: "0.3.8", SourceSHA: strings.Repeat("a", 40), ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: fmt.Sprintf("%x", sha256.Sum256(raw.Bytes()))}
+			verify := specification.PublishedWheelVerifier(
+				func(_ context.Context, platform, reference, version, sha, name, digest string) ([]byte, error) {
+					if platform != p.Platform || reference != p.Reference || version != p.Version || sha != p.SourceSHA || name != p.ArtifactName || digest != p.ArtifactSHA256 {
+						return nil, errors.New("wrong publication coordinates")
+					}
+					return raw.Bytes(), nil
+				},
+				func(_ context.Context, sha string) ([]specification.PublishedResource, error) {
+					if sha != p.SourceSHA {
+						t.Fatalf("wrong registration revision: %s", sha)
+					}
+					return resources, nil
+				},
+				func(_ context.Context, sha, path string) ([]byte, error) {
+					if sha != p.SourceSHA {
+						t.Fatalf("wrong source revision: %s", sha)
+					}
+					body, ok := sourceBytes[path]
+					if !ok {
+						return nil, fmt.Errorf("unexpected source path: %s", path)
+					}
+					return body, nil
+				},
+			)
+			got, err := verify(context.Background(), p)
+			if tc.reject {
+				if err == nil || got != nil {
+					t.Fatalf("invalid published inventory admitted: count=%d error=%v", len(got), err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("valid inventory rejected: %v", err)
+			}
+			want := make([]specification.PublishedContract, 0, len(tc.fixtures))
+			for _, f := range tc.fixtures {
+				r := f.resource
+				want = append(want, specification.PublishedContract{Key: r.Key, Domain: r.Domain, ID: r.ID, Version: r.Version, SourcePath: r.SourcePath, SHA256: fmt.Sprintf("%x", sha256.Sum256(f.body)), Bytes: f.body})
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("verified inventory differs: got=%+v want=%+v", got, want)
+			}
+		})
+	}
+}

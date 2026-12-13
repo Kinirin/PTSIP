@@ -191,21 +191,37 @@ work_modes:
           - TestNativeExecutionExistingAuthorityDenials
           - TestNativeRuntimeInputCannotSelfIssueAuthority
       validation-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-validation-target
+          rebuild_packages: [validation]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/validation/Cargo.toml]
         required_pass: []
         required_rust_pass:
           - approval_suitability_never_reuses_unrelated_operation_or_request
       discovery-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-discovery-target
+          rebuild_packages: [discovery]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/discovery/Cargo.toml]
         required_pass: []
         required_rust_pass:
           - missing_invocation_or_authority_does_not_produce_discovery_evidence
       projection-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-projection-target
+          rebuild_packages: [projection]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/projection/Cargo.toml]
         required_pass: []
         required_rust_pass:
           - unvalidated_or_different_binding_does_not_produce_evidence
       execution-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-execution-target
+          rebuild_packages: [execution, validation]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/execution/Cargo.toml]
         required_pass: []
         required_rust_pass:
@@ -223,36 +239,3 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
-
-# Temporary experiment configuration, not a product policy or result record.
-benchmark_windows_order:
-  source_branch: work/ptsip-0.3.8-wheel-proof
-  source_sha: '8a9cc93e59c4e5692da1c3f8382d5606547b8a33'
-  runner: windows-2025
-  max_parallel: 6
-  phases: [cold, warm, warm2]
-  default_order: ["execution-rust","profile","authority","validation-rust","discovery-rust","projection-rust","history"]
-# Experiment-only final wall-clock comparison. No publication or policy authority.
-benchmark_final_time:
-  source_branch: work/ptsip-0.3.8-wheel-proof
-  source_sha: '8a9cc93e59c4e5692da1c3f8382d5606547b8a33'
-  runner: windows-2025
-  phases: [cold, warm, warm2]
-  default_order: ["execution-rust","profile","authority","validation-rust","discovery-rust","projection-rust","history"]
-  variants:
-    baseline: {max_parallel: 6, profile_target_cache: false, profile_shards: [all]}
-    wide: {max_parallel: 7, profile_target_cache: false, profile_shards: [all]}
-    reuse: {max_parallel: 7, profile_target_cache: true, profile_shards: [all]}
-    split: {max_parallel: 8, profile_target_cache: true, profile_shards: [observation, remaining]}
-# B02-derived experiments; same full verification suite, no policy authority.
-benchmark_final_time_v2:
-  source_branch: work/ptsip-0.3.8-wheel-proof
-  source_sha: '8a9cc93e59c4e5692da1c3f8382d5606547b8a33'
-  runner: windows-2025
-  phases: [cold, warm, warm2]
-  max_parallel: 7
-  variants:
-    baseline: {worker: reuse, pipeline: false}
-    cli: {worker: cli-v2, pipeline: false}
-    native: {worker: native-v2, pipeline: false}
-    flow: {worker: flow-v2, pipeline: true}

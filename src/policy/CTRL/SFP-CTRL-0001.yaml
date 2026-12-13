@@ -592,6 +592,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0041
+  - id: SUP_NATIVE_PROFILE_INDEPENDENT_MUTATION_AUTHORITY
+    identity_scheme: "DECLARED"
+    kind: "SEMANTIC_UNIT"
+    source_ref: "SRC-0043"
+    contract_bindings:
+      RA:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0043"
+      RAC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0043"
+      AEC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0043"
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -776,9 +793,65 @@ Policy_Content:
       amends: []
       extends: []
       depends_on: []
+  - id: SRC-0043
+    source_pointer: "/authority_semantics/native_profile_write_recovery_2026_12_13"
+    value:
+      id: "SUP_NATIVE_PROFILE_INDEPENDENT_MUTATION_AUTHORITY"
+      decision_source: "PROJECT_OWNER_EXPLICIT_CHAT_2026_12_13"
+      decision_scope: "NATIVE_PROFILE_WRITE_AND_RECOVERY"
+      comparison_base_revision: "8a9cc93e59c4e5692da1c3f8382d5606547b8a33"
+      policy_sync_only: true
+      product_implementation_authorized: false
+      contract_activation_authorized: false
+      operation_registration_authorized: false
+      decisions:
+        PW-03-1: "B"
+        PW-03-2: "B"
+      authority_semantics: "INDEPENDENT_FORWARD_AND_RECOVERY"
+      before_forward_mutation:
+        forward_authority: "REQUIRED"
+        recovery_authority: "REQUIRED"
+        common_authority: "REQUIRED"
+      revocation:
+        model: "INDEPENDENT_AUTHORITY_REVOCATION"
+        forward_revoked:
+          forward_mutation: "DENY"
+          recovery: "INDEPENDENT_CURRENT_EVALUATION"
+        recovery_revoked:
+          new_forward_mutation: "DENY"
+          recovery: "DENY"
+        common_authority_revoked: "DENY_AFFECTED_MUTATIONS"
+        ambiguous_scope: "FAIL_CLOSED"
+      cross_invocation_recovery:
+        model: "REBIND_WITHIN_EXPLICIT_PREAUTHORIZED_SCOPE"
+        explicit_prior_approval: "REQUIRED"
+        current_approval_validity: "REQUIRED"
+        exact_new_invocation_binding: "REQUIRED"
+        actor_admission: "REQUIRED"
+        current_resource_verification: "REQUIRED"
+        current_mutation_ownership: "REQUIRED"
+        previous_invocation_authority_transfer: "FORBIDDEN"
+        approval_scope_expansion: "FORBIDDEN"
+        agent_self_authorization: "FORBIDDEN"
+        revoked_or_expired_authority_automatic_restoration: "FORBIDDEN"
+      preservation:
+        existing_RBAC: "REQUIRED"
+        existing_owner_admission: "REQUIRED"
+        existing_registration_gates: "REQUIRED"
+        existing_transition_authority: "REQUIRED"
+        existing_installation_consent: "REQUIRED"
+        current_distributed_authority_checks: "REQUIRED"
+      unresolved_authority: "FAIL_CLOSED"
+      policy_refs:
+        - "SFP-GOV-0001#SUP_NATIVE_PROFILE_UNIFIED_APPROVAL_SCOPE"
+        - "SFP-REAL-0001#SUP_NATIVE_PROFILE_MANAGED_CONDITIONAL_MUTATION"
+        - "SFP-CNTR-0005#SUP_NATIVE_PROFILE_WRITE_RECOVERY_CAPABILITY_CONTRACTS"
+        - "SFP-RECORD-0001#SUP_NATIVE_PROFILE_DURABLE_MUTATION_OWNERSHIP_EVIDENCE"
+        - "SFP-CTRL-0001#SUP_FRESH_REPOSITORY_PROFILE_AUTHORITY_GATE"
+        - "SFP-CTRL-0001#SUP_STALE_WRITER_AND_PREAUTHORIZED_TRANSITION_GATE"
   source_document:
     path: src/policy/CTRL/SFP-CTRL-0001.yaml
-    sha256: c270bde4ca765a85d8d46f3817b81bc947e810109a6ace6650baeaeac022bc76
+    sha256: 9d6aee456a9ebbc1e978a3bb5fa6a42cac57198100ff56a0237ed249015ce00a
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

@@ -81,27 +81,7 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	if err := os.MkdirAll(installed.scripts, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if os.Getenv("PTSIP_PROFILE_REUSE_CLI") == "true" {
-		// Experiment: identical unversioned router build, once per test process.
-		// Keep each installed path and all engine/package copies independent.
-		shared := filepath.Join(profileTestTemporary, "shared-plain-cli"+suffix)
-		if _, err := os.Stat(shared); os.IsNotExist(err) {
-			buildCommand(t, "go", "-C", product, "build", "-o", shared, ".")
-			t.Log("PTSIP_PROFILE_CLI_BUILD plain router")
-		} else if err != nil {
-			t.Fatal(err)
-		}
-		binary, err := os.ReadFile(shared)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(installed.cli, binary, 0o755); err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("PTSIP_PROFILE_CLI_COPY kind=%s sha256=%x", kind, sha256.Sum256(binary))
-	} else {
-		buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
-	}
+	buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
 	data, err := os.ReadFile(filepath.Join(target, "debug", "ptsip-engine-"+kind+suffix))
 	if err != nil {
 		t.Fatal(err)
