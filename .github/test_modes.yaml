@@ -223,3 +223,12 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
+
+# Temporary experiment configuration, not a product policy or result record.
+benchmark_windows_order:
+  source_branch: work/ptsip-0.3.8-wheel-proof
+  source_sha: '8a9cc93e59c4e5692da1c3f8382d5606547b8a33'
+  runner: windows-2025
+  max_parallel: 5
+  phases: [cold, warm, warm2]
+  default_order: ["execution-rust","profile","authority","validation-rust","discovery-rust","projection-rust","history"]

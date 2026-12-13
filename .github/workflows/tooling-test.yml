@@ -1,4 +1,5 @@
 name: tooling-test
+run-name: ${{ inputs.mode == 'benchmark-windows-order' && format('Windows p5 order / {0}', inputs.targets) || github.workflow }}
 on:
   push:
     branches: [main, work/ptsip-0.3.8-wheel-proof]
@@ -13,11 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts, product-contract-history and work-profile-native
+        description: Test mode, including benchmark-windows-order on the experiment branch
         type: string
         default: ''
       targets:
-        description: Registered selection; empty uses registry default
+        description: "Registered selection; Windows benchmark uses baseline or compare:<run-id> or simulate:<run-id>"
         type: string
         default: ''
       optional_platforms:
@@ -714,7 +715,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-windows-order' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
@@ -878,3 +879,324 @@ jobs:
           name: verification-package-${{ matrix.platform }}-${{ github.sha }}
           path: .artifacts/release/package/${{ matrix.platform }}
           if-no-files-found: error
+
+  order-benchmark-select:
+    name: Windows p5 order selection
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-windows-order' }}
+    runs-on: windows-2025
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      cold: ${{ steps.selection.outputs.cold }}
+      warm: ${{ steps.selection.outputs.warm }}
+      warm2: ${{ steps.selection.outputs.warm2 }}
+      execute: ${{ steps.selection.outputs.execute }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test model and resolve actual comparison matrix
+        id: selection
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BENCH_TARGET: ${{ inputs.targets }}
+          OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
+          ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+          python - <<'PY'
+          import heapq, itertools, json, math, os, re, unittest
+          from datetime import datetime
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+          import yaml
+          
+          PHASES = ("cold", "warm", "warm2")
+          SCOPES = ("execution-rust", "profile", "authority", "validation-rust",
+                    "discovery-rust", "projection-rust", "history")
+          P = 5
+          BRANCH = "experiment/ptsip-verification-optimization"
+          
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+          
+          def validate_order(order):
+              require(len(order) == len(SCOPES) and set(order) == set(SCOPES),
+                      "each verification scope must occur exactly once")
+              return tuple(order)
+          
+          def signature(order):
+              return (tuple(sorted(order[:P])), tuple(order[P:]))
+          
+          def makespan(order, duration):
+              lanes = [0] * P
+              heapq.heapify(lanes)
+              for scope in order:
+                  available = heapq.heappop(lanes)
+                  heapq.heappush(lanes, available + duration[scope])
+              return max(lanes)
+          
+          def validate_duration(duration):
+              require(set(duration) == set(SCOPES), "missing/extra scope timing")
+              require(all(type(v) is int and v > 0 for v in duration.values()),
+                      "durations must be positive integer seconds")
+          
+          def model(durations, baseline):
+              baseline = validate_order(baseline)
+              require(set(durations) == set(PHASES), "missing/extra phase")
+              for duration in durations.values():
+                  validate_duration(duration)
+              orders = list(itertools.permutations(SCOPES))
+              require(len(orders) == math.factorial(7), "permutation count mismatch")
+              rows = [(o, tuple(makespan(o, durations[p]) for p in PHASES)) for o in orders]
+              base = tuple(makespan(baseline, durations[p]) for p in PHASES)
+              fixed = min(rows, key=lambda r: (sum(r[1]), signature(r[0]) != signature(baseline), r[0]))
+              distinct = min((r for r in rows if signature(r[0]) != signature(baseline)),
+                             key=lambda r: (sum(r[1]), r[0]))
+              phase = [min(rows, key=lambda r: (r[1][i], signature(r[0]) != signature(baseline), r[0]))
+                       for i in range(len(PHASES))]
+              phase_orders = {p: (baseline if phase[i][1][i] == base[i] else phase[i][0])
+                              for i, p in enumerate(PHASES)}
+              phase_score = tuple(makespan(phase_orders[p], durations[p]) for p in PHASES)
+              if sum(phase_score) < sum(base):
+                  if sum(fixed[1]) == sum(phase_score) and signature(fixed[0]) != signature(baseline):
+                      selected = {p: fixed[0] for p in PHASES}
+                      reason = "fixed optimum matches phase-specific optimum"
+                  else:
+                      selected = phase_orders
+                      reason = "phase-specific modeled improvement"
+              else:
+                  selected = {p: distinct[0] for p in PHASES}
+                  reason = "no predicted improvement; best structurally distinct control"
+              selected_scores = tuple(makespan(selected[p], durations[p]) for p in PHASES)
+              require(any(signature(selected[p]) != signature(baseline) for p in PHASES),
+                      "candidate does not change scheduling structure")
+              return {"orders_enumerated": len(rows),
+                      "structural_classes": len({signature(o) for o in orders}),
+                      "baseline": {"order": baseline, "phase_seconds": base, "sum_seconds": sum(base)},
+                      "best_fixed": {"order": fixed[0], "phase_seconds": fixed[1], "sum_seconds": sum(fixed[1])},
+                      "best_distinct_fixed": {"order": distinct[0], "phase_seconds": distinct[1], "sum_seconds": sum(distinct[1])},
+                      "best_phase_specific": {"orders": phase_orders, "phase_seconds": phase_score, "sum_seconds": sum(phase_score)},
+                      "selected": {"orders": selected, "phase_seconds": selected_scores, "sum_seconds": sum(selected_scores),
+                                   "reason": reason},
+                      "assumptions": "Five identical slots, fixed observed durations, immediate launch, no queue/contending workload effects; modeled times are not measurements or acceptance."}
+          
+          def seconds(start, end):
+              a = datetime.fromisoformat(start.replace("Z", "+00:00"))
+              b = datetime.fromisoformat(end.replace("Z", "+00:00"))
+              delta = (b-a).total_seconds()
+              require(delta > 0 and delta.is_integer(), "invalid job duration")
+              return int(delta)
+          
+          def test_step(scope):
+              return ("Verify the registered history implementation" if scope == "history" else
+                      "Verify official Profile contracts and reject retired Draft operations" if scope == "profile" else
+                      "Execute configured native work checks")
+          
+          def extract(run, jobs, expected_sha, run_id):
+              require(run.get("id") == run_id and run.get("head_sha") == expected_sha, "baseline run/SHA mismatch")
+              require(run.get("head_branch") == BRANCH and run.get("event") == "workflow_dispatch",
+                      "baseline branch/event mismatch")
+              require(run.get("path", "").split("@")[0] == ".github/workflows/tooling-test.yml",
+                      "baseline workflow path mismatch")
+              require((run.get("display_title") or run.get("name")) == "Windows p5 order / baseline",
+                      "baseline target mismatch")
+              require(run.get("status") == "completed" and run.get("conclusion") == "success" and run.get("run_attempt") == 1,
+                      "baseline must be a fresh fully successful attempt 1")
+              result = {p: {} for p in PHASES}
+              actual = []
+              selector_count = 0
+              for j in jobs:
+                  m = re.fullmatch(r"(cold|warm|warm2) / windows / primary / ([a-z-]+) / (cold|warm|warm2) / ([a-z-]+) / windows-2025", j.get("name", ""))
+                  if not m:
+                      if j.get("name") == "Windows p5 order selection":
+                          require(j.get("conclusion") == "success", "baseline selector failed")
+                          selector_count += 1
+                      else:
+                          require(j.get("conclusion") == "skipped", "unexpected active job in baseline")
+                      continue
+                  p, scope, inner_p, inner_scope = m.groups()
+                  require(p == inner_p and scope == inner_scope and scope in SCOPES, "job identity mismatch")
+                  require(scope not in result[p], "duplicate baseline scope")
+                  require(j.get("status") == "completed" and j.get("conclusion") == "success" and
+                          "windows-2025" in j.get("labels", []) and j.get("runner_name"), "baseline job did not succeed on Windows")
+                  steps = {s["name"]: s["conclusion"] for s in j.get("steps", [])}
+                  require(steps.get(test_step(scope)) == "success" and
+                          steps.get("Verify expected cache state after actual verification") == "success",
+                          "baseline test/cache evidence missing")
+                  result[p][scope] = seconds(j["started_at"], j["completed_at"])
+                  actual.append({"phase": p, "scope": scope, "job_id": j["id"], "start": j["started_at"], "end": j["completed_at"]})
+              require(len(actual) == 21 and selector_count == 1, "expected 21 actual verification jobs and one selector")
+              for d in result.values():
+                  validate_duration(d)
+              return result, actual
+          
+          class SchedulingTests(unittest.TestCase):
+              def test_permutations(self):
+                  orders = list(itertools.permutations(SCOPES))
+                  self.assertEqual(len(orders), 5040)
+                  self.assertEqual(len({signature(o) for o in orders}), 42)
+                  self.assertEqual(signature(SCOPES), signature(tuple(reversed(SCOPES[:5])) + SCOPES[5:]))
+                  self.assertNotEqual(signature(SCOPES), signature(SCOPES[:5] + tuple(reversed(SCOPES[5:]))))
+              def test_schedule_reference(self):
+                  d = dict(zip(SCOPES, (10, 9, 8, 7, 6, 5, 4)))
+                  self.assertEqual(makespan(SCOPES, d), 11)
+                  self.assertEqual(makespan(tuple(reversed(SCOPES)), d), 15)
+                  for o in itertools.permutations(SCOPES):
+                      ends = [0]*5
+                      for s in o:
+                          i = min(range(5), key=lambda i: ends[i])
+                          ends[i] += d[s]
+                      self.assertEqual(makespan(o, d), max(ends))
+              def test_model(self):
+                  d = dict(zip(SCOPES, (10, 9, 8, 7, 6, 5, 4)))
+                  r = model({p: d for p in PHASES}, SCOPES)
+                  self.assertEqual(r["baseline"]["sum_seconds"], 33)
+                  self.assertLessEqual(r["best_fixed"]["sum_seconds"], 33)
+                  self.assertLessEqual(r["best_phase_specific"]["sum_seconds"], r["best_fixed"]["sum_seconds"])
+                  self.assertTrue(any(signature(o) != signature(SCOPES) for o in r["selected"]["orders"].values()))
+                  for p in PHASES:
+                      validate_order(r["selected"]["orders"][p])
+                  tied = model({p: {s: 10 for s in SCOPES} for p in PHASES}, SCOPES)
+                  self.assertEqual(tied["selected"]["sum_seconds"], 60)
+                  self.assertIn("distinct control", tied["selected"]["reason"])
+              def test_bad_inputs(self):
+                  for order in (SCOPES[:-1], SCOPES[:-1] + (SCOPES[0],)):
+                      with self.assertRaises(ValueError):
+                          validate_order(order)
+                  with self.assertRaises(ValueError):
+                      validate_duration({s: 0 for s in SCOPES})
+                  with self.assertRaises(ValueError):
+                      extract({}, [], "sha", 1)
+                  self.assertEqual(seconds("2026-01-01T00:00:00Z", "2026-01-01T00:00:09Z"), 9)
+                  with self.assertRaises(ValueError):
+                      seconds("2026-01-01T00:00:09Z", "2026-01-01T00:00:00Z")
+              def test_baseline_evidence(self):
+                  run = {"id": 1, "head_sha": "a"*40, "head_branch": BRANCH,
+                         "event": "workflow_dispatch", "path": ".github/workflows/tooling-test.yml",
+                         "display_title": "Windows p5 order / baseline", "status": "completed",
+                         "conclusion": "success", "run_attempt": 1}
+                  jobs = [{"name": "Windows p5 order selection", "conclusion": "success"}]
+                  for p, s in itertools.product(PHASES, SCOPES):
+                      jobs.append({"id": len(jobs), "name": f"{p} / windows / primary / {s} / {p} / {s} / windows-2025",
+                                   "status": "completed", "conclusion": "success", "labels": ["windows-2025"],
+                                   "runner_name": "synthetic", "started_at": "2026-01-01T00:00:00Z",
+                                   "completed_at": "2026-01-01T00:00:09Z",
+                                   "steps": [{"name": test_step(s), "conclusion": "success"},
+                                             {"name": "Verify expected cache state after actual verification", "conclusion": "success"}]})
+                  self.assertEqual(len(extract(run, jobs, "a"*40, 1)[1]), 21)
+                  for invalid in (jobs[:-1], jobs + [jobs[1]], [jobs[0], dict(jobs[1], conclusion="failure"), *jobs[2:]]):
+                      with self.assertRaises(ValueError):
+                          extract(run, invalid, "a"*40, 1)
+                  with self.assertRaises(ValueError):
+                      extract(dict(run, run_attempt=2), jobs, "a"*40, 1)
+                  with self.assertRaises(ValueError):
+                      extract(run, jobs, "b"*40, 1)
+          
+          def api(path):
+              request = Request(os.environ["GITHUB_API_URL"] + "/repos/" + os.environ["GITHUB_REPOSITORY"] + path,
+                                headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                                         "Accept": "application/vnd.github+json",
+                                         "X-GitHub-Api-Version": "2022-11-28"})
+              with urlopen(request, timeout=40) as response:
+                  return json.load(response)
+          
+          def main():
+              suite = unittest.defaultTestLoader.loadTestsFromTestCase(SchedulingTests)
+              require(unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful(), "simulation tests failed")
+              cfg = yaml.safe_load(Path(".github/test_modes.yaml").read_text(encoding="utf-8"))
+              config = cfg["benchmark_windows_order"]
+              native = cfg["work_modes"]["work-profile-native"]
+              require(os.environ["GITHUB_REF"] == "refs/heads/" + BRANCH, "experiment branch only")
+              require(not os.environ["OPTIONAL_PLATFORMS"] and not os.environ["ENGINE_VERIFICATION_RUN"], "publication/override forbidden")
+              require(config["runner"] == "windows-2025" and config["max_parallel"] == P and
+                      tuple(config["phases"]) == PHASES, "p5 single-pool configuration mismatch")
+              require(native["branch"] == "refs/heads/" + config["source_branch"] and
+                      native["publication_authorized"] is False and
+                      set(native["checks"]) == set(SCOPES) - {"history", "profile"} and
+                      tuple(native["priority"]) == tuple(config["default_order"]), "native verification scope/authority mismatch")
+              baseline = validate_order(config["default_order"])
+              target = os.environ["BENCH_TARGET"]
+              match = re.fullmatch(r"(compare|simulate):([1-9][0-9]*)", target)
+              require(target == "baseline" or match is not None, "target must be baseline, compare:<run-id> or simulate:<run-id>")
+              source_head = api("/branches/" + quote(config["source_branch"], safe=""))["commit"]["sha"]
+              print(json.dumps({"source_sha": config["source_sha"], "current_source_head": source_head,
+                                "experiment_sha": os.environ["GITHUB_SHA"], "target": target}, sort_keys=True))
+              if target == "baseline":
+                  require(source_head == config["source_sha"], "source HEAD changed before new experiment set; synchronize first")
+                  selected = {p: baseline for p in PHASES}
+                  execute = True
+              else:
+                  run_id = int(match[2])
+                  require(run_id != int(os.environ["GITHUB_RUN_ID"]), "cannot use current run as baseline")
+                  run = api("/actions/runs/" + str(run_id))
+                  page = api("/actions/runs/" + str(run_id) + "/jobs?filter=latest&per_page=100&page=1")
+                  require(page["total_count"] == len(page["jobs"]), "incomplete job page")
+                  durations, evidence = extract(run, page["jobs"], os.environ["GITHUB_SHA"], run_id)
+                  analysis = model(durations, baseline)
+                  print("PTSIP_ORDER_MODEL " + json.dumps({"baseline_run_id": run_id, "durations": durations,
+                                                          "job_evidence": evidence, "simulation": analysis}, sort_keys=True))
+                  selected = analysis["selected"]["orders"]
+                  execute = match[1] == "compare"
+                  if source_head != config["source_sha"]:
+                      print("Original advanced after baseline; same two-run comparison set only; do not start a new topic.")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                  for p in PHASES:
+                      order = validate_order(selected[p])
+                      print(p + "=" + json.dumps({"scope": order}, separators=(",", ":")), file=f)
+                  print("execute=" + str(execute).lower(), file=f)
+              print("PTSIP_ORDER_SELECTION " + json.dumps({"target": target, "orders": selected, "execute": execute}, sort_keys=True))
+          
+          if __name__ == "__main__":
+              main()
+          PY
+
+  order-benchmark-cold:
+    name: "cold / windows / primary / ${{ matrix.scope }}"
+    if: ${{ needs.order-benchmark-select.result == 'success' && needs.order-benchmark-select.outputs.execute == 'true' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-windows-order' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    needs: [order-benchmark-select]
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.order-benchmark-select.outputs.cold) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      scope: ${{ matrix.scope }}
+      phase: cold
+
+  order-benchmark-warm:
+    name: "warm / windows / primary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.order-benchmark-select.result == 'success' && needs.order-benchmark-select.outputs.execute == 'true' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-windows-order' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    needs: [order-benchmark-select, order-benchmark-cold]
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.order-benchmark-select.outputs.warm) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      scope: ${{ matrix.scope }}
+      phase: warm
+
+  order-benchmark-warm2:
+    name: "warm2 / windows / primary / ${{ matrix.scope }}"
+    if: ${{ always() && !cancelled() && needs.order-benchmark-select.result == 'success' && needs.order-benchmark-select.outputs.execute == 'true' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-windows-order' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    needs: [order-benchmark-select, order-benchmark-warm]
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: ${{ fromJSON(needs.order-benchmark-select.outputs.warm2) }}
+    uses: ./.github/workflows/verification-benchmark-job.yml
+    with:
+      scope: ${{ matrix.scope }}
+      phase: warm2
