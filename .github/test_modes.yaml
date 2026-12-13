@@ -229,6 +229,6 @@ benchmark_windows_order:
   source_branch: work/ptsip-0.3.8-wheel-proof
   source_sha: '8a9cc93e59c4e5692da1c3f8382d5606547b8a33'
   runner: windows-2025
-  max_parallel: 5
+  max_parallel: 6
   phases: [cold, warm, warm2]
   default_order: ["execution-rust","profile","authority","validation-rust","discovery-rust","projection-rust","history"]

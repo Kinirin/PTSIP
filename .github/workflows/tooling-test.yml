@@ -1,5 +1,5 @@
 name: tooling-test
-run-name: ${{ inputs.mode == 'benchmark-windows-order' && format('Windows p5 order / {0}', inputs.targets) || github.workflow }}
+run-name: ${{ inputs.mode == 'benchmark-windows-order' && format('Windows p6 order / {0}', inputs.targets) || github.workflow }}
 on:
   push:
     branches: [main, work/ptsip-0.3.8-wheel-proof]
@@ -881,7 +881,7 @@ jobs:
           if-no-files-found: error
 
   order-benchmark-select:
-    name: Windows p5 order selection
+    name: Windows p6 order selection
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-windows-order' }}
     runs-on: windows-2025
     timeout-minutes: 10
@@ -924,7 +924,7 @@ jobs:
           PHASES = ("cold", "warm", "warm2")
           SCOPES = ("execution-rust", "profile", "authority", "validation-rust",
                     "discovery-rust", "projection-rust", "history")
-          P = 5
+          P = 6
           BRANCH = "experiment/ptsip-verification-optimization"
           
           def require(condition, message):
@@ -990,7 +990,7 @@ jobs:
                       "best_phase_specific": {"orders": phase_orders, "phase_seconds": phase_score, "sum_seconds": sum(phase_score)},
                       "selected": {"orders": selected, "phase_seconds": selected_scores, "sum_seconds": sum(selected_scores),
                                    "reason": reason},
-                      "assumptions": "Five identical slots, fixed observed durations, immediate launch, no queue/contending workload effects; modeled times are not measurements or acceptance."}
+                      "assumptions": "Six identical slots, fixed observed durations, immediate launch, no queue/contending workload effects; modeled times are not measurements or acceptance."}
           
           def seconds(start, end):
               a = datetime.fromisoformat(start.replace("Z", "+00:00"))
@@ -1010,7 +1010,7 @@ jobs:
                       "baseline branch/event mismatch")
               require(run.get("path", "").split("@")[0] == ".github/workflows/tooling-test.yml",
                       "baseline workflow path mismatch")
-              require((run.get("display_title") or run.get("name")) == "Windows p5 order / baseline",
+              require((run.get("display_title") or run.get("name")) == "Windows p6 order / baseline",
                       "baseline target mismatch")
               require(run.get("status") == "completed" and run.get("conclusion") == "success" and run.get("run_attempt") == 1,
                       "baseline must be a fresh fully successful attempt 1")
@@ -1020,7 +1020,7 @@ jobs:
               for j in jobs:
                   m = re.fullmatch(r"(cold|warm|warm2) / windows / primary / ([a-z-]+) / (cold|warm|warm2) / ([a-z-]+) / windows-2025", j.get("name", ""))
                   if not m:
-                      if j.get("name") == "Windows p5 order selection":
+                      if j.get("name") == "Windows p6 order selection":
                           require(j.get("conclusion") == "success", "baseline selector failed")
                           selector_count += 1
                       else:
@@ -1046,24 +1046,24 @@ jobs:
               def test_permutations(self):
                   orders = list(itertools.permutations(SCOPES))
                   self.assertEqual(len(orders), 5040)
-                  self.assertEqual(len({signature(o) for o in orders}), 42)
-                  self.assertEqual(signature(SCOPES), signature(tuple(reversed(SCOPES[:5])) + SCOPES[5:]))
-                  self.assertNotEqual(signature(SCOPES), signature(SCOPES[:5] + tuple(reversed(SCOPES[5:]))))
+                  self.assertEqual(len({signature(o) for o in orders}), 7)
+                  self.assertEqual(signature(SCOPES), signature(tuple(reversed(SCOPES[:P])) + SCOPES[P:]))
+                  self.assertNotEqual(signature(SCOPES), signature(SCOPES[:-2] + (SCOPES[-1], SCOPES[-2])))
               def test_schedule_reference(self):
                   d = dict(zip(SCOPES, (10, 9, 8, 7, 6, 5, 4)))
-                  self.assertEqual(makespan(SCOPES, d), 11)
-                  self.assertEqual(makespan(tuple(reversed(SCOPES)), d), 15)
+                  self.assertEqual(makespan(SCOPES, d), 10)
+                  self.assertEqual(makespan(tuple(reversed(SCOPES)), d), 14)
                   for o in itertools.permutations(SCOPES):
-                      ends = [0]*5
+                      ends = [0]*P
                       for s in o:
-                          i = min(range(5), key=lambda i: ends[i])
+                          i = min(range(P), key=lambda i: ends[i])
                           ends[i] += d[s]
                       self.assertEqual(makespan(o, d), max(ends))
               def test_model(self):
                   d = dict(zip(SCOPES, (10, 9, 8, 7, 6, 5, 4)))
                   r = model({p: d for p in PHASES}, SCOPES)
-                  self.assertEqual(r["baseline"]["sum_seconds"], 33)
-                  self.assertLessEqual(r["best_fixed"]["sum_seconds"], 33)
+                  self.assertEqual(r["baseline"]["sum_seconds"], 30)
+                  self.assertLessEqual(r["best_fixed"]["sum_seconds"], 30)
                   self.assertLessEqual(r["best_phase_specific"]["sum_seconds"], r["best_fixed"]["sum_seconds"])
                   self.assertTrue(any(signature(o) != signature(SCOPES) for o in r["selected"]["orders"].values()))
                   for p in PHASES:
@@ -1085,9 +1085,9 @@ jobs:
               def test_baseline_evidence(self):
                   run = {"id": 1, "head_sha": "a"*40, "head_branch": BRANCH,
                          "event": "workflow_dispatch", "path": ".github/workflows/tooling-test.yml",
-                         "display_title": "Windows p5 order / baseline", "status": "completed",
+                         "display_title": "Windows p6 order / baseline", "status": "completed",
                          "conclusion": "success", "run_attempt": 1}
-                  jobs = [{"name": "Windows p5 order selection", "conclusion": "success"}]
+                  jobs = [{"name": "Windows p6 order selection", "conclusion": "success"}]
                   for p, s in itertools.product(PHASES, SCOPES):
                       jobs.append({"id": len(jobs), "name": f"{p} / windows / primary / {s} / {p} / {s} / windows-2025",
                                    "status": "completed", "conclusion": "success", "labels": ["windows-2025"],
@@ -1121,7 +1121,7 @@ jobs:
               require(os.environ["GITHUB_REF"] == "refs/heads/" + BRANCH, "experiment branch only")
               require(not os.environ["OPTIONAL_PLATFORMS"] and not os.environ["ENGINE_VERIFICATION_RUN"], "publication/override forbidden")
               require(config["runner"] == "windows-2025" and config["max_parallel"] == P and
-                      tuple(config["phases"]) == PHASES, "p5 single-pool configuration mismatch")
+                      tuple(config["phases"]) == PHASES, "p6 single-pool configuration mismatch")
               require(native["branch"] == "refs/heads/" + config["source_branch"] and
                       native["publication_authorized"] is False and
                       set(native["checks"]) == set(SCOPES) - {"history", "profile"} and
@@ -1168,7 +1168,7 @@ jobs:
     needs: [order-benchmark-select]
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 6
       matrix: ${{ fromJSON(needs.order-benchmark-select.outputs.cold) }}
     uses: ./.github/workflows/verification-benchmark-job.yml
     with:
@@ -1181,7 +1181,7 @@ jobs:
     needs: [order-benchmark-select, order-benchmark-cold]
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 6
       matrix: ${{ fromJSON(needs.order-benchmark-select.outputs.warm) }}
     uses: ./.github/workflows/verification-benchmark-job.yml
     with:
@@ -1194,7 +1194,7 @@ jobs:
     needs: [order-benchmark-select, order-benchmark-warm]
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 6
       matrix: ${{ fromJSON(needs.order-benchmark-select.outputs.warm2) }}
     uses: ./.github/workflows/verification-benchmark-job.yml
     with:

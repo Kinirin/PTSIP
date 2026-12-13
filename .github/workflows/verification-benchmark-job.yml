@@ -1,4 +1,4 @@
-name: Temporary Windows p5 verification worker
+name: Temporary Windows p6 verification worker
 on:
   workflow_call:
     inputs:
@@ -40,7 +40,7 @@ jobs:
           path: |
             ${{ runner.temp }}/ptsip-go-modules
             ${{ runner.temp }}/ptsip-go-build
-          key: ptsip-order-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-go
+          key: ptsip-order-p6-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-go
       - uses: actions/setup-go@v6
         if: ${{ inputs.scope == 'history' || inputs.scope == 'profile' }}
         with:
@@ -83,7 +83,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ptsip-sccache
-          key: ptsip-order-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-sccache
+          key: ptsip-order-p6-v1-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.scope }}-sccache
       - uses: actions/setup-python@v6
         if: ${{ inputs.scope != 'history' && inputs.scope != 'profile' }}
         with:
