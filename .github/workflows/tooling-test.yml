@@ -1,5 +1,5 @@
 name: tooling-test
-run-name: ${{ inputs.mode == 'benchmark-final-time' && format('Windows final time / {0}', inputs.targets) || inputs.mode == 'benchmark-windows-order' && format('Windows p6 order / {0}', inputs.targets) || github.workflow }}
+run-name: ${{ inputs.mode == 'benchmark-final-time-v2' && format('Windows final time v2 / {0}', inputs.targets) || inputs.mode == 'benchmark-final-time' && format('Windows final time / {0}', inputs.targets) || inputs.mode == 'benchmark-windows-order' && format('Windows p6 order / {0}', inputs.targets) || github.workflow }}
 on:
   push:
     branches: [main, work/ptsip-0.3.8-wheel-proof]
@@ -18,7 +18,7 @@ on:
         type: string
         default: ''
       targets:
-        description: "Registered selection; final time uses baseline or wide/reuse/split:<run-id>; order uses baseline or compare/simulate:<run-id>"
+        description: "Registered selection; final-time-v2 uses baseline or cli/native/flow:<run-id>; earlier modes unchanged"
         type: string
         default: ''
       optional_platforms:
@@ -715,7 +715,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-windows-order' && inputs.mode != 'benchmark-final-time' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-windows-order' && inputs.mode != 'benchmark-final-time' && inputs.mode != 'benchmark-final-time-v2' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
@@ -1203,7 +1203,7 @@ jobs:
 
   final-time-select:
     name: Windows final time selection
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-final-time' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-final-time' || inputs.mode == 'benchmark-final-time-v2') }}
     runs-on: windows-2025
     timeout-minutes: 10
     permissions:
@@ -1213,6 +1213,7 @@ jobs:
       matrix: ${{ steps.selection.outputs.matrix }}
       parallel: ${{ steps.selection.outputs.parallel }}
       variant: ${{ steps.selection.outputs.variant }}
+      pipeline: ${{ steps.selection.outputs.pipeline }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1227,17 +1228,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BENCH_TARGET: ${{ inputs.targets }}
+          BENCH_MODE: ${{ inputs.mode }}
           OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
           ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
-          python .github/experiments/final_time.py
+          if [[ "$BENCH_MODE" == benchmark-final-time-v2 ]]; then
+            python .github/experiments/final_time_v2.py
+          else
+            python .github/experiments/final_time.py
+          fi
 
   final-time-cold:
     name: "cold / windows / final-time / ${{ matrix.scope }} / ${{ matrix.shard }}"
-    if: ${{ needs.final-time-select.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-final-time' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    if: ${{ needs.final-time-select.result == 'success' && needs.final-time-select.outputs.pipeline != 'true' && github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-final-time' || inputs.mode == 'benchmark-final-time-v2') && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
     needs: [final-time-select]
     strategy:
       fail-fast: false
@@ -1252,7 +1258,7 @@ jobs:
 
   final-time-warm:
     name: "warm / windows / final-time / ${{ matrix.scope }} / ${{ matrix.shard }}"
-    if: ${{ always() && !cancelled() && needs.final-time-cold.result == 'success' && needs.final-time-select.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-final-time' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    if: ${{ always() && !cancelled() && needs.final-time-cold.result == 'success' && needs.final-time-select.result == 'success' && needs.final-time-select.outputs.pipeline != 'true' && github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-final-time' || inputs.mode == 'benchmark-final-time-v2') && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
     needs: [final-time-select, final-time-cold]
     strategy:
       fail-fast: false
@@ -1267,7 +1273,7 @@ jobs:
 
   final-time-warm2:
     name: "warm2 / windows / final-time / ${{ matrix.scope }} / ${{ matrix.shard }}"
-    if: ${{ always() && !cancelled() && needs.final-time-warm.result == 'success' && needs.final-time-select.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-final-time' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    if: ${{ always() && !cancelled() && needs.final-time-warm.result == 'success' && needs.final-time-select.result == 'success' && needs.final-time-select.outputs.pipeline != 'true' && github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-final-time' || inputs.mode == 'benchmark-final-time-v2') && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
     needs: [final-time-select, final-time-warm]
     strategy:
       fail-fast: false
@@ -1280,3 +1286,16 @@ jobs:
       variant: ${{ needs.final-time-select.outputs.variant }}
       shard: ${{ matrix.shard }}
 
+  final-time-flow:
+    name: "flow / windows / final-time / ${{ matrix.scope }}"
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-final-time-v2' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && needs.final-time-select.result == 'success' && needs.final-time-select.outputs.pipeline == 'true' }}
+    needs: [final-time-select]
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix: ${{ fromJSON(needs.final-time-select.outputs.matrix) }}
+    uses: ./.github/workflows/verification-benchmark-chain.yml
+    with:
+      scope: ${{ matrix.scope }}
+      variant: ${{ needs.final-time-select.outputs.variant }}
+      shard: ${{ matrix.shard }}

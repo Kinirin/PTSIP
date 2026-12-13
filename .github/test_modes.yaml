@@ -244,3 +244,15 @@ benchmark_final_time:
     wide: {max_parallel: 7, profile_target_cache: false, profile_shards: [all]}
     reuse: {max_parallel: 7, profile_target_cache: true, profile_shards: [all]}
     split: {max_parallel: 8, profile_target_cache: true, profile_shards: [observation, remaining]}
+# B02-derived experiments; same full verification suite, no policy authority.
+benchmark_final_time_v2:
+  source_branch: work/ptsip-0.3.8-wheel-proof
+  source_sha: '8a9cc93e59c4e5692da1c3f8382d5606547b8a33'
+  runner: windows-2025
+  phases: [cold, warm, warm2]
+  max_parallel: 7
+  variants:
+    baseline: {worker: reuse, pipeline: false}
+    cli: {worker: cli-v2, pipeline: false}
+    native: {worker: native-v2, pipeline: false}
+    flow: {worker: flow-v2, pipeline: true}

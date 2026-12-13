@@ -41,7 +41,7 @@ jobs:
           PHASE: ${{ inputs.phase }}
         run: |
           set -euo pipefail
-          case "$VARIANT" in legacy|baseline|wide|reuse|split) ;; *) exit 1 ;; esac
+          case "$VARIANT" in legacy|baseline|wide|reuse|split|cli-v2|native-v2|flow-v2) ;; *) exit 1 ;; esac
           case "$SCOPE" in execution-rust|profile|authority|validation-rust|discovery-rust|projection-rust|history) ;; *) exit 1 ;; esac
           case "$PHASE" in cold|warm|warm2) ;; *) exit 1 ;; esac
           if [[ "$VARIANT" == split && "$SCOPE" == profile ]]; then
@@ -83,7 +83,7 @@ jobs:
           echo "PTSIP_PROFILE_TEST_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
       - name: Restore and save exact-run Profile Cargo Target
-        if: ${{ inputs.scope == 'profile' && (inputs.variant == 'reuse' || inputs.variant == 'split') }}
+        if: ${{ inputs.scope == 'profile' && (inputs.variant == 'reuse' || inputs.variant == 'split' || inputs.variant == 'cli-v2' || inputs.variant == 'native-v2' || inputs.variant == 'flow-v2') }}
         id: profile_target_cache
         uses: actions/cache@v6
         with:
@@ -95,6 +95,31 @@ jobs:
         run: |
           echo "PTSIP_EXECUTION_TEST_TARGET=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
+      - name: Configure isolated native dependency Target
+        if: ${{ (inputs.variant == 'native-v2' || inputs.variant == 'flow-v2') && (inputs.scope == 'discovery-rust' || inputs.scope == 'validation-rust' || inputs.scope == 'projection-rust') }}
+        shell: bash
+        run: |
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-native-target" >> "$GITHUB_ENV"
+      - name: Restore and save exact-run native Cargo Target
+        if: ${{ (inputs.variant == 'native-v2' || inputs.variant == 'flow-v2') && (inputs.scope == 'execution-rust' || inputs.scope == 'discovery-rust' || inputs.scope == 'validation-rust' || inputs.scope == 'projection-rust') }}
+        id: native_target_cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ inputs.scope == 'execution-rust' && format('{0}/ptsip-execution-target', runner.temp) || format('{0}/ptsip-native-target', runner.temp) }}
+          key: ptsip-final-v2-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ inputs.variant }}-${{ inputs.scope }}-target
+      - name: Rebuild native source packages from committed input
+        if: ${{ (inputs.variant == 'native-v2' || inputs.variant == 'flow-v2') && (inputs.scope == 'execution-rust' || inputs.scope == 'discovery-rust' || inputs.scope == 'validation-rust' || inputs.scope == 'projection-rust') && inputs.phase != 'cold' }}
+        shell: bash
+        env:
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          kind="${SCOPE%-rust}"
+          cargo clean --manifest-path "src/ptsip/engines/$kind/Cargo.toml" -p "ptsip-engine-$kind"
+          if [[ "$kind" == execution ]]; then
+            cargo clean --manifest-path src/ptsip/engines/validation/Cargo.toml -p ptsip-engine-validation
+          fi
       - name: Configure isolated compiler cache
         if: ${{ inputs.scope == 'profile' || inputs.scope == 'execution-rust' }}
         shell: bash
@@ -130,6 +155,7 @@ jobs:
         shell: bash
         env:
           PROFILE_SHARD: ${{ inputs.shard }}
+          PTSIP_PROFILE_REUSE_CLI: ${{ inputs.variant == 'cli-v2' || inputs.variant == 'flow-v2' }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -162,6 +188,12 @@ jobs:
           if grep -Eq '^[[:space:]]*--- SKIP:' "$RUNNER_TEMP/native-profile-verification.log"; then
             echo 'Unexpected skipped Profile verification' >&2
             exit 1
+          fi
+          if [[ "$PTSIP_PROFILE_REUSE_CLI" == true ]]; then
+            [[ "$(grep -Fc 'PTSIP_PROFILE_CLI_BUILD plain router' "$RUNNER_TEMP/native-profile-verification.log")" -eq 1 ]]
+            [[ "$(grep -Fc 'PTSIP_PROFILE_CLI_COPY kind=' "$RUNNER_TEMP/native-profile-verification.log")" -ge 2 ]]
+            [[ "$(grep -F 'PTSIP_PROFILE_CLI_COPY kind=' "$RUNNER_TEMP/native-profile-verification.log" | sed 's/.*sha256=//' | sort -u | wc -l)" -eq 1 ]]
+            echo "PTSIP_PROFILE_CLI_REUSE_VERIFIED=true"
           fi
       - name: Execute configured native work checks
         if: ${{ inputs.scope != 'history' && inputs.scope != 'profile' }}
@@ -233,10 +265,20 @@ jobs:
           GO_HIT: ${{ steps.go_full_cache.outputs.cache-hit }}
           RUST_HIT: ${{ steps.rust_compiler_cache.outputs.cache-hit }}
           PHASE: ${{ inputs.phase }}
-          EXPECT_TARGET: ${{ inputs.scope == 'profile' && (inputs.variant == 'reuse' || inputs.variant == 'split') }}
+          EXPECT_TARGET: ${{ inputs.scope == 'profile' && (inputs.variant == 'reuse' || inputs.variant == 'split' || inputs.variant == 'cli-v2' || inputs.variant == 'native-v2' || inputs.variant == 'flow-v2') }}
           TARGET_HIT: ${{ steps.profile_target_cache.outputs.cache-hit }}
+          EXPECT_NATIVE_TARGET: ${{ (inputs.variant == 'native-v2' || inputs.variant == 'flow-v2') && (inputs.scope == 'execution-rust' || inputs.scope == 'discovery-rust' || inputs.scope == 'validation-rust' || inputs.scope == 'projection-rust') }}
+          NATIVE_TARGET_HIT: ${{ steps.native_target_cache.outputs.cache-hit }}
         run: |
           set -euo pipefail
+          echo "Native Cargo Target expected=$EXPECT_NATIVE_TARGET hit=$NATIVE_TARGET_HIT"
+          if [[ "$EXPECT_NATIVE_TARGET" == true ]]; then
+            if [[ "$PHASE" == cold ]]; then
+              [[ "$NATIVE_TARGET_HIT" != true ]]
+            else
+              [[ "$NATIVE_TARGET_HIT" == true ]]
+            fi
+          fi
           echo "Profile Cargo Target expected=$EXPECT_TARGET hit=$TARGET_HIT"
           if [[ "$EXPECT_TARGET" == true ]]; then
             if [[ "$PHASE" == cold ]]; then

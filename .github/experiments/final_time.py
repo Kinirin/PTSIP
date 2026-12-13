@@ -43,13 +43,13 @@ def test_step(scope):
     return "Execute configured native work checks"
 
 
-def verify_baseline(run, jobs, sha, run_id):
+def verify_baseline(run, jobs, sha, run_id, title="Windows final time / baseline"):
     require(run.get("id") == run_id and run.get("head_sha") == sha,
             "baseline run/SHA mismatch")
     require(run.get("head_branch") == BRANCH and run.get("event") == "workflow_dispatch",
             "baseline branch/event mismatch")
     require(run.get("path", "").split("@")[0] == WORKFLOW, "baseline workflow mismatch")
-    require(run.get("display_title") == "Windows final time / baseline",
+    require(run.get("display_title") == title,
             "not the new experiment baseline")
     require(run.get("status") == "completed" and run.get("conclusion") == "success"
             and run.get("run_attempt") == 1, "baseline must pass on attempt one")
