@@ -191,21 +191,37 @@ work_modes:
           - TestNativeExecutionExistingAuthorityDenials
           - TestNativeRuntimeInputCannotSelfIssueAuthority
       validation-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-validation-target
+          rebuild_packages: [validation]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/validation/Cargo.toml]
         required_pass: []
         required_rust_pass:
           - approval_suitability_never_reuses_unrelated_operation_or_request
       discovery-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-discovery-target
+          rebuild_packages: [discovery]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/discovery/Cargo.toml]
         required_pass: []
         required_rust_pass:
           - missing_invocation_or_authority_does_not_produce_discovery_evidence
       projection-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-projection-target
+          rebuild_packages: [projection]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/projection/Cargo.toml]
         required_pass: []
         required_rust_pass:
           - unvalidated_or_different_binding_does_not_produce_evidence
       execution-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-execution-target
+          rebuild_packages: [execution, validation]
         argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/execution/Cargo.toml]
         required_pass: []
         required_rust_pass:

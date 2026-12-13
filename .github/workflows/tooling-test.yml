@@ -415,12 +415,6 @@ jobs:
         run: |
           echo "PTSIP_PROFILE_TEST_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
-      - name: Configure shared Execution test-only Cargo Target
-        if: ${{ matrix.scope == 'execution-rust' }}
-        shell: bash
-        run: |
-          echo "PTSIP_EXECUTION_TEST_TARGET=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
-          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-execution-target" >> "$GITHUB_ENV"
       - name: Resolve active Rust compiler cache identity
         id: rust_identity
         if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
@@ -453,6 +447,104 @@ jobs:
         if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
         with:
           python-version: '3.12'
+      - name: Install native work check configuration reader
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        run: python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+      - name: Prepare scoped Rust Target
+        id: native_target
+        if: ${{ endsWith(matrix.scope, '-rust') }}
+        shell: python
+        env:
+          SCOPE: ${{ matrix.scope }}
+          RUNNER_LABEL: ${{ matrix.runner }}
+          CARGO_INPUTS: ${{ hashFiles('**/Cargo.toml', '**/Cargo.lock', '**/.cargo/config', '**/.cargo/config.toml', '**/rust-toolchain', '**/rust-toolchain.toml') }}
+        run: |
+          import hashlib, json, os, subprocess, tomllib
+          from pathlib import Path
+          import yaml
+
+          env = os.environ
+          scope = env['SCOPE']
+          engine = scope.removesuffix('-rust')
+          if engine not in ('execution', 'validation', 'discovery', 'projection'):
+              raise SystemExit('unsupported Rust Target scope')
+          packages = [engine, 'validation'] if engine == 'execution' else [engine]
+          mode = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))['work_modes']['work-profile-native']
+          cache = mode['checks'][scope]['target_cache']
+          directory = f'ptsip-{engine}-target'
+          if (set(cache) != {'enabled', 'directory', 'rebuild_packages'} or type(cache['enabled']) is not bool
+                  or cache['directory'] != directory or cache['rebuild_packages'] != packages):
+              raise SystemExit('invalid scoped Rust Target settings')
+          target = Path(env['RUNNER_TEMP']) / cache['directory']
+          with open(env['GITHUB_ENV'], 'a', encoding='utf-8') as settings:
+              print(f'CARGO_TARGET_DIR={target}', file=settings)
+              if engine == 'execution':
+                  print(f'PTSIP_EXECUTION_TEST_TARGET={target}', file=settings)
+
+          # Unknown runner images or dependency inputs can still run the locked tests.
+          if not cache['enabled'] or not all(env.get(key) for key in ('ImageOS', 'ImageVersion', 'CARGO_INPUTS')):
+              raise SystemExit(0)
+          cwd = Path.cwd()
+          cargo_home = Path(env.get('CARGO_HOME', Path.home() / '.cargo')).resolve()
+          def cargo_document(path):
+              try:
+                  return tomllib.loads(path.read_text(encoding='utf-8-sig'))
+              except (OSError, UnicodeError, tomllib.TOMLDecodeError):
+                  print(f'Using a fresh Target because {path.name} could not be fingerprinted')
+                  raise SystemExit(0)
+
+          external_configs = {}
+          for location in {cargo_home, *(parent / '.cargo' for parent in cwd.parents)}:
+              for name in ('config', 'config.toml'):
+                  path = location / name
+                  if path.is_file():
+                      config = cargo_document(path)
+                      if config.keys() - {'net', 'http', 'term'}:
+                          print('Using a fresh Target for external Cargo build settings')
+                          raise SystemExit(0)
+                      external_configs[str(path)] = config
+          # A new local dependency must have an explicit rebuild mapping before reuse.
+          local_names = {'ptsip-engine-' + package for package in packages}
+          for package in packages:
+              root = Path('src/ptsip/engines') / package
+              if not root.joinpath('Cargo.toml').is_file() or not root.joinpath('Cargo.lock').is_file():
+                  raise SystemExit(0)
+              lock = cargo_document(root / 'Cargo.lock')
+              if any('source' not in dep and dep['name'] not in local_names for dep in lock['package']):
+                  raise SystemExit(0)
+
+          flags = {k: v for k, v in env.items()
+                   if k.startswith(('RUST', 'CARGO_BUILD_', 'CARGO_PROFILE_', 'CARGO_TARGET_', 'CARGO_ENCODED_', 'CC_', 'CXX_', 'CFLAGS_', 'CXXFLAGS_', 'AR_'))
+                   or k in ('CARGO_INCREMENTAL', 'CC', 'CXX', 'CFLAGS', 'CXXFLAGS', 'AR', 'LDFLAGS', 'LIB', 'INCLUDE', 'SDKROOT')}
+          if (env.get('RUST_TARGET_PATH') or env.get('CARGO_BUILD_TARGET', '').endswith('.json')
+                  or any('target-cpu=native' in value for value in flags.values())):
+              print('Using a fresh Target for custom or host-specific code generation')
+              raise SystemExit(0)
+          try:
+              toolchain = [subprocess.check_output(cmd, text=True) for cmd in (['rustc', '-vV'], ['cargo', '-Vv'])]
+          except (OSError, subprocess.CalledProcessError):
+              print('Using a fresh Target because the toolchain identity is unavailable')
+              raise SystemExit(0)
+          identity = {
+              'runner': [env['RUNNER_LABEL'], env['ImageOS'], env['ImageVersion']],
+              'toolchain': toolchain, 'external_configs': external_configs,
+              'inputs': env['CARGO_INPUTS'], 'flags': flags, 'packages': packages, 'argv': mode['checks'][scope]['argv'],
+              'workspace': str(cwd), 'cargo_home': str(cargo_home),
+          }
+          digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+          prefix = f"ptsip-work-profile-native-target-v1-{env['RUNNER_OS']}-{env['RUNNER_ARCH']}-{scope}-{digest}-"
+          with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as outputs:
+              print(f'path={target}', file=outputs)
+              print(f'prefix={prefix}', file=outputs)
+              print(f"key={prefix}{env['GITHUB_SHA']}", file=outputs)
+      - name: Restore compatible Rust Target
+        id: restore_native_target
+        if: ${{ steps.native_target.outputs.key != '' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.native_target.outputs.path }}
+          key: ${{ steps.native_target.outputs.key }}
+          restore-keys: ${{ steps.native_target.outputs.prefix }}
       - name: Verify the registered history implementation
         if: ${{ matrix.scope == 'history' }}
         shell: bash
@@ -477,7 +569,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
           python - <<'PY'
           import os, subprocess
           from pathlib import Path
@@ -499,12 +590,19 @@ jobs:
           if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
               raise SystemExit('invalid configured native test command')
           if scope == 'authority':
+              if 'target_cache' in check:
+                  raise SystemExit('Rust Target reuse is limited to the four Rust scopes')
               if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
                   raise SystemExit('invalid Go test selection')
               if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
                   raise SystemExit('required Go test names missing')
           if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
               raise SystemExit('work mode is limited to the existing native test entrypoints')
+          if scope in rust_scopes:
+              for package in check['target_cache']['rebuild_packages']:
+                  manifest = f'src/ptsip/engines/{package}/Cargo.toml'
+                  subprocess.run(['cargo', 'clean', '--locked', '--manifest-path', manifest,
+                                  '-p', 'ptsip-engine-' + package], check=True)
           log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
           print('Executing:', command, flush=True)
           with log.open('w', encoding='utf-8') as report:
@@ -528,6 +626,12 @@ jobs:
                   if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
                       raise SystemExit('required Rust test did not actually pass: ' + name)
           PY
+      - name: Save verified Rust Target
+        if: ${{ success() && steps.native_target.outputs.key != '' && steps.restore_native_target.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.native_target.outputs.path }}
+          key: ${{ steps.native_target.outputs.key }}
 
   work-native-verification-ubuntu:
     name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
