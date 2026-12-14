@@ -371,6 +371,9 @@ func validatePublishedContracts(contracts []PublishedContract) (map[string]Publi
 }
 
 func publishedIdentity(c PublishedContract, document map[string]any) bool {
+	if c.Version == "" {
+		return false
+	}
 	if strings.HasPrefix(c.Domain, "engines/") {
 		return document["contract_id"] == c.ID && document["version"] == c.Version
 	}
@@ -379,7 +382,7 @@ func publishedIdentity(c PublishedContract, document map[string]any) bool {
 		identity := source.Object(source.Object(document["properties"])["ptsip"])
 		version = source.Object(source.Object(identity["properties"])["version"])["const"]
 	}
-	return document["$id"] == c.ID && version == c.Version && c.Version != ""
+	return document["$id"] == c.ID && version == c.Version
 }
 
 func historyDirectories() (map[string]string, error) {

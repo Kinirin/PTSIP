@@ -627,6 +627,9 @@ func TestSpecificationPublishedWheelContractSourceBindingInventory(t *testing.T)
 	badProfile.resource.Version = "pp.2.00"
 	badEngine := engine
 	badEngine.resource.ID = "urn:ptsip:fixture:other-engine"
+	emptyEngine := engine
+	emptyEngine.resource.Version = ""
+	emptyEngine.body = []byte(`{"contract_id":"urn:ptsip:fixture:validation","version":""}`)
 	cases := []struct {
 		name     string
 		fixtures []fixture
@@ -640,6 +643,8 @@ func TestSpecificationPublishedWheelContractSourceBindingInventory(t *testing.T)
 		{"duplicate_identity_distinct_members", []fixture{primary, duplicateID}, true},
 		{"wrong_profile_version", []fixture{badProfile}, true},
 		{"wrong_engine_identity", []fixture{badEngine}, true},
+		{"valid_engine_version", []fixture{engine}, false},
+		{"empty_engine_version", []fixture{emptyEngine}, true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -694,6 +699,9 @@ func TestSpecificationPublishedWheelContractSourceBindingInventory(t *testing.T)
 				if err == nil || got != nil {
 					t.Fatalf("invalid published inventory admitted: count=%d error=%v", len(got), err)
 				}
+				if tc.name == "empty_engine_version" && err.Error() != "invalid published contract evidence for "+emptyEngine.resource.Key {
+					t.Fatalf("empty engine version rejected for an unrelated reason: %v", err)
+				}
 				return
 			}
 			if err != nil {
@@ -706,6 +714,78 @@ func TestSpecificationPublishedWheelContractSourceBindingInventory(t *testing.T)
 			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("verified inventory differs: got=%+v want=%+v", got, want)
+			}
+		})
+	}
+}
+
+func TestSpecificationHistoryEngineVersionInventory(t *testing.T) {
+	previous := specification.Publication{
+		Platform: "github", Reference: "release-40", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
+		ArtifactName: "ptsip-0.3.7.whl", ArtifactSHA256: strings.Repeat("a", 64),
+	}
+	current := specification.Publication{
+		Platform: "github", Reference: "release-41", Version: "0.3.8", SourceSHA: strings.Repeat("b", 40),
+		ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: strings.Repeat("b", 64),
+	}
+	engine := func(version string) specification.PublishedContract {
+		const id = "urn:ptsip:fixture:validation"
+		raw := []byte(fmt.Sprintf(`{"contract_id":%q,"version":%q}`, id, version))
+		return specification.PublishedContract{
+			Key: "engines/validation", Domain: "engines/validation", ID: id, Version: version,
+			SourcePath: "src/ptsip/engines/validation/contract.json",
+			SHA256:     fmt.Sprintf("%x", sha256.Sum256(raw)), Bytes: raw,
+		}
+	}
+	baseline := publishedHistoryContract("plan", historyFixturePlanID, "SCH.2.00", "integer")
+	valid, empty := engine("4.5.0"), engine("")
+	targets, err := specification.RegisteredHistoryTargets([]specification.PublishedResource{{
+		Key: valid.Key, Domain: valid.Domain, ID: valid.ID, Version: valid.Version,
+		SourcePath: valid.SourcePath, WheelPath: strings.TrimPrefix(valid.SourcePath, "src/"),
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name           string
+		prior, current []specification.PublishedContract
+		reject         bool
+		records        int
+	}{
+		{"empty_current_new_key", []specification.PublishedContract{baseline}, []specification.PublishedContract{baseline, empty}, true, 0},
+		{"empty_prior_removed_key", []specification.PublishedContract{baseline, empty}, []specification.PublishedContract{baseline}, true, 0},
+		{"valid_current_new_key", []specification.PublishedContract{baseline}, []specification.PublishedContract{baseline, valid}, false, 0},
+		{"valid_prior_removed_key", []specification.PublishedContract{baseline, valid}, []specification.PublishedContract{baseline}, false, 0},
+		{"valid_changed_engine", []specification.PublishedContract{baseline, engine("4.4.0")}, []specification.PublishedContract{baseline, valid}, false, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			verify := func(_ context.Context, requested specification.Publication) ([]specification.PublishedContract, error) {
+				switch requested {
+				case previous:
+					return tc.prior, nil
+				case current:
+					return tc.current, nil
+				default:
+					return nil, errors.New("unexpected publication")
+				}
+			}
+			plan, err := specification.PrepareHistory(context.Background(), root, previous, current, verify, targets, nil)
+			records := plan.Records()
+			if tc.reject {
+				if err == nil || err.Error() != "invalid published contract evidence for "+empty.Key || len(records) != 0 {
+					t.Fatalf("empty engine inventory not rejected at validation boundary: records=%v error=%v", records, err)
+				}
+			} else {
+				if err != nil || len(records) != tc.records {
+					t.Fatalf("valid engine inventory rejected: records=%v error=%v", records, err)
+				}
+				if tc.records == 1 && (records[0].OriginalID != valid.ID || records[0].Version != valid.Version || records[0].OriginalSHA != valid.SHA256) {
+					t.Fatalf("engine archive provenance differs: %+v", records[0])
+				}
+			}
+			if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("History preparation was not read-only: %v", err)
 			}
 		})
 	}
