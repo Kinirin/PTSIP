@@ -25,6 +25,7 @@ var profileRuntimes = struct {
 	paths map[string]profileRuntime
 }{paths: map[string]profileRuntime{}}
 var profileTestTemporary string
+var profileSharedCLI []byte // Protected by profileRuntimes.Mutex; test process only.
 
 func TestMain(m *testing.M) {
 	var err error
@@ -81,7 +82,31 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	if err := os.MkdirAll(installed.scripts, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
+	if os.Getenv("PTSIP_PROFILE_REUSE_CLI") == "true" {
+		if profileSharedCLI == nil {
+			binary := filepath.Join(profileTestTemporary, "shared-ptsip-go"+suffix)
+			buildCommand(t, "go", "-C", product, "build", "-o", binary, ".")
+			data, err := os.ReadFile(binary)
+			if err != nil || len(data) == 0 {
+				t.Fatalf("read shared Profile CLI: %v", err)
+			}
+			profileSharedCLI = data
+			t.Log("PTSIP_CLI_BUILD")
+		}
+		if err := os.WriteFile(installed.cli, profileSharedCLI, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		copied, err := os.ReadFile(installed.cli)
+		if err != nil || !bytes.Equal(copied, profileSharedCLI) {
+			t.Fatalf("verify independent installed CLI: %v", err)
+		}
+		t.Logf("PTSIP_CLI_COPY kind=%s sha256=%x", kind, sha256.Sum256(copied))
+	} else {
+		buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
+		if os.Getenv("PTSIP_PROFILE_REUSE_CLI") == "false" {
+			t.Logf("PTSIP_CLI_INDEPENDENT_BUILD kind=%s", kind)
+		}
+	}
 	data, err := os.ReadFile(filepath.Join(target, "debug", "ptsip-engine-"+kind+suffix))
 	if err != nil {
 		t.Fatal(err)

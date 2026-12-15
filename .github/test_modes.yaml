@@ -172,7 +172,7 @@ work_modes:
     priority: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
     matrix_max_parallel: 4
     publication_authorized: false
-    checks:
+    checks: &native_work_checks
       authority:
         argv:
           - go
@@ -239,3 +239,13 @@ work_modes:
           - rollback_result_evidence_survives_later_external_write
           - applied_result_evidence_survives_later_external_write
           - unverified_final_restoration_snapshot_cannot_report_success
+  benchmark-cli-reuse:
+    branch: refs/heads/experiment/ptsip-verification-optimization
+    priority: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+    matrix_max_parallel: 6
+    publication_authorized: false
+    profile_target:
+      enabled: true
+      directory: ptsip-profile-target
+      rebuild_packages: [context, discovery, execution, projection, storage, validation]
+    checks: *native_work_checks
