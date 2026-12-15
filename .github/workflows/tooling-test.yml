@@ -1,5 +1,4 @@
 name: tooling-test
-run-name: ${{ inputs.mode == 'benchmark-rebaseline' && format('Rebaseline / {0}', inputs.targets) || 'tooling-test' }}
 on:
   push:
     branches: [main, work/ptsip-0.3.8-wheel-proof]
@@ -355,54 +354,14 @@ jobs:
 
   # Work verification shares the same steps as standalone product verification.
   # Each OS matrix schedules the long-running scopes first, independently.
-  rebaseline-select:
-    name: Rebaseline selection
-    if: ${{ github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-rebaseline' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      windows: ${{ steps.select.outputs.windows }}
-      ubuntu: ${{ steps.select.outputs.ubuntu }}
-      profile_target: ${{ steps.select.outputs.profile_target }}
-      cli: ${{ steps.select.outputs.cli }}
-      series: ${{ steps.select.outputs.series }}
-      variant: ${{ steps.select.outputs.variant }}
-      phase: ${{ steps.select.outputs.phase }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Verify snapshot and predecessor
-        id: select
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BENCH_MODE: ${{ inputs.mode }}
-          BENCH_TARGET: ${{ inputs.targets }}
-          OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
-          ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
-          python .github/experiments/rebaseline.py
-
   work-native-verification:
     name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
-    needs: rebaseline-select
-    if: ${{ github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-rebaseline' && needs.rebaseline-select.result == 'success' }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
     strategy:
       fail-fast: false
-      max-parallel: ${{ fromJSON(needs.rebaseline-select.outputs.windows) }}
+      max-parallel: 4
       matrix:
         scope: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
         runner: [windows-2025]
@@ -410,19 +369,14 @@ jobs:
       GIT_CONFIG_COUNT: 1
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: 'false'
-      BENCH_SERIES: ${{ needs.rebaseline-select.outputs.series }}
-      BENCH_VARIANT: ${{ needs.rebaseline-select.outputs.variant }}
-      BENCH_PHASE: ${{ needs.rebaseline-select.outputs.phase }}
-      BENCH_PROFILE_TARGET: ${{ needs.rebaseline-select.outputs.profile_target }}
-      PTSIP_PROFILE_REUSE_CLI: ${{ needs.rebaseline-select.outputs.cli }}
     steps: &native_verification_steps
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: ${{ matrix.scope == 'history' && 1 || 0 }}
-      - name: Set isolated Go module and compilation cache locations
-        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
+      - name: Set History Go module and compilation cache locations
+        if: ${{ matrix.scope == 'history' }}
         shell: bash
         run: |
           echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
@@ -433,34 +387,26 @@ jobs:
         with:
           go-version-file: src/tests/ptsip/go.mod
           cache: false
+      - name: Restore and save History Go caches
+        if: ${{ matrix.scope == 'history' }}
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-native-go-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.history_go.outputs.go-version }}-${{ hashFiles('src/tests/ptsip/go.mod', 'src/tests/ptsip/go.sum', 'src/ptsip/**/go.mod', 'src/ptsip/**/go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            ptsip-native-go-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.history_go.outputs.go-version }}-${{ hashFiles('src/tests/ptsip/go.mod', 'src/tests/ptsip/go.sum', 'src/ptsip/**/go.mod', 'src/ptsip/**/go.sum') }}-
       - uses: actions/setup-go@v6
         if: ${{ matrix.scope == 'profile' }}
         with:
           go-version-file: src/tests/ptsip/go.mod
-          cache: false
+          cache-dependency-path: src/tests/ptsip/go.sum
       - uses: actions/setup-go@v6
         if: ${{ matrix.scope == 'authority' }}
         with:
           go-version-file: developer/tests/go.mod
-          cache: false
-      - name: Resolve isolated Go cache locations and identity
-        id: bench_go
-        if: ${{ matrix.scope == 'history' || matrix.scope == 'profile' || matrix.scope == 'authority' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "build=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
-          echo "modules=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
-          echo "version=$(go version | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
-      - name: Restore and save isolated Go caches
-        id: bench_go_cache
-        if: ${{ steps.bench_go.outputs.version != '' }}
-        uses: actions/cache@v6
-        with:
-          path: |
-            ${{ steps.bench_go.outputs.build }}
-            ${{ steps.bench_go.outputs.modules }}
-          key: ptsip-rebase-v1-${{ env.BENCH_SERIES }}-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-go-${{ steps.bench_go.outputs.version }}-${{ hashFiles('**/go.mod', '**/go.sum') }}-${{ github.sha }}
+          cache-dependency-path: developer/tests/go.sum
       - uses: dtolnay/rust-toolchain@stable
         if: ${{ matrix.scope != 'history' }}
       - name: Configure shared Profile test-only Cargo Target
@@ -490,24 +436,23 @@ jobs:
         with:
           version: v0.21.0
       - name: Restore and save Rust compiler cache
-        id: bench_rust_cache
         if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ptsip-sccache
-          key: ptsip-rebase-v1-${{ env.BENCH_SERIES }}-sccache-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-${{ github.sha }}
+          key: ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-${{ github.sha }}
           restore-keys: |
-            ptsip-rebase-v1-${{ env.BENCH_SERIES }}-sccache-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-
+            ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-
       - uses: actions/setup-python@v6
-        if: ${{ matrix.scope != 'history' && (matrix.scope != 'profile' || env.BENCH_PROFILE_TARGET == 'true') }}
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
         with:
           python-version: '3.12'
       - name: Install native work check configuration reader
-        if: ${{ matrix.scope != 'history' && (matrix.scope != 'profile' || env.BENCH_PROFILE_TARGET == 'true') }}
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
         run: python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
       - name: Prepare scoped Rust Target
         id: native_target
-        if: ${{ endsWith(matrix.scope, '-rust') || (matrix.scope == 'profile' && env.BENCH_PROFILE_TARGET == 'true') }}
+        if: ${{ endsWith(matrix.scope, '-rust') }}
         shell: python
         env:
           SCOPE: ${{ matrix.scope }}
@@ -521,30 +466,19 @@ jobs:
           env = os.environ
           scope = env['SCOPE']
           engine = scope.removesuffix('-rust')
+          if engine not in ('execution', 'validation', 'discovery', 'projection'):
+              raise SystemExit('unsupported Rust Target scope')
+          packages = [engine, 'validation'] if engine == 'execution' else [engine]
           mode = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))['work_modes']['work-profile-native']
-          if scope == 'profile':
-              # Conservative compatibility fingerprint over all available engine manifests.
-              packages = sorted(p.parent.name for p in Path('src/ptsip/engines').glob('*/Cargo.toml'))
-              if not packages or env['BENCH_PROFILE_TARGET'] != 'true':
-                  raise SystemExit('invalid Profile Target settings')
-              cache = {'enabled': True, 'directory': 'ptsip-profile-target', 'rebuild_packages': packages}
-              argv = ['go', 'test', 'native-profile']
-          else:
-              if engine not in ('execution', 'validation', 'discovery', 'projection'):
-                  raise SystemExit('unsupported Rust Target scope')
-              packages = [engine, 'validation'] if engine == 'execution' else [engine]
-              cache = mode['checks'][scope]['target_cache']
-              directory = f'ptsip-{engine}-target'
-              if (set(cache) != {'enabled', 'directory', 'rebuild_packages'} or type(cache['enabled']) is not bool
-                      or cache['directory'] != directory or cache['rebuild_packages'] != packages):
-                  raise SystemExit('invalid scoped Rust Target settings')
-              argv = mode['checks'][scope]['argv']
+          cache = mode['checks'][scope]['target_cache']
+          directory = f'ptsip-{engine}-target'
+          if (set(cache) != {'enabled', 'directory', 'rebuild_packages'} or type(cache['enabled']) is not bool
+                  or cache['directory'] != directory or cache['rebuild_packages'] != packages):
+              raise SystemExit('invalid scoped Rust Target settings')
           target = Path(env['RUNNER_TEMP']) / cache['directory']
           with open(env['GITHUB_ENV'], 'a', encoding='utf-8') as settings:
               print(f'CARGO_TARGET_DIR={target}', file=settings)
-              if scope == 'profile':
-                  print(f'PTSIP_PROFILE_TEST_TARGET={target}', file=settings)
-              elif engine == 'execution':
+              if engine == 'execution':
                   print(f'PTSIP_EXECUTION_TEST_TARGET={target}', file=settings)
 
           # Unknown runner images or dependency inputs can still run the locked tests.
@@ -576,8 +510,7 @@ jobs:
               if not root.joinpath('Cargo.toml').is_file() or not root.joinpath('Cargo.lock').is_file():
                   raise SystemExit(0)
               lock = cargo_document(root / 'Cargo.lock')
-              allowed_local = {'ptsip-engine-' + package} if scope == 'profile' else local_names
-              if any('source' not in dep and dep['name'] not in allowed_local for dep in lock['package']):
+              if any('source' not in dep and dep['name'] not in local_names for dep in lock['package']):
                   raise SystemExit(0)
 
           flags = {k: v for k, v in env.items()
@@ -595,11 +528,11 @@ jobs:
           identity = {
               'runner': [env['RUNNER_LABEL'], env['ImageOS'], env['ImageVersion']],
               'toolchain': toolchain, 'external_configs': external_configs,
-              'inputs': env['CARGO_INPUTS'], 'flags': flags, 'packages': packages, 'argv': argv,
+              'inputs': env['CARGO_INPUTS'], 'flags': flags, 'packages': packages, 'argv': mode['checks'][scope]['argv'],
               'workspace': str(cwd), 'cargo_home': str(cargo_home),
           }
           digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-          prefix = f"ptsip-rebase-v1-{env['BENCH_SERIES']}-target-{env['RUNNER_OS']}-{env['RUNNER_ARCH']}-{scope}-{digest}-"
+          prefix = f"ptsip-work-profile-native-target-v1-{env['RUNNER_OS']}-{env['RUNNER_ARCH']}-{scope}-{digest}-"
           with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as outputs:
               print(f'path={target}', file=outputs)
               print(f'prefix={prefix}', file=outputs)
@@ -627,11 +560,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
           grep -F -- '--- PASS: TestNativeProfileIdentityRewriteVerification (' "$RUNNER_TEMP/native-profile-verification.log"
-          if [[ "$PTSIP_PROFILE_REUSE_CLI" == true ]]; then
-            [[ "$(grep -Fc 'PTSIP_REBASE_CLI_BUILD' "$RUNNER_TEMP/native-profile-verification.log")" -eq 1 ]]
-            [[ "$(grep -Fc 'PTSIP_REBASE_CLI_COPY' "$RUNNER_TEMP/native-profile-verification.log")" -ge 2 ]]
-            [[ "$(grep -F 'PTSIP_REBASE_CLI_COPY' "$RUNNER_TEMP/native-profile-verification.log" | sed 's/.*sha256=//' | sort -u | wc -l)" -eq 1 ]]
-          fi
       - name: Execute configured native work checks
         if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
         shell: bash
@@ -648,10 +576,7 @@ jobs:
 
           registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
           mode = registry['work_modes'][os.environ['WORK_MODE']]
-          source_branch = registry['benchmark_rebaseline']['source_branch']
-          if (mode['branch'] != 'refs/heads/' + source_branch
-                  or os.environ['GITHUB_REF'] != 'refs/heads/experiment/ptsip-verification-optimization'
-                  or mode['publication_authorized'] is not False):
+          if mode['branch'] != os.environ['GITHUB_REF'] or mode['publication_authorized'] is not False:
               raise SystemExit('work mode branch or authority mismatch')
           if mode['priority'] != ['execution-rust', 'profile', 'authority', 'validation-rust', 'discovery-rust', 'projection-rust', 'history'] or mode['matrix_max_parallel'] != 4:
               raise SystemExit('work mode scheduling configuration differs from the current workflow')
@@ -701,16 +626,6 @@ jobs:
                   if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
                       raise SystemExit('required Rust test did not actually pass: ' + name)
           PY
-      - name: Record experimental cache state
-        if: ${{ !cancelled() }}
-        shell: bash
-        env:
-          GO_HIT: ${{ steps.bench_go_cache.outputs.cache-hit }}
-          RUST_HIT: ${{ steps.bench_rust_cache.outputs.cache-hit }}
-          TARGET_HIT: ${{ steps.restore_native_target.outputs.cache-hit }}
-          TARGET_KEY: ${{ steps.native_target.outputs.key }}
-        run: |
-          echo "PTSIP_REBASE_CACHE phase=$BENCH_PHASE variant=$BENCH_VARIANT series=$BENCH_SERIES go=$GO_HIT rust=$RUST_HIT target=$TARGET_HIT target_key=$TARGET_KEY"
       - name: Save verified Rust Target
         if: ${{ success() && steps.native_target.outputs.key != '' && steps.restore_native_target.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
@@ -720,13 +635,12 @@ jobs:
 
   work-native-verification-ubuntu:
     name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
-    needs: rebaseline-select
-    if: ${{ github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-rebaseline' && needs.rebaseline-select.result == 'success' }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
     strategy:
       fail-fast: false
-      max-parallel: ${{ fromJSON(needs.rebaseline-select.outputs.ubuntu) }}
+      max-parallel: 4
       matrix:
         scope: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
         runner: [ubuntu-24.04]
@@ -904,7 +818,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-rebaseline' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}

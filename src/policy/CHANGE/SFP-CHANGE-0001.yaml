@@ -1609,6 +1609,24 @@ Policy_Content:
           implementation_interfaces: "PLAN_DERIVED_WITHIN_EFFECTIVE_CONTRACTS"
           implementation_authority: "SEPARATE_PLAN_APPROVAL_REQUIRED"
         implementation_authority: "SEPARATE_PLAN_APPROVAL_REQUIRED"
+      legacy_python_verifier_retirement_20261215:
+        decision_source: USER_EXPLICIT_CHAT_2026_12_15
+        release_scope: "0.3.8"
+        legacy_agent_classification_input_and_validation: NOT_SUPPORTED_IN_0_3_8
+        legacy_external_artifact_sidecar_validation: DEFERRED_NOT_COMMITTED_IN_0_3_8
+        legacy_python_conformance_diagnostic_generation_and_audit: DO_NOT_RESTORE
+        retired_python_verifiers_and_historical_path_permissions: NOT_CURRENT_SUPPORT_OR_RESTORATION_AUTHORITY
+        exact_legacy_schema_candidates:
+          - src/ptsip/specdata/ptsip-agent-classification.schema.json
+          - src/ptsip/specdata/ptsip-artifact-evidence.schema.json
+          - src/ptsip/specdata/ptsip-diagnostic.schema.json
+        source_retirement_condition: VERIFY_NO_REQUIRED_ACTIVE_CONSUMER_OR_REPLACE_REQUIRED_VERIFICATION_UNDER_EXISTING_APPROVED_OWNER
+        historical_decisions_and_evidence: PRESERVE_WITHOUT_REACTIVATION
+        current_classification_and_release_artifact_integrity: PRESERVE
+        current_diagnostics_and_independent_normalized_evidence_verification: PRESERVE
+        registered_profile_and_rbac_contracts: PRESERVE
+        new_registry_or_standalone_replacement_schema: NOT_AUTHORIZED
+        policy_mutation_by_implementation_assignees: NOT_AUTHORIZED
   - id: SRC-0010
     source_pointer: /authority_semantics/semantic_unit_a917c21c1554
     value: true
@@ -2020,7 +2038,7 @@ Policy_Content:
       depends_on: []
   source_document:
     path: src/policy/CHANGE/SFP-CHANGE-0001.yaml
-    sha256: f683dc57aabd395296d855ce381fb1fcb62954aef15286325b8fe1731e2da33d
+    sha256: 4cd55e2799ff3742656dc643bdbb848b874459e9874f3d9e521acf33fba8a529
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

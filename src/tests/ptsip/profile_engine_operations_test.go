@@ -25,7 +25,6 @@ var profileRuntimes = struct {
 	paths map[string]profileRuntime
 }{paths: map[string]profileRuntime{}}
 var profileTestTemporary string
-var profilePlainCLI []byte // protected by profileRuntimes mutex
 
 func TestMain(m *testing.M) {
 	var err error
@@ -82,24 +81,7 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	if err := os.MkdirAll(installed.scripts, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if os.Getenv("PTSIP_PROFILE_REUSE_CLI") == "true" {
-		if profilePlainCLI == nil {
-			shared := filepath.Join(profileTestTemporary, "rebaseline-plain-cli"+suffix)
-			buildCommand(t, "go", "-C", product, "build", "-o", shared, ".")
-			binary, err := os.ReadFile(shared)
-			if err != nil || len(binary) == 0 {
-				t.Fatalf("read built CLI: %v", err)
-			}
-			profilePlainCLI = binary
-			t.Log("PTSIP_REBASE_CLI_BUILD")
-		}
-		if err := os.WriteFile(installed.cli, profilePlainCLI, 0o755); err != nil {
-			t.Fatal(err)
-		}
-		t.Logf("PTSIP_REBASE_CLI_COPY kind=%s sha256=%x", kind, sha256.Sum256(profilePlainCLI))
-	} else {
-		buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
-	}
+	buildCommand(t, "go", "-C", product, "build", "-o", installed.cli, ".")
 	data, err := os.ReadFile(filepath.Join(target, "debug", "ptsip-engine-"+kind+suffix))
 	if err != nil {
 		t.Fatal(err)
