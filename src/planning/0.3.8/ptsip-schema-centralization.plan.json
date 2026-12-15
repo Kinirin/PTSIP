@@ -1632,8 +1632,8 @@
       "sources": [
         "src/ptsip/specdata/ptsip-agent-classification.schema.json"
       ],
-      "readiness": "STANDALONE_MIGRATION_NOT_REQUIRED_BY_USER_LATEST",
-      "decision": "USE_NECESSARY_FIELDS_IN_EXISTING_CONTRACTS_AFTER_ACTUAL_CONSUMER_ANALYSIS",
+      "readiness": "CONDITIONAL_RETIREMENT_UNDER_WU08_20261215",
+      "decision": "RETIRE_ONLY_AFTER_CONSUMER_AND_RETAINED_VERIFICATION_CLOSURE_NO_NEW_SCHEMA",
       "previous_provisional_location": "src/ptsip/schemas/storage/evidence/agent-classification.schema.json",
       "activation": "NO_NEW_STANDALONE_TARGET_REQUIRED_OR_CREATED",
       "path_pattern": null,
@@ -1650,8 +1650,8 @@
       "sources": [
         "src/ptsip/specdata/ptsip-artifact-evidence.schema.json"
       ],
-      "readiness": "STANDALONE_MIGRATION_NOT_REQUIRED_BY_USER_LATEST",
-      "decision": "USE_NECESSARY_FIELDS_IN_EXISTING_CONTRACTS_AFTER_ACTUAL_CONSUMER_ANALYSIS",
+      "readiness": "CONDITIONAL_RETIREMENT_UNDER_WU08_20261215",
+      "decision": "RETIRE_ONLY_AFTER_CONSUMER_AND_RETAINED_VERIFICATION_CLOSURE_NO_NEW_SCHEMA",
       "previous_provisional_location": "src/ptsip/schemas/storage/evidence/artifact-evidence.schema.json",
       "activation": "NO_NEW_STANDALONE_TARGET_REQUIRED_OR_CREATED",
       "path_pattern": null,
@@ -1668,8 +1668,8 @@
       "sources": [
         "src/ptsip/specdata/ptsip-diagnostic.schema.json"
       ],
-      "readiness": "STANDALONE_MIGRATION_NOT_REQUIRED_BY_USER_LATEST",
-      "decision": "USE_NECESSARY_FIELDS_IN_EXISTING_CONTRACTS_AFTER_ACTUAL_CONSUMER_ANALYSIS",
+      "readiness": "CONDITIONAL_RETIREMENT_UNDER_WU08_20261215",
+      "decision": "RETIRE_ONLY_AFTER_CONSUMER_AND_RETAINED_VERIFICATION_CLOSURE_NO_NEW_SCHEMA",
       "previous_provisional_location": "src/ptsip/schemas/storage/evidence/diagnostic.schema.json",
       "activation": "NO_NEW_STANDALONE_TARGET_REQUIRED_OR_CREATED",
       "path_pattern": null,
@@ -2509,8 +2509,8 @@
       "source_size_bytes": 1870,
       "target_path": null,
       "role": "Agent classification evidence",
-      "gate": "PATH_REVIEW_NOT_COMPLETED_NO_SCHEMA_GENERATION",
-      "action": "NO_MOVE_TO_REJECTED_CENTRAL_PATH;SOURCE_ONLY_UNTIL_DUTY_OWNER_AND_TARGET_APPROVED",
+      "gate": "NO_REQUIRED_ACTIVE_CONSUMER_OR_VERIFIED_EXISTING_OWNER_REPLACEMENT",
+      "action": "CONDITIONAL_RETIREMENT_20261215_UNDER_WU08_NO_RESTORATION_OR_NEW_SCHEMA",
       "target_activation": "DENIED_REEVALUATE_LOCATION",
       "previous_provisional_target": "src/ptsip/schemas/storage/evidence/agent-classification.schema.json",
       "target_owner": "UNRESOLVED_NON_ENGINE_OWNER",
@@ -2522,8 +2522,8 @@
       "source_size_bytes": 1981,
       "target_path": null,
       "role": "Artifact evidence",
-      "gate": "PATH_REVIEW_NOT_COMPLETED_NO_SCHEMA_GENERATION",
-      "action": "NO_MOVE_TO_REJECTED_CENTRAL_PATH;SOURCE_ONLY_UNTIL_DUTY_OWNER_AND_TARGET_APPROVED",
+      "gate": "NO_REQUIRED_ACTIVE_CONSUMER_OR_VERIFIED_EXISTING_OWNER_REPLACEMENT",
+      "action": "CONDITIONAL_RETIREMENT_20261215_UNDER_WU08_NO_RESTORATION_OR_NEW_SCHEMA",
       "target_activation": "DENIED_REEVALUATE_LOCATION",
       "previous_provisional_target": "src/ptsip/schemas/storage/evidence/artifact-evidence.schema.json",
       "target_owner": "UNRESOLVED_NON_ENGINE_OWNER",
@@ -2535,8 +2535,8 @@
       "source_size_bytes": 1513,
       "target_path": null,
       "role": "Diagnostic record",
-      "gate": "PATH_REVIEW_NOT_COMPLETED_NO_SCHEMA_GENERATION",
-      "action": "NO_MOVE_TO_REJECTED_CENTRAL_PATH;SOURCE_ONLY_UNTIL_DUTY_OWNER_AND_TARGET_APPROVED",
+      "gate": "NO_REQUIRED_ACTIVE_CONSUMER_OR_VERIFIED_EXISTING_OWNER_REPLACEMENT",
+      "action": "CONDITIONAL_RETIREMENT_20261215_UNDER_WU08_NO_RESTORATION_OR_NEW_SCHEMA",
       "target_activation": "DENIED_REEVALUATE_LOCATION",
       "previous_provisional_target": "src/ptsip/schemas/storage/evidence/diagnostic.schema.json",
       "target_owner": "UNRESOLVED_NON_ENGINE_OWNER",
@@ -3553,6 +3553,7 @@
         "exact evidence of replaced functionality"
       ],
       "actions": [
+        "USER_EXPLICIT_CHAT_2026_12_15; SFP-CHANGE-0001#SRC-0009/legacy_python_verifier_retirement_20261215: group the three exact legacy Evidence schema candidates and obsolete verification references in one VC-06/WU-08 implementation batch. For each schema require zero supported active consumers or a verified existing-owner replacement for retained obligations; hold only unresolved slices. In developer/tests/release/publication_test.go reconcile only TestPublicationArtifactVerificationRemainsBoundToExactProductArtifact and its stale Tool_artifact_verify.ps1 reference after proving retained checksum, installation and exact-artifact verification coverage. Preserve the sibling test and valid gates. Clean up only obsolete references to retired formats. Preserve historical MPD-CNTR-0001, independent Normalized Evidence validation, official Profile/RBAC schemas, the residual RBAC JSON, and the remaining registry. Agent 3 coordinates; Agent 2 may implement and verify this bounded batch on the existing work branch, with no policy mutation, workflow gate weakening, main merge or publication.",
         "Delete superseded source files after verified semantic replacement; for expressly retired functionality prove zero active required consumers and no replacement obligation before deletion.",
         "delete zero-byte placeholders only if no readers or ownership remain",
         "keep any unresolved source file with BLOCKED status",
