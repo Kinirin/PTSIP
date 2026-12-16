@@ -1,0 +1,76 @@
+{
+  "source_sha": "0075a1b97215f05c7b32400989c9aba8f728beeb",
+  "source_tree": "9949a9f05230b8644529df46750f93f39500b770",
+  "experiment_base": "9abf065a41b51e15bc82cd631a1614c3b9fccbcd",
+  "branch": "experiment/ptsip-verification-optimization",
+  "slots": {
+    "windows": 6,
+    "ubuntu": 6
+  },
+  "allowed_diff": [
+    ".github/experiments/cli-comparison.py",
+    ".github/experiments/followup.py",
+    ".github/experiments/followup.json",
+    ".github/test_modes.yaml",
+    ".github/workflows/tooling-test.yml",
+    "src/tests/ptsip/profile_engine_operations_test.go"
+  ],
+  "scenarios": {
+    "s00": {
+      "reuse": false,
+      "go_cache": "all",
+      "rust_cache": "on",
+      "target_cache": "on",
+      "diagnostic": false
+    },
+    "s01": {
+      "reuse": true,
+      "go_cache": "all",
+      "rust_cache": "on",
+      "target_cache": "on",
+      "diagnostic": false
+    },
+    "s02": {
+      "reuse": true,
+      "go_cache": "linux-off",
+      "rust_cache": "on",
+      "target_cache": "on",
+      "diagnostic": false
+    },
+    "s03": {
+      "reuse": true,
+      "go_cache": "windows-off",
+      "rust_cache": "on",
+      "target_cache": "on",
+      "diagnostic": false
+    },
+    "s04": {
+      "reuse": true,
+      "go_cache": "both-off",
+      "rust_cache": "on",
+      "target_cache": "on",
+      "diagnostic": false
+    },
+    "s05": {
+      "reuse": true,
+      "go_cache": "all",
+      "rust_cache": "off",
+      "target_cache": "on",
+      "diagnostic": false
+    },
+    "s06": {
+      "reuse": true,
+      "go_cache": "all",
+      "rust_cache": "on",
+      "target_cache": "off",
+      "diagnostic": false
+    },
+    "d01": {
+      "reuse": true,
+      "go_cache": "all",
+      "rust_cache": "on",
+      "target_cache": "on",
+      "diagnostic": true
+    }
+  }
+}

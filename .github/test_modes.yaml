@@ -249,3 +249,13 @@ work_modes:
       directory: ptsip-profile-target
       rebuild_packages: [context, discovery, execution, projection, storage, validation]
     checks: *native_work_checks
+  benchmark-followup:
+    branch: refs/heads/experiment/ptsip-verification-optimization
+    priority: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+    matrix_max_parallel: 6
+    publication_authorized: false
+    profile_target:
+      enabled: true
+      directory: ptsip-profile-target
+      rebuild_packages: [context, discovery, execution, projection, storage, validation]
+    checks: *native_work_checks

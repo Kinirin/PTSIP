@@ -42,6 +42,14 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
+// Observational timings only; they do not change any acceptance checks.
+func profileTiming(t *testing.T, kind, stage string, started time.Time) {
+	t.Helper()
+	if os.Getenv("PTSIP_PROFILE_TIMING") == "true" {
+		t.Logf("PTSIP_PROFILE_TIMING kind=%s stage=%s elapsed_ms=%d", kind, stage, time.Since(started).Milliseconds())
+	}
+}
+
 func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	t.Helper()
 	profileRuntimes.Lock()
@@ -75,13 +83,18 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 		}
 		target = dir
 	}
+	started := time.Now()
 	buildCommand(t, cargo, "clean", "--manifest-path", filepath.Join(engine, "Cargo.toml"), "-p", "ptsip-engine-"+kind)
+	profileTiming(t, kind, "rust_clean", started)
+	started = time.Now()
 	buildCommand(t, cargo, "build", "--locked", "--manifest-path", filepath.Join(engine, "Cargo.toml"))
+	profileTiming(t, kind, "rust_build", started)
 	root := filepath.Join(profileTestTemporary, kind)
 	installed := profileRuntime{cli: filepath.Join(root, "scripts", "ptsip-go"+suffix), scripts: filepath.Join(root, "scripts"), packageRoot: filepath.Join(root, "package")}
 	if err := os.MkdirAll(installed.scripts, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	started = time.Now()
 	if os.Getenv("PTSIP_PROFILE_REUSE_CLI") == "true" {
 		if profileSharedCLI == nil {
 			binary := filepath.Join(profileTestTemporary, "shared-ptsip-go"+suffix)
@@ -107,6 +120,8 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 			t.Logf("PTSIP_CLI_INDEPENDENT_BUILD kind=%s", kind)
 		}
 	}
+	profileTiming(t, kind, "cli_prepare", started)
+	started = time.Now()
 	data, err := os.ReadFile(filepath.Join(target, "debug", "ptsip-engine-"+kind+suffix))
 	if err != nil {
 		t.Fatal(err)
@@ -114,8 +129,11 @@ func installedProfileRuntime(t *testing.T, kind string) profileRuntime {
 	if err := os.WriteFile(filepath.Join(installed.scripts, "ptsip-engine-"+kind+suffix), data, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	profileTiming(t, kind, "engine_install", started)
+	started = time.Now()
 	copyJSONTree(t, filepath.Join(product, "schemas"), filepath.Join(installed.packageRoot, "schemas"))
 	copyJSONTree(t, filepath.Join(product, "engines"), filepath.Join(installed.packageRoot, "engines"))
+	profileTiming(t, kind, "package_copy", started)
 	profileRuntimes.paths[kind] = installed
 	return installed
 }
@@ -140,7 +158,9 @@ func runProfileOperation(t *testing.T, kind, operation string, input object) (ob
 	cmd.Stdin = bytes.NewReader(request)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	started := time.Now()
 	err = cmd.Run()
+	profileTiming(t, kind, "router_call", started)
 	var response object
 	if parseErr := json.Unmarshal(stdout.Bytes(), &response); parseErr != nil {
 		return nil, fmt.Errorf("native response: %w (%v): %s %s", parseErr, err, stdout.String(), stderr.String())

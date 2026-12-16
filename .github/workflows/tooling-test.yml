@@ -1,5 +1,5 @@
 name: tooling-test
-run-name: ${{ inputs.mode == 'benchmark-cli-reuse' && format('CLI comparison / {0}', inputs.targets) || github.workflow }}
+run-name: ${{ inputs.mode == 'benchmark-followup' && format('Follow-up / {0}', inputs.targets) || inputs.mode == 'benchmark-cli-reuse' && format('CLI comparison / {0}', inputs.targets) || github.workflow }}
 on:
   push:
     branches: [main, work/ptsip-0.3.8-wheel-proof]
@@ -354,8 +354,8 @@ jobs:
           esac
 
   cli-selection:
-    name: CLI comparison selection
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'benchmark-cli-reuse' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    name: ${{ inputs.mode == 'benchmark-followup' && 'Follow-up selection' || 'CLI comparison selection' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-cli-reuse' || inputs.mode == 'benchmark-followup') && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -366,6 +366,11 @@ jobs:
       phase: ${{ steps.select.outputs.phase }}
       variant: ${{ steps.select.outputs.variant }}
       reuse: ${{ steps.select.outputs.reuse }}
+      scenario: ${{ steps.select.outputs.scenario }}
+      go_cache: ${{ steps.select.outputs.go_cache }}
+      rust_cache: ${{ steps.select.outputs.rust_cache }}
+      target_cache: ${{ steps.select.outputs.target_cache }}
+      diagnostic: ${{ steps.select.outputs.diagnostic }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -380,18 +385,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CLI_TARGET: ${{ inputs.targets }}
+          BENCH_MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
-          python .github/experiments/cli-comparison.py --self-test
-          python .github/experiments/cli-comparison.py
+          if [ "$BENCH_MODE" = benchmark-followup ]; then
+            python .github/experiments/followup.py --self-test
+            python .github/experiments/followup.py
+          else
+            python .github/experiments/cli-comparison.py --self-test
+            python .github/experiments/cli-comparison.py
+          fi
 
   # Work verification shares the same steps as standalone product verification.
   # Each OS matrix schedules the long-running scopes first, independently.
   work-native-verification:
     name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
     needs: cli-selection
-    if: ${{ needs.cli-selection.result == 'success' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && inputs.mode == 'benchmark-cli-reuse' }}
+    if: ${{ needs.cli-selection.result == 'success' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-cli-reuse' || inputs.mode == 'benchmark-followup') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
     strategy:
@@ -408,6 +419,14 @@ jobs:
       BENCH_PHASE: ${{ needs.cli-selection.outputs.phase }}
       BENCH_VARIANT: ${{ needs.cli-selection.outputs.variant }}
       PTSIP_PROFILE_REUSE_CLI: ${{ needs.cli-selection.outputs.reuse }}
+      BENCH_MODE: ${{ needs.cli-selection.outputs.series != '' && inputs.mode || '' }}
+      BENCH_CACHE_NS: ${{ inputs.mode == 'benchmark-followup' && 'ptsip-followup-v1' || 'ptsip-cli-v1' }}
+      BENCH_SCENARIO: ${{ needs.cli-selection.outputs.scenario }}
+      BENCH_GO_CACHE: ${{ needs.cli-selection.outputs.go_cache }}
+      BENCH_RUST_CACHE: ${{ needs.cli-selection.outputs.rust_cache }}
+      BENCH_TARGET_CACHE: ${{ needs.cli-selection.outputs.target_cache }}
+      BENCH_DIAGNOSTIC: ${{ needs.cli-selection.outputs.diagnostic }}
+      PTSIP_PROFILE_TIMING: ${{ inputs.mode == 'benchmark-followup' && 'true' || 'false' }}
     steps: &native_verification_steps
       - uses: actions/checkout@v7
         with:
@@ -459,13 +478,13 @@ jobs:
           echo "digest=$(go version | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Restore and save comparison Go cache
         id: cli_go_cache
-        if: ${{ steps.cli_go.outputs.digest != '' }}
+        if: ${{ steps.cli_go.outputs.digest != '' && (matrix.scope == 'authority' || env.BENCH_GO_CACHE == '' || env.BENCH_GO_CACHE == 'all' || (runner.os == 'Windows' && env.BENCH_GO_CACHE == 'linux-off') || (runner.os == 'Linux' && env.BENCH_GO_CACHE == 'windows-off')) }}
         uses: actions/cache@v6
         with:
           path: |
             ${{ runner.temp }}/ptsip-cli-go-modules
             ${{ runner.temp }}/ptsip-cli-go-build
-          key: ptsip-cli-v1-${{ env.BENCH_SERIES }}-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-go-${{ steps.cli_go.outputs.digest }}-${{ hashFiles('**/go.mod', '**/go.sum') }}-${{ github.sha }}
+          key: ${{ env.BENCH_CACHE_NS }}-${{ env.BENCH_SERIES }}-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-go-${{ steps.cli_go.outputs.digest }}-${{ hashFiles('**/go.mod', '**/go.sum') }}-${{ github.sha }}
       - uses: dtolnay/rust-toolchain@stable
         if: ${{ matrix.scope != 'history' }}
       - name: Configure shared Profile test-only Cargo Target
@@ -504,11 +523,11 @@ jobs:
             ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-
       - name: Restore and save comparison Rust compiler cache
         id: cli_rust_cache
-        if: ${{ env.BENCH_SERIES != '' && (matrix.scope == 'profile' || matrix.scope == 'execution-rust') }}
+        if: ${{ env.BENCH_SERIES != '' && (matrix.scope == 'profile' || matrix.scope == 'execution-rust') && (matrix.scope != 'profile' || env.BENCH_RUST_CACHE != 'off') }}
         uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/ptsip-sccache
-          key: ptsip-cli-v1-${{ env.BENCH_SERIES }}-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-rust-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-${{ github.sha }}
+          key: ${{ env.BENCH_CACHE_NS }}-${{ env.BENCH_SERIES }}-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-rust-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-${{ github.sha }}
       - uses: actions/setup-python@v6
         if: ${{ matrix.scope != 'history' && (matrix.scope != 'profile' || env.BENCH_SERIES != '') }}
         with:
@@ -532,7 +551,7 @@ jobs:
           env = os.environ
           scope = env['SCOPE']
           benchmark = bool(env.get('BENCH_SERIES'))
-          mode_id = 'benchmark-cli-reuse' if benchmark else 'work-profile-native'
+          mode_id = env['BENCH_MODE'] if benchmark else 'work-profile-native'
           mode = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))['work_modes'][mode_id]
           engine = scope.removesuffix('-rust')
           if scope == 'profile' and benchmark:
@@ -557,6 +576,10 @@ jobs:
                   print(f'PTSIP_EXECUTION_TEST_TARGET={target}', file=settings)
               if scope == 'profile':
                   print(f'PTSIP_PROFILE_TEST_TARGET={target}', file=settings)
+
+          if scope == 'profile' and env.get('BENCH_TARGET_CACHE') == 'off':
+              print('Profile remote Target disabled; local shared Target and fresh rebuilds retained')
+              raise SystemExit(0)
 
           # Unknown runner images or dependency inputs can still run the locked tests.
           if not cache['enabled'] or not all(env.get(key) for key in ('ImageOS', 'ImageVersion', 'CARGO_INPUTS')):
@@ -610,7 +633,7 @@ jobs:
               'workspace': str(cwd), 'cargo_home': str(cargo_home),
           }
           digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
-          namespace = f"ptsip-cli-v1-{env['BENCH_SERIES']}" if benchmark else "ptsip-work-profile-native-target-v1"
+          namespace = f"{env['BENCH_CACHE_NS']}-{env['BENCH_SERIES']}" if benchmark else "ptsip-work-profile-native-target-v1"
           prefix = f"{namespace}-{env['RUNNER_OS']}-{env['RUNNER_ARCH']}-{scope}-{digest}-"
           with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as outputs:
               print(f'path={target}', file=outputs)
@@ -644,7 +667,7 @@ jobs:
         if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
         shell: bash
         env:
-          WORK_MODE: ${{ env.BENCH_SERIES != '' && 'benchmark-cli-reuse' || 'work-profile-native' }}
+          WORK_MODE: ${{ env.BENCH_MODE != '' && env.BENCH_MODE || 'work-profile-native' }}
           SCOPE: ${{ matrix.scope }}
         run: |
           set -euo pipefail
@@ -658,7 +681,7 @@ jobs:
           mode = registry['work_modes'][os.environ['WORK_MODE']]
           if mode['branch'] != os.environ['GITHUB_REF'] or mode['publication_authorized'] is not False:
               raise SystemExit('work mode branch or authority mismatch')
-          if mode['priority'] != ['execution-rust', 'profile', 'authority', 'validation-rust', 'discovery-rust', 'projection-rust', 'history'] or mode['matrix_max_parallel'] != (6 if os.environ['WORK_MODE'] == 'benchmark-cli-reuse' else 4):
+          if mode['priority'] != ['execution-rust', 'profile', 'authority', 'validation-rust', 'discovery-rust', 'projection-rust', 'history'] or mode['matrix_max_parallel'] != (6 if os.environ['WORK_MODE'] in ('benchmark-cli-reuse', 'benchmark-followup') else 4):
               raise SystemExit('work mode scheduling configuration differs from the current workflow')
           rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
           if set(mode['checks']) != {'authority', *rust_scopes}:
@@ -726,6 +749,24 @@ jobs:
           else:
               raise SystemExit('invalid CLI comparison variant')
           print(f'PTSIP_CLI_PROOF shared_builds={len(builds)} independent_builds={len(independent)} copies={len(copies)}')
+      - name: Collect follow-up Profile timing evidence
+        if: ${{ env.BENCH_MODE == 'benchmark-followup' && matrix.scope == 'profile' }}
+        shell: python
+        run: |
+          import os, sys
+          sys.path.insert(0, '.github/experiments')
+          import followup
+          followup.timing_evidence()
+
+      - name: Probe static Profile facts without dropping native checks
+        if: ${{ env.BENCH_MODE == 'benchmark-followup' && env.BENCH_DIAGNOSTIC == 'true' && matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(ProjectProfileHistoricalContractSelection|ProfileOperationRegistrationAndSourceClosure)$' . | tee "$RUNNER_TEMP/profile-fact-probe.log"
+          grep -F -- '--- PASS: TestProjectProfileHistoricalContractSelection (' "$RUNNER_TEMP/profile-fact-probe.log"
+          grep -F -- '--- PASS: TestProfileOperationRegistrationAndSourceClosure (' "$RUNNER_TEMP/profile-fact-probe.log"
+
       - name: Record CLI comparison cache state
         if: ${{ always() && env.BENCH_SERIES != '' }}
         shell: bash
@@ -734,7 +775,7 @@ jobs:
           RUST_HIT: ${{ steps.cli_rust_cache.outputs.cache-hit }}
           TARGET_HIT: ${{ steps.restore_native_target.outputs.cache-hit }}
           TARGET_KEY: ${{ steps.native_target.outputs.key }}
-        run: echo "PTSIP_CLI_CACHE variant=$BENCH_VARIANT phase=$BENCH_PHASE series=$BENCH_SERIES go=$GO_HIT rust=$RUST_HIT target=$TARGET_HIT target_key=$TARGET_KEY"
+        run: echo "PTSIP_CLI_CACHE variant=$BENCH_VARIANT phase=$BENCH_PHASE series=$BENCH_SERIES go=$GO_HIT rust=$RUST_HIT target=$TARGET_HIT target_key=$TARGET_KEY scenario=$BENCH_SCENARIO go_policy=$BENCH_GO_CACHE rust_policy=$BENCH_RUST_CACHE target_policy=$BENCH_TARGET_CACHE"
       - name: Save verified Rust Target
         if: ${{ success() && steps.native_target.outputs.key != '' && steps.restore_native_target.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
@@ -745,7 +786,7 @@ jobs:
   work-native-verification-ubuntu:
     name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
     needs: cli-selection
-    if: ${{ needs.cli-selection.result == 'success' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && inputs.mode == 'benchmark-cli-reuse' }}
+    if: ${{ needs.cli-selection.result == 'success' && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' && (inputs.mode == 'benchmark-cli-reuse' || inputs.mode == 'benchmark-followup') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
     strategy:
@@ -928,7 +969,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-cli-reuse' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'benchmark-cli-reuse' && inputs.mode != 'benchmark-followup' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
