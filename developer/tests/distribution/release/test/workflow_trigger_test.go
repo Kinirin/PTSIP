@@ -229,6 +229,7 @@ func TestReleaseStructureManualPublicationWorkflowBoundary(t *testing.T) {
 	// Every case uses an isolated, otherwise valid workflow. Only the trigger
 	// structure (or the canonical/retired file boundary) changes.
 	const jobs = "\njobs:\n  fixture:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo fixture\n"
+	const aliasKeyControl = "run-name: &second ON\non: workflow_dispatch"
 	cases := []struct {
 		name, trigger, want string
 	}{
@@ -248,7 +249,8 @@ func TestReleaseStructureManualPublicationWorkflowBoundary(t *testing.T) {
 		{"unrelated_case_distinct_keys", "x-note: first\nX-note: second\non: workflow_dispatch", ""},
 		{"duplicate_on_uppercase", "on: workflow_dispatch\nON: push", "TRIGGER_DUPLICATE"},
 		{"duplicate_on_mixed_case_first", "On: {release: {types: [published]}}\non: workflow_dispatch", "TRIGGER_DUPLICATE"},
-		{"duplicate_on_alias_key", "name: &second ON\non: workflow_dispatch\n*second: push", "TRIGGER_DUPLICATE"},
+		{"alias_key_without_conflict", aliasKeyControl, ""},
+		{"duplicate_on_alias_key", aliasKeyControl + "\n*second: push", "TRIGGER_DUPLICATE: conflicting top-level trigger declarations"},
 		{"duplicate_on_quoted_case_variant", "on: workflow_dispatch\n'oN': workflow_dispatch", "TRIGGER_DUPLICATE"},
 		{"noncanonical_on_alone", "On: workflow_dispatch", "TRIGGER_MANUAL_MISSING"},
 		{"alias_reenters_on_mapping", "on: &events\n  workflow_dispatch:\n    inputs: *events", "TRIGGER_STRUCTURE"},
@@ -303,7 +305,13 @@ func TestReleaseStructureManualPublicationWorkflowBoundary(t *testing.T) {
 				}
 				return
 			}
-			if err == nil || !strings.HasPrefix(err.Error(), tc.want+":") {
+			// A full expected reason requires exact equality; category-only
+			// expectations retain the existing prefix check.
+			if strings.Contains(tc.want, ":") {
+				if err == nil || err.Error() != tc.want {
+					t.Fatalf("wanted exact reason %q, got %v", tc.want, err)
+				}
+			} else if err == nil || !strings.HasPrefix(err.Error(), tc.want+":") {
 				t.Fatalf("wanted %s, got %v", tc.want, err)
 			}
 			t.Logf("rejected as intended: %v", err)
