@@ -94,6 +94,13 @@ def timing_rows(log):
 
 def timing_evidence():
     log = (Path(os.environ["RUNNER_TEMP"]) / "native-profile-verification.log").read_text(encoding="utf-8")
+    passed = set(re.findall(r"^\s*--- PASS: (Test\S+) \(", log, re.M))
+    skipped = re.findall(r"^\s*--- SKIP: (Test\S+) \(", log, re.M)
+    expected = set(CFG["profile_pass_reference"]["names"])
+    need(passed == expected and not skipped,
+         "Profile coverage drift: missing=" + str(sorted(expected - passed))
+         + " extra=" + str(sorted(passed - expected)) + " skipped=" + str(skipped))
+    print(f"PTSIP_PROFILE_PASS_INVENTORY count={len(passed)} skips={len(skipped)}")
     rows = timing_rows(log)
     for stage in STAGES:
         actual = [kind for kind, name, _ in rows if name == stage]
@@ -130,6 +137,10 @@ def self_test():
     need(timing_rows("    sample.go:12: PTSIP_PROFILE_TIMING kind=discovery stage=rust_build elapsed_ms=123\n")
          == [("discovery", "rust_build", 123)], "timing parse regression")
     need(len(BASE["expected_jobs"]()) == 15, "job inventory")
+    reference = CFG["profile_pass_reference"]
+    need(len(reference["names"]) == len(set(reference["names"])) == 69, "Profile reference inventory")
+    need(reference["sha"] == CFG["experiment_base"], "Profile reference source mismatch")
+    need(len(reference["jobs"]) == 2, "Profile reference OS evidence")
     print("Follow-up selector self-test PASS")
 
 

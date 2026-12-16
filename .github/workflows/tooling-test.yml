@@ -14,11 +14,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts, product-contract-history and work-profile-native
+        description: Test mode (experiment branch: benchmark-followup; targets s00:cold through s06:cold or d01:cold)
         type: string
         default: ''
       targets:
-        description: Registered selection; empty uses registry default
+        description: Experiment targets scenario:cold or scenario:warm:RUN_ID or scenario:warm2:RUN_ID; other modes use registered selection
         type: string
         default: ''
       optional_platforms:
@@ -355,7 +355,7 @@ jobs:
 
   cli-selection:
     name: ${{ inputs.mode == 'benchmark-followup' && 'Follow-up selection' || 'CLI comparison selection' }}
-    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-cli-reuse' || inputs.mode == 'benchmark-followup') && github.ref == 'refs/heads/experiment/ptsip-verification-optimization' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'benchmark-cli-reuse' || inputs.mode == 'benchmark-followup') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -393,8 +393,8 @@ jobs:
             python .github/experiments/followup.py --self-test
             python .github/experiments/followup.py
           else
-            python .github/experiments/cli-comparison.py --self-test
-            python .github/experiments/cli-comparison.py
+            echo "Previous CLI series closed at 9abf065a; use benchmark-followup on this snapshot" >&2
+            exit 2
           fi
 
   # Work verification shares the same steps as standalone product verification.

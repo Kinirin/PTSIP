@@ -60,6 +60,42 @@ func triggerMapping(n *yaml.Node) (map[string]*yaml.Node, error) {
 	return fields, nil
 }
 
+// Walk only the trigger subtree and referenced nodes. An active revisit is
+// a cycle; a completed revisit is legitimate sharing of an acyclic node.
+func checkTriggerReferences(root *yaml.Node) error {
+	const (
+		active = iota + 1
+		done
+	)
+	state := make(map[*yaml.Node]int)
+	var visit func(*yaml.Node) error
+	visit = func(n *yaml.Node) error {
+		if n == nil {
+			return fmt.Errorf("TRIGGER_STRUCTURE: unresolved trigger reference")
+		}
+		switch state[n] {
+		case active:
+			return fmt.Errorf("TRIGGER_STRUCTURE: recursive YAML reference")
+		case done:
+			return nil
+		}
+		state[n] = active
+		if n.Kind == yaml.AliasNode {
+			if err := visit(n.Alias); err != nil {
+				return err
+			}
+		}
+		for _, child := range n.Content {
+			if err := visit(child); err != nil {
+				return err
+			}
+		}
+		state[n] = done
+		return nil
+	}
+	return visit(root)
+}
+
 func checkManualPublicationTriggers(raw []byte) error {
 	// Decode nodes rather than a Go map so duplicate keys cannot be hidden by
 	// normalization. Require exactly one document and one top-level on field.
@@ -78,10 +114,25 @@ func checkManualPublicationTriggers(raw []byte) error {
 	if err != nil {
 		return err
 	}
-	on := triggerNode(root["on"])
-	if _, ok := root["on"]; !ok {
+	// Match case variants only for conflict detection. The required key remains
+	// exactly "on"; unrelated YAML keys retain their original spelling.
+	declarations := 0
+	for key := range root {
+		if strings.EqualFold(key, "on") {
+			declarations++
+		}
+	}
+	if declarations > 1 {
+		return fmt.Errorf("TRIGGER_DUPLICATE: conflicting top-level trigger declarations")
+	}
+	rawOn, ok := root["on"]
+	if !ok {
 		return fmt.Errorf("TRIGGER_MANUAL_MISSING: no on field")
 	}
+	if err := checkTriggerReferences(rawOn); err != nil {
+		return err
+	}
+	on := triggerNode(rawOn)
 	if on == nil {
 		return fmt.Errorf("TRIGGER_STRUCTURE: unresolved on node")
 	}
@@ -134,7 +185,14 @@ func checkManualPublicationTriggers(raw []byte) error {
 			return fmt.Errorf("TRIGGER_STRUCTURE: unresolved manual event")
 		}
 		if manual.Kind == yaml.ScalarNode && manual.ShortTag() == "!!null" {
-			return nil // workflow_dispatch: with no options
+			// A Node preserves an explicit tag even when its scalar is invalid.
+			// Accept the same null spellings recognized by the YAML resolver.
+			switch manual.Value {
+			case "", "~", "null", "Null", "NULL":
+				return nil // workflow_dispatch: with no options
+			default:
+				return fmt.Errorf("TRIGGER_STRUCTURE: invalid null event options")
+			}
 		}
 		config, err := triggerMapping(manual)
 		if err != nil {
@@ -182,6 +240,22 @@ func TestReleaseStructureManualPublicationWorkflowBoundary(t *testing.T) {
 		{"null_mapping", "on:\n  workflow_dispatch:", ""},
 		{"manual_inputs", "on:\n  workflow_dispatch:\n    inputs:\n      target:\n        type: choice\n        options: [github, pypi]", ""},
 		{"alias_scalar", "on: *manual", ""},
+		{"explicit_null_word", "on: {workflow_dispatch: !!null null}", ""},
+		{"explicit_null_tilde", "on: {workflow_dispatch: !!null '~'}", ""},
+		{"explicit_empty_null", "on:\n  workflow_dispatch: !!null", ""},
+		{"alias_shared_input_definition", "x-input: &input {type: string}\non:\n  workflow_dispatch:\n    inputs: {first: *input, second: *input}", ""},
+		{"alias_manual_config", "x-config: &cfg {inputs: {target: {type: string}}}\non: {workflow_dispatch: *cfg}", ""},
+		{"unrelated_case_distinct_keys", "x-note: first\nX-note: second\non: workflow_dispatch", ""},
+		{"duplicate_on_uppercase", "on: workflow_dispatch\nON: push", "TRIGGER_DUPLICATE"},
+		{"duplicate_on_mixed_case_first", "On: {release: {types: [published]}}\non: workflow_dispatch", "TRIGGER_DUPLICATE"},
+		{"duplicate_on_alias_key", "name: &second ON\non: workflow_dispatch\n*second: push", "TRIGGER_DUPLICATE"},
+		{"duplicate_on_quoted_case_variant", "on: workflow_dispatch\n'oN': workflow_dispatch", "TRIGGER_DUPLICATE"},
+		{"noncanonical_on_alone", "On: workflow_dispatch", "TRIGGER_MANUAL_MISSING"},
+		{"alias_reenters_on_mapping", "on: &events\n  workflow_dispatch:\n    inputs: *events", "TRIGGER_STRUCTURE"},
+		{"alias_reenters_manual_mapping", "on:\n  workflow_dispatch: &cfg\n    inputs: *cfg", "TRIGGER_STRUCTURE"},
+		{"alias_reenters_nested_sequence", "on:\n  workflow_dispatch:\n    inputs:\n      target:\n        options: &cycle [*cycle]", "TRIGGER_STRUCTURE"},
+		{"invalid_explicit_null", "on:\n  workflow_dispatch: !!null push", "TRIGGER_STRUCTURE"},
+		{"invalid_aliased_null", "x-options: &invalid !!null 0\non: {workflow_dispatch: *invalid}", "TRIGGER_STRUCTURE"},
 		{"missing_on", "# no trigger", "TRIGGER_MANUAL_MISSING"},
 		{"empty_sequence", "on: []", "TRIGGER_MANUAL_MISSING"},
 		{"empty_event_mapping", "on: {}", "TRIGGER_MANUAL_MISSING"},
