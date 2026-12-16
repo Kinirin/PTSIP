@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode (experiment branch: benchmark-followup; targets s00:cold through s06:cold or d01:cold)
+        description: 'Test mode (experiment branch: benchmark-followup; targets s00:cold through s06:cold or d01:cold)'
         type: string
         default: ''
       targets:
