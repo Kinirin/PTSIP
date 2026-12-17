@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts, product-contract-history and work-profile-native
+        description: Test mode, including developer-build-release-contracts, developer-linux-arm64-preflight, product-contract-history and work-profile-native
         type: string
         default: ''
       targets:
@@ -28,9 +28,98 @@ on:
         description: Engine version sync run that verified the committed sync lineage (required for Wheel verification)
         type: string
         default: ''
+      preflight_source_sha:
+        description: Exact 40-character committed SHA (required only for developer-linux-arm64-preflight)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
+  developer-linux-arm64-preflight:
+    name: Native Linux ARM64 environment preflight
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-preflight' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Confirm exact requested revision and native runner
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.preflight_source_sha }}
+        run: |
+          set -euxo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = ARM64
+          uname -m
+          test "$(uname -m)" = aarch64
+          printf 'source_sha=%s run_id=%s attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact clean checkout
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          status=$(git status --porcelain --untracked-files=all)
+          test -z "$status"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          architecture: arm64
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+      - name: Observe native toolchain and linker capability
+        shell: bash
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -euxo pipefail
+          test "$(uname -m)" = aarch64
+          go version
+          go env -json GOHOSTOS GOHOSTARCH GOOS GOARCH
+          test "$(go env GOHOSTOS)" = linux
+          test "$(go env GOHOSTARCH)" = arm64
+          test "$(go env GOOS)" = linux
+          test "$(go env GOARCH)" = arm64
+          required_go=$(awk '$1 == "go" {print $2; exit}' developer/tests/build/go.mod)
+          actual_go=$(go env GOVERSION)
+          test -n "$required_go"
+          [[ "$actual_go" == "go$required_go" || "$actual_go" == "go$required_go".* ]]
+          go tool dist list | grep -Fx linux/arm64
+          rustc -vV
+          rustc -vV | grep -Fx 'host: aarch64-unknown-linux-gnu'
+          rustup show active-toolchain
+          rustc --print target-list | grep -Fx aarch64-unknown-linux-gnu
+          rustup target list --installed | grep -Fx aarch64-unknown-linux-gnu
+          command -v gcc cc readelf
+          gcc --version
+          cc --version
+          test "$(gcc -dumpmachine)" = aarch64-linux-gnu
+          test "$(cc -dumpmachine)" = aarch64-linux-gnu
+          linker=$(gcc -print-prog-name=ld)
+          command -v "$linker"
+          "$linker" --version
+          probe_dir=$(mktemp -d "$RUNNER_TEMP/arm64-preflight.XXXXXX")
+          trap 'rm -rf "$probe_dir"' EXIT
+          # Compile and execute only a temporary non-product C linker probe.
+          printf 'int main(void) { return 0; }\n' | gcc -x c - -o "$probe_dir/probe"
+          header=$(LC_ALL=C readelf -h "$probe_dir/probe")
+          printf '%s\n' "$header"
+          grep -Eq '^[[:space:]]*Class:[[:space:]]+ELF64$' <<< "$header"
+          grep -Eq '^[[:space:]]*Machine:[[:space:]]+AArch64$' <<< "$header"
+          "$probe_dir/probe"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          status=$(git status --porcelain --untracked-files=all)
+          test -z "$status"
+          printf 'NATIVE_LINUX_ARM64_ENVIRONMENT_PREFLIGHT=PASS source_sha=%s\n' "$GITHUB_SHA"
+
   current-engine-derivation:
     name: "Current engine source / ${{ matrix.derivation }}"
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'developer-build-release-contracts' || (inputs.mode == 'ptsip-common-contract' && github.ref == 'refs/heads/main')) }}
@@ -818,7 +907,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'developer-linux-arm64-preflight' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}
