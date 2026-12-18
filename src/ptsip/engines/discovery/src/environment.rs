@@ -39,13 +39,21 @@ fn bound(package: &mut Root, reference: &Value) -> Result<Value, String> {
     }
     Ok(v)
 }
-fn target() -> &'static str {
-    match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("windows", "x86_64") => "x86_64-pc-windows-msvc",
-        ("linux", "x86_64") => "x86_64-unknown-linux-gnu",
-        ("macos", "aarch64") => "aarch64-apple-darwin",
-        _ => "UNSUPPORTED_HOST",
-    }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct HostIdentity {
+    target: &'static str,
+    platform: &'static str,
+}
+
+fn host_identity(os: &str, arch: &str) -> Result<HostIdentity, String> {
+    let (target, platform) = match (os, arch) {
+        ("windows", "x86_64") => ("x86_64-pc-windows-msvc", "windows-x64"),
+        ("linux", "x86_64") => ("x86_64-unknown-linux-gnu", "linux-x64"),
+        ("linux", "aarch64") => ("aarch64-unknown-linux-gnu", "linux-arm64"),
+        ("macos", "aarch64") => ("aarch64-apple-darwin", "macos-arm64"),
+        _ => return Err("unsupported diagnostic host".into()),
+    };
+    Ok(HostIdentity { target, platform })
 }
 fn metadata_version(bytes: &[u8]) -> Result<String, String> {
     let raw = std::str::from_utf8(bytes).map_err(|e| e.to_string())?;
@@ -84,6 +92,53 @@ fn schema(package: &mut Root, index: &Value, name: &str, value: &Value) -> Resul
     jsonschema::validate(&definition, value).map_err(|e| format!("{name}: {e}"))
 }
 
+fn validate_origin_identity(
+    origin: &Value,
+    id: &str,
+    version: &str,
+    filename: &str,
+    host: HostIdentity,
+) -> Result<(), String> {
+    if origin["schema_version"] != "ptsip-independent-wheel-origin/v1"
+        || origin["engine_id"] != id
+        || origin["engine_version"] != version
+        || origin["host_target"] != host.target
+        || origin["entrypoint"] != filename
+        || origin["execution_authorized"] != false
+        || !origin["source_sha"].as_str().is_some_and(|s| {
+            s.len() == 40
+                && s.bytes()
+                    .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        })
+    {
+        return Err("installed bundle origin, host or version differs".into());
+    }
+    Ok(())
+}
+
+fn validate_bundle_identity(
+    bundle: &Value,
+    package_version: &str,
+    expected_keys: &BTreeSet<String>,
+    host: HostIdentity,
+) -> Result<(), String> {
+    let keys: BTreeSet<_> = bundle["engines"]
+        .as_object()
+        .ok_or("official engine origins absent")?
+        .keys()
+        .cloned()
+        .collect();
+    if bundle["schema_version"] != "ptsip-bundled-engine-origins/v1"
+        || bundle["package_version"] != package_version
+        || bundle["platform"] != host.platform
+        || bundle["execution_authorized"] != false
+        || &keys != expected_keys
+    {
+        return Err("selected Package bundle is incomplete or host-incompatible".into());
+    }
+    Ok(())
+}
+
 fn inspect_engine(
     package: &mut Root,
     scripts: &mut Root,
@@ -92,6 +147,7 @@ fn inspect_engine(
     bundle: &Value,
     progress: &mut Value,
     failed_dimension: &mut &'static str,
+    host: HostIdentity,
 ) -> Result<Checked, String> {
     let name = text(entry, "kind")?.to_lowercase();
     let id = text(entry, "engine_id")?;
@@ -181,20 +237,7 @@ fn inspect_engine(
     *failed_dimension = "installation_integrity";
     let origin = &bundle["engines"][&name];
     let filename = format!("{executable}{}", if cfg!(windows) { ".exe" } else { "" });
-    if origin["schema_version"] != "ptsip-independent-wheel-origin/v1"
-        || origin["engine_id"] != id
-        || origin["engine_version"] != version
-        || origin["host_target"] != target()
-        || origin["entrypoint"] != filename
-        || origin["execution_authorized"] != false
-        || !origin["source_sha"].as_str().is_some_and(|s| {
-            s.len() == 40
-                && s.bytes()
-                    .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
-        })
-    {
-        return Err("installed bundle origin, host or version differs".into());
-    }
+    validate_origin_identity(origin, id, version, &filename, host)?;
     let binary = scripts.artifact(&json!({"path":filename,"sha256":origin["binary_sha256"]}))?;
     #[cfg(unix)]
     {
@@ -264,9 +307,7 @@ fn dependency(
 }
 
 pub fn assess(input: &Value) -> Result<Value, String> {
-    if target() == "UNSUPPORTED_HOST" {
-        return Err("unsupported diagnostic host".into());
-    }
+    let host = host_identity(std::env::consts::OS, std::env::consts::ARCH)?;
     let package_path = fs::canonicalize(text(input, "package_root")?).map_err(|e| e.to_string())?;
     let distribution_path =
         fs::canonicalize(text(input, "distribution_root")?).map_err(|e| e.to_string())?;
@@ -304,26 +345,7 @@ pub fn assess(input: &Value) -> Result<Value, String> {
     if expected_keys.is_empty() {
         return Err("official engine registration is empty".into());
     }
-    let keys: BTreeSet<_> = bundle["engines"]
-        .as_object()
-        .ok_or("official engine origins absent")?
-        .keys()
-        .cloned()
-        .collect();
-    let platform = match target() {
-        "x86_64-pc-windows-msvc" => "windows-x64",
-        "x86_64-unknown-linux-gnu" => "linux-x64",
-        "aarch64-apple-darwin" => "macos-arm64",
-        _ => "UNSUPPORTED_HOST",
-    };
-    if bundle["schema_version"] != "ptsip-bundled-engine-origins/v1"
-        || bundle["package_version"] != package_version
-        || bundle["platform"] != platform
-        || bundle["execution_authorized"] != false
-        || keys != expected_keys
-    {
-        return Err("selected Package bundle is incomplete or host-incompatible".into());
-    }
+    validate_bundle_identity(&bundle, &package_version, &expected_keys, host)?;
     let mut all = BTreeMap::new();
     let mut failed = BTreeMap::new();
     for entry in entries {
@@ -339,6 +361,7 @@ pub fn assess(input: &Value) -> Result<Value, String> {
             &bundle,
             &mut progress,
             &mut failed_dimension,
+            host,
         );
         match checked {
             Ok(c) => {
@@ -411,6 +434,124 @@ pub fn assess(input: &Value) -> Result<Value, String> {
     let incompatible =
         !failed.is_empty() || relationships.iter().any(|r| r["status"] == "INCOMPATIBLE");
     Ok(
-        json!({"schema_version":"ptsip-official-engine-compatibility/v2","scope":"REGISTERED_OFFICIAL_ENGINES_DECLARED_RELATIONSHIPS_ONLY","status":if incompatible{"INCOMPATIBLE"}else if verified{"VERIFIED"}else{"UNVERIFIED"},"package_version":package_version,"host_target":target(),"package_root":package_path,"scripts_root":Path::new(text(input,"scripts_root")?),"engine_count":entries.len(),"installation_integrity":if failed.is_empty(){"VERIFIED"}else{"UNVERIFIED"},"entries":rows,"relationships":relationships,"pairwise_compatibility_guaranteed":false,"release_attested":false,"execution_authorized":false,"evidence_authentication":"LOCAL_SOURCE_AGREEMENT_ONLY"}),
+        json!({"schema_version":"ptsip-official-engine-compatibility/v2","scope":"REGISTERED_OFFICIAL_ENGINES_DECLARED_RELATIONSHIPS_ONLY","status":if incompatible{"INCOMPATIBLE"}else if verified{"VERIFIED"}else{"UNVERIFIED"},"package_version":package_version,"host_target":host.target,"package_root":package_path,"scripts_root":Path::new(text(input,"scripts_root")?),"engine_count":entries.len(),"installation_integrity":if failed.is_empty(){"VERIFIED"}else{"UNVERIFIED"},"entries":rows,"relationships":relationships,"pairwise_compatibility_guaranteed":false,"release_attested":false,"execution_authorized":false,"evidence_authentication":"LOCAL_SOURCE_AGREEMENT_ONLY"}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn host_identity_recognizes_existing_and_linux_arm64_targets() {
+        for (os, arch, target, platform) in [
+            ("windows", "x86_64", "x86_64-pc-windows-msvc", "windows-x64"),
+            ("linux", "x86_64", "x86_64-unknown-linux-gnu", "linux-x64"),
+            (
+                "linux",
+                "aarch64",
+                "aarch64-unknown-linux-gnu",
+                "linux-arm64",
+            ),
+            ("macos", "aarch64", "aarch64-apple-darwin", "macos-arm64"),
+        ] {
+            assert_eq!(
+                host_identity(os, arch),
+                Ok(HostIdentity { target, platform })
+            );
+        }
+    }
+
+    #[test]
+    fn host_identity_rejects_unmapped_hosts() {
+        for (os, arch) in [
+            ("windows", "aarch64"),
+            ("linux", "riscv64"),
+            ("macos", "x86_64"),
+            ("freebsd", "aarch64"),
+        ] {
+            assert_eq!(
+                host_identity(os, arch),
+                Err("unsupported diagnostic host".to_owned())
+            );
+        }
+    }
+
+    #[test]
+    fn linux_arm64_bundle_identity_requires_matching_platform() {
+        let host = host_identity("linux", "aarch64").unwrap();
+        let expected_keys = BTreeSet::from(["discovery".to_owned()]);
+        let bundle = json!({
+            "schema_version": "ptsip-bundled-engine-origins/v1",
+            "package_version": "0.3.8",
+            "platform": "linux-arm64",
+            "execution_authorized": false,
+            "engines": {"discovery": {}}
+        });
+        assert_eq!(
+            validate_bundle_identity(&bundle, "0.3.8", &expected_keys, host),
+            Ok(())
+        );
+        for (key, value) in [
+            ("platform", json!("linux-x64")),
+            ("platform", json!("windows-x64")),
+            ("platform", Value::Null),
+            ("schema_version", json!("wrong")),
+            ("package_version", json!("0.0.0")),
+            ("execution_authorized", json!(true)),
+            ("engines", json!({"other": {}})),
+        ] {
+            let mut wrong = bundle.clone();
+            wrong[key] = value;
+            assert_eq!(
+                validate_bundle_identity(&wrong, "0.3.8", &expected_keys, host),
+                Err("selected Package bundle is incomplete or host-incompatible".to_owned()),
+                "{key}: {wrong}"
+            );
+        }
+    }
+
+    #[test]
+    fn linux_arm64_origin_identity_requires_matching_host() {
+        let host = host_identity("linux", "aarch64").unwrap();
+        let id = "fixture-discovery";
+        let version = "3.6.0";
+        let filename = "ptsip-engine-discovery";
+        let origin = json!({
+            "schema_version": "ptsip-independent-wheel-origin/v1",
+            "engine_id": id,
+            "engine_version": version,
+            "host_target": "aarch64-unknown-linux-gnu",
+            "entrypoint": filename,
+            "execution_authorized": false,
+            "source_sha": "0123456789abcdef0123456789abcdef01234567"
+        });
+        assert_eq!(
+            validate_origin_identity(&origin, id, version, filename, host),
+            Ok(())
+        );
+        for (key, value) in [
+            ("host_target", json!("x86_64-unknown-linux-gnu")),
+            ("host_target", json!("aarch64-unknown-linux-musl")),
+            ("host_target", Value::Null),
+            ("schema_version", json!("wrong")),
+            ("engine_id", json!("other")),
+            ("engine_version", json!("0.0.0")),
+            ("entrypoint", json!("ptsip-engine-discovery.exe")),
+            ("execution_authorized", json!(true)),
+            ("source_sha", json!("bad")),
+            (
+                "source_sha",
+                json!("0123456789ABCDEF0123456789abcdef01234567"),
+            ),
+        ] {
+            let mut wrong = origin.clone();
+            wrong[key] = value;
+            assert_eq!(
+                validate_origin_identity(&wrong, id, version, filename, host),
+                Err("installed bundle origin, host or version differs".to_owned()),
+                "{key}: {wrong}"
+            );
+        }
+    }
 }
