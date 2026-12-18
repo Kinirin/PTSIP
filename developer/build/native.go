@@ -28,6 +28,8 @@ func NativeRuntimeTarget(target Target) (triple, platform string, ok bool) {
 		return "x86_64-pc-windows-msvc", "windows-x64", true
 	case Target{"linux", "amd64"}:
 		return "x86_64-unknown-linux-gnu", "linux-x64", true
+	case Target{"linux", "arm64"}:
+		return "aarch64-unknown-linux-gnu", "linux-arm64", true
 	default:
 		return "", "", false
 	}

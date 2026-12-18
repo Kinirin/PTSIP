@@ -246,6 +246,10 @@ func nativeExecutable(data []byte, target build.Target) bool {
 		f, err := elf.NewFile(bytes.NewReader(data))
 		return err == nil && f.Class == elf.ELFCLASS64 && f.Machine == elf.EM_X86_64 && f.Entry != 0 &&
 			(f.Type == elf.ET_EXEC || f.Type == elf.ET_DYN)
+	case build.Target{OS: "linux", Architecture: "arm64"}:
+		f, err := elf.NewFile(bytes.NewReader(data))
+		return err == nil && f.Class == elf.ELFCLASS64 && f.Data == elf.ELFDATA2LSB && f.Machine == elf.EM_AARCH64 && f.Entry != 0 &&
+			(f.Type == elf.ET_EXEC || f.Type == elf.ET_DYN)
 	default:
 		return false
 	}

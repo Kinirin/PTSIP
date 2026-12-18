@@ -48,6 +48,10 @@ func TestGitHubNativeBuildAndInstall(t *testing.T) {
 	t.Setenv("PTSIP_ENGINE_SOURCE_PROOF", "")
 	t.Logf("GitHub ZIP proof input absent; source=%s", source.Revision)
 	target := github.NativeTarget{OS: runtime.GOOS, Architecture: runtime.GOARCH}
+	if expected := os.Getenv("PTSIP_GITHUB_NATIVE_TARGET"); expected != "" && expected != target.OS+"/"+target.Architecture {
+		t.Fatalf("selected GitHub target %s differs from native test host %s/%s", expected, target.OS, target.Architecture)
+	}
+	t.Logf("GitHub native target=%s/%s", target.OS, target.Architecture)
 	settings := github.BuildInput{
 		VersionSource: build.PackageVersionRef, Targets: []github.NativeTarget{target}, ArtifactFormats: []string{"zip"},
 	}

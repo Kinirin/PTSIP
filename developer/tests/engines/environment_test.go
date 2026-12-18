@@ -51,6 +51,9 @@ func installedEnvironment(t *testing.T, pathParts ...string) (object, string, st
 		t.Fatal(err)
 	}
 	platform, target, suffix := "linux-x64", "x86_64-unknown-linux-gnu", ""
+	if runtime.GOOS == "linux" && runtime.GOARCH == "arm64" {
+		platform, target = "linux-arm64", "aarch64-unknown-linux-gnu"
+	}
 	if runtime.GOOS == "windows" {
 		platform, target, suffix = "windows-x64", "x86_64-pc-windows-msvc", ".exe"
 	}

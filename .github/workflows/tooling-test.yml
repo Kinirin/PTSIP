@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts, developer-linux-arm64-preflight, product-contract-history and work-profile-native
+        description: Test mode, including developer-build-release-contracts, developer-linux-arm64-preflight, developer-linux-arm64-github-zip, product-contract-history and work-profile-native
         type: string
         default: ''
       targets:
@@ -30,6 +30,10 @@ on:
         default: ''
       preflight_source_sha:
         description: Exact 40-character committed SHA (required only for developer-linux-arm64-preflight)
+        type: string
+        default: ''
+      github_zip_source_sha:
+        description: Exact committed SHA required for developer-linux-arm64-github-zip
         type: string
         default: ''
 permissions:
@@ -799,6 +803,85 @@ jobs:
           go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification | tee "$RUNNER_TEMP/native-install-test.log"
           grep -F -- "--- PASS: ${SELECTED_TEST} (" "$RUNNER_TEMP/native-install-test.log"
 
+  developer-linux-arm64-github-zip:
+    name: Build and install / github / ubuntu-24.04-arm
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Bind requested source and native runner
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.github_zip_source_sha }}
+          REQUESTED_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/work/ptsip-0.3.8-wheel-proof'
+          test "$REQUESTED_MODE" = 'developer-linux-arm64-github-zip'
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = aarch64
+          printf 'source_sha=%s run_id=%s attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          architecture: arm64
+          cache-dependency-path: developer/tests/build/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+      - name: Build exact committed GitHub ZIP and verify native installation
+        shell: bash
+        env:
+          GOTOOLCHAIN: local
+          PTSIP_NATIVE_BUILD_PLATFORM: github
+          PTSIP_NATIVE_BUILD_REVISION: ${{ github.sha }}
+          PTSIP_GITHUB_NATIVE_TARGET: linux/arm64
+          PTSIP_NATIVE_BUILD_OUTPUT: ${{ runner.temp }}/github-linux-arm64-zip/artifacts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(uname -m)" = aarch64
+          go version
+          go env -json GOHOSTOS GOHOSTARCH GOOS GOARCH
+          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = linux/arm64
+          test "$(go env GOOS)/$(go env GOARCH)" = linux/arm64
+          rustc -vV
+          rustc -vV | grep -Fx 'host: aarch64-unknown-linux-gnu'
+          rustup target list --installed | grep -Fx aarch64-unknown-linux-gnu
+          cc --version
+          test "$(cc -dumpmachine)" = aarch64-linux-gnu
+          evidence="$RUNNER_TEMP/github-linux-arm64-zip"
+          mkdir "$evidence"
+          mkdir "$PTSIP_NATIVE_BUILD_OUTPUT"
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run '^TestGitHubNativeBuildAndInstall$' ./verification 2>&1 | tee "$evidence/native-install-test.log"
+          grep -F -- '--- PASS: TestGitHubNativeBuildAndInstall (' "$evidence/native-install-test.log"
+          grep -F 'GitHub native target=linux/arm64' "$evidence/native-install-test.log"
+          shopt -s nullglob
+          archives=("$PTSIP_NATIVE_BUILD_OUTPUT"/*.zip)
+          test "${#archives[@]}" -eq 1
+          [[ "$(basename "${archives[0]}")" == ptsip-*-linux-arm64.zip ]]
+          digest=$(sha256sum "${archives[0]}")
+          digest=${digest%% *}
+          grep -F "artifact=${archives[0]} sha256=$digest source=$GITHUB_SHA" "$evidence/native-install-test.log"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'source_sha=%s\nartifact=%s\nsha256=%s\n' "$GITHUB_SHA" "$(basename "${archives[0]}")" "$digest" > "$evidence/identity.txt"
+          cat "$evidence/identity.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: github-linux-arm64-zip-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/github-linux-arm64-zip
+          if-no-files-found: error
+
   developer-windows-wheel-install:
     name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
     if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
@@ -907,7 +990,7 @@ jobs:
           if-no-files-found: error
 
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'developer-linux-arm64-preflight' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'developer-linux-arm64-preflight' && inputs.mode != 'developer-linux-arm64-github-zip' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}

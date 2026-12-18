@@ -59,7 +59,7 @@ type availabilityFixture struct {
 // not call Inventory or NativeRuntimeTarget to derive the test oracle.
 const availabilityUnionJSON = `[
  {"OS":"linux","Architecture":"amd64","Go":true,"RustTargets":["x86_64-unknown-linux-gnu","x86_64-unknown-linux-musl"],"RustInstalled":["x86_64-unknown-linux-gnu","x86_64-unknown-linux-musl"],"product_runtime_target":"x86_64-unknown-linux-gnu","evidence":"UNVERIFIED"},
- {"OS":"linux","Architecture":"arm64","Go":true,"RustTargets":["aarch64-unknown-linux-gnu"],"RustInstalled":["aarch64-unknown-linux-gnu"],"evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"},
+ {"OS":"linux","Architecture":"arm64","Go":true,"RustTargets":["aarch64-unknown-linux-gnu"],"RustInstalled":["aarch64-unknown-linux-gnu"],"product_runtime_target":"aarch64-unknown-linux-gnu","evidence":"UNVERIFIED"},
  {"OS":"linux","Architecture":"csky","Go":false,"RustTargets":["csky-unknown-linux-gnuabiv2"],"RustInstalled":null,"evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"},
  {"OS":"windows","Architecture":"386","Go":true,"RustTargets":null,"RustInstalled":null,"evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"},
  {"OS":"windows","Architecture":"amd64","Go":true,"RustTargets":["x86_64-pc-windows-gnu","x86_64-pc-windows-msvc"],"RustInstalled":["x86_64-pc-windows-msvc"],"product_runtime_target":"x86_64-pc-windows-msvc","evidence":"UNVERIFIED"}
@@ -204,8 +204,12 @@ func TestTargetAvailabilityCLI(t *testing.T) {
 			`[{"OS":"windows","Architecture":"amd64","Go":true,"RustTargets":["x86_64-pc-windows-gnu","x86_64-pc-windows-msvc"],"RustInstalled":["x86_64-pc-windows-gnu"],"product_runtime_target":"x86_64-pc-windows-msvc","evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"}]`},
 		{"TA05_TA06_linux_mapped", availabilityFixture{"linux/amd64\n", "x86_64-unknown-linux-gnu\n", "x86_64-unknown-linux-gnu\n"},
 			`[{"OS":"linux","Architecture":"amd64","Go":true,"RustTargets":["x86_64-unknown-linux-gnu"],"RustInstalled":["x86_64-unknown-linux-gnu"],"product_runtime_target":"x86_64-unknown-linux-gnu","evidence":"UNVERIFIED"}]`},
-		{"TA05_TA06_linux_unmapped", availabilityFixture{"linux/arm64\n", "aarch64-unknown-linux-gnu\n", "aarch64-unknown-linux-gnu\n"},
-			`[{"OS":"linux","Architecture":"arm64","Go":true,"RustTargets":["aarch64-unknown-linux-gnu"],"RustInstalled":["aarch64-unknown-linux-gnu"],"evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"}]`},
+		{"TA04_TA05_TA06_linux_arm64_exact_gnu", availabilityFixture{"linux/arm64\n", "aarch64-unknown-linux-gnu\naarch64-unknown-linux-musl\n", "aarch64-unknown-linux-gnu\n"},
+			`[{"OS":"linux","Architecture":"arm64","Go":true,"RustTargets":["aarch64-unknown-linux-gnu","aarch64-unknown-linux-musl"],"RustInstalled":["aarch64-unknown-linux-gnu"],"product_runtime_target":"aarch64-unknown-linux-gnu","evidence":"UNVERIFIED"}]`},
+		{"TA04_TA06_linux_arm64_musl_only", availabilityFixture{"linux/arm64\n", "aarch64-unknown-linux-gnu\naarch64-unknown-linux-musl\n", "aarch64-unknown-linux-musl\n"},
+			`[{"OS":"linux","Architecture":"arm64","Go":true,"RustTargets":["aarch64-unknown-linux-gnu","aarch64-unknown-linux-musl"],"RustInstalled":["aarch64-unknown-linux-musl"],"product_runtime_target":"aarch64-unknown-linux-gnu","evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"}]`},
+		{"TA05_TA06_windows_arm64_unmapped", availabilityFixture{"windows/arm64\n", "aarch64-pc-windows-msvc\n", "aarch64-pc-windows-msvc\n"},
+			`[{"OS":"windows","Architecture":"arm64","Go":true,"RustTargets":["aarch64-pc-windows-msvc"],"RustInstalled":["aarch64-pc-windows-msvc"],"evidence":"UNAVAILABLE_FOR_LOCAL_BUILD"}]`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			obs := run(t, tc.fixture, "", "")
