@@ -151,7 +151,7 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0016
-  - id: MPD-RECORD-0004#/Policy_Rules/Historical_Release_Note_Reference_Correction
+  - id: MPD-RECORD-0004#/Policy_Rules/Definition/0
     identity_scheme: SOURCE_COORDINATE
     kind: RULE
     source_ref: SRC-0017
@@ -653,7 +653,7 @@ Policy_Content:
       - relation_binding
       - judgement_binding
   - id: SRC-0017
-    source_pointer: /Policy_Rules/Historical_Release_Note_Reference_Correction
+    source_pointer: /Policy_Rules/Definition/0
     value:
       title: Historical Release Note Reference Correction
       decision_source: USER_EXPLICIT_CHAT_RELAYED_BY_DOT
@@ -701,7 +701,7 @@ Policy_Content:
         publication_authorized: false
   source_document:
     path: developer/policy/RECORD/MPD-RECORD-0004.yaml
-    sha256: 6188c43bc3dc551ef8a0e509b5927a0399939a41871970b0ca1830aaff0cb967
+    sha256: 00d457df4189fcf66e23df9b82fbe5d981675573d31a6f2701dc530ab7f5d81c
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: PUBLIC_POLICY_V2
