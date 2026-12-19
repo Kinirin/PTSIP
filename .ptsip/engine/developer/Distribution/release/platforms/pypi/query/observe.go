@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/pypi"
+	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 )
 
 var (
@@ -100,6 +101,9 @@ func (c *Client) Release(ctx context.Context, name, version string) (Metadata, e
 	}
 	if len(raw) > maxMetadata {
 		return Metadata{}, fmt.Errorf("PyPI metadata exceeds the supported size")
+	}
+	if _, err := jsondoc.Decode(raw); err != nil {
+		return Metadata{}, fmt.Errorf("invalid PyPI metadata: %w", err)
 	}
 	var observed Metadata
 	if err := json.Unmarshal(raw, &observed); err != nil {

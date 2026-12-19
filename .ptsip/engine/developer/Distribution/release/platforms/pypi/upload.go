@@ -28,20 +28,30 @@ func DryRunUpload(root, selectedFile string, handoff WheelHandoff, independent I
 	if err != nil {
 		return UploadPreview{}, err
 	}
-	input, err := config.VerificationInput(handoff)
-	if err != nil {
+	if err := config.CheckIndependentWheel(handoff, independent); err != nil {
 		return UploadPreview{}, err
 	}
+	return UploadPreview{
+		Index: config.document.Upload.Repository, Candidate: handoff.Wheel(),
+		Verification: "own-build-verified", UnresolvedGateway: pypiUploadDenied(),
+	}, nil
+}
+
+// CheckIndependentWheel checks consistency of evidence supplied by the Build
+// verifier. It does not authenticate the supplier, observe a publication, or
+// grant upload authority.
+func (config Config) CheckIndependentWheel(handoff WheelHandoff, independent IndependentlyCheckedWheel) error {
+	input, err := config.VerificationInput(handoff)
+	if err != nil {
+		return err
+	}
 	if input.Wheel != independent.Wheel || handoff.Size() != independent.MeasuredSize || !independent.ContentsPassed {
-		return UploadPreview{}, Issue{Kind: "wheel-verification-mismatch", Message: "independent file verification must match the candidate wheel"}
+		return Issue{Kind: "wheel-verification-mismatch", Message: "independent file verification must match the candidate wheel"}
 	}
 	for _, check := range input.InstallChecks {
 		if !independent.InstallResults[check] {
-			return UploadPreview{}, Issue{Kind: "wheel-install-evidence-missing", Message: "a configured independent PyPI install check is missing or failed"}
+			return Issue{Kind: "wheel-install-evidence-missing", Message: "a configured independent PyPI install check is missing or failed"}
 		}
 	}
-	return UploadPreview{
-		Index: config.document.Upload.Repository, Candidate: input.Wheel,
-		Verification: "own-build-verified", UnresolvedGateway: pypiUploadDenied(),
-	}, nil
+	return nil
 }

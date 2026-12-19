@@ -3,7 +3,7 @@ use crate::{profile, schema, source};
 use serde_json::{json, Value};
 
 pub const ALGORITHM: &str = "VERIFY_IDENTITY_ONLY_PROFILE_REWRITE_AGAINST_REGISTERED_TARGET_SCHEMA";
-fn check_change(before: &[u8], after: &[u8], plan: &Value) -> Result<Value, String> {
+fn check_change(before: &[u8], after: &[u8], plan: &Value) -> Result<(Value, Value), String> {
     let from = source::text(plan, "source_declared_version")?;
     let target = source::text(plan, "target_contract")?;
     let revision = source::text(plan, "specification_revision")?;
@@ -15,7 +15,8 @@ fn check_change(before: &[u8], after: &[u8], plan: &Value) -> Result<Value, Stri
     if transition["allowed"] != true || from != family {
         return Err("no exact registered identity-only transition matches the plan".into());
     }
-    let mut expected = profile_payload(before)?;
+    let original = profile_payload(before)?;
+    let mut expected = original.clone();
     let after = profile_payload(after)?;
     let ptsip = expected["ptsip"]
         .as_object_mut()
@@ -42,7 +43,7 @@ fn check_change(before: &[u8], after: &[u8], plan: &Value) -> Result<Value, Stri
             "rewrite changed Profile fields beyond the registered identity transition".into(),
         );
     }
-    Ok(after)
+    Ok((original, after))
 }
 
 pub fn verify(input: &Value) -> Result<Value, String> {
@@ -67,15 +68,34 @@ pub fn verify(input: &Value) -> Result<Value, String> {
         {
             return Err("Profile rewrite byte evidence differs from the planned sources".into());
         }
-        let payload = check_change(before, after, plan)?;
-        let (schema, schema_path, schema_bytes) =
+        let (original, payload) = check_change(before, after, plan)?;
+        // Both ends of an identity-only transition must use their own current,
+        // pinned registered schema. Target validity alone is not evidence of
+        // a valid registered source, or of an unchanged catalog.
+        let catalog = read(package, "schemas/config.json")?;
+        let (source_schema, source_path, source_bytes) =
+            registered_schema(package, source::text(plan, "source_declared_version")?)
+                .map_err(|error| format!("source Profile registration: {error}"))?;
+        let (target_schema, target_path, target_bytes) =
             registered_schema(package, source::text(plan, "target_contract")?)?;
-        let (mut diagnostics, _) = schema::validate_with_resolution(&schema, &payload, None, None)?;
+        let (source_diagnostics, _) =
+            schema::validate_with_resolution(&source_schema, &original, None, None)?;
+        let (mut diagnostics, _) =
+            schema::validate_with_resolution(&target_schema, &payload, None, None)?;
+        diagnostics.extend(
+            source_diagnostics
+                .into_iter()
+                .map(|error| format!("source Profile: {error}")),
+        );
         if payload["ptsip"]["profile_role"] == "DISTRIBUTED_EXAMPLE" {
             diagnostics.push("Project Profile rewrite requires a project-owned Profile".into());
         }
-        if read(repository, path)? != observed || read(package, &schema_path)? != schema_bytes {
-            return Err("Profile or target schema changed during rewrite verification".into());
+        if read(repository, path)? != observed
+            || read(package, &source_path)? != source_bytes
+            || read(package, &target_path)? != target_bytes
+            || read(package, "schemas/config.json")? != catalog
+        {
+            return Err("Profile or registered schemas/catalog changed during rewrite verification".into());
         }
         Ok(diagnostics)
     })()

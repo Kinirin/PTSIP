@@ -201,6 +201,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0018
+  - id: SUP_NATIVE_PROFILE_MANAGED_CONDITIONAL_MUTATION
+    identity_scheme: "DECLARED"
+    kind: "SEMANTIC_UNIT"
+    source_ref: "SRC-0020"
+    contract_bindings:
+      RA:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0020"
+      RAC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0020"
+      AEC:
+        state: "UNRESOLVED"
+        basis_refs:
+          - "SRC-0020"
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -289,9 +306,49 @@ Policy_Content:
       amends: []
       extends: []
       depends_on: []
+  - id: SRC-0020
+    source_pointer: "/authority_semantics/native_profile_write_recovery_2026_12_13"
+    value:
+      id: "SUP_NATIVE_PROFILE_MANAGED_CONDITIONAL_MUTATION"
+      decision_source: "PROJECT_OWNER_EXPLICIT_CHAT_2026_12_13"
+      decision_scope: "NATIVE_PROFILE_WRITE_AND_RECOVERY"
+      comparison_base_revision: "8a9cc93e59c4e5692da1c3f8382d5606547b8a33"
+      policy_sync_only: true
+      product_implementation_authorized: false
+      contract_activation_authorized: false
+      operation_registration_authorized: false
+      decisions:
+        PW-01-2: "A"
+      mutation_boundary:
+        model: "CONTINUOUSLY_MANAGED"
+        actual_applicability: "VERIFIED_REQUIRED"
+        owner_admitted_boundary: "REQUIRED"
+        external_writer_protection: "REQUIRED"
+        conditional_mutation: "REQUIRED"
+        conditional_restoration: "REQUIRED"
+        authority_freshness_at_mutation_boundary: "REQUIRED"
+        user_project_wide_control: "FORBIDDEN"
+        mandatory_global_file_io_interception: "FORBIDDEN"
+        unverified_boundary: "FAIL_CLOSED"
+        unrelated_read_only_capabilities: "PRESERVED"
+      recovery:
+        scope: "OWNED_MUTATION_RESTORATION"
+        current_ownership_revalidation: "REQUIRED"
+        current_recovery_authority: "REQUIRED"
+        independent_validation: "REQUIRED"
+        external_mutation_overwrite: "FORBIDDEN"
+        content_equality_as_ownership: "FORBIDDEN"
+        general_reverse_transition_authorization: "FORBIDDEN"
+        unknown_effect_as_confirmed_success: "FORBIDDEN"
+      policy_refs:
+        - "SFP-CNTR-0005#SUP_NATIVE_PROFILE_WRITE_RECOVERY_CAPABILITY_CONTRACTS"
+        - "SFP-CTRL-0001#SUP_NATIVE_PROFILE_INDEPENDENT_MUTATION_AUTHORITY"
+        - "SFP-RECORD-0001#SUP_NATIVE_PROFILE_DURABLE_MUTATION_OWNERSHIP_EVIDENCE"
+        - "SFP-CHANGE-0001#SUP_SOURCE_TARGET_SEMANTIC_MAPPING"
+        - "SFP-REAL-0001#SUP_PREPARED_WRITE_AND_FAILURE_INTEGRITY"
   source_document:
     path: src/policy/REAL/SFP-REAL-0001.yaml
-    sha256: d34d1fc2dc68f30c9d1002662ea73a9f165452ca92e1f3382b6730626389ed72
+    sha256: 1210c4495362c3b4025562686e8f95ccbece7eaf21eecd6605d3399343851e6f
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1

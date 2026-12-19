@@ -13,6 +13,9 @@ mod source;
 use source::planning;
 mod rbac;
 mod cli;
+// WU-14 source candidate; no dispatch or registration until exact admission.
+#[allow(dead_code)]
+mod profile_write_approval;
 mod user_contracts;
 mod profile;
 mod profile_identity_rewrite;

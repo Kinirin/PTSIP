@@ -162,3 +162,80 @@ modes:
     execution:
       pytest:
         - src/tests/ptsip/test_modes
+
+# Current migration work verification. This section is consumed directly by
+# tooling-test.yml, not by the retired Test Mode Registry resolver.
+# Selection does not create a new verification owner or permission.
+work_modes:
+  work-profile-native:
+    branch: refs/heads/work/ptsip-0.3.8-wheel-proof
+    priority: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+    matrix_max_parallel: 4
+    publication_authorized: false
+    checks:
+      authority:
+        argv:
+          - go
+          - -C
+          - developer/tests
+          - test
+          - -mod=readonly
+          - -count=1
+          - -timeout=35m
+          - -v
+          - -run
+          - '^TestNative(DiscoveryAndActualEngineInvocation|ExecutionExistingAuthorityDenials|RuntimeInputCannotSelfIssueAuthority)$'
+          - ./engines
+        required_pass:
+          - TestNativeDiscoveryAndActualEngineInvocation
+          - TestNativeExecutionExistingAuthorityDenials
+          - TestNativeRuntimeInputCannotSelfIssueAuthority
+      validation-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-validation-target
+          rebuild_packages: [validation]
+        argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/validation/Cargo.toml]
+        required_pass: []
+        required_rust_pass:
+          - approval_suitability_never_reuses_unrelated_operation_or_request
+      discovery-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-discovery-target
+          rebuild_packages: [discovery]
+        argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/discovery/Cargo.toml]
+        required_pass: []
+        required_rust_pass:
+          - missing_invocation_or_authority_does_not_produce_discovery_evidence
+      projection-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-projection-target
+          rebuild_packages: [projection]
+        argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/projection/Cargo.toml]
+        required_pass: []
+        required_rust_pass:
+          - unvalidated_or_different_binding_does_not_produce_evidence
+      execution-rust:
+        target_cache:
+          enabled: true
+          directory: ptsip-execution-target
+          rebuild_packages: [execution, validation]
+        argv: [cargo, test, --locked, --manifest-path, src/ptsip/engines/execution/Cargo.toml]
+        required_pass: []
+        required_rust_pass:
+          - actual_registered_validation_observes_proposed_post_and_restored_bytes
+          - invalid_native_validation_receipt_never_accepts_digest_alone
+          - rejects_missing_or_reused_validation_registration
+          - validation_calls_cannot_be_rebound_to_another_write_owner_or_actor
+          - transaction_denies_stale_input_and_preserves_concurrent_change
+          - rejected_prevalidation_and_revocation_never_report_success
+          - ambiguous_write_error_is_not_treated_as_no_effect
+          - restored_bytes_without_native_restoration_verdict_are_not_success
+          - current_write_authority_alone_does_not_admit_rollback
+          - identical_bytes_from_another_writer_are_not_owned_for_rollback
+          - recovery_admission_lost_after_write_does_not_restore
+          - rollback_result_evidence_survives_later_external_write
+          - applied_result_evidence_survives_later_external_write
+          - unverified_final_restoration_snapshot_cannot_report_success

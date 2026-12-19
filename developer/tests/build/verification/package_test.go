@@ -2,6 +2,7 @@ package verification
 
 import (
 	"bytes"
+	"debug/elf"
 	"debug/pe"
 	"encoding/binary"
 	"encoding/json"
@@ -41,6 +42,11 @@ func peFixture(t *testing.T) []byte {
 
 func fixture(t *testing.T) (*build.Source, build.NativeProduct) {
 	t.Helper()
+	return fixtureWithNativeIdentity(t, build.Member{Data: peFixture(t), Executable: true}, ".exe", "x86_64-pc-windows-msvc", "windows-x64")
+}
+
+func fixtureWithNativeIdentity(t *testing.T, program build.Member, suffix, triple, platform string) (*build.Source, build.NativeProduct) {
+	t.Helper()
 	revision, err := exec.Command("git", "rev-parse", "HEAD").Output()
 	if err != nil {
 		t.Fatal(err)
@@ -58,7 +64,7 @@ func fixture(t *testing.T) (*build.Source, build.NativeProduct) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	program := build.Member{Data: peFixture(t), Executable: true}
+	// Header fixtures are synthetic and never run as installed programs.
 	var index struct {
 		Engines []build.Engine `json:"official_engine_entries"`
 	}
@@ -66,19 +72,19 @@ func fixture(t *testing.T) (*build.Source, build.NativeProduct) {
 		t.Fatal(err)
 	}
 	origins := map[string]any{}
-	scripts := build.Members{"ptsip.exe": program, "ptsip-go.exe": program, "ptsip-app.exe": program}
+	scripts := build.Members{"ptsip" + suffix: program, "ptsip-go" + suffix: program, "ptsip-app" + suffix: program}
 	for _, engine := range index.Engines {
 		kind := strings.ToLower(engine.Kind)
-		filename := "ptsip-engine-" + kind + ".exe"
+		filename := "ptsip-engine-" + kind + suffix
 		scripts[filename] = program
 		origins[kind] = map[string]any{
 			"schema_version": "ptsip-independent-wheel-origin/v1", "engine_id": engine.ID,
-			"engine_version": engine.Version, "host_target": "x86_64-pc-windows-msvc", "entrypoint": filename,
+			"engine_version": engine.Version, "host_target": triple, "entrypoint": filename,
 			"source_sha": source.Revision, "binary_sha256": hash(program.Data), "execution_authorized": false,
 		}
 	}
 	native, err := json.Marshal(map[string]any{"schema_version": "ptsip-bundled-engine-origins/v1",
-		"platform": "windows-x64", "package_version": source.Versions.DistributionVersion(), "engines": origins, "execution_authorized": false})
+		"platform": platform, "package_version": source.Versions.DistributionVersion(), "engines": origins, "execution_authorized": false})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +93,7 @@ func fixture(t *testing.T) (*build.Source, build.NativeProduct) {
 		t.Fatal(err)
 	}
 	resources["ptsip/common_contract/origin.json"] = build.Member{Data: common}
-	resources["ptsip/common_contract/ptsip-common-contract.exe"] = program
+	resources["ptsip/common_contract/ptsip-common-contract"+suffix] = program
 	return source, build.NativeProduct{Files: resources, Programs: scripts, License: licenses, EngineOrigins: native}
 }
 
@@ -186,5 +192,153 @@ func TestPyPIWheelComposition(t *testing.T) {
 	}
 	if err := verify(t, altered, version, ""); err == nil {
 		t.Fatal("accepted invalid RECORD integrity")
+	}
+}
+
+// elfFixture is a parseable ELF header fixture, not a runnable executable.
+func elfFixture(t *testing.T, class elf.Class, data elf.Data, machine elf.Machine, kind elf.Type, entry uint64) []byte {
+	t.Helper()
+	var ident [elf.EI_NIDENT]byte
+	copy(ident[:], "\x7fELF")
+	ident[elf.EI_CLASS], ident[elf.EI_DATA], ident[elf.EI_VERSION] = byte(class), byte(data), byte(elf.EV_CURRENT)
+	var order binary.ByteOrder = binary.LittleEndian
+	if data == elf.ELFDATA2MSB {
+		order = binary.BigEndian
+	}
+	var header any
+	if class == elf.ELFCLASS32 {
+		header = elf.Header32{Ident: ident, Type: uint16(kind), Machine: uint16(machine), Version: uint32(elf.EV_CURRENT), Entry: uint32(entry), Ehsize: 52}
+	} else {
+		header = elf.Header64{Ident: ident, Type: uint16(kind), Machine: uint16(machine), Version: uint32(elf.EV_CURRENT), Entry: entry, Ehsize: 64}
+	}
+	var raw bytes.Buffer
+	if err := binary.Write(&raw, order, header); err != nil {
+		t.Fatal(err)
+	}
+	f, err := elf.NewFile(bytes.NewReader(raw.Bytes()))
+	if err != nil {
+		t.Fatalf("invalid test ELF fixture: %v", err)
+	}
+	if f.Class != class || f.Data != data || f.Machine != machine || f.Type != kind || f.Entry != entry {
+		t.Fatal("ELF fixture does not represent the requested header")
+	}
+	return raw.Bytes()
+}
+
+func TestGitHubLinuxARM64ExecutableABI(t *testing.T) {
+	arm64 := build.Target{OS: "linux", Architecture: "arm64"}
+	amd64 := build.Target{OS: "linux", Architecture: "amd64"}
+	aarch64 := elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_EXEC, 0x1000)
+	x86 := elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_X86_64, elf.ET_EXEC, 0x1000)
+	for _, tc := range []struct {
+		name   string
+		data   []byte
+		target build.Target
+		want   bool
+	}{
+		{"arm64_exec", aarch64, arm64, true},
+		{"arm64_dyn", elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_DYN, 0x1000), arm64, true},
+		{"amd64_exec", x86, amd64, true},
+		{"amd64_dyn", elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_X86_64, elf.ET_DYN, 0x1000), amd64, true},
+		{"windows_amd64", peFixture(t), build.Target{OS: "windows", Architecture: "amd64"}, true},
+		{"amd64_as_arm64", x86, arm64, false},
+		{"arm64_as_amd64", aarch64, amd64, false},
+		{"arm64_as_windows_amd64", aarch64, build.Target{OS: "windows", Architecture: "amd64"}, false},
+		{"pe_as_arm64", peFixture(t), arm64, false},
+		{"arm64_big_endian", elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2MSB, elf.EM_AARCH64, elf.ET_EXEC, 0x1000), arm64, false},
+		{"arm64_elf32", elfFixture(t, elf.ELFCLASS32, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_EXEC, 0x1000), arm64, false},
+		{"arm64_zero_entry", elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_EXEC, 0), arm64, false},
+		{"arm64_relocatable", elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_REL, 0x1000), arm64, false},
+		{"arm64_truncated", aarch64[:16], arm64, false},
+		{"unmapped_target", aarch64, build.Target{OS: "linux", Architecture: "riscv64"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := nativeExecutable(tc.data, tc.target); got != tc.want {
+				t.Fatalf("nativeExecutable(%+v) = %t, want %t", tc.target, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestGitHubLinuxARM64ArchiveComposition(t *testing.T) {
+	program := build.Member{Data: elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_EXEC, 0x1000), Executable: true}
+	source, native := fixtureWithNativeIdentity(t, program, "", "aarch64-unknown-linux-gnu", "linux-arm64")
+	target := github.NativeTarget{OS: "linux", Architecture: "arm64"}
+	version := source.Versions.DistributionVersion()
+	verify := func(t *testing.T, input build.NativeProduct, revision, wantError string) {
+		t.Helper()
+		name, members, err := githubbuild.Layout(source.Revision, version, target, input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if name != "ptsip-"+version+"-linux-arm64.zip" {
+			t.Fatalf("unexpected archive name: %s", name)
+		}
+		artifact, digest, err := build.SaveZIP(t.TempDir(), name, members)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := github.VerificationInput{Package: github.NativePackage{
+			FileName: name, Target: target, ArchiveFormat: "zip", SourceRevision: revision, Version: version, SHA256: digest,
+		}}
+		result, err := GitHub(artifact, req, source, build.Composition{})
+		if wantError != "" {
+			if err == nil || !strings.Contains(err.Error(), wantError) {
+				t.Fatalf("wanted %q, got %v", wantError, err)
+			}
+			return
+		}
+		if err != nil || !result.CompositionPassed || result.Package != req.Package || result.ByteCount == 0 || len(result.InstallSmoke) != 0 {
+			t.Fatalf("unexpected composition-only result: %+v, %v", result, err)
+		}
+	}
+	t.Run("complete_synthetic_arm64_zip", func(t *testing.T) {
+		verify(t, native, source.Revision, "")
+	})
+	t.Run("wrong_source", func(t *testing.T) {
+		verify(t, native, strings.Repeat("b", 40), "GitHub archive coordinates differ")
+	})
+	t.Run("wrong_machine_with_valid_inventory", func(t *testing.T) {
+		wrong := native
+		wrong.Programs = maps.Clone(native.Programs)
+		wrong.Programs["ptsip-app"] = build.Member{Data: elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_X86_64, elf.ET_EXEC, 0x1000), Executable: true}
+		verify(t, wrong, source.Revision, "archive member is not a native executable for linux/arm64:")
+	})
+	t.Run("missing_executable_permission", func(t *testing.T) {
+		wrong := native
+		wrong.Programs = maps.Clone(native.Programs)
+		wrong.Programs["ptsip-app"] = build.Member{Data: program.Data}
+		verify(t, wrong, source.Revision, "archive member is not a native executable for linux/arm64:")
+	})
+	t.Run("wrong_bundle_platform", func(t *testing.T) {
+		wrong := native
+		wrong.EngineOrigins = bytes.ReplaceAll(native.EngineOrigins, []byte("linux-arm64"), []byte("linux-x64"))
+		verify(t, wrong, source.Revision, "invalid integrated engine origin metadata")
+	})
+	t.Run("wrong_origin_triple", func(t *testing.T) {
+		wrong := native
+		wrong.EngineOrigins = bytes.ReplaceAll(native.EngineOrigins, []byte("aarch64-unknown-linux-gnu"), []byte("aarch64-unknown-linux-musl"))
+		verify(t, wrong, source.Revision, "engine origin differs from exact source and target:")
+	})
+}
+
+func TestPyPILinuxARM64RemainsOutsideWheelImplementation(t *testing.T) {
+	// The shared runtime mapping does not establish a Wheel tag or ABI.
+	program := build.Member{Data: elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_EXEC, 0x1000), Executable: true}
+	source, native := fixtureWithNativeIdentity(t, program, "", "aarch64-unknown-linux-gnu", "linux-arm64")
+	project, err := pypibuild.ProjectMetadata(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := pypi.WheelTarget{PythonTag: "py3", ABITag: "none", PlatformTag: "manylinux_2_34_aarch64", NativeTarget: pypi.NativeTarget{OS: "linux", Architecture: "arm64"}}
+	version := source.Versions.DistributionVersion()
+	if _, _, err := pypibuild.Layout(project, version, target, native); err == nil || !strings.Contains(err.Error(), "no compatible Wheel tags have been established") {
+		t.Fatalf("wanted current Wheel tag rejection, got %v", err)
+	}
+	req := pypi.WheelVerificationInput{Wheel: pypi.WheelFile{
+		Filename: "ptsip-" + version + "-py3-none-manylinux_2_34_aarch64.whl", Compatibility: target, Revision: source.Revision, Version: version, BytesSHA256: strings.Repeat("a", 64),
+	}}
+	if _, err := PyPI(t.Context(), "unused.whl", req, source, build.Composition{}); err == nil || err.Error() != "Wheel filename or compatibility identity differs" {
+		t.Fatalf("wanted independent Wheel compatibility rejection before artifact inspection, got %v", err)
 	}
 }

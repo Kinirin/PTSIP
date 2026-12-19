@@ -6,6 +6,11 @@ mod authority;
 mod effect;
 mod invocation;
 mod cli;
+// WU-14 source candidate; no dispatch or registration until exact admission.
+#[allow(dead_code)]
+mod profile_write_transaction;
+#[allow(dead_code)]
+mod profile_native_validation;
 mod source;
 fn evaluate(operation: &str, input: &Value) -> Result<Value, String> {
     if operation == "execution.invoke" {

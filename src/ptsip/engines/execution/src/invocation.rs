@@ -13,7 +13,7 @@ pub fn invoke(input: &Value, manifest: &Value, contract: &Value) -> Result<Value
         source::invocation(&mut root, &input["registry_ref"], id)?;
     if matches!(
         invocation["operation_id"].as_str(),
-        Some("execution.invoke" | "storage.invoke")
+        Some("execution.invoke" | "storage.invoke" | "execution.profile.identity-rewrite")
     ) {
         return Err(
             "nested process invocation requires its own separately admitted orchestration contract"

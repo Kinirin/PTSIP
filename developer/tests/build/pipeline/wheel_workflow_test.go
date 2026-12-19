@@ -1,0 +1,255 @@
+package pipeline_test
+
+import (
+	"os/exec"
+	"slices"
+	"strings"
+	"testing"
+
+	"gopkg.in/yaml.v3"
+)
+
+// TestWheelWorkflowProofDependency protects the actual committed executor
+// wiring. A separate dispatch with missing engine_verification_run is needed
+// to observe GitHub Actions' runtime failure propagation.
+func TestWheelWorkflowProofDependency(t *testing.T) {
+	raw, err := exec.CommandContext(t.Context(), "git", "show", "HEAD:.github/workflows/tooling-test.yml").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	type step struct {
+		Uses string            `yaml:"uses"`
+		With map[string]string `yaml:"with"`
+		Env  map[string]string `yaml:"env"`
+		Run  string            `yaml:"run"`
+	}
+	type job struct {
+		Needs yaml.Node `yaml:"needs"`
+		If    string    `yaml:"if"`
+		Steps []step    `yaml:"steps"`
+	}
+	var workflow struct {
+		Jobs map[string]job `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(raw, &workflow); err != nil {
+		t.Fatal(err)
+	}
+	get := func(name string) job {
+		t.Helper()
+		j, ok := workflow.Jobs[name]
+		if !ok {
+			t.Fatalf("required workflow job missing: %s", name)
+		}
+		return j
+	}
+	dependencies := func(j job) []string {
+		t.Helper()
+		switch j.Needs.Kind {
+		case 0:
+			return nil
+		case yaml.ScalarNode:
+			return []string{j.Needs.Value}
+		case yaml.SequenceNode:
+			var names []string
+			if err := j.Needs.Decode(&names); err != nil {
+				t.Fatal(err)
+			}
+			return names
+		default:
+			t.Fatalf("unexpected job dependency shape: %v", j.Needs.Kind)
+			return nil
+		}
+	}
+	const proofName = "current-engine-source-verification"
+	const mode = "github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts'"
+	const wheelIf = "${{ success() && " + mode + " }}"
+	const zipIf = "${{ " + mode + " }}"
+	proof := get("current-engine-proof")
+	if !slices.Equal(dependencies(proof), []string{"current-engine-derivation"}) || proof.If != "" {
+		t.Fatal("proof must depend on successful independent derivations")
+	}
+	published := false
+	for _, s := range proof.Steps {
+		if strings.HasPrefix(s.Uses, "actions/upload-artifact@") && s.With["name"] == proofName &&
+			s.With["path"] == "${{ runner.temp }}/engine-source-verification.json" && s.With["if-no-files-found"] == "error" {
+			published = true
+		}
+	}
+	if !published {
+		t.Fatal("proof job must upload the exact-source receipt or fail")
+	}
+
+	for _, name := range []string{"developer-windows-wheel-install", "developer-linux-wheel-install"} {
+		t.Run(name, func(t *testing.T) {
+			j := get(name)
+			if !slices.Equal(dependencies(j), []string{"current-engine-proof"}) || j.If != wheelIf {
+				t.Fatal("Wheel must execute only after successful proof; no failure/always bypass")
+			}
+			var checkedOut, downloaded, consumed bool
+			for _, s := range j.Steps {
+				if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["ref"] == "${{ github.sha }}" && s.With["fetch-depth"] == "0" {
+					checkedOut = true
+				}
+				if strings.HasPrefix(s.Uses, "actions/download-artifact@") && s.With["name"] == proofName && s.With["path"] == "${{ runner.temp }}/wheel-engine-proof" && s.With["run-id"] == "" {
+					downloaded = true
+				}
+				if downloaded && name == "developer-windows-wheel-install" && s.Env["PTSIP_ENGINE_SOURCE_PROOF"] == "${{ runner.temp }}/wheel-engine-proof/engine-source-verification.json" && strings.Contains(s.Run, "go -C developer/tests/build test") {
+					consumed = true
+				}
+				if downloaded && name == "developer-linux-wheel-install" && strings.Contains(s.Run, "--volume \"$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro\"") && strings.Contains(s.Run, "--env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json") && strings.Contains(s.Run, "go -C developer/tests/build test") {
+					consumed = true
+				}
+			}
+			if !checkedOut || !downloaded || !consumed {
+				t.Fatalf("exact checkout, same-run receipt and native test handoff required: %t %t %t", checkedOut, downloaded, consumed)
+			}
+		})
+	}
+	zip := get("developer-native-build-install")
+	if len(dependencies(zip)) != 0 || zip.If != zipIf {
+		t.Fatal("GitHub ZIP must remain independent of Wheel proof success")
+	}
+	for _, s := range zip.Steps {
+		if strings.HasPrefix(s.Uses, "actions/download-artifact@") && s.With["name"] == proofName || s.Env["PTSIP_ENGINE_SOURCE_PROOF"] != "" || strings.Contains(s.Run, "PTSIP_ENGINE_SOURCE_PROOF") {
+			t.Fatal("GitHub ZIP must not consume Wheel proof")
+		}
+	}
+}
+
+func TestGitHubLinuxARM64WorkflowIsolation(t *testing.T) {
+	raw, err := exec.CommandContext(t.Context(), "git", "show", "HEAD:.github/workflows/tooling-test.yml").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	type step struct {
+		Uses  string            `yaml:"uses"`
+		Shell string            `yaml:"shell"`
+		With  map[string]string `yaml:"with"`
+		Env   map[string]string `yaml:"env"`
+		Run   string            `yaml:"run"`
+		If    string            `yaml:"if"`
+	}
+	type job struct {
+		Needs       yaml.Node         `yaml:"needs"`
+		If          string            `yaml:"if"`
+		RunsOn      string            `yaml:"runs-on"`
+		Permissions map[string]string `yaml:"permissions"`
+		Steps       []step            `yaml:"steps"`
+	}
+	var workflow struct {
+		On struct {
+			Dispatch struct {
+				Inputs map[string]struct {
+					Type    string `yaml:"type"`
+					Default string `yaml:"default"`
+				} `yaml:"inputs"`
+			} `yaml:"workflow_dispatch"`
+		} `yaml:"on"`
+		Jobs map[string]job `yaml:"jobs"`
+	}
+	if err := yaml.Unmarshal(raw, &workflow); err != nil {
+		t.Fatal(err)
+	}
+	const mode = "developer-linux-arm64-github-zip"
+	const condition = "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}"
+	j, ok := workflow.Jobs[mode]
+	if !ok || j.If != condition || j.Needs.Kind != 0 || j.RunsOn != "ubuntu-24.04-arm" ||
+		len(j.Permissions) != 1 || j.Permissions["contents"] != "read" {
+		t.Fatal("ARM64 ZIP requires a standalone manual native runner job with read-only repository access")
+	}
+	if input := workflow.On.Dispatch.Inputs["github_zip_source_sha"]; input.Type != "string" || input.Default != "" {
+		t.Fatal("ARM64 ZIP requires its own explicit source SHA input")
+	}
+	if !strings.Contains(workflow.Jobs["mode-selection"].If, " && inputs.mode != '"+mode+"'") {
+		t.Fatal("ARM64 ZIP must not enter legacy registered release selection")
+	}
+	if len(j.Steps) == 0 || j.Steps[0].Uses != "" || j.Steps[0].If != "" || j.Steps[0].Shell != "bash" {
+		t.Fatal("route guard must be the first unconditional Bash step")
+	}
+	guard := j.Steps[0]
+	if guard.Env["REQUESTED_MODE"] != "${{ inputs.mode }}" || guard.Env["EXPECTED_SHA"] != "${{ inputs.github_zip_source_sha }}" {
+		t.Fatal("route and source inputs must be bound through environment variables")
+	}
+	const routePrefix = `set -euo pipefail
+test "$GITHUB_REF" = 'refs/heads/work/ptsip-0.3.8-wheel-proof'
+test "$REQUESTED_MODE" = 'developer-linux-arm64-github-zip'
+[[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+test "$EXPECTED_SHA" = "$GITHUB_SHA"
+`
+	if !strings.HasPrefix(guard.Run, routePrefix) {
+		t.Fatal("case-sensitive route and exact-SHA guards must precede native checks")
+	}
+	// Execute the actual committed guard prefix, without native host or Product execution.
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Fatal("Bash is required for executable route verification: ", err)
+	}
+	const ref = "refs/heads/work/ptsip-0.3.8-wheel-proof"
+	sha := strings.Repeat("a", 40)
+	for _, tc := range []struct {
+		name, ref, mode, expected, actual string
+		want                              bool
+	}{
+		{"exact", ref, mode, sha, sha, true},
+		{"ref_case", strings.ToUpper(ref), mode, sha, sha, false},
+		{"mode_case", ref, strings.ToUpper(mode), sha, sha, false},
+		{"other_ref", "refs/heads/main", mode, sha, sha, false},
+		{"tag", "refs/tags/work/ptsip-0.3.8-wheel-proof", mode, sha, sha, false},
+		{"other_mode", ref, "developer-build-release-contracts", sha, sha, false},
+		{"empty_mode", ref, "", sha, sha, false},
+		{"shell_input", ref, mode + "; exit 0", sha, sha, false},
+		{"wrong_sha", ref, mode, sha, strings.Repeat("b", 40), false},
+		{"uppercase_sha", ref, mode, strings.ToUpper(sha), strings.ToUpper(sha), false},
+		{"short_sha", ref, mode, "abc", "abc", false},
+		{"empty_sha", ref, mode, "", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cmd := exec.CommandContext(t.Context(), bash, "--noprofile", "--norc", "-c", guard.Run[:len(routePrefix)]+"printf 'ROUTE_ACCEPTED\\n'\n")
+			cmd.Env = append(cmd.Environ(), "BASH_ENV=", "GITHUB_REF="+tc.ref, "REQUESTED_MODE="+tc.mode, "EXPECTED_SHA="+tc.expected, "GITHUB_SHA="+tc.actual)
+			output, err := cmd.CombinedOutput()
+			if tc.want {
+				if err != nil || string(output) != "ROUTE_ACCEPTED\n" {
+					t.Fatalf("exact route rejected: %v %q", err, output)
+				}
+			} else if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 1 || len(output) != 0 {
+				t.Fatalf("invalid route did not fail closed: %v %q", err, output)
+			}
+		})
+	}
+	var bound, checkout, goSetup, rustSetup, build, upload bool
+	for _, s := range j.Steps {
+		if strings.HasPrefix(s.Uses, "actions/download-artifact@") || s.Env["PTSIP_ENGINE_SOURCE_PROOF"] != "" || strings.Contains(s.Run, "PTSIP_ENGINE_SOURCE_PROOF") {
+			t.Fatal("ARM64 ZIP must not depend on Wheel proof")
+		}
+		if s.Env["EXPECTED_SHA"] == "${{ inputs.github_zip_source_sha }}" &&
+			strings.Contains(s.Run, `test "$EXPECTED_SHA" = "$GITHUB_SHA"`) && strings.Contains(s.Run, `test "$RUNNER_ARCH" = ARM64`) {
+			bound = true
+		}
+		if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["ref"] == "${{ github.sha }}" && s.With["persist-credentials"] == "false" {
+			checkout = bound
+		}
+		if strings.HasPrefix(s.Uses, "actions/setup-go@") && s.With["architecture"] == "arm64" && s.With["go-version-file"] == "developer/tests/build/go.mod" {
+			goSetup = true
+		}
+		if strings.HasPrefix(s.Uses, "dtolnay/rust-toolchain@") && s.With["targets"] == "aarch64-unknown-linux-gnu" {
+			rustSetup = true
+		}
+		if s.Env["PTSIP_NATIVE_BUILD_PLATFORM"] == "github" && s.Env["PTSIP_NATIVE_BUILD_REVISION"] == "${{ github.sha }}" &&
+			s.Env["PTSIP_GITHUB_NATIVE_TARGET"] == "linux/arm64" && s.Env["PTSIP_NATIVE_BUILD_OUTPUT"] == "${{ runner.temp }}/github-linux-arm64-zip/artifacts" &&
+			strings.Contains(s.Run, `test "$(git rev-parse HEAD)" = "$GITHUB_SHA"`) &&
+			strings.Contains(s.Run, `test "$(go env GOOS)/$(go env GOARCH)" = linux/arm64`) &&
+			strings.Contains(s.Run, "set -euo pipefail") &&
+			strings.Contains(s.Run, "-run '^TestGitHubNativeBuildAndInstall$' ./verification") &&
+			strings.Contains(s.Run, "--- PASS: TestGitHubNativeBuildAndInstall (") &&
+			strings.Contains(s.Run, "sha256sum") {
+			build = checkout && goSetup && rustSetup
+		}
+		if strings.HasPrefix(s.Uses, "actions/upload-artifact@") && s.If == "" &&
+			s.With["path"] == "${{ runner.temp }}/github-linux-arm64-zip" && s.With["if-no-files-found"] == "error" {
+			upload = build
+		}
+	}
+	if !bound || !checkout || !goSetup || !rustSetup || !build || !upload {
+		t.Fatalf("incomplete ARM64 ZIP executor: bound=%t checkout=%t go=%t rust=%t build=%t upload=%t", bound, checkout, goSetup, rustSetup, build, upload)
+	}
+}

@@ -4,6 +4,9 @@ const TRANSPORT: &str = include_str!("../transport.json");
 const MANIFEST: &str = include_str!("../manifest.json");
 mod rendering;
 mod cli;
+// WU-14 source candidate; no dispatch or registration until exact admission.
+#[allow(dead_code)]
+mod profile_write_approval;
 mod source;
 mod profile;
 mod profile_conversion;

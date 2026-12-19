@@ -1,15 +1,19 @@
 name: tooling-test
 on:
   push:
-    branches: [main]
+    branches: [main, work/ptsip-0.3.8-wheel-proof]
     paths:
       - '.github/workflows/tooling-test.yml'
       - '.ptsip/engine/developer/policy/contract/update/**'
       - 'developer/tests/policy/contract/update/**'
+      - '.github/test_modes.yaml'
+      - 'src/ptsip/**'
+      - 'src/tests/ptsip/**'
+      - 'developer/tests/engines/**'
   workflow_dispatch:
     inputs:
       mode:
-        description: Test mode, including developer-build-release-contracts and product-contract-history
+        description: Test mode, including developer-build-release-contracts, developer-linux-arm64-preflight, developer-linux-arm64-github-zip, product-contract-history and work-profile-native
         type: string
         default: ''
       targets:
@@ -21,15 +25,108 @@ on:
         type: string
         default: ''
       engine_verification_run:
-        description: Engine version sync run that verified the committed sync lineage (for ptsip-common-contract)
+        description: Engine version sync run that verified the committed sync lineage (required for Wheel verification)
+        type: string
+        default: ''
+      preflight_source_sha:
+        description: Exact 40-character committed SHA (required only for developer-linux-arm64-preflight)
+        type: string
+        default: ''
+      github_zip_source_sha:
+        description: Exact committed SHA required for developer-linux-arm64-github-zip
         type: string
         default: ''
 permissions:
   contents: read
 jobs:
+  developer-linux-arm64-preflight:
+    name: Native Linux ARM64 environment preflight
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-preflight' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Confirm exact requested revision and native runner
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.preflight_source_sha }}
+        run: |
+          set -euxo pipefail
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = ARM64
+          uname -m
+          test "$(uname -m)" = aarch64
+          printf 'source_sha=%s run_id=%s attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify exact clean checkout
+        shell: bash
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          status=$(git status --porcelain --untracked-files=all)
+          test -z "$status"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          architecture: arm64
+          cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+      - name: Observe native toolchain and linker capability
+        shell: bash
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -euxo pipefail
+          test "$(uname -m)" = aarch64
+          go version
+          go env -json GOHOSTOS GOHOSTARCH GOOS GOARCH
+          test "$(go env GOHOSTOS)" = linux
+          test "$(go env GOHOSTARCH)" = arm64
+          test "$(go env GOOS)" = linux
+          test "$(go env GOARCH)" = arm64
+          required_go=$(awk '$1 == "go" {print $2; exit}' developer/tests/build/go.mod)
+          actual_go=$(go env GOVERSION)
+          test -n "$required_go"
+          [[ "$actual_go" == "go$required_go" || "$actual_go" == "go$required_go".* ]]
+          go tool dist list | grep -Fx linux/arm64
+          rustc -vV
+          rustc -vV | grep -Fx 'host: aarch64-unknown-linux-gnu'
+          rustup show active-toolchain
+          rustc --print target-list | grep -Fx aarch64-unknown-linux-gnu
+          rustup target list --installed | grep -Fx aarch64-unknown-linux-gnu
+          command -v gcc cc readelf
+          gcc --version
+          cc --version
+          test "$(gcc -dumpmachine)" = aarch64-linux-gnu
+          test "$(cc -dumpmachine)" = aarch64-linux-gnu
+          linker=$(gcc -print-prog-name=ld)
+          command -v "$linker"
+          "$linker" --version
+          probe_dir=$(mktemp -d "$RUNNER_TEMP/arm64-preflight.XXXXXX")
+          trap 'rm -rf "$probe_dir"' EXIT
+          # Compile and execute only a temporary non-product C linker probe.
+          printf 'int main(void) { return 0; }\n' | gcc -x c - -o "$probe_dir/probe"
+          header=$(LC_ALL=C readelf -h "$probe_dir/probe")
+          printf '%s\n' "$header"
+          grep -Eq '^[[:space:]]*Class:[[:space:]]+ELF64$' <<< "$header"
+          grep -Eq '^[[:space:]]*Machine:[[:space:]]+AArch64$' <<< "$header"
+          "$probe_dir/probe"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          status=$(git status --porcelain --untracked-files=all)
+          test -z "$status"
+          printf 'NATIVE_LINUX_ARM64_ENVIRONMENT_PREFLIGHT=PASS source_sha=%s\n' "$GITHUB_SHA"
+
   current-engine-derivation:
     name: "Current engine source / ${{ matrix.derivation }}"
-    if: ${{ inputs.mode == 'ptsip-common-contract' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'developer-build-release-contracts' || (inputs.mode == 'ptsip-common-contract' && github.ref == 'refs/heads/main')) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -88,8 +185,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = refs/heads/main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
           [[ "$ENGINE_VERIFICATION_RUN" =~ ^[0-9]+$ ]]
           endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$ENGINE_VERIFICATION_RUN"
           gh api "$endpoint" > "$RUNNER_TEMP/prior-engine-run.json"
@@ -121,7 +218,10 @@ jobs:
           go -C "$controller" run -mod=readonly ./cmd/ptsip-release check-version -root "$GITHUB_WORKSPACE"
           go -C src/build run -mod=readonly . verify-engine-derived -root "$GITHUB_WORKSPACE" -sync-sha "$sync_sha" \
             > "$RUNNER_TEMP/engine-source-verification.json"
-          go -C src/tests/build run -mod=readonly . -root "$GITHUB_WORKSPACE" -stage prebuild
+      - name: Preserve existing common-contract prebuild verification
+        if: inputs.mode == 'ptsip-common-contract'
+        shell: bash
+        run: go -C src/tests/build run -mod=readonly . -root "$GITHUB_WORKSPACE" -stage prebuild
       - uses: actions/upload-artifact@v7
         with:
           name: current-engine-source-verification
@@ -130,6 +230,7 @@ jobs:
 
   ptsip-common-contract:
     name: "Customer common contracts / ${{ matrix.runner }}"
+    if: ${{ inputs.mode == 'ptsip-common-contract' }}
     needs: current-engine-proof
     runs-on: ${{ matrix.runner }}
     env:
@@ -229,7 +330,7 @@ jobs:
 
   developer-schema-contracts:
     name: "Developer schema contracts / ${{ matrix.runner }}"
-    if: ${{ github.event_name == 'push' || inputs.mode == 'developer-schema-contracts' }}
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || inputs.mode == 'developer-schema-contracts' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     strategy:
@@ -344,6 +445,301 @@ jobs:
             *) exit 2 ;;
           esac
 
+  # Work verification shares the same steps as standalone product verification.
+  # Each OS matrix schedules the long-running scopes first, independently.
+  work-native-verification:
+    name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scope: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+        runner: [windows-2025]
+    env: &native_verification_env
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps: &native_verification_steps
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ matrix.scope == 'history' && 1 || 0 }}
+      - name: Set History Go module and compilation cache locations
+        if: ${{ matrix.scope == 'history' }}
+        shell: bash
+        run: |
+          echo "GOCACHE=$RUNNER_TEMP/ptsip-go-build" >> "$GITHUB_ENV"
+          echo "GOMODCACHE=$RUNNER_TEMP/ptsip-go-modules" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v6
+        id: history_go
+        if: ${{ matrix.scope == 'history' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache: false
+      - name: Restore and save History Go caches
+        if: ${{ matrix.scope == 'history' }}
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ runner.temp }}/ptsip-go-modules
+            ${{ runner.temp }}/ptsip-go-build
+          key: ptsip-native-go-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.history_go.outputs.go-version }}-${{ hashFiles('src/tests/ptsip/go.mod', 'src/tests/ptsip/go.sum', 'src/ptsip/**/go.mod', 'src/ptsip/**/go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            ptsip-native-go-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.history_go.outputs.go-version }}-${{ hashFiles('src/tests/ptsip/go.mod', 'src/tests/ptsip/go.sum', 'src/ptsip/**/go.mod', 'src/ptsip/**/go.sum') }}-
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'profile' }}
+        with:
+          go-version-file: src/tests/ptsip/go.mod
+          cache-dependency-path: src/tests/ptsip/go.sum
+      - uses: actions/setup-go@v6
+        if: ${{ matrix.scope == 'authority' }}
+        with:
+          go-version-file: developer/tests/go.mod
+          cache-dependency-path: developer/tests/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'history' }}
+      - name: Configure shared Profile test-only Cargo Target
+        if: ${{ matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          echo "PTSIP_PROFILE_TEST_TARGET=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/ptsip-profile-target" >> "$GITHUB_ENV"
+      - name: Resolve active Rust compiler cache identity
+        id: rust_identity
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc -vV
+          echo "digest=$(rustc -vV | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      - name: Configure isolated compiler cache
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        shell: bash
+        run: |
+          echo "SCCACHE_DIR=$RUNNER_TEMP/ptsip-sccache" >> "$GITHUB_ENV"
+          echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+          echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
+      - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        with:
+          version: v0.21.0
+      - name: Restore and save Rust compiler cache
+        if: ${{ matrix.scope == 'profile' || matrix.scope == 'execution-rust' }}
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/ptsip-sccache
+          key: ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-${{ github.sha }}
+          restore-keys: |
+            ptsip-native-sccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.scope }}-${{ steps.rust_identity.outputs.digest }}-${{ hashFiles('src/ptsip/engines/**/Cargo.toml', 'src/ptsip/engines/**/Cargo.lock', '**/rust-toolchain', '**/rust-toolchain.toml', '**/.cargo/config', '**/.cargo/config.toml') }}-
+      - uses: actions/setup-python@v6
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        with:
+          python-version: '3.12'
+      - name: Install native work check configuration reader
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        run: python -m pip install --disable-pip-version-check "PyYAML>=6,<7"
+      - name: Prepare scoped Rust Target
+        id: native_target
+        if: ${{ endsWith(matrix.scope, '-rust') }}
+        shell: python
+        env:
+          SCOPE: ${{ matrix.scope }}
+          RUNNER_LABEL: ${{ matrix.runner }}
+          CARGO_INPUTS: ${{ hashFiles('**/Cargo.toml', '**/Cargo.lock', '**/.cargo/config', '**/.cargo/config.toml', '**/rust-toolchain', '**/rust-toolchain.toml') }}
+        run: |
+          import hashlib, json, os, subprocess, tomllib
+          from pathlib import Path
+          import yaml
+
+          env = os.environ
+          scope = env['SCOPE']
+          engine = scope.removesuffix('-rust')
+          if engine not in ('execution', 'validation', 'discovery', 'projection'):
+              raise SystemExit('unsupported Rust Target scope')
+          packages = [engine, 'validation'] if engine == 'execution' else [engine]
+          mode = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))['work_modes']['work-profile-native']
+          cache = mode['checks'][scope]['target_cache']
+          directory = f'ptsip-{engine}-target'
+          if (set(cache) != {'enabled', 'directory', 'rebuild_packages'} or type(cache['enabled']) is not bool
+                  or cache['directory'] != directory or cache['rebuild_packages'] != packages):
+              raise SystemExit('invalid scoped Rust Target settings')
+          target = Path(env['RUNNER_TEMP']) / cache['directory']
+          with open(env['GITHUB_ENV'], 'a', encoding='utf-8') as settings:
+              print(f'CARGO_TARGET_DIR={target}', file=settings)
+              if engine == 'execution':
+                  print(f'PTSIP_EXECUTION_TEST_TARGET={target}', file=settings)
+
+          # Unknown runner images or dependency inputs can still run the locked tests.
+          if not cache['enabled'] or not all(env.get(key) for key in ('ImageOS', 'ImageVersion', 'CARGO_INPUTS')):
+              raise SystemExit(0)
+          cwd = Path.cwd()
+          cargo_home = Path(env.get('CARGO_HOME', Path.home() / '.cargo')).resolve()
+          def cargo_document(path):
+              try:
+                  return tomllib.loads(path.read_text(encoding='utf-8-sig'))
+              except (OSError, UnicodeError, tomllib.TOMLDecodeError):
+                  print(f'Using a fresh Target because {path.name} could not be fingerprinted')
+                  raise SystemExit(0)
+
+          external_configs = {}
+          for location in {cargo_home, *(parent / '.cargo' for parent in cwd.parents)}:
+              for name in ('config', 'config.toml'):
+                  path = location / name
+                  if path.is_file():
+                      config = cargo_document(path)
+                      if config.keys() - {'net', 'http', 'term'}:
+                          print('Using a fresh Target for external Cargo build settings')
+                          raise SystemExit(0)
+                      external_configs[str(path)] = config
+          # A new local dependency must have an explicit rebuild mapping before reuse.
+          local_names = {'ptsip-engine-' + package for package in packages}
+          for package in packages:
+              root = Path('src/ptsip/engines') / package
+              if not root.joinpath('Cargo.toml').is_file() or not root.joinpath('Cargo.lock').is_file():
+                  raise SystemExit(0)
+              lock = cargo_document(root / 'Cargo.lock')
+              if any('source' not in dep and dep['name'] not in local_names for dep in lock['package']):
+                  raise SystemExit(0)
+
+          flags = {k: v for k, v in env.items()
+                   if k.startswith(('RUST', 'CARGO_BUILD_', 'CARGO_PROFILE_', 'CARGO_TARGET_', 'CARGO_ENCODED_', 'CC_', 'CXX_', 'CFLAGS_', 'CXXFLAGS_', 'AR_'))
+                   or k in ('CARGO_INCREMENTAL', 'CC', 'CXX', 'CFLAGS', 'CXXFLAGS', 'AR', 'LDFLAGS', 'LIB', 'INCLUDE', 'SDKROOT')}
+          if (env.get('RUST_TARGET_PATH') or env.get('CARGO_BUILD_TARGET', '').endswith('.json')
+                  or any('target-cpu=native' in value for value in flags.values())):
+              print('Using a fresh Target for custom or host-specific code generation')
+              raise SystemExit(0)
+          try:
+              toolchain = [subprocess.check_output(cmd, text=True) for cmd in (['rustc', '-vV'], ['cargo', '-Vv'])]
+          except (OSError, subprocess.CalledProcessError):
+              print('Using a fresh Target because the toolchain identity is unavailable')
+              raise SystemExit(0)
+          identity = {
+              'runner': [env['RUNNER_LABEL'], env['ImageOS'], env['ImageVersion']],
+              'toolchain': toolchain, 'external_configs': external_configs,
+              'inputs': env['CARGO_INPUTS'], 'flags': flags, 'packages': packages, 'argv': mode['checks'][scope]['argv'],
+              'workspace': str(cwd), 'cargo_home': str(cargo_home),
+          }
+          digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+          prefix = f"ptsip-work-profile-native-target-v1-{env['RUNNER_OS']}-{env['RUNNER_ARCH']}-{scope}-{digest}-"
+          with open(env['GITHUB_OUTPUT'], 'a', encoding='utf-8') as outputs:
+              print(f'path={target}', file=outputs)
+              print(f'prefix={prefix}', file=outputs)
+              print(f"key={prefix}{env['GITHUB_SHA']}", file=outputs)
+      - name: Restore compatible Rust Target
+        id: restore_native_target
+        if: ${{ steps.native_target.outputs.key != '' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ steps.native_target.outputs.path }}
+          key: ${{ steps.native_target.outputs.key }}
+          restore-keys: ${{ steps.native_target.outputs.prefix }}
+      - name: Verify the registered history implementation
+        if: ${{ matrix.scope == 'history' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+      - name: Verify official Profile contracts and reject retired Draft operations
+        if: ${{ matrix.scope == 'profile' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' . | tee "$RUNNER_TEMP/native-profile-verification.log"
+          grep -F -- '--- PASS: TestNativeProfileIdentityRewriteVerification (' "$RUNNER_TEMP/native-profile-verification.log"
+      - name: Execute configured native work checks
+        if: ${{ matrix.scope != 'history' && matrix.scope != 'profile' }}
+        shell: bash
+        env:
+          WORK_MODE: work-profile-native
+          SCOPE: ${{ matrix.scope }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+          import yaml
+
+          registry = yaml.safe_load(Path('.github/test_modes.yaml').read_text(encoding='utf-8'))
+          mode = registry['work_modes'][os.environ['WORK_MODE']]
+          if mode['branch'] != os.environ['GITHUB_REF'] or mode['publication_authorized'] is not False:
+              raise SystemExit('work mode branch or authority mismatch')
+          if mode['priority'] != ['execution-rust', 'profile', 'authority', 'validation-rust', 'discovery-rust', 'projection-rust', 'history'] or mode['matrix_max_parallel'] != 4:
+              raise SystemExit('work mode scheduling configuration differs from the current workflow')
+          rust_scopes = {name + '-rust': name for name in ('validation', 'discovery', 'projection', 'execution')}
+          if set(mode['checks']) != {'authority', *rust_scopes}:
+              raise SystemExit('work check matrix and configuration differ')
+          scope = os.environ['SCOPE']
+          check = mode['checks'][scope]
+          command = check['argv']
+          expected_tool = 'go' if scope == 'authority' else 'cargo'
+          if not isinstance(command, list) or not command or command[0] != expected_tool or not all(isinstance(arg, str) and arg for arg in command):
+              raise SystemExit('invalid configured native test command')
+          if scope == 'authority':
+              if 'target_cache' in check:
+                  raise SystemExit('Rust Target reuse is limited to the four Rust scopes')
+              if (len(command) != 11 or command[:9] != ['go', '-C', 'developer/tests', 'test', '-mod=readonly', '-count=1', '-timeout=35m', '-v', '-run'] or command[-1] != './engines'):
+                  raise SystemExit('invalid Go test selection')
+              if not check['required_pass'] or not all(isinstance(name, str) and name.startswith('Test') for name in check['required_pass']):
+                  raise SystemExit('required Go test names missing')
+          if scope in rust_scopes and command != ['cargo', 'test', '--locked', '--manifest-path', 'src/ptsip/engines/' + rust_scopes[scope] + '/Cargo.toml']:
+              raise SystemExit('work mode is limited to the existing native test entrypoints')
+          if scope in rust_scopes:
+              for package in check['target_cache']['rebuild_packages']:
+                  manifest = f'src/ptsip/engines/{package}/Cargo.toml'
+                  subprocess.run(['cargo', 'clean', '--locked', '--manifest-path', manifest,
+                                  '-p', 'ptsip-engine-' + package], check=True)
+          log = Path(os.environ['RUNNER_TEMP']) / ('native-work-' + scope + '.log')
+          print('Executing:', command, flush=True)
+          with log.open('w', encoding='utf-8') as report:
+              with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace') as process:
+                  for line in process.stdout:
+                      print(line, end='', flush=True)
+                      report.write(line)
+                  code = process.wait()
+          print('Exit code:', code, flush=True)
+          if code:
+              raise SystemExit(code)
+          output = log.read_text(encoding='utf-8')
+          for name in check['required_pass']:
+              if '--- PASS: ' + name + ' (' not in output:
+                  raise SystemExit('required test did not actually pass: ' + name)
+          if scope in rust_scopes:
+              import re
+              if not re.search(r'test result: ok\. [1-9][0-9]* passed;', output):
+                  raise SystemExit('no Rust test pass evidence')
+              for name in check.get('required_rust_pass', []):
+                  if not re.search(r'^test [^\r\n]*::' + re.escape(name) + r' \.\.\. ok\s*$', output, re.MULTILINE):
+                      raise SystemExit('required Rust test did not actually pass: ' + name)
+          PY
+      - name: Save verified Rust Target
+        if: ${{ success() && steps.native_target.outputs.key != '' && steps.restore_native_target.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ steps.native_target.outputs.path }}
+          key: ${{ steps.native_target.outputs.key }}
+
+  work-native-verification-ubuntu:
+    name: ${{ matrix.scope == 'history' && format('Product contract history / {0}', matrix.runner) || matrix.scope == 'profile' && format('Product Profile retirement / {0}', matrix.runner) || format('Native work verification / {0} / {1}', matrix.scope, matrix.runner) }}
+    if: ${{ (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'work-profile-native'))) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.scope == 'history' && 12 || matrix.scope == 'profile' && 30 || 40 }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scope: [execution-rust, profile, authority, validation-rust, discovery-rust, projection-rust, history]
+        runner: [ubuntu-24.04]
+    env: *native_verification_env
+    steps: *native_verification_steps
+
   product-contract-history:
     name: "Product contract history / ${{ matrix.runner }}"
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'product-contract-history' }}
@@ -352,22 +748,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        scope: [history]
         runner: [windows-2025, ubuntu-24.04]
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: src/tests/ptsip/go.mod
-          cache-dependency-path: src/tests/ptsip/go.sum
-      - name: Verify the registered history implementation
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .
+    env: *native_verification_env
+    steps: *native_verification_steps
 
   product-profile-retirement:
     name: "Product Profile retirement / ${{ matrix.runner }}"
@@ -377,28 +761,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        scope: [profile]
         runner: [windows-2025, ubuntu-24.04]
-    env:
-      GIT_CONFIG_COUNT: 1
-      GIT_CONFIG_KEY_0: core.autocrlf
-      GIT_CONFIG_VALUE_0: 'false'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: src/tests/ptsip/go.mod
-          cache-dependency-path: src/tests/ptsip/go.sum
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Verify official Profile contracts and reject retired Draft operations
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C src/tests/ptsip test -mod=readonly -count=1 -run '^Test(NativeProfile|GoPilot|RepositoryNativeProfileBindings|ProfileOperationRegistration|ProjectProfileHistorical|ProjectProfileRecorded|PP200)' .
+    env: *native_verification_env
+    steps: *native_verification_steps
 
   developer-native-build-install:
     name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
@@ -411,7 +777,6 @@ jobs:
         include:
           - {platform: github, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestGitHubNativeBuildAndInstall}
           - {platform: github, runner: ubuntu-24.04, rust-target: x86_64-unknown-linux-gnu, test: TestGitHubNativeBuildAndInstall}
-          - {platform: pypi, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestPyPINativeBuildAndInstall}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -424,10 +789,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.rust-target }}
-      - uses: actions/setup-python@v6
-        if: matrix.platform == 'pypi'
-        with:
-          python-version: '3.12'
       - name: Build the committed source and verify the isolated installation
         shell: bash
         env:
@@ -439,23 +800,171 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification | tee "$RUNNER_TEMP/native-install-test.log"
+          grep -F -- "--- PASS: ${SELECTED_TEST} (" "$RUNNER_TEMP/native-install-test.log"
+
+  developer-linux-arm64-github-zip:
+    name: Build and install / github / ubuntu-24.04-arm
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - name: Bind requested source and native runner
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ inputs.github_zip_source_sha }}
+          REQUESTED_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/work/ptsip-0.3.8-wheel-proof'
+          test "$REQUESTED_MODE" = 'developer-linux-arm64-github-zip'
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$EXPECTED_SHA" = "$GITHUB_SHA"
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = ARM64
+          test "$(uname -m)" = aarch64
+          printf 'source_sha=%s run_id=%s attempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          architecture: arm64
+          cache-dependency-path: developer/tests/build/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+      - name: Build exact committed GitHub ZIP and verify native installation
+        shell: bash
+        env:
+          GOTOOLCHAIN: local
+          PTSIP_NATIVE_BUILD_PLATFORM: github
+          PTSIP_NATIVE_BUILD_REVISION: ${{ github.sha }}
+          PTSIP_GITHUB_NATIVE_TARGET: linux/arm64
+          PTSIP_NATIVE_BUILD_OUTPUT: ${{ runner.temp }}/github-linux-arm64-zip/artifacts
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          test "$(uname -m)" = aarch64
+          go version
+          go env -json GOHOSTOS GOHOSTARCH GOOS GOARCH
+          test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = linux/arm64
+          test "$(go env GOOS)/$(go env GOARCH)" = linux/arm64
+          rustc -vV
+          rustc -vV | grep -Fx 'host: aarch64-unknown-linux-gnu'
+          rustup target list --installed | grep -Fx aarch64-unknown-linux-gnu
+          cc --version
+          test "$(cc -dumpmachine)" = aarch64-linux-gnu
+          evidence="$RUNNER_TEMP/github-linux-arm64-zip"
+          mkdir "$evidence"
+          mkdir "$PTSIP_NATIVE_BUILD_OUTPUT"
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run '^TestGitHubNativeBuildAndInstall$' ./verification 2>&1 | tee "$evidence/native-install-test.log"
+          grep -F -- '--- PASS: TestGitHubNativeBuildAndInstall (' "$evidence/native-install-test.log"
+          grep -F 'GitHub native target=linux/arm64' "$evidence/native-install-test.log"
+          shopt -s nullglob
+          archives=("$PTSIP_NATIVE_BUILD_OUTPUT"/*.zip)
+          test "${#archives[@]}" -eq 1
+          [[ "$(basename "${archives[0]}")" == ptsip-*-linux-arm64.zip ]]
+          digest=$(sha256sum "${archives[0]}")
+          digest=${digest%% *}
+          grep -F "artifact=${archives[0]} sha256=$digest source=$GITHUB_SHA" "$evidence/native-install-test.log"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf 'source_sha=%s\nartifact=%s\nsha256=%s\n' "$GITHUB_SHA" "$(basename "${archives[0]}")" "$digest" > "$evidence/identity.txt"
+          cat "$evidence/identity.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: github-linux-arm64-zip-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/github-linux-arm64-zip
+          if-no-files-found: error
+
+  developer-windows-wheel-install:
+    name: "Build and install / ${{ matrix.platform }} / ${{ matrix.runner }}"
+    if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    needs: current-engine-proof
+    runs-on: ${{ matrix.runner }}
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: pypi, runner: windows-2025, rust-target: x86_64-pc-windows-msvc, test: TestPyPINativeBuildAndInstall}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: developer/tests/build/go.mod
+          cache-dependency-path: developer/tests/build/go.sum
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust-target }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: current-engine-source-verification
+          path: ${{ runner.temp }}/wheel-engine-proof
+      - name: Build the committed source and verify the isolated installation
+        shell: bash
+        env:
+          PTSIP_ENGINE_SOURCE_PROOF: ${{ runner.temp }}/wheel-engine-proof/engine-source-verification.json
+          PTSIP_NATIVE_BUILD_PLATFORM: ${{ matrix.platform }}
+          PTSIP_NATIVE_BUILD_REVISION: ${{ github.sha }}
+          PTSIP_NATIVE_BUILD_PYTHON: python
+          PTSIP_WHEEL_EVIDENCE_DIR: ${{ runner.temp }}/wheel-evidence
+          PTSIP_NATIVE_BUILD_WHEEL_TAG: win_amd64
+          SELECTED_TEST: ${{ matrix.test }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^${SELECTED_TEST}$" ./verification | tee "$RUNNER_TEMP/native-install-test.log"
+          grep -F -- "--- PASS: ${SELECTED_TEST} (" "$RUNNER_TEMP/native-install-test.log"
+
+      - name: Preserve producer and independent Wheel measurements
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-verification-windows-amd64-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wheel-evidence/*.json
+          if-no-files-found: error
 
   developer-linux-wheel-install:
     name: "Build and install / pypi / Debian Bookworm amd64"
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    if: ${{ success() && github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts' }}
+    needs: current-engine-proof
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: current-engine-source-verification
+          path: ${{ runner.temp }}/wheel-engine-proof
       - name: Audit the native Wheel and verify the isolated installation
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/wheel-evidence"
           docker run --rm --platform linux/amd64 --volume "$GITHUB_WORKSPACE:/repo:ro" --workdir /repo \
+            --volume "$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro" \
+            --volume "$RUNNER_TEMP/wheel-evidence:/wheel-evidence" --env PTSIP_WHEEL_EVIDENCE_DIR=/wheel-evidence \
+            --env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json \
             --env PTSIP_NATIVE_BUILD_PLATFORM=pypi --env PTSIP_NATIVE_BUILD_REVISION="$GITHUB_SHA" \
             --env PTSIP_NATIVE_BUILD_PYTHON=python3 --env PTSIP_NATIVE_BUILD_WHEEL_TAG=manylinux_2_34_x86_64 \
             golang@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 bash -ec '
@@ -468,11 +977,20 @@ jobs:
               curl --proto "=https" --tlsv1.2 -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh
               sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.100.1
               export PATH="/tmp/wheel-auditor/bin:/root/.cargo/bin:$PATH"
-              go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^TestPyPINativeBuildAndInstall$" ./verification
+              set -o pipefail
+              go -C developer/tests/build test -mod=readonly -count=1 -timeout=35m -v -run "^TestPyPINativeBuildAndInstall$" ./verification | tee /tmp/native-install-test.log
+              grep -F -- "--- PASS: TestPyPINativeBuildAndInstall (" /tmp/native-install-test.log
             '
 
+      - name: Preserve producer and independent Wheel measurements
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-verification-linux-amd64-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wheel-evidence/*.json
+          if-no-files-found: error
+
   mode-selection:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode != 'ptsip-validation-runtime' && inputs.mode != 'developer-schema-contracts' && inputs.mode != 'ptsip-common-contract' && inputs.mode != 'developer-build-release-contracts' && inputs.mode != 'product-contract-history' && inputs.mode != 'work-profile-native' && inputs.mode != 'developer-linux-arm64-preflight' && inputs.mode != 'developer-linux-arm64-github-zip' }}
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.mode.outputs.matrix }}

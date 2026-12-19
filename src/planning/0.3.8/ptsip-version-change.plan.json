@@ -449,7 +449,7 @@
       "distribution_scope": "NOT_PYPI_ONLY",
       "non_version_packaging_metadata_disposition": "PRESERVE_NON_VERSION_BUILD_AND_DISTRIBUTION_METADATA_IN_CURRENT_CONSUMER_FORMAT_UNTIL_VERIFIED_REPLACEMENT",
       "replacement_asset_inclusion_and_distribution_readiness": "CANONICAL_OWNER_SUPPLY_ONLY;ZERO_SUPPORTED_SPECDATA_DEPENDENCY_IN_INTEGRATED_WHEEL_AND_SOURCE_ARCHIVE;INSTALLED_FUNCTIONAL_PARITY_REQUIRED_BEFORE_COMPLETION_OR_RELEASE",
-      "current_result": "A setuptools base-Wheel comparison from fabaa455 with both tables removed lost six specdata resources, including the legacy registry and its referenced schemas. The current Go assets and candidate build do not establish replacement parity for them. Preserve the tables until each affected runtime resource is covered or retired under WU-08.\nUser explicitly directed immediate removal of the two setuptools declarations. The prior sequencing requirement to retain those tables until parity is superseded for source editing only; the six missing resources remain an open defect and require verified replacement or retirement before completion or release. No successful build is claimed.\n2026-11-27 USER EXPLICIT: supply responsibility must change, not supplement legacy specdata delivery. The prior six absent resources are consumer-closure analysis inputs, not a required legacy file inventory. At f644d9c, nine specdata files remain tracked, source.go broadly admits them, MANIFEST.in selects three, and source_compat/reader.go directly reads two pinned historical inputs. Four evidence schemas and two historical source-profile target locations are explicitly unresolved or denied in the schema-centralization plan; do not revive denied locations or invent a new owner. Integrated artifacts must ultimately contain no specdata domain, with supported functionality verified via approved owners or authorized retirement. No artifact or source deletion verification claimed.\nAt 9ab35217, Go source archive inventory still selected all nine tracked specdata files, and the PEP 517 source manifest still selected three explicitly. Go compatibility consumers and the approved packaging references have not been replaced; the evidence normalization test still consumes its schema. No individual file met WU-08 retirement conditions. The existing Support Policy SFP-CNTR-0009 source digest mismatch independently blocks Wheel asset preparation.\nCurrent amendment: both Draft source-profile schemas and source_compat module are approved for retirement, not missing replacement assets. Actual consumer closure, source removal and installed parity remain pending. Prior results are baseline evidence, not live instructions to retain retired supply.",
+      "current_result": "A setuptools base-Wheel comparison from fabaa455 with both tables removed lost six specdata resources, including the legacy registry and its referenced schemas. The current Go assets and candidate build do not establish replacement parity for them. Preserve the tables until each affected runtime resource is covered or retired under WU-08.\nUser explicitly directed immediate removal of the two setuptools declarations. The prior sequencing requirement to retain those tables until parity is superseded for source editing only; the six missing resources remain an open defect and require verified replacement or retirement before completion or release. No successful build is claimed.\n2026-11-27 USER EXPLICIT: supply responsibility must change, not supplement legacy specdata delivery. The prior six absent resources are consumer-closure analysis inputs, not a required legacy file inventory. At f644d9c, nine specdata files remain tracked, source.go broadly admits them, MANIFEST.in selects three, and source_compat/reader.go directly reads two pinned historical inputs. Four evidence schemas and two historical source-profile target locations are explicitly unresolved or denied in the schema-centralization plan; do not revive denied locations or invent a new owner. Integrated artifacts must ultimately contain no specdata domain, with supported functionality verified via approved owners or authorized retirement. No artifact or source deletion verification claimed.\nAt 9ab35217, Go source archive inventory still selected all nine tracked specdata files, and the PEP 517 source manifest still selected three explicitly. Go compatibility consumers and the approved packaging references have not been replaced; the evidence normalization test still consumes its schema. No individual file met WU-08 retirement conditions. The existing Support Policy SFP-CNTR-0009 source digest mismatch independently blocks Wheel asset preparation.\nCurrent amendment: both Draft source-profile schemas and source_compat module are approved for retirement, not missing replacement assets. Actual consumer closure, source removal and installed parity remain pending. Prior results are baseline evidence, not live instructions to retain retired supply.\n2026-12-15 USER EXPLICIT: apply SFP-CHANGE-0001#SRC-0009/legacy_python_verifier_retirement_20261215. Coordinate the three exact legacy Evidence schema candidates and the retired Tool_artifact_verify.ps1 verification reference with WU-08 as a single batch. Remove obsolete supply or source only after consumer and retained-verification closure; no legacy restoration and no new public sdist gate. Preserve current ZIP/Wheel composition, exact-artifact integrity and isolated installation. Keep the verified RBAC MANIFEST correction independent within the bundle; do not retire the RBAC JSON or other specdata sources under this amendment. Dot records this separately approved policy and plan decision; implementation assignees receive no policy mutation or publication authority.",
       "asset_delivery_design_ref": "#/approved_implementation_design/asset_delivery",
       "implementation_approval": {
         "state": "APPROVED",
@@ -864,6 +864,146 @@
         "scope": "POLICY_COMPLIANT_IN_SCOPE_ACTIONS",
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
+      },
+      "pypi_history_supply_2026_12_12": {
+        "source_commit": "f574ae82ee2765c8563c51dcb2bfc4241aca0cef",
+        "test_commit": "3607dbe12c3e230ea0a0873b9b54bfdbe4310b1b",
+        "implementation": [
+          "query.Client.ObserveWheel reads configured PyPI release metadata and obtains matching wheel bytes; validates filename, type, unique selection, SHA-256, size, index-specific HTTPS file origin, response and redirect bounds.",
+          "Config.CheckIndependentWheel reuses the existing producer/independent Build evidence consistency checks; upload admission remains unchanged.",
+          "platforms/pypi/history.Observer joins selected production PyPI artifact bytes with supplied existing Build evidence and implements the existing PublishedWheelVerifier observation callback; missing owner or mismatching evidence fails closed."
+        ],
+        "consumer_fixture": "developer/tests/build/api/pypi/history_test.go calls the existing PublishedWheelVerifier, RegisteredPublicationResources, RegisteredHistoryTargets and read-only PrepareHistory with build.OpenSource/Source.Read. The test-only owner fixture is not operational evidence. Product source and History materialization unchanged.",
+        "tests_written": [
+          "developer/tests/build/api/pypi/wheel_test.go",
+          "developer/tests/build/api/pypi/history_test.go"
+        ],
+        "partial_execution": {
+          "environment": "Go 1.23.2 linux/amd64; isolated module with the existing QueryInput declaration only, HTTP mocks, four exact repository source/test blob SHAs checked",
+          "command": "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -v ./api/pypi",
+          "exit_code": 0,
+          "top_level_passed": 5,
+          "subtests_passed": 25,
+          "log_sha256": "1de625c94694cb96293f1ef97054fb2f7c7f77bb37f2622c1fd4a5c72f3c64b5",
+          "scope": "Partial query execution only; not full repository module, History integration, independent CI, actual publication or installation evidence."
+        },
+        "unexecuted": [
+          "go -C developer/tests/build test -mod=readonly -count=1 ./pypi/... ./api/pypi/...",
+          "go -C developer/tests/build test -mod=readonly -count=1 -run '^TestPyPI' ./verification/...",
+          "go -C src/tests/ptsip test -mod=readonly -count=1 -run '^TestSpecification' .",
+          "tooling-test.yml developer-build-release-contracts and product-contract-history modes"
+        ],
+        "remaining": "G06: no approved operational evidence supplier authenticating the producer handoff and independent verifier result for the exact published artifact; no active consumer registration. Owner-bound legacy/reference-view supply remains open. No GitHub ZIP integration, new policy/authority, publication or official History writes. Existing VC-12 and S09 lifecycle/gates retained."
+      },
+      "work_01_history_verification_2026_12_12": {
+        "baseline_revision": "8729e013b66885681f12bc8c5a5266b71bd5d812",
+        "implementation_revision": "f4e311d3b0261fc7b59f3bfaef648c92e29ac011",
+        "s09_evidence_ref": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml#/implementation_evidence/work_01_pypi_history_verification_2026_12_12",
+        "independent_baseline_verification": {
+          "windows_product_module": "go -C src/tests/ptsip test -mod=readonly -count=1 -v ./... exited 0 with 89 top-level passes and one Windows symlink-privilege skip.",
+          "product_contract_history": "https://github.com/Kinirin/PTSIP/actions/runs/48854874519",
+          "actions_result": "All four product History and Profile retirement jobs passed on Windows and Ubuntu at the baseline revision."
+        },
+        "defects_reproduced_and_corrected": [
+          "PublishedWheelVerifier returned success with an empty exact-revision inventory. It now rejects the empty inventory.",
+          "PrepareHistory without a verifier admitted fragment-only dynamic, recursive and nested-ID references. It now reuses the reference classifier used by FileAnchorHistoryVerifier. Ordinary root-local fragments retain their existing behavior."
+        ],
+        "self_verification": {
+          "windows_product_module": "go -C src/tests/ptsip test -mod=readonly -count=1 -v ./... exited 0 with 90 top-level passes and the same Windows symlink-privilege skip.",
+          "windows_history_suite": "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^TestSpecification' . exited 0 with all seven top-level tests passing.",
+          "product_contract_history": "https://github.com/Kinirin/PTSIP/actions/runs/48856828890",
+          "actions_result": "All four selected History and Profile retirement jobs passed on Windows and Ubuntu at the implementation revision."
+        },
+        "integrated_fixture": "Two distinct simulated PyPI publications reuse the registered Wheel member mapping, exact committed baseline and a revision-scoped fixture source. Producer and independent evidence are test-only. One changed AEC contract and its provenance are selected in the read-only plan. Unchanged registered contracts produce no entries. A source byte mismatch, contract version mismatch and a changed historical anchor target each fail. No official History files were created.",
+        "remaining": "The existing Common Contract Resolver does not authenticate or supply the published and historical reference views, and cannot stand in for the registered legacy resolver. Operational exact-artifact evidence and the owner-bound reference views remain open. The product History activation and existing lifecycle stay gated.",
+        "migration_followup": {
+          "agent_2_operational_supplier_2026_12_12": {
+            "starting_revision": "c66ab19cc55422738863b4132271d4d2c74932e9",
+            "implementation_revision": "df47d776879f7f5d1295b0b8f147cd33a52b0f2e",
+            "implementation_commits": [
+              "f541911264581e219c3a6c02d9e4478d1252c710",
+              "32fbb5bff513a4141e56281cdd1b2ebb64ef8151"
+            ],
+            "test_commits": [
+              "14e0529b1133b4bc143f4bb5a2656bdd98edf0af",
+              "1014fb0dd94a4ab69a74e7de15fba2f7685a70c2"
+            ],
+            "proof_scope_correction": "df47d776879f7f5d1295b0b8f147cd33a52b0f2e",
+            "implementation": "GitHub query obtains repository/workflow/run/attempt/job facts and paginated run artifact identities; downloads a bounded archive via an isolated signed-storage transport and compares size and authoritative SHA-256. PyPI History ActionsSupplier.Inspect checks the two existing reports, reconstructs the producer handoff via ValidateWheelOutput using actual observed PyPI Wheel bytes, and checks independent measurements via Config.CheckIndependentWheel. ActionsSupplier.Observer connects the existing callback but Evidence returns zero handoff and an explicit G06 error because the authoritative REST artifact record lacks producing job and attempt association and the native fixture does not establish operational composition. Required Wheel source-proof jobs remain required; unrelated GitHub ZIP success is not a PyPI evidence gate.",
+            "reference_regressions": "Persisted the two overlay cases in developer/tests/build/api/pypi/history_test.go: exact source anchor exists but published Wheel member is absent or modified. Existing PreparePublishedWheelHistory distinct-publication fixture is reused; no materialization.",
+            "service_observation": {
+              "run_id": 48935448242,
+              "workflow_id": 330449385,
+              "source_revision": "d2d04030d37092b43bff79f24b7bb9185c40f73a",
+              "run_attempt": 1,
+              "repository_id": 1327447827,
+              "windows": "Job 150507973714 observed successful; artifact 16599958722 downloaded 1067 bytes; actual archive SHA256 bb075416528aa60d784cdeca9553c1672afa1d98308356ea256765b4e68561bd matches service metadata. Producer and independent report coordinates and four successful checks match handoff.",
+              "linux": "Job 150507973723 observed successful; artifact 16599134724 downloaded 1052 bytes; actual archive SHA256 2ab94172269fe423c3a2b232691c1e94018885116d4b2f8b557234f97ac2b032 matches service metadata. Producer and independent report coordinates and four successful checks match handoff.",
+              "limitation": "These are direct read-only connector observations and ZIP inspection, not execution of the new supplier against live service. Artifact REST records authenticate run membership only. Both lack actual Wheel binaries and producing-job/attempt binding. No actual PyPI byte comparison performed; no claim of actual publication."
+            },
+            "partial_execution": {
+              "environment": "Linux amd64 Go 1.23.2; isolated module, exact three GitHub query/JSON source blobs and exact persistent GitHub query test blob matched repository. Existing github QueryInput/Repository declarations extracted; full repository module unavailable.",
+              "temporary_probe": "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -v ./.ptsip/engine/developer/Distribution/release/platforms/github/query; exit 0; 18 leaf cases with two real downloaded archives and HTTP mocks; log SHA256 73cabd5a3c980acaedd12a69d46cb2d0beecc80b08cf6ba78ccc099a1dfa6094.",
+              "persistent_query_test": "GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off go test -mod=readonly -count=1 -v ./developer/tests/build/api/github; exit 0; TestActionsArtifactArchiveTransport with 12 subtests; log SHA256 117d9f9fbb5c97ef993c36140373ef6d71a99c5875c3f737d28a6f23c1390643.",
+              "git_ls_remote_exit": 128,
+              "scope": "No full repository or supplier/history test result; no new Actions run or independent verification. Logs transient and not committed."
+            },
+            "unexecuted": [
+              "go -C developer/tests/build test -mod=readonly -count=1 -v -run '^TestActionsArtifactArchiveTransport$' ./api/github",
+              "go -C developer/tests/build test -mod=readonly -count=1 -v -run '^TestPyPIActions|^TestPyPIPublishedWheelHistoryConsumer$' ./api/pypi",
+              "Full release module compilation and required independent verification at new HEAD"
+            ],
+            "remaining": "G06: no registered authoritative route linking archive ID/digest to actual producing job and attempt, and effective operational composition not authenticated by native fixture reports. No admitted operational supplier result or official History. Deferred historical view reader, owner legacy resolver and GitHub ZIP supply unchanged. G04/G05/G06 and official lifecycle states unchanged."
+          },
+          "baseline_revision": "8e67a7431edf1ff5a34a767da5b032c4f7b24852",
+          "implementation_revision": "d2d04030d37092b43bff79f24b7bb9185c40f73a",
+          "baseline_evidence": "Prior independent product run 48858240831 passed four selected jobs. The existing PyPI History integration and handoff tests also passed before edits.",
+          "implementation": "History now reads registered contracts and referenced JSON members from the same digest-checked observed Wheel and compares them with exact-revision source. The archive view is supplied independently. Immutable preparation still uses RegisteredHistoryTargets and PrepareHistory.",
+          "self_verification": {
+            "windows": "go -C src/tests/ptsip test -mod=readonly -count=1 -v -run '^TestSpecification' . exited 0, 7 top-level tests passed.",
+            "actions": {
+              "url": "https://github.com/Kinirin/PTSIP/actions/runs/48935451489",
+              "passed_jobs": 4
+            },
+            "automatic_push_checks": {
+              "url": "https://github.com/Kinirin/PTSIP/actions/runs/48935439674",
+              "passed_jobs": 14
+            },
+            "fixture": "Existing distinct-publication PyPI integration passed its changed-only selection, wrong source, wrong version and differing archive-anchor cases. Fixture transport; no live publication or official History."
+          },
+          "manual_reference_checks": "Two manual Go -overlay runs reused the existing bad-member subtest. Removing only the anchor or changing only its bytes while exact source remained valid both caused the expected published-reference rejection (exit 0 each). Persistent regression coverage is deferred.",
+          "agent_2_handoff": {
+            "official_plan_id": "PTSIP-0.3.8-VERSION-CHANGE",
+            "work_unit_or_task_ref": "VC-12",
+            "responsibility": "Supply the independent immutable archive view and owner resolver for references outside ordinary root-local fragments and exact file/anchor references.",
+            "owning_directory": "src/ptsip/ptsip_specification/ (History consumer); src/ptsip/common_contract/ only for existing registered reference semantics.",
+            "existing_consumer": "PreparePublishedWheelHistory -> FileAnchorHistoryVerifier -> HistoryResourceReader / HistoryReferenceVerifier",
+            "reusable_implementation": [
+              "RegisteredPublicationResources",
+              "RegisteredHistoryTargets",
+              "FileAnchorHistoryVerifier",
+              "PrepareHistory"
+            ],
+            "missing_component": "Operational archive-view reader bound to the selected publication and an owner adapter for supported non-file references. A resolver that only reads current registrations does not supply either historical view.",
+            "implementation_requirement": "Read both views at their bound identities. Verify the same target and anchor at the archived location. Delegate URN/dynamic/recursive/nested-ID scope only when supported by an explicit owner. Do not substitute checkout bytes.",
+            "applicable_policy_refs": [
+              "SFP-CNTR-0009/SRC-0006/schema_publication_history_20261124"
+            ],
+            "required_positive_cases": [
+              "Distinct publications, changed registered contract, identical published/archived anchor target",
+              "Owner-resolved legacy target with its original scope preserved"
+            ],
+            "required_negative_cases": [
+              "Missing or changed anchor member in the actual Wheel even when present in exact source",
+              "Wrong archive revision, relocated or ambiguous anchor, changed bytes, missing owner or unsupported reference scope",
+              "Working-tree substitution and conflicting immutable history"
+            ],
+            "affected_execution_boundary": "Only the affected History preparation/materialization; no official writes in this assignment.",
+            "blocking_dependencies": [
+              "An independently selectable archive view and supported registered resolver semantics."
+            ]
+          }
+        }
       },
       "implementation_completion_requirement_20261125": {
         "state": "EXACT_REGISTERED_RESOURCE_BINDINGS_AND_FILE_ANCHOR_VERIFIER_IMPLEMENTED;ACTUAL_PUBLICATION_EVIDENCE_AND_LEGACY_REFERENCE_INTEGRATION_OPEN",

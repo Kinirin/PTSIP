@@ -28,11 +28,13 @@ const productPrefix = "src/ptsip/"
 const PackageVersionRef = versionsource.Path + "#package.version"
 
 var fullSHA = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var fullDigest = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 type Source struct {
-	Revision string
-	Versions versionsource.Versions
-	root     string
+	Revision   string
+	Versions   versionsource.Versions
+	root       string
+	repository string
 }
 
 // OpenSource extracts an exact committed product revision to an isolated
@@ -56,7 +58,7 @@ func OpenSource(ctx context.Context, repository, sha string) (*Source, error) {
 	if err != nil {
 		return nil, err
 	}
-	s := &Source{root: root, Revision: sha}
+	s := &Source{root: root, Revision: sha, repository: repository}
 	cmd := exec.CommandContext(ctx, "git", "-C", repository, "-c", "core.autocrlf=false", "archive", "--format=tar", sha,
 		"src/VERSION", "src/ptsip", "src/policy", "pyproject.toml", "License-Authority")
 	stream, err := cmd.StdoutPipe()
@@ -98,6 +100,95 @@ func OpenSource(ctx context.Context, repository, sha string) (*Source, error) {
 		return nil, err
 	}
 	return s, nil
+}
+
+// RequireWheelSourceProof consumes the existing independent engine-source
+// verification receipt. It does not generate a receipt or grant publication
+// authority. The CI caller supplies the artifact from the successful proof job.
+func (s *Source) RequireWheelSourceProof(ctx context.Context, filename string) error {
+	if filename == "" || !filepath.IsAbs(filename) {
+		return errors.New("Wheel build requires an absolute independent engine source proof path")
+	}
+	info, err := os.Lstat(filename)
+	if err != nil {
+		return fmt.Errorf("locate independent engine source proof: %w", err)
+	}
+	const limit = 8 << 20
+	if !info.Mode().IsRegular() || info.Size() > limit {
+		return errors.New("independent engine source proof must be a bounded regular file")
+	}
+	file, err := os.Open(filename)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	raw, err := io.ReadAll(io.LimitReader(file, limit+1))
+	if err != nil {
+		return err
+	}
+	if len(raw) > limit {
+		return errors.New("independent engine source proof exceeds size limit")
+	}
+	value, err := jsondoc.Decode(raw)
+	if err != nil {
+		return fmt.Errorf("decode independent engine source proof: %w", err)
+	}
+	object, ok := value.(map[string]any)
+	if !ok || len(object) != 4 {
+		return errors.New("invalid independent engine source proof shape")
+	}
+	var proof struct {
+		Source   string `json:"source_sha"`
+		Sync     string `json:"sync_sha"`
+		Snapshot string `json:"snapshot_sha256"`
+		Graph    string `json:"dependency_graph_sha256"`
+	}
+	if err := json.Unmarshal(raw, &proof); err != nil {
+		return err
+	}
+	if !fullSHA.MatchString(proof.Source) || proof.Source != s.Revision ||
+		!fullSHA.MatchString(proof.Sync) || !fullDigest.MatchString(proof.Snapshot) || !fullDigest.MatchString(proof.Graph) {
+		return errors.New("independent engine proof does not bind the exact Wheel source and sync revision")
+	}
+	if s.root == "" || s.repository == "" {
+		return errors.New("Wheel proof requires an open committed source")
+	}
+	git := func(args ...string) ([]byte, error) {
+		return exec.CommandContext(ctx, "git", append([]string{"-C", s.repository, "--no-replace-objects"}, args...)...).Output()
+	}
+	checkHead := func() error {
+		head, err := git("rev-parse", "--verify", "HEAD^{commit}")
+		if err != nil || strings.TrimSpace(string(head)) != proof.Source {
+			return errors.New("Wheel build checkout must equal the independently verified source SHA")
+		}
+		status, err := git("status", "--porcelain", "--untracked-files=all")
+		if err != nil || len(status) != 0 {
+			return errors.New("Wheel build requires a clean verified source checkout")
+		}
+		return nil
+	}
+	if err := checkHead(); err != nil {
+		return err
+	}
+	if _, err := git("merge-base", "--is-ancestor", proof.Sync, proof.Source); err != nil {
+		return fmt.Errorf("Wheel source must descend from the version synchronization commit: %w", err)
+	}
+	if _, err := git("diff", "--quiet", proof.Sync, proof.Source, "--", versionsource.Path); err != nil {
+		return fmt.Errorf("Wheel version source differs from the synchronized source: %w", err)
+	}
+	for _, item := range []struct{ path, sha string }{
+		{productPrefix + "engines/contracts/engines_registries/derived-snapshot.json", proof.Snapshot},
+		{productPrefix + "engines/contracts/dependency-graph.json", proof.Graph},
+	} {
+		data, err := s.Read(item.path)
+		if err != nil {
+			return err
+		}
+		if digest(data) != item.sha {
+			return fmt.Errorf("independent engine source proof differs from committed %s", item.path)
+		}
+	}
+	return checkHead()
 }
 
 func (s *Source) Close() error {

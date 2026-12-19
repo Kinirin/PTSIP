@@ -85,7 +85,52 @@ func TestNativeProfileIdentityRewriteVerification(t *testing.T) {
 			if err != nil || string(observed) != before {
 				t.Fatalf("validation changed the source profile: %v", err)
 			}
+			// This remains a read-only verification test. Direct writes here only
+			// construct observations, never stand in for an authorized execution.
+			t.Run("proposed-stale-source", func(t *testing.T) {
+				concurrent := before + "# independent source change\r\n"
+				write(profile, concurrent)
+				defer func() { write(profile, before) }()
+				result := nativeProfileOutput(t, profileIdentityRewriteVerification, input)
+				if result["valid"] != false || result["observed_sha256"] != sha(concurrent) ||
+					!strings.Contains(fmt.Sprint(result["errors"]), "byte evidence differs") {
+					t.Fatalf("concurrently changed source was accepted: %v", result)
+				}
+				actual, err := os.ReadFile(profile)
+				if err != nil || string(actual) != concurrent {
+					t.Fatalf("read-only verification overwrote concurrent source: %v", err)
+				}
+			})
+			t.Run("proposed-wrong-candidate-digest", func(t *testing.T) {
+				input["after_sha256"] = sha(after + "different")
+				defer func() { input["after_sha256"] = sha(after) }()
+				result := nativeProfileOutput(t, profileIdentityRewriteVerification, input)
+				if result["valid"] != false ||
+					!strings.Contains(fmt.Sprint(result["errors"]), "byte evidence differs") {
+					t.Fatalf("wrong candidate digest was accepted: %v", result)
+				}
+			})
+			t.Run("source-schema-drift", func(t *testing.T) {
+				invalidPackage := canonical(t.TempDir())
+				copyJSONTree(t, filepath.Join(packageRoot, "schemas"), filepath.Join(invalidPackage, "schemas"))
+				path := filepath.Join(invalidPackage, "schemas", "history", "profile", "project-profile-"+edge.from+".schema.json")
+				original, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				write(path, string(original)+"\n")
+				input["package_root"] = invalidPackage
+				defer func() { input["package_root"] = packageRoot }()
+				result := nativeProfileOutput(t, profileIdentityRewriteVerification, input)
+				if result["valid"] != false ||
+					!strings.Contains(fmt.Sprint(result["errors"]), "source Profile registration: target Profile schema SHA-256 mismatch") {
+					t.Fatalf("unpinned source schema was accepted: %v", result)
+				}
+			})
 			changed := strings.Replace(after, "An independent historical contract declaration", "Unauthorized field edit", 1)
+			if changed == after {
+				t.Fatal("unauthorized field-change fixture did not change")
+			}
 			input["after_content"], input["after_sha256"] = changed, sha(changed)
 			if result := nativeProfileOutput(t, profileIdentityRewriteVerification, input); result["valid"] != false {
 				t.Fatalf("semantically different target was accepted: %v", result)
@@ -96,6 +141,27 @@ func TestNativeProfileIdentityRewriteVerification(t *testing.T) {
 			if result := nativeProfileOutput(t, profileIdentityRewriteVerification, input); result["valid"] != true || result["observed_sha256"] != sha(after) {
 				t.Fatalf("on-disk target failed independent validation: %v", result)
 			}
+			t.Run("post-write-source-schema-drift", func(t *testing.T) {
+				invalidPackage := canonical(t.TempDir())
+				copyJSONTree(t, filepath.Join(packageRoot, "schemas"), filepath.Join(invalidPackage, "schemas"))
+				path := filepath.Join(invalidPackage, "schemas", "history", "profile", "project-profile-"+edge.from+".schema.json")
+				original, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				write(path, string(original)+"\n")
+				input["package_root"] = invalidPackage
+				defer func() { input["package_root"] = packageRoot }()
+				result := nativeProfileOutput(t, profileIdentityRewriteVerification, input)
+				if result["valid"] != false ||
+					!strings.Contains(fmt.Sprint(result["errors"]), "source Profile registration: target Profile schema SHA-256 mismatch") {
+					t.Fatalf("post-write validation accepted unpinned source schema: %v", result)
+				}
+				actual, err := os.ReadFile(profile)
+				if err != nil || string(actual) != after {
+					t.Fatalf("read-only post-validation changed the observed file: %v", err)
+				}
+			})
 			corruptPackage := canonical(t.TempDir())
 			copyJSONTree(t, filepath.Join(packageRoot, "schemas"), filepath.Join(corruptPackage, "schemas"))
 			schemaPath := filepath.Join(corruptPackage, "schemas", "history", "profile", "project-profile-"+edge.to+".schema.json")

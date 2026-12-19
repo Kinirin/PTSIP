@@ -330,6 +330,7 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 		SourcePath: contract.SourcePath, WheelPath: member,
 	}
 	gitBytes := contract.Bytes
+	registration := []specification.PublishedResource{resource}
 	verify := specification.PublishedWheelVerifier(
 		func(_ context.Context, platform, reference, version, sha, name, digest string) ([]byte, error) {
 			if platform != publication.Platform || reference != publication.Reference || version != publication.Version ||
@@ -342,7 +343,7 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 			if sha != publication.SourceSHA {
 				t.Fatalf("registration read from the wrong revision: %s", sha)
 			}
-			return []specification.PublishedResource{resource}, nil
+			return registration, nil
 		},
 		func(_ context.Context, sha, path string) ([]byte, error) {
 			if sha != publication.SourceSHA || path != contract.SourcePath {
@@ -359,9 +360,63 @@ func TestSpecificationPublishedWheelContractSourceBinding(t *testing.T) {
 	if _, err := verify(context.Background(), publication); err == nil || !strings.Contains(err.Error(), "differs from exact source") {
 		t.Fatalf("wheel resource from another source revision was admitted: %v", err)
 	}
-	resource.WheelPath = "ptsip/schemas/plan/missing.schema.json"
+	registration[0].WheelPath = "ptsip/schemas/plan/missing.schema.json"
 	if _, err := verify(context.Background(), publication); err == nil || !strings.Contains(err.Error(), "missing from published wheel") {
 		t.Fatalf("missing published resource was admitted: %v", err)
+	}
+	registration = nil
+	if got, err := verify(context.Background(), publication); got != nil || err == nil || !strings.Contains(err.Error(), "inventory is empty") {
+		t.Fatalf("empty registration was reported as a verified publication: %v, %v", got, err)
+	}
+}
+
+func TestSpecificationHistoryRequiresVerifierForScopedReferences(t *testing.T) {
+	previous := specification.Publication{
+		Platform: "pypi", Reference: "PTSIP/0.3.7", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
+		ArtifactName: "ptsip-0.3.7.whl", ArtifactSHA256: strings.Repeat("a", 64),
+	}
+	current := specification.Publication{
+		Platform: "pypi", Reference: "PTSIP/0.3.8", Version: "0.3.8", SourceSHA: strings.Repeat("b", 40),
+		ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: strings.Repeat("b", 64),
+	}
+	prior := publishedHistoryContract("plan", historyFixturePlanID, "SCH.1.00", "string")
+	next := publishedHistoryContract("plan", historyFixturePlanID, "SCH.2.00", "integer")
+	targets, err := specification.RegisteredHistoryTargets([]specification.PublishedResource{{
+		Key: next.Key, Domain: next.Domain, ID: next.ID, Version: next.Version,
+		SourcePath: next.SourcePath, WheelPath: strings.TrimPrefix(next.SourcePath, "src/"),
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, schema  string
+		requiresOwner bool
+	}{
+		{"root fragment", `"$ref":"#/$defs/local","$defs":{"local":{"type":"integer"}}`, false},
+		{"dynamic fragment", `"$dynamicRef":"#stable","$dynamicAnchor":"stable"`, true},
+		{"recursive fragment", `"$recursiveRef":"#","$recursiveAnchor":true`, true},
+		{"scoped fragment", `"$defs":{"scope":{"$id":"urn:fixture:scope","$ref":"#target","$anchor":"target"}}`, true},
+		{"invalid reference value", `"$ref":null`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			contract := next
+			contract.Bytes = []byte(fmt.Sprintf(`{"$id":%q,"version":%q,%s}`, next.ID, next.Version, tc.schema))
+			contract.SHA256 = fmt.Sprintf("%x", sha256.Sum256(contract.Bytes))
+			verify := func(_ context.Context, p specification.Publication) ([]specification.PublishedContract, error) {
+				if p == previous {
+					return []specification.PublishedContract{prior}, nil
+				}
+				return []specification.PublishedContract{contract}, nil
+			}
+			plan, err := specification.PrepareHistory(context.Background(), t.TempDir(), previous, current, verify, targets, nil)
+			if tc.requiresOwner {
+				if err == nil || !strings.Contains(err.Error(), "reference resolution is unverified") || len(plan.Records()) != 0 {
+					t.Fatalf("scoped reference was admitted without its verifier: %v, %v", plan.Records(), err)
+				}
+			} else if err != nil || len(plan.Records()) != 1 {
+				t.Fatalf("root internal reference was rejected: %v, %v", plan.Records(), err)
+			}
+		})
 	}
 }
 
@@ -543,5 +598,195 @@ func TestSpecificationHistoryFileAnchorVerifier(t *testing.T) {
 		return nil
 	}); err != nil || !legacyChecked {
 		t.Fatalf("registered owner resolution was not exercised: %v", err)
+	}
+}
+
+func TestSpecificationPublishedWheelContractSourceBindingInventory(t *testing.T) {
+	type fixture struct {
+		resource specification.PublishedResource
+		body     []byte
+	}
+	schema := func(key, id string) fixture {
+		c := publishedHistoryContract(key, id, "SCH.2.00", "integer")
+		return fixture{specification.PublishedResource{Key: c.Key, Domain: c.Domain, ID: c.ID, Version: c.Version, SourcePath: c.SourcePath, WheelPath: strings.TrimPrefix(c.SourcePath, "src/")}, c.Bytes}
+	}
+	primary := schema("plan", historyFixturePlanID)
+	other := schema("other", "urn:ptsip:contract:plan:other")
+	profile := fixture{specification.PublishedResource{Key: "profile", Domain: "profile", ID: "urn:ptsip:fixture:profile", Version: "pp.3.00", SourcePath: "src/ptsip/schemas/storage/profile/fixture.schema.json", WheelPath: "ptsip/schemas/storage/profile/fixture.schema.json"}, []byte(`{"$id":"urn:ptsip:fixture:profile","properties":{"ptsip":{"properties":{"version":{"const":"pp.3.00"}}}}}`)}
+	engine := fixture{specification.PublishedResource{Key: "engines/validation", Domain: "engines/validation", ID: "urn:ptsip:fixture:validation", Version: "4.5.0", SourcePath: "src/ptsip/engines/validation/contract.json", WheelPath: "ptsip/engines/validation/contract.json"}, []byte(`{"contract_id":"urn:ptsip:fixture:validation","version":"4.5.0"}`)}
+	badID := primary
+	badID.resource.ID = "urn:ptsip:contract:plan:wrong"
+	badVersion := primary
+	badVersion.resource.Version = "SCH.1.00"
+	malformed := primary
+	malformed.body = []byte(`{"$id":`)
+	duplicateKey := other
+	duplicateKey.resource.Key = primary.resource.Key
+	duplicateID := schema("other", primary.resource.ID)
+	badProfile := profile
+	badProfile.resource.Version = "pp.2.00"
+	badEngine := engine
+	badEngine.resource.ID = "urn:ptsip:fixture:other-engine"
+	emptyEngine := engine
+	emptyEngine.resource.Version = ""
+	emptyEngine.body = []byte(`{"contract_id":"urn:ptsip:fixture:validation","version":""}`)
+	cases := []struct {
+		name     string
+		fixtures []fixture
+		reject   bool
+	}{
+		{"valid_schema_profile_engine", []fixture{primary, other, profile, engine}, false},
+		{"wrong_registered_id", []fixture{badID}, true},
+		{"wrong_registered_version", []fixture{badVersion}, true},
+		{"malformed_matching_json", []fixture{malformed}, true},
+		{"duplicate_key_distinct_members", []fixture{primary, duplicateKey}, true},
+		{"duplicate_identity_distinct_members", []fixture{primary, duplicateID}, true},
+		{"wrong_profile_version", []fixture{badProfile}, true},
+		{"wrong_engine_identity", []fixture{badEngine}, true},
+		{"valid_engine_version", []fixture{engine}, false},
+		{"empty_engine_version", []fixture{emptyEngine}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var raw bytes.Buffer
+			zw := zip.NewWriter(&raw)
+			sourceBytes := map[string][]byte{}
+			resources := make([]specification.PublishedResource, 0, len(tc.fixtures))
+			for _, f := range tc.fixtures {
+				if _, exists := sourceBytes[f.resource.SourcePath]; exists {
+					t.Fatal("fixture source paths must be distinct")
+				}
+				sourceBytes[f.resource.SourcePath] = f.body
+				resources = append(resources, f.resource)
+				w, err := zw.Create(f.resource.WheelPath)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err = w.Write(f.body); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := zw.Close(); err != nil {
+				t.Fatal(err)
+			}
+			p := specification.Publication{Platform: "pypi", Reference: "PTSIP/0.3.8", Version: "0.3.8", SourceSHA: strings.Repeat("a", 40), ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: fmt.Sprintf("%x", sha256.Sum256(raw.Bytes()))}
+			verify := specification.PublishedWheelVerifier(
+				func(_ context.Context, platform, reference, version, sha, name, digest string) ([]byte, error) {
+					if platform != p.Platform || reference != p.Reference || version != p.Version || sha != p.SourceSHA || name != p.ArtifactName || digest != p.ArtifactSHA256 {
+						return nil, errors.New("wrong publication coordinates")
+					}
+					return raw.Bytes(), nil
+				},
+				func(_ context.Context, sha string) ([]specification.PublishedResource, error) {
+					if sha != p.SourceSHA {
+						t.Fatalf("wrong registration revision: %s", sha)
+					}
+					return resources, nil
+				},
+				func(_ context.Context, sha, path string) ([]byte, error) {
+					if sha != p.SourceSHA {
+						t.Fatalf("wrong source revision: %s", sha)
+					}
+					body, ok := sourceBytes[path]
+					if !ok {
+						return nil, fmt.Errorf("unexpected source path: %s", path)
+					}
+					return body, nil
+				},
+			)
+			got, err := verify(context.Background(), p)
+			if tc.reject {
+				if err == nil || got != nil {
+					t.Fatalf("invalid published inventory admitted: count=%d error=%v", len(got), err)
+				}
+				if tc.name == "empty_engine_version" && err.Error() != "invalid published contract evidence for "+emptyEngine.resource.Key {
+					t.Fatalf("empty engine version rejected for an unrelated reason: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("valid inventory rejected: %v", err)
+			}
+			want := make([]specification.PublishedContract, 0, len(tc.fixtures))
+			for _, f := range tc.fixtures {
+				r := f.resource
+				want = append(want, specification.PublishedContract{Key: r.Key, Domain: r.Domain, ID: r.ID, Version: r.Version, SourcePath: r.SourcePath, SHA256: fmt.Sprintf("%x", sha256.Sum256(f.body)), Bytes: f.body})
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("verified inventory differs: got=%+v want=%+v", got, want)
+			}
+		})
+	}
+}
+
+func TestSpecificationHistoryEngineVersionInventory(t *testing.T) {
+	previous := specification.Publication{
+		Platform: "github", Reference: "release-40", Version: "0.3.7", SourceSHA: strings.Repeat("a", 40),
+		ArtifactName: "ptsip-0.3.7.whl", ArtifactSHA256: strings.Repeat("a", 64),
+	}
+	current := specification.Publication{
+		Platform: "github", Reference: "release-41", Version: "0.3.8", SourceSHA: strings.Repeat("b", 40),
+		ArtifactName: "ptsip-0.3.8.whl", ArtifactSHA256: strings.Repeat("b", 64),
+	}
+	engine := func(version string) specification.PublishedContract {
+		const id = "urn:ptsip:fixture:validation"
+		raw := []byte(fmt.Sprintf(`{"contract_id":%q,"version":%q}`, id, version))
+		return specification.PublishedContract{
+			Key: "engines/validation", Domain: "engines/validation", ID: id, Version: version,
+			SourcePath: "src/ptsip/engines/validation/contract.json",
+			SHA256:     fmt.Sprintf("%x", sha256.Sum256(raw)), Bytes: raw,
+		}
+	}
+	baseline := publishedHistoryContract("plan", historyFixturePlanID, "SCH.2.00", "integer")
+	valid, empty := engine("4.5.0"), engine("")
+	targets, err := specification.RegisteredHistoryTargets([]specification.PublishedResource{{
+		Key: valid.Key, Domain: valid.Domain, ID: valid.ID, Version: valid.Version,
+		SourcePath: valid.SourcePath, WheelPath: strings.TrimPrefix(valid.SourcePath, "src/"),
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name           string
+		prior, current []specification.PublishedContract
+		reject         bool
+		records        int
+	}{
+		{"empty_current_new_key", []specification.PublishedContract{baseline}, []specification.PublishedContract{baseline, empty}, true, 0},
+		{"empty_prior_removed_key", []specification.PublishedContract{baseline, empty}, []specification.PublishedContract{baseline}, true, 0},
+		{"valid_current_new_key", []specification.PublishedContract{baseline}, []specification.PublishedContract{baseline, valid}, false, 0},
+		{"valid_prior_removed_key", []specification.PublishedContract{baseline, valid}, []specification.PublishedContract{baseline}, false, 0},
+		{"valid_changed_engine", []specification.PublishedContract{baseline, engine("4.4.0")}, []specification.PublishedContract{baseline, valid}, false, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			verify := func(_ context.Context, requested specification.Publication) ([]specification.PublishedContract, error) {
+				switch requested {
+				case previous:
+					return tc.prior, nil
+				case current:
+					return tc.current, nil
+				default:
+					return nil, errors.New("unexpected publication")
+				}
+			}
+			plan, err := specification.PrepareHistory(context.Background(), root, previous, current, verify, targets, nil)
+			records := plan.Records()
+			if tc.reject {
+				if err == nil || err.Error() != "invalid published contract evidence for "+empty.Key || len(records) != 0 {
+					t.Fatalf("empty engine inventory not rejected at validation boundary: records=%v error=%v", records, err)
+				}
+			} else {
+				if err != nil || len(records) != tc.records {
+					t.Fatalf("valid engine inventory rejected: records=%v error=%v", records, err)
+				}
+				if tc.records == 1 && (records[0].OriginalID != valid.ID || records[0].Version != valid.Version || records[0].OriginalSHA != valid.SHA256) {
+					t.Fatalf("engine archive provenance differs: %+v", records[0])
+				}
+			}
+			if _, err := os.Stat(filepath.Join(root, "src")); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("History preparation was not read-only: %v", err)
+			}
+		})
 	}
 }
