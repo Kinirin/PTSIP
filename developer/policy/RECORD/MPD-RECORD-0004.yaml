@@ -12,6 +12,7 @@ Policy_Authority:
   source_refs:
   - SRC-0008
   - SRC-0009
+  - SRC-0017
 Policy_Rules:
   rules:
   - id: R-ID-50E89BB94D7245789DA07DF5D16E2C3B
@@ -150,6 +151,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0016
+  - id: MPD-RECORD-0004#/Policy_Rules/Historical_Release_Note_Reference_Correction
+    identity_scheme: SOURCE_COORDINATE
+    kind: RULE
+    source_ref: SRC-0017
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0017
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0017
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0017
 Policy_Evaluation:
   source_refs:
   - SRC-0010
@@ -159,6 +177,7 @@ Policy_Evaluation:
   - SRC-0014
   - SRC-0015
   - SRC-0016
+  - SRC-0017
   state: UNRESOLVED
 Policy_Relationships:
   source_refs:
@@ -169,6 +188,7 @@ Policy_Relationships:
   - SRC-0014
   - SRC-0015
   - SRC-0016
+  - SRC-0017
 Policy_Content:
   items:
   - id: SRC-0001
@@ -632,6 +652,53 @@ Policy_Content:
       - evidence_requirement_binding
       - relation_binding
       - judgement_binding
+  - id: SRC-0017
+    source_pointer: /Policy_Rules/Historical_Release_Note_Reference_Correction
+    value:
+      title: Historical Release Note Reference Correction
+      decision_source: USER_EXPLICIT_CHAT_RELAYED_BY_DOT
+      approved_at: "2026-12-19T23:05+09:00"
+      approved_message_id: c03a31f5-c821-4eec-b9de-7a88e49c0c78
+      approval_statement: "최종 정책안 승인 으로 합니다."
+      approval_scope: POLICY_AND_CONTRACT_ALIGNMENT_PROCEDURE
+      baseline_head: 5133f6f9559864d9b862b779d8808b45ddba3799
+      scope: DEVELOPER_HISTORICAL_RELEASE_NOTE_MANAGEMENT
+      purpose: PRESERVE_HISTORICAL_FACTS_AND_REFERENCE_PATH_INTEGRITY
+      correction:
+        allowed_change: REFERENCE_PATH_ONLY
+        eligibility: SEMANTICALLY_APPROPRIATE_REFERENCE_PATH_CORRECTION
+        individual_explicit_user_approval_required: true
+        autonomous_correction_allowed: false
+        automatic_correction_allowed: false
+        semantic_responsibility_reassignment_authorized: false
+        reference_purpose_reconstruction_authorized: false
+        preserve_historical_facts: true
+        preserve_version_change_content_source_sha_and_hashes: true
+        preserve_original_and_correction_history: GIT_HISTORY
+        correction_rationale: COMMIT_MESSAGE
+        independent_correction_record_system: NOT_REQUIRED
+        duplicate_original_document: NOT_REQUIRED
+      verification:
+        mechanical_scope_and_reference_integrity: REQUIRED
+        machine_readable_and_rendered_reference_consistency: REQUIRED
+        semantic_destination_appropriateness: REQUIRED
+        original_history_preservation: REQUIRED
+        verification_waiver_authorized: false
+      contract_alignment:
+        existing_archive_generation_and_verification_responsibilities: PRESERVED
+        create_only_or_identical_outside_approved_path_correction: PRESERVED
+        exact_contract_and_verifier_design: PLAN_DERIVED
+        composition_contract_owner: .ptsip/contracts/release/
+        verifier_owner: .ptsip/engine/developer/Distribution/release/
+        record_owner: docs/releasenote/
+        implementation_authorized_by_policy_approval: false
+      decision_application_limits:
+        specific_record_correction_authorized_by_this_decision: false
+        pp_3_00_reference:
+          path: docs/releasenote/project-profile/pp.3.00.md
+          disposition: HOLD_PENDING_SEMANTIC_ELIGIBILITY_AND_SEPARATE_USER_APPROVAL
+        developer_documentation_correction: SEPARATE_EXISTING_AUTHORITY
+        publication_authorized: false
   source_document:
     path: developer/policy/RECORD/MPD-RECORD-0004.yaml
     sha256: 6188c43bc3dc551ef8a0e509b5927a0399939a41871970b0ca1830aaff0cb967
