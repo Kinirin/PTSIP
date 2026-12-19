@@ -5,9 +5,21 @@
 
 # PTSIP — Primary Lifecycle Ownership and Responsibility Isolation Policy
 
-<!-- ptsip-readme-i18n: 36a873876498dc99dc4942643a58fab357c954a6ef8e5090b7d3e02ece388145 -->
+<!-- ptsip-readme-i18n: 0cf4a0ebafb532e77d4aed8478f60cc3d7176c5e903c8b61803ee3b0e42538d3 -->
 
-**PTSIP 명시된 것과 같이 건축 책임을 기록하십시오, 기계 읽기 쉬운 프로젝트 intent, 그 후에 저장소 증거에 대하여 그것을 verifies.** 특정 폴더 레이아웃 또는 프로그래밍 언어를 강제하지 않고 제품, 개발, 배달 및 작업 수명주기를 분리합니다.
+**PTSIP 사용자 정의 프로젝트 인텐트 주변의 Proactive coding-agent 환경을 수립하고 신속하게 최적화하도록 설계된 정책 구동 하네스 엔지니어링 시스템입니다.**
+
+<!-- ptsip-readme-i18n: c292bff2166a1359df6e5e1efdbdcba10d02ece5151889b9b3749331ebd8105e -->
+
+설계 의도, 기능적 목적, 건축 책임, 정책 및 권한 부여 경계에 따라 vibe 코딩을 지원합니다. 이 재단은 정책 준수 이유, 계획, 구현 및 검증을 지원합니다.
+
+<!-- ptsip-readme-i18n: 26912dc2fe342d13ff58f6156ffb5fe05ed50c8ec8f6067cea4e9edb9edb2292 -->
+
+계약 구동 자동화는 반복적인 대리인 일을 감소시키기 위하여, 반복한 reasoning, 피할 수 있는 종점 및 결정의 불필요한 확장 또는 일 범위를 돕습니다. Project-specific context and reusable decisions help Agent는 동일한 정보를 재구성하거나 반복적으로 사용자 개입을 방지합니다.
+
+<!-- ptsip-readme-i18n: 6da747c49c7d6eecf50876e06e3768f5303a8111eff32c36793e5c6fc58a8abb -->
+
+PTSIP AI reasoning을 요구하는 판단에서 결정적인 가동을 분리하십시오. 이 목표는 에이전트가 사용자 권한을 보존하고, 기술 및 디렉토리 구조의 독립 및 자유를 유지하면서 공인 경계 내에서 능동적으로 작동 할 수 있도록하는 것입니다. 프로그레시브 최적화는 의도하지 않은 실행 또는 측정 비용 절감을 보장하지 않는 디자인 목표입니다.
 
 <!-- ptsip-readme-i18n: fe184ad78fd5bd25b5b56d2ec2d68723f1b74501546513df51f70b0d887526ef -->
 
@@ -32,9 +44,9 @@
 | Storage / Discovery / 계획 / 실행 엔진 | `0.3.1` |
 | 검증 엔진 | `0.3.3` (자본계약) `4.0.0`) |
 
-<!-- ptsip-readme-i18n: 9ee82f1d423019dc64f24fbde0aff698b86de5d79c3067b01402941be3b7a37a -->
+<!-- ptsip-readme-i18n: 03e441788023bdd483be9c6541bcddb0f69936b80220cf5b438afa22741609cd -->
 
-**출판 artifact versus 개발 소스:** 현재 위치 `main` 소스는 다음 패키지 prerelease 선언 `0.3.8b6` (사용자 정체성 `0.3.8.b6`) 프로젝트 프로필 `pp.2.00` 그리고 독립적으로 버전 도구 `T.0.3.8.b1`. 그것은 **아니다.** 출판된 b5 artifacts를 정의합니다. `dev/0.3.8b2`. 위의 출판 `0.3.8b5` 사실은 역사적인 남아; b6의 소스 선언은 b6이 출판 된 것을 의미하지 않습니다.
+**Formal release Target versus는 artifacts를 간행했습니다:** 공식 패키지 릴리스는 `0.3.8`공구와 더불어, `T.0.3.8`, 프로젝트 단면도 `pp.3.00` 6개의 기본 엔진. 현재 소스는 여전히 도구 선언 `T.0.3.8.b3`; 형식의 대상은 출판 주장이 아닙니다. 출판된 b5 artifacts는에서 발표되었습니다 `dev/0.3.8b2` 그리고 역사 유지. 계획 엔진은 공식에 포함되지 않습니다 PTSIP 0.3.8 릴리스 구성.
 
 <!-- ptsip-readme-i18n: ec82fbe270a8842dd355c0e6b251efd402e87b0f987cbecf2c046eb7ea02701d -->
 
@@ -49,17 +61,16 @@
 
 이 소스 선언입니다; 출판 증거는 위에 별도로 기록됩니다.
 
-<!-- ptsip-readme-i18n: c40f8ec84f647d17c414445ad6a1906b0fb07382cf0c93358b4383c08999832c -->
+<!-- ptsip-readme-i18n: 8fbe65e1c930d7c11e360c1b8001addab7135be30fbc2f7a0192eb3916de7072 -->
 
-| 제품정보 | 선언된 버전 |
+| 회사연혁 | 선언된 버전 |
 | --- | --- |
-| `engine.context` | `0.2.2` |
-| `engine.discovery` | `0.3.3` |
-| `engine.execution` | `0.3.2` |
-| `engine.planning` | `0.3.2` |
-| `engine.projection` | `0.2.2` |
-| `engine.storage` | `0.3.2` |
-| `engine.validation` | `0.3.4` |
+| `engine.context` | `2.2.0` |
+| `engine.discovery` | `3.6.0` |
+| `engine.execution` | `3.0.0` |
+| `engine.projection` | `2.5.0` |
+| `engine.storage` | `3.0.0` |
+| `engine.validation` | `4.5.0` |
 | `package` | `0.3.8` |
 | `profile` | `pp.3.00` |
 | `tool` | `T.0.3.8.b3` |
@@ -133,6 +144,14 @@ ptsip conform .
 <!-- ptsip-readme-i18n: 0f62ecdbc56721065510bb11b4e0bf460a518edcaffd7d4c8f8c0f98b481b5b5 -->
 
 ## 분류 기술
+
+<!-- ptsip-readme-i18n: 9ba67f1507f1a9002ee692f5a4b16d910d0d8e51beefc3ea8ad68f2306498b3e -->
+
+### 정책 중심의 이유 및 제어 자율성
+
+<!-- ptsip-readme-i18n: 5d97e27886c00258c5d96111628671e7034b92441a31d4751a98db59ee0e996d -->
+
+PTSIP 정책의 적용성, 논리적 관계, 의존성 및 소원 과정에 대한 이유를 지원하는 동안 정책, 계획 및 구현의 권위 순서를 유지합니다. Coding Agent는 프로젝트 컨텍스트 및 등록 계약을 사용하여 derive policy-conformant 계획 및 공인 범위 내에서 구현할 수 있습니다. 결정적인 검사 및 재사용할 수 있는 결정은 반복된 이유를 감소시킵니다; 결심은 권위에 따라 대리인 또는 사용자로 남아 있습니다. 이 지원되는 디자인 접근법은 독립적으로 모든 AI 소지 또는 보조금 승인을 수행 할 주장이 아닙니다.
 
 <!-- ptsip-readme-i18n: ac020f2a262ee5e7393a619f2afe4cf38f7aab51fd436f5399d9b4bf170d8268 -->
 
@@ -232,7 +251,7 @@ Independent non-executable shared contract          -> NEUTRAL_CONTRACT
 
 제품 정보 `0.3.8a5` Responsibility Map v2를 프로젝트 소유 건축 선언 모델로 사용합니다. 그것은 몇몇 axes를 자주 지킵니다:
 
-<!-- ptsip-readme-i18n: e40dcc8e1b877770a26bfdbb25399ccf24ce934a29574b1eae45746f1bb53209 -->
+<!-- ptsip-readme-i18n: c271584d2573f003b7a3f3f479e43309c968fe40914c945bd42477e0b46f1fed -->
 
 ```text
 classification
@@ -247,8 +266,6 @@ relationships
 source/derived provenance
     = where declaration/materialized architecture came from
 
-VPMS Verification Purpose
-    = why verification exists and what it protects
 ```
 
 <!-- ptsip-readme-i18n: 6e360f7614ef2f8dfd0af219f2b5bbb9dbf68588e938602bc5d35facf256b499 -->
@@ -340,7 +357,7 @@ mixed-product-development-delivery
 
 모든 근원 형태는 deterministic, non-authoritative materialization를 통해 해결합니다:
 
-<!-- ptsip-readme-i18n: 68ebf09697daa8afbcbd35d82fab6cdb3f85a65eacb0985df91445bae33a8188 -->
+<!-- ptsip-readme-i18n: 3fe9b5d9587c3e2a18b42d6d075e554ac95ac05eef0bb2dd6bd4a1f16d90506c -->
 
 ```text
 Source Project Profile
@@ -356,7 +373,6 @@ Canonical Effective Responsibility Map
         |
         +--> validation / conformance
         +--> clarification / adoption
-        +--> narrow VPMS read-only projection
 ```
 
 <!-- ptsip-readme-i18n: 3b4101827be9d09adf839fb91daca3c8a35535a125c56570d9f5273dd1f1c285 -->
@@ -384,6 +400,18 @@ and has deterministic digest identity for reproducibility. Neither 입증 또는
 <!-- ptsip-readme-i18n: dcaa281031e97283191553132c54f1e871bb5575d4bbf6b2c24615b4984d1532 -->
 
 ## 프로파일 선택과 도입
+
+<!-- ptsip-readme-i18n: d4ea7f5f69f8f2f70f8b2085b03ba73d3befd9c13be17ce5a9db0d15a4c2f2cb -->
+
+### Project-specific Profile 및 계약 관리
+
+<!-- ptsip-readme-i18n: 18b7d964b7602242b9fa05d6516e85c27c7d4a5584065a2f54ec687db9d93a5a -->
+
+사업영역 `pp.3.00` 현재 등록 된 프로필 구조를 제공합니다. 프로필 자동화는 후보 발견, 구조화 된 세대 및 검증, 정체성 및 전환 체크 및 마이그레이션을 지원합니다. `pp.2.00`. 생성은 채택을 승인하지 않거나 user intent를 덮어쓰지 않습니다.
+
+<!-- ptsip-readme-i18n: 0e9ec8daf540621aac9459126e62960d238c8a1491dd39add663af3c650d84fc -->
+
+중앙 집중식 [schema 레지스트리](../../src/ptsip/schemas/config.json) 공공 정책 및 계획 구조 등록, 프로필 스키마 및 책임의 계약 (`RA_list`, `RAC_list`, `AEC_list`). 일반적인 계약 등록 개정 `v2` RBAC 버전 `ver.1.0` 자주 선언 [서버/버전](../../src/VERSION). 등록 된 계약은 실행 권한으로 등록을 처리하지 않고 일관된 운영 및 프로젝트 별 컨텍스트 관리를위한 기계 학습 기반을 제공합니다.
 
 <!-- ptsip-readme-i18n: 24cf16af287dfddb4f096617de286be6e836f1d0713a7b3a407a213edd9b5f4f -->
 
@@ -422,33 +450,28 @@ GitHub 좌표 결정 권한 사용 `refs/heads/ptsip-policy` **설정하기**. �
 
 ## 네이티브 기반 엔진
 
-<!-- ptsip-readme-i18n: 2a1ac3b007368a8e02ee202c6c506a40777123786567d638a283f5ca13039c0f -->
+<!-- ptsip-readme-i18n: 1ef558e0fc3eada2365852e61468e2db98cbe60689e56f6ac16440fe872aded6 -->
 
-7 독립적으로 내장 **Rust 엔진** 버전, 언어 중립 계약 및 등록 된 엔트리 포인트 바인딩 [`src/ptsip/engines/`](../../src/ptsip/engines/). 참조 [공식적인 엔진 색인](../../src/ptsip/engines/index.json).
+독립적으로 구축 된 6 **Rust 엔진** 버전, 언어 중립 계약 및 등록 된 엔트리 포인트 바인딩 [`src/ptsip/engines/`](../../src/ptsip/engines/). 참조 [공식적인 엔진 색인](../../src/ptsip/engines/index.json) 등록 작업.
 
-<!-- ptsip-readme-i18n: 8842cd10ccec0902c8ab9d79dbecec3ca123514236ca59efe9a19453c9f9a8eb -->
+<!-- ptsip-readme-i18n: 465fb18905a478e7256d39d906122173f38fb874da38d87e44b93086b7db1d8a -->
 
-| 제품 정보 | 공급 능력 |
-| --- | --- |
-| 설정하기 | 유효성 검사, ID/source-bound Context 스냅샷 |
-| 제품 정보 | 공급자 소유권을 가지고 없는 Mediate 공급자 가동 |
-| 인증 및 인증 | schemas, 계약, 유형 I / O, 사전 조건 및 사례 확인 |
-| 팟캐스트 | 등록된 근원 마감 및 invocation 바인딩을 해결하십시오 |
-| 회사연혁 | 주문 의존도, 변화 평가 및 네이티브 invocation 준비 |
-| 계정 관리 | bounded caller-admitted 요청 및 기록 효과/스톱 |
-| 사업소개 | Render validated Context에 선언된 출력 형식 |
+| 제품 정보 | 이름 * | 등록된 책임 |
+| --- | --- | --- |
+| 설정하기 | `2.2.0` | Context 및 저장소 스냅 샷, 로딩 및 의존성 주문 |
+| 제품 정보 | `3.0.0` | 계약-바운드 공급자는 공급자 소유권을 가지고 없는 중재 및 주장 |
+| 인증 및 인증 | `4.5.0` | Schema, 계약, 유형 I/O 및 사례 검사; 계획 충격 및 준비; 정책, RBAC 및 프로필 검증 |
+| 팟캐스트 | `3.6.0` | 계약 해상도, 레지스트리 및 재고 검증, 환경 검사, 계획 및 프로필 발견 |
+| 계정 관리 | `3.0.0` | Bounded invocation, 평가 및 중지 평가 |
+| 사업소개 | `2.5.0` | 산출 선택과 연출, 단면도 메타데이터 및 pp.2.00-to-pp.3.00 이동 |
 
-<!-- ptsip-readme-i18n: 6a0f00e4bc597018fed6d2a63011ec92397e44407b7ae0c4ede3d49412ce62f7 -->
+<!-- ptsip-readme-i18n: df3a43ca5a498170a5abedb0435e260444a4499c41ae59f4861235072db7ac9d -->
 
-`0.3.8a5` Linux, Windows 및 macOS의 기본 기반을 검증합니다. **없음** implicitly 보조 소비자 생산 임명, 권위 입원, 활성화, 또는 versioned cutover. 오래된 a5 파이썬 휠은 중립 엔진 계약 데이터를 운반합니다. **아니다.** Rust 소스, native binaries 또는 build 출력. 별도로 출판 **사이트맵** Windows/리눅스 휠에는 모든 7개의 네이티브 엔진이 포함되어 있습니다. [b5 릴리스 기록](../releasenote/PTSIP_Package/0.3.8.adee8b.md). 기존 소비자 API는 사용할 수 있습니다. a5 범위는 문서화되어 있습니다. [관련 기사](../releasenote/tool/0.3.8a5.md).
+계획 엔진은 형식적인 0.3.8 구성의 일부가 아닙니다. 계획 관련 작업은 해당 엔진에 등록되어 있습니다. 이는 별도의 계획 엔진 또는 고정 실행 파이프라인을 수립하지 않습니다.
 
-<!-- ptsip-readme-i18n: 16237957bf45b9495cd88af15fbc6968d93cb312c35004ad238924423610e07e -->
+<!-- ptsip-readme-i18n: 75d5529fed2130426853ffaf51499fdabff175c02e15587141ad32b7ba75db82 -->
 
-PTSIP 제품정보 **lifecycle 책임 소유**. 독립 [`src/vpms/`](../../src/vpms/) 검증 프로토콜 관리 시스템 (Vertification Protocol Management System)VPMS) 통제 **명시된 Verification Cases가 등록, 선택, 실행 및 보고된 방법**. VPMS 목적/verification 상태는 분리됩니다 PTSIP 분류 및 준수.
-
-<!-- ptsip-readme-i18n: 6adb8874ce50a04b8eecdde8da719038cc931a19c246101c6351c41ad70ac705 -->
-
-VPMS 공공 조성 용도 `load_registry_snapshot`, `resolve_selection`· `run_cases`명시된 콜러 소유 정의, 참고 및 어댑터와 함께. 선택 사항 PTSIP 브리지는 유효성 검사 가능한 효과적인 책임 지도 자료를 소비합니다; 그것은 프로젝트 권위를 수립하지 않습니다. VPMS PASS는 불완전하지 않습니다 PTSIP `CONFORMANT`, 또는 부 versa.
+GitHub 네이티브 ZIP 패키지와 PyPI 휠은 별도의 배포 형식입니다. 플랫폼 지원 및 설치 클레임은 각 배포 서비스 및 대상에 대한 정확한 리소스 검증에 따라 달라집니다. 과거 베타 검증은 공식 릴리스 artifacts의 증거가 아닙니다.
 
 <!-- ptsip-readme-i18n: 2bac3c0822e391b501ffcee913f39f9c9bdd592209e4675b3a78a743ae9c8038 -->
 
@@ -458,7 +481,7 @@ PTSIP 적합성 `CONFORMANT` (예) `0`), `NON_CONFORMANT` (`5`), 또는 `INCOMPL
 
 ## 개발자 워크플로와 저장소 안내
 
-<!-- ptsip-readme-i18n: 4e65bcaaafc5058626617215e0d8eb5886684f38a986ff276a832289c9b61023 -->
+<!-- ptsip-readme-i18n: bdbcb58eecdfbc7e4df181b88d4973c421e64d2312f554439b1d846843a0dbe4 -->
 
 | 오시는길 | 책임 |
 | --- | --- |
@@ -466,18 +489,19 @@ PTSIP 적합성 `CONFORMANT` (예) `0`), `NON_CONFORMANT` (`5`), 또는 `INCOMPL
 | [`src/policy/index.yaml`](../../src/policy/index.yaml) | 현재 지원 특징 정책 등록 (`ACTIVE`/`DRAFT`/`RETIRED`) |
 | [`developer/policy/`](../../developer/policy/) | 개발자 기계 정책 및 바인딩 |
 | [`developer/planning/`](../../developer/planning/) · [`planning/`](../../planning/) | 정책 실행 계획, 작업 단위 및 역사 기록 |
-| [`developer/automation/`](../../developer/automation/) | 이름 * 개발자 툴링, 정책/계획/출판 제어 |
+| [`developer/build/`](../../developer/build/) | 개발자 빌드 및 기본 패키지 어셈블리 |
+| [`.ptsip/engine/developer/`](../../.ptsip/engine/developer/) | Repository-local 개발자 툴링 및 계약상 문서 처리 |
+| [`.ptsip/contracts/`](../../.ptsip/contracts/) | Repository-local 개발자 및 출시 계약 |
 | [`src/ptsip/`](../../src/ptsip/) | Python Consumer Tool, 적합성, 프로파일 재료화 및 엔진 계약 |
-| [`src/ptsip/engines/`](../../src/ptsip/engines/) | 7개의 독립적으로 소유된 네이티브 엔진 구현/계약 |
-| [`src/vpms/`](../../src/vpms/) | 독립적 인 검증 subsystem |
+| [`src/ptsip/engines/`](../../src/ptsip/engines/) | 6 독립적으로 소유 된 기본 엔진 구현 / 계약 |
 | [`src/tests/`](../../src/tests/) · [`developer/tests/`](../../developer/tests/) | 소비자, 개발자 및 네이티브 검증 |
 | [`registry/`](../../registry/) · [`schemas/`](../../schemas/) | 사양 등록 및 스키마 |
 | [`.github/workflows/`](../../.github/workflows/) | 테스트, 릴리즈 및 README 번역 워크플로우 |
 | [`docs/releasenote/`](../releasenote/) | 도구, 프로젝트 프로필 및 사양 릴리스 기록 |
 
-<!-- ptsip-readme-i18n: e2dea99f3cc943476fb0100fdf4d5a615503cc2eda5871849ef79b74253d474c -->
+<!-- ptsip-readme-i18n: ff3775f9b1703be2b29223069c8a63dd9445cd121a562e434fef248f06df5adf -->
 
-코딩 대리인을 위해, [`AGENTS.md`](../../AGENTS.md) 입학 계획 **아니다.** 관련 기관 정책 거버넌스 계획, 계획 거버넌스 구현; 낮은 수준은 침묵적으로 권한 결정을 변경해야합니다. 이름 * [협력.md](../../CONTRIBUTING.md) 그리고 [개발자 자동화 가이드](../../developer/automation/README.md).
+코딩 대리인을 위해, [`AGENTS.md`](../../AGENTS.md) 입학 계획 **아니다.** 관련 기관 정책 거버넌스 계획, 계획 거버넌스 구현; 낮은 수준은 침묵적으로 권한 결정을 변경해야합니다. 이름 * [협력.md](../../CONTRIBUTING.md).
 
 <!-- ptsip-readme-i18n: 72000d513a1151051d5f5393615fa1885113fae106ac0896d27bb082b1b65c32 -->
 
@@ -491,9 +515,9 @@ ptsip dependency review-pack . --max-items 8 --max-context-bytes 12000
 ptsip dependency validation-plan . --changed src/ptsip/dependency_analysis.py --json
 ```
 
-<!-- ptsip-readme-i18n: 11518e667820b411755a9cbfcc3f633252809a646cc0c928eaaf26f1875bfdb7 -->
+<!-- ptsip-readme-i18n: 4b93a99a3a9cf8e03e1b70a7fe79ff43cf630f29a9bc23ebd052194616ff8c5d -->
 
-PREPARE 및 PUBLISH는 독립적으로, 정확한 자원 검증 단계 [`.github/workflows/tooling-release.yml`](../../.github/workflows/tooling-release.yml). 문서, 테스트, 워크플로우 또는 도구 전용 변경은 immutable Specification을 변경하지 않습니다.
+발표 준비, 검증 및 출판 입학은 특정 책임에 남아 있습니다. [`.github/workflows/tooling-release.yml`](../../.github/workflows/tooling-release.yml). 문서, 테스트, 워크플로우 또는 도구 전용 변경은 immutable Specification을 변경하지 않습니다.
 
 <!-- ptsip-readme-i18n: ec29ec63dd8a391155d2a3a6fc7db2117e00baca7b1723219532b3f48a64e77b -->
 
