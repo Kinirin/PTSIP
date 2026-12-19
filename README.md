@@ -14,20 +14,7 @@ PTSIP separates deterministic operations from judgments that require AI reasonin
 
 ## Published release and component versions
 
-The **published PTSIP beta is `0.3.8b5`** (October 18, 2026). This PyPI distribution installs the Tool, Project Profile and all seven registered native engines as one complete Package.
-
-| Identity | Published `PTSIP==0.3.8b5` |
-| --- | --- |
-| PTSIP_Package composition | `0.3.8.adee8b` |
-| PTSIP_Tool | `T.0.3.8.b5` |
-| Project Profile | `pp.1.02` |
-| Context / Projection engines | `0.2.1` |
-| Storage / Discovery / Planning / Execution engines | `0.3.1` |
-| Validation engine | `0.3.3` (capability contract `4.0.0`) |
-
-**Formal release target versus published artifacts:** the intended formal Package release is `0.3.8`, with Tool `T.0.3.8`, Project Profile `pp.3.00` and six native engines. The current source still declares Tool `T.0.3.8.b3`; the formal target is not a publication claim. The published b5 artifacts were released from `dev/0.3.8b2` and remain historical. The Planning Engine is not included in the formal PTSIP 0.3.8 release configuration.
-
-Package composition, Tool, each engine and Project Profile retain independent identities. See the [b5 Package release note](docs/releasenote/PTSIP_Package/0.3.8.adee8b.md), [b5 Tool release note](docs/releasenote/tool/T.0.3.8.b5.md), [immutable GitHub Release](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b) and [Tool release history](docs/releasenote/tool/README.md). Release verification and publication remain governed by the existing [release workflow](.github/workflows/tooling-release.yml); documentation updates do not constitute new publication evidence.
+PyPI provides the integrated PTSIP beta `0.3.8b6`. GitHub Releases lists the Package prerelease `0.3.8.b5` (composition `0.3.8.adee8b`). The two services do not publish the same beta version. Neither record establishes publication of the source version below.
 
 <!-- ptsip:declared-versions:start -->
 ### Current source declarations
@@ -45,48 +32,27 @@ These are source declarations; publication evidence is recorded separately above
 | `package` | `0.3.8` |
 | `profile` | `pp.3.00` |
 | `tool` | `T.0.3.8.b3` |
-
-English change records:
-
-- [docs/releasenote/PTSIP_Package/0.3.8.md](docs/releasenote/PTSIP_Package/0.3.8.md)
-- [docs/releasenote/project-profile/pp.3.00.md](docs/releasenote/project-profile/pp.3.00.md)
-- [docs/releasenote/tool/T.0.3.8-b3.md](docs/releasenote/tool/T.0.3.8-b3.md)
 <!-- ptsip:declared-versions:end -->
+
+[Latest published GitHub Package release note](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b)
 
 ## Quick start
 
-Requires Python **3.11 or newer**. These commands use PowerShell; the basic CLI commands also work in other shells.
+### PyPI Wheel
 
-Install the **published `0.3.8b5` prerelease explicitly** (an unpinned pip command can prefer a stable release):
+The `0.3.8b6` Wheels require Python 3.11 or later and are available for Windows x86-64 and Linux x86-64 with glibc 2.39 or later. From an active virtual environment:
 
-```powershell
-python -m pip install --upgrade "PTSIP==0.3.8b5"
-ptsip --version
-ptsip spec
+```sh
+python -m pip install --only-binary=:all: "PTSIP==0.3.8b6"
 python -m pip show PTSIP
+ptsip --version
 ```
 
-For the normally selected stable release instead, use `python -m pip install --upgrade PTSIP`. The pinned command above is required when you specifically want b5; `pip show` reports the installed PyPI version, while Tool and engine identities remain independent.
+The package version reported by pip and the CLI version identify different components. See [PyPI release files](https://pypi.org/project/PTSIP/0.3.8b6/#files) for the exact Wheel names and hashes. The beta also has a source archive; the commands above intentionally select a Wheel, not a source build.
 
-To develop this repository directly:
+### GitHub Releases
 
-```powershell
-git clone https://github.com/Kinirin/PTSIP.git
-cd PTSIP
-python -m pip install -e ".[dev]"
-```
-
-Start with read-only or diagnostic operations before changing a Project Profile:
-
-```powershell
-ptsip doctor .
-ptsip inspect .
-ptsip pilot .
-ptsip validate .
-ptsip conform .
-```
-
-`validate` checks declarations. `conform` evaluates applicable architecture requirements against observed evidence. A valid profile is not proof of conformance; consult the installed CLI help for exact supported options.
+For the published GitHub Package prerelease, use the integrated `ptsip-0.3.8b5` Wheel for your platform (Windows x86-64 or Linux x86-64 with glibc 2.39 or later), not the separate component assets. With Python 3.11 or later, download the matching Wheel from the Package release linked above and install it with `python -m pip install <downloaded-wheel>`. Check the package with `python -m pip show PTSIP` and the CLI with `ptsip --version`. The Profile ZIP on that release is not a native PTSIP installer. This guide does not claim a published native PTSIP ZIP.
 
 ## Classification technology
 
@@ -304,49 +270,11 @@ Six independently built **Rust engines** have versioned, language-neutral contra
 | Execution | `3.0.0` | Bounded invocation, attempt assessment and stop assessment |
 | Projection | `2.5.0` | Output selection and rendering, Profile metadata and pp.2.00-to-pp.3.00 migration |
 
-The Planning Engine is not part of the formal 0.3.8 configuration. Planning-related operations remain registered in the applicable engines; this does not establish a separate Planning Engine or a fixed execution pipeline.
+Planning-related operations are registered in the applicable engines. The current engine index does not register a separate Planning Engine or prescribe a fixed execution pipeline.
 
-GitHub native ZIP packages and PyPI wheels are separate distribution formats. Platform support and installation claims depend on exact-source verification for each distribution service and target; historical beta verification is not proof of formal-release artifacts.
+Platform support and installation claims apply to the specific distribution service and published artifact documented in Quick start.
 
 PTSIP conformance completes with `CONFORMANT` (exit `0`), `NON_CONFORMANT` (`5`), or `INCOMPLETE` (`6`). Missing required evidence is fail-closed. Product distribution verification inspects actual snapshot-bound built artifacts; the producer component owning a build step is not automatically the owner of the resulting Product artifact.
-
-## Developer workflow and repository map
-
-| Path | Responsibility |
-| --- | --- |
-| [`.ptsip/`](.ptsip/) | Consumer-repository indexes, profiles, Context; Task/runtime are reserved |
-| [`src/policy/index.yaml`](src/policy/index.yaml) | Current Support Feature policy registry (`ACTIVE`/`DRAFT`/`RETIRED`) |
-| [`developer/policy/`](developer/policy/) | Developer machine policy and bindings |
-| [`developer/planning/`](developer/planning/) and [`planning/`](planning/) | Policy-derived execution plans, work units and historical records |
-| [`developer/build/`](developer/build/) | Developer build and native package assembly |
-| [`.ptsip/engine/developer/`](.ptsip/engine/developer/) | Repository-local developer tooling and contract-bound document processing |
-| [`.ptsip/contracts/`](.ptsip/contracts/) | Repository-local developer and release contracts |
-| [`src/ptsip/`](src/ptsip/) | Python Consumer Tool, conformance, profile materialization and engines contracts |
-| [`src/ptsip/engines/`](src/ptsip/engines/) | Six independently owned native engine implementations/contracts |
-| [`src/tests/`](src/tests/) and [`developer/tests/`](developer/tests/) | Consumer, developer and native verification |
-| [`registry/`](registry/) and [`schemas/`](schemas/) | Specification registries and schemas |
-| [`.github/workflows/`](.github/workflows/) | Test, release and README translation workflows |
-| [`docs/releasenote/`](docs/releasenote/) | Tool, Project Profile and Specification release records |
-
-For coding agents, [`AGENTS.md`](AGENTS.md) is an entry projection **not** an alternative policy authority. Policies govern plans, plans govern implementation; lower levels must not silently change an authoritative decision. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-Bounded dependency analysis and validation planning are advisory and do not replace current architecture declarations or exact-source release validation:
-
-```powershell
-ptsip dependency analyze .
-ptsip dependency review-pack . --max-items 8 --max-context-bytes 12000
-ptsip dependency validation-plan . --changed src/ptsip/dependency_analysis.py --json
-```
-
-Release preparation, verification and publication admission remain distinct responsibilities in [`.github/workflows/tooling-release.yml`](.github/workflows/tooling-release.yml). Documentation, tests, workflow or Tool-only changes do not themselves change the immutable Specification revision.
-
-### Release notes and background
-
-- [Published `0.3.8b5` Package](docs/releasenote/PTSIP_Package/0.3.8.adee8b.md): composition `0.3.8.adee8b`, Tool `T.0.3.8.b5`, Profile `pp.1.02` and seven engines.
-- [Tool `T.0.3.8.b5` changes](docs/releasenote/tool/T.0.3.8.b5.md): Validation `0.3.3` / capability `4.0.0`, recursive `$ref` and `$dynamicRef` support.
-- [Published b5 GitHub Release](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b): original publication and artifact record.
-- [Historical Tool notes](docs/releasenote/tool/README.md): earlier releases and source-only candidates.
-- [Package, Specification and Project Profile release records](docs/releasenote/README.md): independently versioned histories.
 
 ### Detailed technical documentation
 

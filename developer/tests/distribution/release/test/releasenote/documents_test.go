@@ -135,6 +135,25 @@ func TestDeclaredChangesGenerateFourClassifiedEnglishArchives(t *testing.T) {
 			t.Fatalf("missing original-language formatting: %s", path)
 		}
 	}
+	rawReadme, err := os.ReadFile(filepath.Join(root, "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := documentation.ParseReadme(string(rawReadme))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Sections) != 6 {
+		t.Fatalf("canonical README headings: got %d, want 6", len(doc.Sections))
+	}
+	release := doc.Sections[0].Body
+	if !strings.Contains(release, "| `package` | `1.0.1` |") ||
+		strings.Contains(release, "English change records:") ||
+		strings.Contains(release, "validation-engine-1.1.0.md") ||
+		strings.Count(release, "Package release note](") != 1 ||
+		!strings.HasPrefix(strings.TrimSpace(strings.SplitN(release, "<!-- ptsip:declared-versions:end -->", 2)[1]), "[Latest published") {
+		t.Fatalf("generated publication section is invalid: %s", release)
+	}
 	catalog, err := documentation.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -251,5 +270,36 @@ func TestFormattingAndRegistryContractsRejectWrongOrderAndLanguage(t *testing.T)
 	raw, _ = json.Marshal(registry)
 	if bytes.Contains(raw, []byte("docs/releasenote")) {
 		t.Fatal("translation contract unexpectedly uses archive paths")
+	}
+}
+
+func TestReadmeRejectsDuplicateOrNonfinalPublishedReleaseNote(t *testing.T) {
+	for _, tc := range []string{"duplicate", "nonfinal"} {
+		t.Run(tc, func(t *testing.T) {
+			root, _, _ := documentationFixture(t, false)
+			path := filepath.Join(root, "README.md")
+			original, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			text := string(original)
+			base := strings.Index(text, "[Latest published")
+			needle := text[base : base+strings.Index(text[base:], "\n")]
+			if tc == "duplicate" {
+				text = strings.Replace(text, needle, needle+"\n\n"+needle, 1)
+			} else {
+				text = strings.Replace(text, needle, needle+"\n\nUnexpected trailing paragraph.", 1)
+			}
+			if err := os.WriteFile(path, []byte(text), 0644); err != nil {
+				t.Fatal(err)
+			}
+			catalog, err := documentation.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := catalog.CheckCurrent(documentation.ValidateLocal); err == nil {
+				t.Fatal("invalid README publication section was accepted")
+			}
+		})
 	}
 }

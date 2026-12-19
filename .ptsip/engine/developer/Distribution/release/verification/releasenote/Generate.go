@@ -75,7 +75,6 @@ func (c *Catalog) Prepare(base, head string, input Input, validate authoring.Val
 		return []Edit{}, changes, nil
 	}
 	edits := []Edit{}
-	notePaths := []string{}
 	for _, change := range changes {
 		kind := kindOf(change.Component)
 		route := c.Workflow.Archive.Types[kind]
@@ -111,7 +110,6 @@ func (c *Catalog) Prepare(base, head string, input Input, validate authoring.Val
 			return nil, nil, err
 		}
 		edits = append(edits, Edit{Path: relative, Content: content, CreateOnly: true})
-		notePaths = append(notePaths, relative)
 	}
 	filename, err := authoring.LocalFile(c.Root, c.Workflow.Readme.Path)
 	if err != nil {
@@ -129,7 +127,7 @@ func (c *Catalog) Prepare(base, head string, input Input, validate authoring.Val
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := UpdateDeclaredVersions(&readme, versions, notePaths); err != nil {
+	if err := UpdateDeclaredVersions(&readme, versions); err != nil {
 		return nil, nil, err
 	}
 	if err := c.Validate(validate, BasicID, readme); err != nil {
@@ -268,6 +266,9 @@ func (c *Catalog) CheckCurrent(validate authoring.Validator) error {
 		return err
 	}
 	if err := c.Validate(validate, BasicID, document); err != nil {
+		return err
+	}
+	if err := checkReleaseLinks(document); err != nil {
 		return err
 	}
 	registry, err := authoring.ReadDocument(c.Root, c.Workflow.Translation.Registry)

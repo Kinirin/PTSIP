@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:ptsip:docs:format:basic-readme:v1",
   "title": "PTSIP canonical English README formatting",
-  "description": "Validates the structured projection rendered as repository-root README.md. The title is followed by exactly seven ordered level-two sections.",
+  "description": "Validates the structured projection rendered as repository-root README.md. The title is followed by exactly six ordered level-two sections.",
   "type": "object",
   "required": [
     "schema_version",
@@ -31,8 +31,8 @@
     },
     "sections": {
       "type": "array",
-      "minItems": 7,
-      "maxItems": 7,
+      "minItems": 6,
+      "maxItems": 6,
       "prefixItems": [
         {
           "type": "object",
@@ -47,7 +47,8 @@
             },
             "body": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "pattern": "(^|\\n)\\[Latest published (?:GitHub )?Package release note\\]\\([^)\\r\\n]+\\)$"
             }
           }
         },
@@ -112,23 +113,6 @@
           "properties": {
             "heading": {
               "const": "Native foundation Engine"
-            },
-            "body": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        {
-          "type": "object",
-          "required": [
-            "heading",
-            "body"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "heading": {
-              "const": "Developer workflow and repository map"
             },
             "body": {
               "type": "string",

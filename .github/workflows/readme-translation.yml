@@ -51,12 +51,6 @@ jobs:
             .ptsip/engine/developer/Distribution/release/test/go.sum
             developer/tests/go.sum
 
-      - name: Verify README translation controller independently
-        shell: pwsh
-        run: |
-          go -C developer/tests test -mod=readonly ./distribution/release/test/releasenote -count=1
-          if ($LASTEXITCODE -ne 0) { throw 'Independent Go README translation regression failed.' }
-
       - name: Build registered-language translator
         shell: pwsh
         run: |
@@ -72,13 +66,27 @@ jobs:
           BASE_SHA: ${{ github.event_name == 'push' && github.event.before || inputs.base_sha }}
           HEAD_SHA: ${{ github.sha }}
         run: |
+          # Ordinary README checks run in readme-verification.yml. A real
+          # version transition still requires successful English archive generation.
+          $reportPath = '.artifacts/documentation-generation.json'
           if ([string]::IsNullOrWhiteSpace($env:BASE_SHA) -or $env:BASE_SHA -match '^0{40}$') {
-            $report = & ./.artifacts/readme-translate --root . --action documentation-check
-          } else {
-            $report = & ./.artifacts/readme-translate --root . --action documentation-generate --base $env:BASE_SHA --head $env:HEAD_SHA
+            '{"output_paths":[]}' | Set-Content -LiteralPath $reportPath -Encoding utf8
+            exit 0
           }
-          if ($LASTEXITCODE -ne 0) { throw 'English documentation contract or version-change generation failed.' }
-          $report | Set-Content -LiteralPath .artifacts/documentation-generation.json -Encoding utf8
+          if ($env:BASE_SHA -notmatch '^[0-9a-fA-F]{40}$' -or $env:HEAD_SHA -notmatch '^[0-9a-fA-F]{40}$') {
+            throw 'Exact source revisions are required.'
+          }
+          $baseVersion = git rev-parse --verify "$($env:BASE_SHA):src/VERSION"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the baseline declared-version source.' }
+          $headVersion = git rev-parse --verify "$($env:HEAD_SHA):src/VERSION"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the current declared-version source.' }
+          if ($baseVersion -ceq $headVersion) {
+            '{"output_paths":[]}' | Set-Content -LiteralPath $reportPath -Encoding utf8
+            exit 0
+          }
+          $report = & ./.artifacts/readme-translate --root . --action documentation-generate --base $env:BASE_SHA --head $env:HEAD_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'English version-change generation failed.' }
+          $report | Set-Content -LiteralPath $reportPath -Encoding utf8
 
       # Argos itself is a third-party CLI backed by Python. No PTSIP Python
       # translation script executes; the Go controller owns all document logic.

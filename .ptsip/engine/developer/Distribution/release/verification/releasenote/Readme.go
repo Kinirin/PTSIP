@@ -87,6 +87,27 @@ func ParseReadme(raw string) (Readme, error) {
 	return doc, nil
 }
 
+// checkReleaseLinks keeps publication evidence outside the generated block.
+func checkReleaseLinks(doc Readme) error {
+	const end = "<!-- ptsip:declared-versions:end -->"
+	const start = "<!-- ptsip:declared-versions:start -->"
+	body := doc.Sections[0].Body
+	a, b := strings.Index(body, start), strings.Index(body, end)
+	if strings.Count(body, start) != 1 || strings.Count(body, end) != 1 || a < 0 || b <= a {
+		return fmt.Errorf("README_DECLARED_VERSION_MARKERS_INVALID")
+	}
+	footer := strings.TrimSpace(body[b+len(end):])
+	if strings.Contains(footer, "\n") ||
+		!(strings.HasPrefix(footer, "[Latest published Package release note](") || strings.HasPrefix(footer, "[Latest published GitHub Package release note](")) ||
+		strings.Contains(body[:b], "Package release note](") ||
+		strings.Contains(body[:b], "](docs/releasenote/") ||
+		strings.Contains(body[:b], "/releases/tag/") ||
+		strings.Contains(body[:b], "English change records:") {
+		return fmt.Errorf("README_SINGLE_PUBLISHED_RELEASE_NOTE_REQUIRED")
+	}
+	return nil
+}
+
 func RenderReadme(doc Readme) string {
 	var out strings.Builder
 	if doc.Navigation != "" {
@@ -99,7 +120,7 @@ func RenderReadme(doc Readme) string {
 	return strings.TrimSpace(out.String()) + "\n"
 }
 
-func UpdateDeclaredVersions(doc *Readme, versions map[string]string, notes []string) error {
+func UpdateDeclaredVersions(doc *Readme, versions map[string]string) error {
 	const start = "<!-- ptsip:declared-versions:start -->"
 	const end = "<!-- ptsip:declared-versions:end -->"
 	if len(doc.Sections) == 0 || doc.Sections[0].Heading != "Published release and component versions" {
@@ -120,13 +141,9 @@ func UpdateDeclaredVersions(doc *Readme, versions map[string]string, notes []str
 	for _, key := range keys {
 		fmt.Fprintf(&block, "| `%s` | `%s` |\n", key, versions[key])
 	}
-	block.WriteString("\nEnglish change records:\n\n")
-	for _, note := range notes {
-		fmt.Fprintf(&block, "- [%s](%s)\n", note, note)
-	}
 	block.WriteString(end)
 	if a < 0 {
-		body = strings.TrimSpace(body) + "\n\n" + block.String()
+		return fmt.Errorf("README_DECLARED_VERSION_MARKERS_REQUIRED")
 	} else {
 		body = body[:a] + block.String() + body[b+len(end):]
 	}
