@@ -2,7 +2,13 @@
 
 # PTSIP — Primary Lifecycle Ownership and Responsibility Isolation Policy
 
-**PTSIP records architecture responsibility as explicit, machine-readable project intent, then verifies it against repository evidence.** It separates Product, development, delivery, and operations lifecycles without forcing a specific folder layout or programming language.
+**PTSIP is a policy-driven harness engineering system designed to establish and progressively optimize proactive coding-agent environments around user-defined project intent.**
+
+It supports vibe coding by structuring design intent, functional objectives, architectural responsibilities, policies and authorization boundaries into machine-readable project information. These foundations support policy-conformant reasoning, planning, implementation and verification.
+
+Contract-driven automation aims to reduce repetitive agent work, repeated reasoning, avoidable dependencies and unnecessary expansion of decisions or work scope. Project-specific context and reusable decisions help agents avoid reconstructing the same information or repeatedly requesting user intervention.
+
+PTSIP separates deterministic operations from judgments that require AI reasoning. Its goal is to enable agents to work proactively within authorized boundaries while preserving user authority, project independence and freedom of technology and directory structure. Progressive optimization is a design objective, not a guarantee of unattended execution or measured cost savings.
 
 > **Purpose precedes reuse.** Determine why a responsibility exists and which lifecycle owns it before optimizing how code is shared.
 
@@ -19,7 +25,7 @@ The **published PTSIP beta is `0.3.8b5`** (October 18, 2026). This PyPI distribu
 | Storage / Discovery / Planning / Execution engines | `0.3.1` |
 | Validation engine | `0.3.3` (capability contract `4.0.0`) |
 
-**Published artifact versus development source:** the current `main` source declares the next Package prerelease `0.3.8b6` (user identity `0.3.8.b6`) with Project Profile `pp.2.00` and the independently versioned Tool `T.0.3.8.b1`. It does **not** define the published b5 artifacts, which were released from `dev/0.3.8b2`. The above published `0.3.8b5` facts remain historical; source declarations for b6 do not mean that b6 has been published.
+**Formal release target versus published artifacts:** the intended formal Package release is `0.3.8`, with Tool `T.0.3.8`, Project Profile `pp.3.00` and six native engines. The current source still declares Tool `T.0.3.8.b3`; the formal target is not a publication claim. The published b5 artifacts were released from `dev/0.3.8b2` and remain historical. The Planning Engine is not included in the formal PTSIP 0.3.8 release configuration.
 
 Package composition, Tool, each engine and Project Profile retain independent identities. See the [b5 Package release note](docs/releasenote/PTSIP_Package/0.3.8.adee8b.md), [b5 Tool release note](docs/releasenote/tool/T.0.3.8.b5.md), [immutable GitHub Release](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b) and [Tool release history](docs/releasenote/tool/README.md). Release verification and publication remain governed by the existing [release workflow](.github/workflows/tooling-release.yml); documentation updates do not constitute new publication evidence.
 
@@ -30,13 +36,12 @@ These are source declarations; publication evidence is recorded separately above
 
 | Component | Declared version |
 | --- | --- |
-| `engine.context` | `0.2.2` |
-| `engine.discovery` | `0.3.3` |
-| `engine.execution` | `0.3.2` |
-| `engine.planning` | `0.3.2` |
-| `engine.projection` | `0.2.2` |
-| `engine.storage` | `0.3.2` |
-| `engine.validation` | `0.3.4` |
+| `engine.context` | `2.2.0` |
+| `engine.discovery` | `3.6.0` |
+| `engine.execution` | `3.0.0` |
+| `engine.projection` | `2.5.0` |
+| `engine.storage` | `3.0.0` |
+| `engine.validation` | `4.5.0` |
 | `package` | `0.3.8` |
 | `profile` | `pp.3.00` |
 | `tool` | `T.0.3.8.b3` |
@@ -84,6 +89,10 @@ ptsip conform .
 `validate` checks declarations. `conform` evaluates applicable architecture requirements against observed evidence. A valid profile is not proof of conformance; consult the installed CLI help for exact supported options.
 
 ## Classification technology
+
+### Policy-driven reasoning and controlled autonomy
+
+PTSIP retains the authority order of policy, plan and implementation while supporting reasoning about policy applicability, logical relationships, dependencies and the reasoning process itself. Coding agents can use project context and registered contracts to derive policy-conformant plans and implement within authorized scope. Deterministic checks and reusable decisions reduce repeated reasoning; unresolved semantic judgments remain with the agent or the user according to authority. This is a supported design approach, not a claim that a native engine independently performs all AI reasoning or grants approval.
 
 ### What the system keeps separate
 
@@ -158,8 +167,6 @@ relationships
 source/derived provenance
     = where declaration/materialized architecture came from
 
-VPMS Verification Purpose
-    = why verification exists and what it protects
 ```
 
 Canonical roles are:
@@ -239,7 +246,6 @@ Canonical Effective Responsibility Map
         |
         +--> validation / conformance
         +--> clarification / adoption
-        +--> narrow VPMS read-only projection
 ```
 
 The Source Project Profile remains project-owned architecture authority. Materialization must not select templates, infer ownership, repair invalid architecture, or silently rewrite the source declaration.
@@ -257,6 +263,12 @@ PROJECT_REMOVAL
 and has deterministic digest identity for reproducibility. Neither provenance nor digest becomes a replacement architecture authority.
 
 ## Profile selection and adoption
+
+### Project-specific Profile and contract management
+
+Project Profile `pp.3.00` provides the current registered Profile structure. Profile automation supports candidate discovery, structured generation and validation, identity and transition checks, and migration from `pp.2.00`. Generation does not itself authorize adoption or overwrite user intent.
+
+The centralized [schema registry](src/ptsip/schemas/config.json) registers public policy and plan structures, Profile schemas and responsibility-authority contracts (`RA_list`, `RAC_list`, `AEC_list`). Common Contract registry revision `v2` and RBAC version `ver.1.0` are declared independently in [src/VERSION](src/VERSION). Registered contracts provide machine-readable foundations for consistent operations and project-specific context management without treating registration as execution authorization.
 
 When repository-local PTSIP configuration is persisted, [`.ptsip/index.json`](.ptsip/index.json) routes the canonical `.ptsip/` namespaces and [`.ptsip/profiles/index.json`](.ptsip/profiles/index.json) selects the active `*.ptsip.yaml` Project Profile through `default_profile`. Repository-root `ptsip.yaml` is a historical migration/compatibility input, not a second active declaration authority.
 
@@ -281,23 +293,20 @@ Optional GitHub-coordinated decision authority uses `refs/heads/ptsip-policy` **
 
 ## Native foundation Engine
 
-Seven independently built **Rust engines** have versioned, language-neutral contracts and registered entrypoint bindings under [`src/ptsip/engines/`](src/ptsip/engines/). See the [official engine index](src/ptsip/engines/index.json).
+Six independently built **Rust engines** have versioned, language-neutral contracts and registered entrypoint bindings under [`src/ptsip/engines/`](src/ptsip/engines/). See the [official engine index](src/ptsip/engines/index.json) for registered operations.
 
-| Engine | Owned capability |
-| --- | --- |
-| Context | Load validated, identity/source-bound Context snapshots |
-| Storage | Mediate provider operations without taking provider ownership |
-| Validation | Check schemas, contracts, typed I/O, preconditions and Cases |
-| Discovery | Resolve registered source closures and invocation bindings |
-| Planning | Order dependencies, assess changes and prepare native invocation |
-| Execution | Perform bounded caller-admitted requests and record effects/stops |
-| Projection | Render validated Context into declared output formats |
+| Engine | Version | Registered responsibility |
+| --- | --- | --- |
+| Context | `2.2.0` | Context and repository snapshots, loading and dependency ordering |
+| Storage | `3.0.0` | Contract-bound provider mediation and invocation without taking provider ownership |
+| Validation | `4.5.0` | Schema, contract, typed I/O and Case checks; planning impact and preparation; policy, RBAC and Profile validation |
+| Discovery | `3.6.0` | Contract resolution, registry and invocation verification, environment checks, planning and Profile discovery |
+| Execution | `3.0.0` | Bounded invocation, attempt assessment and stop assessment |
+| Projection | `2.5.0` | Output selection and rendering, Profile metadata and pp.2.00-to-pp.3.00 migration |
 
-`0.3.8a5` verifies the native foundation on Linux, Windows and macOS; it **does not** implicitly grant consumer production installation, authority admission, activation, or versioned cutover. The older a5 Python wheel carries neutral engine contract data, **not** the Rust sources, native binaries or build outputs. The separately published **b5** Windows/Linux wheels include all seven native engines; see the [b5 release record](docs/releasenote/PTSIP_Package/0.3.8.adee8b.md). Existing consumer APIs remain available; the a5 scope remains documented in its [historical release note](docs/releasenote/tool/0.3.8a5.md).
+The Planning Engine is not part of the formal 0.3.8 configuration. Planning-related operations remain registered in the applicable engines; this does not establish a separate Planning Engine or a fixed execution pipeline.
 
-PTSIP controls **who owns lifecycle responsibilities**. The independent [`src/vpms/`](src/vpms/) Verification Protocol Management System (VPMS) controls **how explicit Verification Cases are registered, selected, run and reported**. VPMS purpose/verification status is separate from PTSIP classification and conformance.
-
-VPMS public composition uses `load_registry_snapshot`, `resolve_selection`, and `run_cases`, with explicit caller-owned definitions, references and adapters. The optional PTSIP bridge consumes only validated immutable Effective Responsibility Map data; it does not establish project authority. VPMS PASS does not imply PTSIP `CONFORMANT`, or vice versa.
+GitHub native ZIP packages and PyPI wheels are separate distribution formats. Platform support and installation claims depend on exact-source verification for each distribution service and target; historical beta verification is not proof of formal-release artifacts.
 
 PTSIP conformance completes with `CONFORMANT` (exit `0`), `NON_CONFORMANT` (`5`), or `INCOMPLETE` (`6`). Missing required evidence is fail-closed. Product distribution verification inspects actual snapshot-bound built artifacts; the producer component owning a build step is not automatically the owner of the resulting Product artifact.
 
@@ -309,16 +318,17 @@ PTSIP conformance completes with `CONFORMANT` (exit `0`), `NON_CONFORMANT` (`5`)
 | [`src/policy/index.yaml`](src/policy/index.yaml) | Current Support Feature policy registry (`ACTIVE`/`DRAFT`/`RETIRED`) |
 | [`developer/policy/`](developer/policy/) | Developer machine policy and bindings |
 | [`developer/planning/`](developer/planning/) and [`planning/`](planning/) | Policy-derived execution plans, work units and historical records |
-| [`developer/automation/`](developer/automation/) | Native Go developer tooling, policy/planning/release controls |
+| [`developer/build/`](developer/build/) | Developer build and native package assembly |
+| [`.ptsip/engine/developer/`](.ptsip/engine/developer/) | Repository-local developer tooling and contract-bound document processing |
+| [`.ptsip/contracts/`](.ptsip/contracts/) | Repository-local developer and release contracts |
 | [`src/ptsip/`](src/ptsip/) | Python Consumer Tool, conformance, profile materialization and engines contracts |
-| [`src/ptsip/engines/`](src/ptsip/engines/) | Seven independently owned native engine implementations/contracts |
-| [`src/vpms/`](src/vpms/) | Independent verification subsystem |
+| [`src/ptsip/engines/`](src/ptsip/engines/) | Six independently owned native engine implementations/contracts |
 | [`src/tests/`](src/tests/) and [`developer/tests/`](developer/tests/) | Consumer, developer and native verification |
 | [`registry/`](registry/) and [`schemas/`](schemas/) | Specification registries and schemas |
 | [`.github/workflows/`](.github/workflows/) | Test, release and README translation workflows |
 | [`docs/releasenote/`](docs/releasenote/) | Tool, Project Profile and Specification release records |
 
-For coding agents, [`AGENTS.md`](AGENTS.md) is an entry projection **not** an alternative policy authority. Policies govern plans, plans govern implementation; lower levels must not silently change an authoritative decision. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [developer automation guide](developer/automation/README.md).
+For coding agents, [`AGENTS.md`](AGENTS.md) is an entry projection **not** an alternative policy authority. Policies govern plans, plans govern implementation; lower levels must not silently change an authoritative decision. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Bounded dependency analysis and validation planning are advisory and do not replace current architecture declarations or exact-source release validation:
 
@@ -328,7 +338,7 @@ ptsip dependency review-pack . --max-items 8 --max-context-bytes 12000
 ptsip dependency validation-plan . --changed src/ptsip/dependency_analysis.py --json
 ```
 
-Release PREPARE and PUBLISH are independent, exact-source-verification phases in [`.github/workflows/tooling-release.yml`](.github/workflows/tooling-release.yml). Documentation, tests, workflow or Tool-only changes do not themselves change the immutable Specification revision.
+Release preparation, verification and publication admission remain distinct responsibilities in [`.github/workflows/tooling-release.yml`](.github/workflows/tooling-release.yml). Documentation, tests, workflow or Tool-only changes do not themselves change the immutable Specification revision.
 
 ### Release notes and background
 
