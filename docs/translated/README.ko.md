@@ -29,28 +29,9 @@ PTSIP AI reasoning을 요구하는 판단에서 결정적인 가동을 분리하
 
 ## 공개 릴리스 및 구성 요소 버전
 
-<!-- ptsip-readme-i18n: 50c8b1faccea063561e51c1b0cdb3f54045632f1a07e5a53bb55ce44800adbd0 -->
+<!-- ptsip-readme-i18n: 3825de15c6156a4e65d683585bd695006510429eac64c83648c343065608dc0a -->
 
-더 보기 **관련 기사 PTSIP 베타는 `0.3.8b5`** (10월 18, 2026). 이 PyPI 배포는 도구, 프로젝트 프로필 및 모든 7 개의 등록된 네이티브 엔진을 하나의 완전한 패키지로 설치합니다.
-
-<!-- ptsip-readme-i18n: 748fdeb33f36f848637e178395de9e0f02e69e1662349c17231e3e2e997ec120 -->
-
-| 이름 * | 이름 * `PTSIP==0.3.8b5` |
-| --- | --- |
-| PTSIP Package 구성 | `0.3.8.adee8b` |
-| PTSIP 도구 | `T.0.3.8.b5` |
-| 사업영역 | `pp.1.02` |
-| Context / 프로젝션 엔진 | `0.2.1` |
-| Storage / Discovery / 계획 / 실행 엔진 | `0.3.1` |
-| 검증 엔진 | `0.3.3` (자본계약) `4.0.0`) |
-
-<!-- ptsip-readme-i18n: 03e441788023bdd483be9c6541bcddb0f69936b80220cf5b438afa22741609cd -->
-
-**Formal release Target versus는 artifacts를 간행했습니다:** 공식 패키지 릴리스는 `0.3.8`공구와 더불어, `T.0.3.8`, 프로젝트 단면도 `pp.3.00` 6개의 기본 엔진. 현재 소스는 여전히 도구 선언 `T.0.3.8.b3`; 형식의 대상은 출판 주장이 아닙니다. 출판된 b5 artifacts는에서 발표되었습니다 `dev/0.3.8b2` 그리고 역사 유지. 계획 엔진은 공식에 포함되지 않습니다 PTSIP 0.3.8 릴리스 구성.
-
-<!-- ptsip-readme-i18n: ec82fbe270a8842dd355c0e6b251efd402e87b0f987cbecf2c046eb7ea02701d -->
-
-패키지 구성, 도구, 각 엔진 및 프로젝트 프로필은 독립적 인 식별을 유지합니다. 이름 * [b5 패키지 릴리스 노트](../releasenote/PTSIP_Package/0.3.8.adee8b.md), [b5 공구 방출 주](../releasenote/tool/T.0.3.8.b5.md), [GitHub 릴리스](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b) · [Tool 출시](../releasenote/tool/README.md). 릴리스 검증 및 출판은 기존에 의해 지배된다 [공지사항](../../.github/workflows/tooling-release.yml); 문서 업데이트는 새로운 출판 증거를 구성하지 않습니다.
+PyPI 통합 PTSIP 베타 베타 `0.3.8b6`. GitHub 릴리즈 목록 `0.3.8.b5` (위치) `0.3.8.adee8b`). 두 서비스는 같은 베타 버전을 게시하지 않습니다. Neither 레코드는 아래의 소스 버전의 출판을 설정합니다.
 
 <!-- ptsip-readme-i18n: a7f73fb32f8192772aa7e54f187ef24a3c043167c38cc657eb1c6a8dbe6541b9 -->
 
@@ -61,9 +42,9 @@ PTSIP AI reasoning을 요구하는 판단에서 결정적인 가동을 분리하
 
 이 소스 선언입니다; 출판 증거는 위에 별도로 기록됩니다.
 
-<!-- ptsip-readme-i18n: 8fbe65e1c930d7c11e360c1b8001addab7135be30fbc2f7a0192eb3916de7072 -->
+<!-- ptsip-readme-i18n: 1b49ea0c3bb27813e4b9a4b4d5c4321e23525b8e8c605285c6897dacdfe62050 -->
 
-| 회사연혁 | 선언된 버전 |
+| 제품정보 | 선언된 버전 |
 | --- | --- |
 | `engine.context` | `2.2.0` |
 | `engine.discovery` | `3.6.0` |
@@ -74,72 +55,43 @@ PTSIP AI reasoning을 요구하는 판단에서 결정적인 가동을 분리하
 | `package` | `0.3.8` |
 | `profile` | `pp.3.00` |
 | `tool` | `T.0.3.8.b3` |
-
-<!-- ptsip-readme-i18n: c29ce36ae3653f42cedeeddf10c13e20eb01096581a2695e795277692c3456d7 -->
-
-영어 변경 기록:
-
-<!-- ptsip-readme-i18n: 7beff9438cd4585af4f3dc25ec514ea89dbfbdd51160fd86d56cbdd4d04d0f03 -->
-
-- [docs/releasenote/PTSIP Package/0.3.8.md의 경우](../releasenote/PTSIP_Package/0.3.8.md)
-- [docs/releasenote/project-profile/pp.3.00.md의 경우](../releasenote/project-profile/pp.3.00.md)
-- [docs/releasenote/tool/T.0.3.8-b3.md의 경우](../releasenote/tool/T.0.3.8-b3.md)
 <!-- ptsip:declared-versions:end -->
+
+<!-- ptsip-readme-i18n: 9b4b7db641c46516cdda99b109471908e70ee1897aa9fd922aa2a18e8ec52c87 -->
+
+[최근 게시된 GitHub 패키지 릴리즈 노트](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b)
 
 <!-- ptsip-readme-i18n: 9535b10be9abb7a87788c3f5107c21822734a4507aeb464f8710fb8c4866b965 -->
 
 ## 빠른 시작
 
-<!-- ptsip-readme-i18n: f242b713166dd6bacc6a19f93ccb3bbae69c453cf1153cd6da20f00bef99f73f -->
+<!-- ptsip-readme-i18n: 196e09e970241a7fc0f16bcdd39ea9ad511d0f3803386e3431fd56ae5f46fa42 -->
 
-Python을 요구합니다 **3.11 또는 더 새로운**. 이 명령은 PowerShell을 사용합니다. 기본 CLI 명령은 다른 쉘에서도 작동합니다.
+### 사이트맵 휠 휠
 
-<!-- ptsip-readme-i18n: f6867d259a9a4c78e4cf7a0c6209334151d36f44228abf841879e2d6f3366100 -->
+<!-- ptsip-readme-i18n: 867a95a026d76127ba90d5891c85532362b736a96b28b4e26bccca95a46c5192 -->
 
-설치하기 **관련 기사 `0.3.8b5` prerelease 명시적으로** (Unpinned pip 명령은 안정되어 있는 방출을 선호할 수 있습니다):
+더 보기 `0.3.8b6` 바퀴는 Python 3.11 이상을 요구하고 glibc 2.39 이상으로 Windows x86-64 및 Linux x86-64를 위해 유효합니다. 활성 가상 환경에서:
 
-<!-- ptsip-readme-i18n: 713b36be44d0c9f0c644fd5b543e506ae9efd6099a6f91b4c7a9f8947c9265a4 -->
+<!-- ptsip-readme-i18n: 19e077cc3305ec0d4d7228707dce2f8e985a6e96e182d33ac96718b9505c960e -->
 
-```powershell
-python -m pip install --upgrade "PTSIP==0.3.8b5"
-ptsip --version
-ptsip spec
+```sh
+python -m pip install --only-binary=:all: "PTSIP==0.3.8b6"
 python -m pip show PTSIP
+ptsip --version
 ```
 
-<!-- ptsip-readme-i18n: 57ee689732c1ffba396e724ea9574cc731874a233e52e9f125639ffab4674cc1 -->
+<!-- ptsip-readme-i18n: 18508b39c156e930fc7e84fac5c30ddf403c87db178a824e64dca3e3881ea4cf -->
 
-일반적으로 선택한 안정적인 출시를 위해, 사용 `python -m pip install --upgrade PTSIP`. 위에 핀 명령은 당신이 특히 b5를 원할 때 요구됩니다; `pip show` 설치된 PyPI 버전을 보고, 도구 및 엔진 식별자는 독립적으로 유지됩니다.
+pip 및 CLI 버전이 보고된 패키지 버전은 다른 구성 요소를 식별합니다. 이름 * [PyPI 릴리스 파일](https://pypi.org/project/PTSIP/0.3.8b6/#files) 정확한 바퀴 이름과 hashes를 위해. 베타에는 소스 아카이브가 있습니다. 의도적으로 휠을 선택하면 소스 빌드가 아닙니다.
 
-<!-- ptsip-readme-i18n: eeb5b10629d40c38fe851ec3b201220313d0abdf230abe498265d788fcc7c847 -->
+<!-- ptsip-readme-i18n: 439b5a152eb19fed2f8266887eba25767f1870aefbc9729d97444799d95a4edb -->
 
-이 저장소를 직접 개발하려면:
+### GitHub 출시
 
-<!-- ptsip-readme-i18n: b40f2830b196ea5d9cd199b4d0d41e4b913ac34accb5fdae5c6a25ab576de114 -->
+<!-- ptsip-readme-i18n: f94a8d909abb888dfc1e6e313812e6ec4dae5ff14a14a24a4ceac4ab11d5660b -->
 
-```powershell
-git clone https://github.com/Kinirin/PTSIP.git
-cd PTSIP
-python -m pip install -e ".[dev]"
-```
-
-<!-- ptsip-readme-i18n: 948ebd3fe11235737df4956edb43c78a321418b123066d80c4d109fc6eeb5b56 -->
-
-Project Profile을 변경하기 전에 읽기 전용 또는 진단 작업을 시작하십시오.
-
-<!-- ptsip-readme-i18n: 3889dfcdd346e61f21dcfe7a6df5d7ac36b0961c3e4ba95e748ab0e0b160188c -->
-
-```powershell
-ptsip doctor .
-ptsip inspect .
-ptsip pilot .
-ptsip validate .
-ptsip conform .
-```
-
-<!-- ptsip-readme-i18n: e5c71eb869d6011586372874957ed00276b169f59fde7095ed0b9f94330b0473 -->
-
-`validate` 확인 선언. `conform` 관찰 된 증거에 대한 적용 가능한 아키텍처 요구 사항을 평가합니다. 유효한 단면도는 적합의 증거가 아닙니다; 정확한 지원된 선택권을 위한 설치된 CLI 도움을 상담하십시오.
+게시된 GitHub Package prerelease의 경우 통합 `ptsip-0.3.8b5` 플랫폼 용 휠 (Windows x86-64 또는 Linux x86-64 glibc 2.39 이상), 별도의 구성 요소 자산이 아닙니다. Python 3.11 이상으로 위에 연결된 패키지 릴리스의 일치 휠을 다운로드하고 설치하십시오. `python -m pip install <downloaded-wheel>`. 패키지를 확인 `python -m pip show PTSIP` 그리고 CLI `ptsip --version`. 그 릴리스의 프로필 ZIP은 네이티브가 아닙니다. PTSIP 설치. 이 가이드는 출판 된 네이티브를 주장하지 않습니다. PTSIP 사이트맵
 
 <!-- ptsip-readme-i18n: 0f62ecdbc56721065510bb11b4e0bf460a518edcaffd7d4c8f8c0f98b481b5b5 -->
 
@@ -465,71 +417,17 @@ GitHub 좌표 결정 권한 사용 `refs/heads/ptsip-policy` **설정하기**. �
 | 계정 관리 | `3.0.0` | Bounded invocation, 평가 및 중지 평가 |
 | 사업소개 | `2.5.0` | 산출 선택과 연출, 단면도 메타데이터 및 pp.2.00-to-pp.3.00 이동 |
 
-<!-- ptsip-readme-i18n: df3a43ca5a498170a5abedb0435e260444a4499c41ae59f4861235072db7ac9d -->
+<!-- ptsip-readme-i18n: cf4f47cf2ef75b32c06332950ce9c650c22b895ace836b850dc393e9cd2edb6e -->
 
-계획 엔진은 형식적인 0.3.8 구성의 일부가 아닙니다. 계획 관련 작업은 해당 엔진에 등록되어 있습니다. 이는 별도의 계획 엔진 또는 고정 실행 파이프라인을 수립하지 않습니다.
+계획 관련 작업은 해당 엔진에 등록되어 있습니다. 현재 엔진 인덱스는 별도의 계획 엔진을 등록하거나 고정 실행 파이프라인을 처방하지 않습니다.
 
-<!-- ptsip-readme-i18n: 75d5529fed2130426853ffaf51499fdabff175c02e15587141ad32b7ba75db82 -->
+<!-- ptsip-readme-i18n: 030bed2ccff9a9d9eb29b589fb4fd22c2fbabb9ad5aeaa49f61f99982d951a07 -->
 
-GitHub 네이티브 ZIP 패키지와 PyPI 휠은 별도의 배포 형식입니다. 플랫폼 지원 및 설치 클레임은 각 배포 서비스 및 대상에 대한 정확한 리소스 검증에 따라 달라집니다. 과거 베타 검증은 공식 릴리스 artifacts의 증거가 아닙니다.
+플랫폼 지원 및 설치 주장은 빠른 시작에 문서화 된 특정 배포 서비스 및 출판 된 artifact에 적용됩니다.
 
 <!-- ptsip-readme-i18n: 2bac3c0822e391b501ffcee913f39f9c9bdd592209e4675b3a78a743ae9c8038 -->
 
 PTSIP 적합성 `CONFORMANT` (예) `0`), `NON_CONFORMANT` (`5`), 또는 `INCOMPLETE` (`6`). 필요한 증거를 미끄러운 것은 실패합니다. 제품 유통 검증은 실제 스냅 샷-바운드 내장 된 artifacts를 검사합니다. 빌드 단계를 소유하는 생산품 구성 요소는 결과 제품 artifact의 소유자를 자동으로하지 않습니다.
-
-<!-- ptsip-readme-i18n: 44b4c80bf0e32e26be3a57fbe31563cafda7fe2bda0406787ace36140fa6e190 -->
-
-## 개발자 워크플로와 저장소 안내
-
-<!-- ptsip-readme-i18n: bdbcb58eecdfbc7e4df181b88d4973c421e64d2312f554439b1d846843a0dbe4 -->
-
-| 오시는길 | 책임 |
-| --- | --- |
-| [`.ptsip/`](../../.ptsip/) | Consumer-repository indexes, 프로파일, 컨텍스트; 작업/시간은 예약 |
-| [`src/policy/index.yaml`](../../src/policy/index.yaml) | 현재 지원 특징 정책 등록 (`ACTIVE`/`DRAFT`/`RETIRED`) |
-| [`developer/policy/`](../../developer/policy/) | 개발자 기계 정책 및 바인딩 |
-| [`developer/planning/`](../../developer/planning/) · [`planning/`](../../planning/) | 정책 실행 계획, 작업 단위 및 역사 기록 |
-| [`developer/build/`](../../developer/build/) | 개발자 빌드 및 기본 패키지 어셈블리 |
-| [`.ptsip/engine/developer/`](../../.ptsip/engine/developer/) | Repository-local 개발자 툴링 및 계약상 문서 처리 |
-| [`.ptsip/contracts/`](../../.ptsip/contracts/) | Repository-local 개발자 및 출시 계약 |
-| [`src/ptsip/`](../../src/ptsip/) | Python Consumer Tool, 적합성, 프로파일 재료화 및 엔진 계약 |
-| [`src/ptsip/engines/`](../../src/ptsip/engines/) | 6 독립적으로 소유 된 기본 엔진 구현 / 계약 |
-| [`src/tests/`](../../src/tests/) · [`developer/tests/`](../../developer/tests/) | 소비자, 개발자 및 네이티브 검증 |
-| [`registry/`](../../registry/) · [`schemas/`](../../schemas/) | 사양 등록 및 스키마 |
-| [`.github/workflows/`](../../.github/workflows/) | 테스트, 릴리즈 및 README 번역 워크플로우 |
-| [`docs/releasenote/`](../releasenote/) | 도구, 프로젝트 프로필 및 사양 릴리스 기록 |
-
-<!-- ptsip-readme-i18n: ff3775f9b1703be2b29223069c8a63dd9445cd121a562e434fef248f06df5adf -->
-
-코딩 대리인을 위해, [`AGENTS.md`](../../AGENTS.md) 입학 계획 **아니다.** 관련 기관 정책 거버넌스 계획, 계획 거버넌스 구현; 낮은 수준은 침묵적으로 권한 결정을 변경해야합니다. 이름 * [협력.md](../../CONTRIBUTING.md).
-
-<!-- ptsip-readme-i18n: 72000d513a1151051d5f5393615fa1885113fae106ac0896d27bb082b1b65c32 -->
-
-Bounded Dependency analysis and validation Planning are advisory and do not replace current Architecture 선언 or exact-source release validation:
-
-<!-- ptsip-readme-i18n: 0423f61b0b43ac93ee8929965e85aee75574e7a2a48269c0502baa0e87aa67f1 -->
-
-```powershell
-ptsip dependency analyze .
-ptsip dependency review-pack . --max-items 8 --max-context-bytes 12000
-ptsip dependency validation-plan . --changed src/ptsip/dependency_analysis.py --json
-```
-
-<!-- ptsip-readme-i18n: 4b93a99a3a9cf8e03e1b70a7fe79ff43cf630f29a9bc23ebd052194616ff8c5d -->
-
-발표 준비, 검증 및 출판 입학은 특정 책임에 남아 있습니다. [`.github/workflows/tooling-release.yml`](../../.github/workflows/tooling-release.yml). 문서, 테스트, 워크플로우 또는 도구 전용 변경은 immutable Specification을 변경하지 않습니다.
-
-<!-- ptsip-readme-i18n: ec29ec63dd8a391155d2a3a6fc7db2117e00baca7b1723219532b3f48a64e77b -->
-
-### 릴리스 노트와 배경
-
-<!-- ptsip-readme-i18n: a49fcb30463c21a3fcc301bcedbd8a1eb29397611c6e314ac45e12792c96fd31 -->
-
-- [이름 * `0.3.8b5` 제품 정보](../releasenote/PTSIP_Package/0.3.8.adee8b.md): 구성 `0.3.8.adee8b`, 공구 `T.0.3.8.b5`, 단면도 `pp.1.02` 그리고 7개의 엔진.
-- [제품 정보 `T.0.3.8.b5` 기타](../releasenote/tool/T.0.3.8.b5.md): 검증 `0.3.3` / 기능 `4.0.0`, 반복 `$ref` · `$dynamicRef` 지원.
-- [게시 b5 GitHub 릴리스](https://github.com/Kinirin/PTSIP/releases/tag/ptsip-release-912a2b4956e856bec709cadc322cbd68588cdd5b): 원본 출판물 및 artifact 기록.
-- [역사 도구 노트](../releasenote/tool/README.md): 이전 릴리스 및 소스 전용 후보.
-- [포장, 명세 및 프로젝트 단면도 방출 기록](../releasenote/README.md): 독립적 인 버전의 역사.
 
 <!-- ptsip-readme-i18n: b50888879356a6555b71914c35cc9cd5ee86842b93efff3691f3911e1fe40ee0 -->
 
