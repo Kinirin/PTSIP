@@ -16,15 +16,11 @@ func testOnlyRouteFixture(t *testing.T) (string, TestContract) {
 	if err := os.MkdirAll(path, 0755); err != nil {
 		t.Fatal(err)
 	}
-	admission := `{
-      "schema_version":"ptsip-release-admission-direction-projection/v1",
-      "normative_policy_status":"NOT_ACTIVE_NORMATIVE_POLICY",
-      "old_root_policy_fallback":"FORBIDDEN",
-      "verification_module":".ptsip/engine/developer/Distribution/release/",
-      "publication_authorized":false,
-      "verification_boundary_ref":".ptsip/contracts/release/Platform/Common/verification-boundary.json"
-    }`
-	if err := os.WriteFile(filepath.Join(path, "admission.json"), []byte(admission), 0644); err != nil {
+	admission, err := os.ReadFile(filepath.Join(repoRoot(t), ".ptsip/contracts/release/Platform/Common/admission.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(path, "admission.json"), admission, 0644); err != nil {
 		t.Fatal(err)
 	}
 	no := false

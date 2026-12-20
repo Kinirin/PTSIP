@@ -103,6 +103,9 @@ func Run(root string) (any, int) {
 }
 
 func checkRouting(root string) error {
+	if err := CheckAdmissionContract(root); err != nil {
+		return err
+	}
 	read := func(relative string, target any) error {
 		file, err := authoring.LocalFile(root, relative)
 		if err != nil {
