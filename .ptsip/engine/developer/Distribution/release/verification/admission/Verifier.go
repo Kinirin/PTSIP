@@ -11,5 +11,8 @@ func Run(root string) (any, int) {
 		return report, 2
 	}
 	report["problem"] = "SUCCESSOR_AUTHORITY_UNRESOLVED"
+	if err := Verify(root); err != nil {
+		report["detail"] = err.Error()
+	}
 	return report, 4
 }

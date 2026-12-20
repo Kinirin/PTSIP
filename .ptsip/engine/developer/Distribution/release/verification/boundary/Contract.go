@@ -77,7 +77,14 @@ func RequirePublication(root string) error {
 	if _, err := Load(root); err != nil {
 		return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: %w", err)
 	}
-	return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED; verification results do not grant publication")
+	m, err := manualPlan(root)
+	if err != nil {
+		return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED: %w", err)
+	}
+	if m["current_dispatch_and_publication"] != "HOLD" || m["implementation_approval"] != "PENDING_REVISED_SCOPE_OWNER_REVIEW" {
+		return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED: unrecognized G04 plan revision")
+	}
+	return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED: G04 plan=HOLD; authenticated Agent 1 delegation status, G02 target coverage and G06 exact candidate evidence required")
 }
 
 func Run(root string) (any, int) {
