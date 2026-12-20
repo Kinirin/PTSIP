@@ -93,6 +93,10 @@ pip 및 CLI 버전이 보고된 패키지 버전은 다른 구성 요소를 식�
 
 게시된 GitHub Package prerelease의 경우 통합 `ptsip-0.3.8b5` 플랫폼 용 휠 (Windows x86-64 또는 Linux x86-64 glibc 2.39 이상), 별도의 구성 요소 자산이 아닙니다. Python 3.11 이상으로 위에 연결된 패키지 릴리스의 일치 휠을 다운로드하고 설치하십시오. `python -m pip install <downloaded-wheel>`. 패키지를 확인 `python -m pip show PTSIP` 그리고 CLI `ptsip --version`. 그 릴리스의 프로필 ZIP은 네이티브가 아닙니다. PTSIP 설치. 이 가이드는 출판 된 네이티브를 주장하지 않습니다. PTSIP 사이트맵
 
+<!-- ptsip-readme-i18n: d6adf568e8c3ae5de12972c8992bcc9246a483244d37116daa4ea19256f99e39 -->
+
+버전 역사 및 소스 변경 기록의 경우, 참조 [PTSIP 출시 노트](../releasenote/README.md).
+
 <!-- ptsip-readme-i18n: 0f62ecdbc56721065510bb11b4e0bf460a518edcaffd7d4c8f8c0f98b481b5b5 -->
 
 ## 분류 기술
