@@ -54,6 +54,8 @@ The package version reported by pip and the CLI version identify different compo
 
 For the published GitHub Package prerelease, use the integrated `ptsip-0.3.8b5` Wheel for your platform (Windows x86-64 or Linux x86-64 with glibc 2.39 or later), not the separate component assets. With Python 3.11 or later, download the matching Wheel from the Package release linked above and install it with `python -m pip install <downloaded-wheel>`. Check the package with `python -m pip show PTSIP` and the CLI with `ptsip --version`. The Profile ZIP on that release is not a native PTSIP installer. This guide does not claim a published native PTSIP ZIP.
 
+For version history and source change records, see the [PTSIP release notes](docs/releasenote/README.md).
+
 ## Classification technology
 
 ### Policy-driven reasoning and controlled autonomy
