@@ -95,35 +95,45 @@ func (s ManualScope) Check() error {
 // Success covers this artifact only. G02 inventory and G06 provenance remain
 // separate prerequisites, including the Wheel-specific fresh snapshot.
 func (s ManualScope) CheckGitHub(root string, h github.NativePackageHandoff, v github.VerifiedReleasePackage) error {
+	_, err := s.PreviewGitHub(root, h, v)
+	return err
+}
+
+func (s ManualScope) PreviewGitHub(root string, h github.NativePackageHandoff, v github.VerifiedReleasePackage) (github.ReleasePreparation, error) {
 	if _, err := manualPlan(root); err != nil {
-		return err
+		return github.ReleasePreparation{}, err
 	}
 	if err := s.Check(); err != nil {
-		return err
+		return github.ReleasePreparation{}, err
 	}
 	p, err := dispatch.PrepareGitHub(root, h, v)
 	if err != nil {
-		return err
+		return github.ReleasePreparation{}, err
 	}
 	if !p.BuildVerified || p.Repository.Owner != "Kinirin" || p.Repository.Repo != "PTSIP" || p.Package.SourceRevision != s.Source || p.Package.Version != s.Version || p.Package.ArchiveFormat != "zip" || !strings.HasSuffix(p.Package.FileName, ".zip") {
-		return fmt.Errorf("GitHub native ZIP outside approved candidate")
+		return github.ReleasePreparation{}, fmt.Errorf("GitHub native ZIP outside approved candidate")
 	}
-	return nil
+	return p, nil
 }
 
 func (s ManualScope) CheckPyPI(root string, h pypi.WheelHandoff, v pypi.IndependentlyCheckedWheel) error {
+	_, err := s.PreviewPyPI(root, h, v)
+	return err
+}
+
+func (s ManualScope) PreviewPyPI(root string, h pypi.WheelHandoff, v pypi.IndependentlyCheckedWheel) (pypi.UploadPreview, error) {
 	if _, err := manualPlan(root); err != nil {
-		return err
+		return pypi.UploadPreview{}, err
 	}
 	if err := s.Check(); err != nil {
-		return err
+		return pypi.UploadPreview{}, err
 	}
 	p, err := dispatch.PreparePyPI(root, h, v)
 	if err != nil {
-		return err
+		return pypi.UploadPreview{}, err
 	}
 	if p.Index != "pypi" || p.Candidate.Revision != s.Source || p.Candidate.Version != s.Version || !strings.HasPrefix(p.Candidate.Filename, "ptsip-0.3.8-") || !strings.HasSuffix(p.Candidate.Filename, ".whl") {
-		return fmt.Errorf("PyPI Wheel outside approved candidate")
+		return pypi.UploadPreview{}, fmt.Errorf("PyPI Wheel outside approved candidate")
 	}
-	return nil
+	return p, nil
 }
