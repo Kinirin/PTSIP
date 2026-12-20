@@ -130,6 +130,11 @@ func DownloadActionArtifact(root, destination string, a ActionArtifact) error {
 }
 
 func PreparePublication(root, targets, optional, output string) (ShippingManifest, error) {
+ return PrepareServicePublication(root,targets,optional,output,"github-pypi")
+}
+
+func PrepareServicePublication(root, targets, optional, output,service string) (ShippingManifest, error) {
+ if service!="github"&&service!="pypi"&&service!="github-pypi"{return ShippingManifest{},fmt.Errorf("unknown publication service")}
 	if err := AdmitCTRLPublicationPolicy(root); err != nil {
 		return ShippingManifest{}, err
 	}
@@ -139,10 +144,12 @@ func PreparePublication(root, targets, optional, output string) (ShippingManifes
 	}
 	// A deleted carrier with already published component files is restored from
 	// its original admission. Rebuilding those files would violate PyPI immutability.
-	if m, found, err := RecoverDeletedPublication(root, s, output); err != nil || found {
+	if service=="github-pypi"{
+ if m, found, err := RecoverDeletedPublication(root, s, output); err != nil || found {
 		return m, err
 	}
-	var selectionDir string
+	}
+ var selectionDir string
 	run, err := FindVerification(s, GitHubReleaseAPI, func(run WorkflowRun) (Selection, error) {
 		artifacts, err := RunArtifacts(run.ID)
 		if err != nil {
@@ -178,7 +185,7 @@ func PreparePublication(root, targets, optional, output string) (ShippingManifes
 			}
 		}
 	}
-	if _, err := PrepareShipping(root, s, run, ".artifacts/release/evidence/"+strconv.FormatInt(run, 10)+"/verified", output); err != nil {
+	if _, err := prepareShipping(root, s, run, ".artifacts/release/evidence/"+strconv.FormatInt(run, 10)+"/verified", output,service); err != nil {
 		return ShippingManifest{}, err
 	}
 	if err := WriteJSON(filepath.Join(root, ".artifacts/release/selection.json"), s); err != nil {

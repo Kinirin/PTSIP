@@ -185,6 +185,9 @@ func Gather(root string, s Selection, input string) ([]PublishedComponent, map[s
 }
 
 func PrepareShipping(root string, s Selection, run int64, input, output string) (Snapshot, error) {
+ return prepareShipping(root,s,run,input,output,"github-pypi")
+}
+func prepareShipping(root string, s Selection, run int64, input, output,service string) (Snapshot, error) {
 	if err := AdmitVerification(root, s, run); err != nil {
 		return Snapshot{}, err
 	}
@@ -237,7 +240,7 @@ func PrepareShipping(root string, s Selection, run int64, input, output string) 
 			if err := os.WriteFile(filepath.Join(out, file.Name), b, 0644); err != nil {
 				return Snapshot{}, err
 			}
-			if strings.HasSuffix(file.Name, ".whl") || strings.HasSuffix(file.Name, ".tar.gz") {
+			if service=="github-pypi"&&(strings.HasSuffix(file.Name, ".whl") || strings.HasSuffix(file.Name, ".tar.gz")) {
 				pypi := filepath.Join(out, "pypi", c.ID)
 				if err := os.MkdirAll(pypi, 0755); err != nil {
 					return Snapshot{}, err
@@ -265,7 +268,7 @@ func PrepareShipping(root string, s Selection, run int64, input, output string) 
 		return Snapshot{}, err
 	}
 	manifest := ShippingManifest{Schema: "ptsip-shipping-manifest/v1", Selection: s, VerificationRun: run, Snapshot: snapshot, Assets: []File{}}
-	if composition.PackagePyPI != "" && s.Type == "PTSIP_PACKAGE" {
+	if service!="github"&&composition.PackagePyPI != "" && s.Type == "PTSIP_PACKAGE" {
 		manifest.PackageDistribution, err = ConsumePackageReceipt(root, s, snapshot, input, output, composition.PackagePyPI)
 		if err != nil {
 			return Snapshot{}, err

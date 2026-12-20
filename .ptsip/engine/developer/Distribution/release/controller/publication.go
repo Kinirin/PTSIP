@@ -353,7 +353,7 @@ func PyPIStage(root string, s Selection, output string, verify bool) error {
 		return err
 	}
 	for _, c := range m.Snapshot.Components {
-		if m.PackageDistribution != nil && c.Kind == "tool" {
+		if m.PackageDistribution != nil {
 			continue
 		}
 		selected := false
@@ -485,7 +485,7 @@ func AdmitPublisherScope(root string, s Selection, destination string) error {
 	if destination == "github" {
 		return nil
 	}
-	if destination != "github-pypi" {
+	if destination != "github-pypi" && destination!="pypi" {
 		return fmt.Errorf("unregistered publication destination")
 	}
 	for _, c := range s.Components {
@@ -502,10 +502,11 @@ func PublicationTargets(root string, m ShippingManifest, output, destination str
 	if destination == "github" {
 		return []map[string]string{}, nil
 	}
-	if destination != "github-pypi" {
+	if destination != "github-pypi" && destination!="pypi" {
 		return nil, fmt.Errorf("unregistered publication destination")
 	}
-	components := append([]Component{}, m.Selection.Components...)
+	if destination=="pypi"&&m.PackageDistribution==nil{return nil,fmt.Errorf("integrated package wheel required")}
+ components := append([]Component{}, m.Selection.Components...)
 	if m.PackageDistribution != nil {
 		components = append(components, Component{ID: "package", Kind: "package", Version: m.PackageDistribution.Version})
 	}

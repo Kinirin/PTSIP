@@ -19,7 +19,7 @@ on:
         description: Publication destination
         type: choice
         default: github-pypi
-        options: [github, github-pypi]
+        options: [github, pypi, github-pypi]
 permissions:
   contents: read
 concurrency:
@@ -27,10 +27,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release-admission:
+    if: ${{ github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.release_type == 'PTSIP_PACKAGE' && inputs.components == '' && inputs.optional_platforms == '' }}
     runs-on: ubuntu-latest
-    outputs:
-      publication_matrix: ${{ steps.preflight.outputs.publication_matrix }}
-      pypi_count: ${{ steps.preflight.outputs.pypi_count }}
     permissions:
       contents: read
       actions: read
@@ -39,7 +37,6 @@ jobs:
       RELEASE_TYPE: ${{ inputs.release_type }}
       COMPONENTS: ${{ inputs.components }}
       OPTIONAL: ${{ inputs.optional_platforms }}
-      DESTINATION: ${{ inputs.destination }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,22 +59,79 @@ jobs:
         run: |
           set -euo pipefail
           go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release admit-policy --root "$GITHUB_WORKSPACE"
+  github-admission:
+    needs: release-admission
+    if: ${{ inputs.destination != 'pypi' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TYPE: ${{ inputs.release_type }}
+      COMPONENTS: ${{ inputs.components }}
+      OPTIONAL: ${{ inputs.optional_platforms }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+          cache: true
+          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
       - name: Resolve original verification and prepare admitted publication
         shell: bash
         run: |
           set -euo pipefail
-          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release prepare-publication --root "$GITHUB_WORKSPACE" --release-type "$RELEASE_TYPE" --components "$COMPONENTS" --optional-platforms "$OPTIONAL" --output .artifacts/release/shipping
+          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release prepare-publication --destination github --root "$GITHUB_WORKSPACE" --release-type "$RELEASE_TYPE" --components "$COMPONENTS" --optional-platforms "$OPTIONAL" --output .artifacts/release/shipping
+      - uses: actions/upload-artifact@v7
+        with:
+          name: github-publication-${{ github.sha }}
+          path: .artifacts/release/shipping
+          if-no-files-found: error
+  pypi-admission:
+    needs: release-admission
+    if: ${{ inputs.destination != 'github' }}
+    outputs:
+      publication_matrix: ${{ steps.preflight.outputs.publication_matrix }}
+      pypi_count: ${{ steps.preflight.outputs.pypi_count }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TYPE: ${{ inputs.release_type }}
+      COMPONENTS: ${{ inputs.components }}
+      OPTIONAL: ${{ inputs.optional_platforms }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+          cache: true
+          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
+      - name: Resolve original verification and prepare admitted publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release prepare-publication --destination pypi --root "$GITHUB_WORKSPACE" --release-type "$RELEASE_TYPE" --components "$COMPONENTS" --optional-platforms "$OPTIONAL" --output .artifacts/release/shipping
       - name: Consume immutable PyPI file identities before publication
         id: preflight
         shell: bash
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-stage --root "$GITHUB_WORKSPACE" --destination "$DESTINATION" --output .artifacts/release/shipping
+        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-stage --root "$GITHUB_WORKSPACE" --destination pypi --output .artifacts/release/shipping
       - uses: actions/upload-artifact@v7
         with:
-          name: admitted-publication-${{ github.sha }}
+          name: pypi-publication-${{ github.sha }}
           path: .artifacts/release/shipping
           if-no-files-found: error
   github-publication:
-    needs: release-admission
+    needs: github-admission
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -96,36 +150,46 @@ jobs:
           cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
       - uses: actions/download-artifact@v8
         with:
-          name: admitted-publication-${{ github.sha }}
+          name: github-publication-${{ github.sha }}
           path: .artifacts/release/shipping
       - name: Publish one verified source-SHA Release
         shell: bash
         run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release publish-carrier --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
   pypi-publication:
-    needs: [release-admission, github-publication]
-    if: ${{ inputs.destination == 'github-pypi' && needs.release-admission.outputs.pypi_count != '0' }}
+    needs: pypi-admission
+    if: ${{ needs.pypi-admission.outputs.pypi_count != '0' }}
     runs-on: ubuntu-latest
     environment: ${{ matrix.environment }}
     permissions:
       contents: read
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.release-admission.outputs.publication_matrix) }}
+      matrix: ${{ fromJSON(needs.pypi-admission.outputs.publication_matrix) }}
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: admitted-publication-${{ github.sha }}
+          name: pypi-publication-${{ github.sha }}
           path: .artifacts/release/shipping
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          clean: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+      - name: Recheck exact staged package before credential use
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-check --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
       - name: Upload the admitted original wheel set
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           user: __token__
           password: ${{ secrets.PYPI_API_TOKEN }}
           attestations: false
-          packages-dir: .artifacts/release/shipping/pypi/${{ matrix.component }}
-  package-record:
-    needs: [release-admission, github-publication, pypi-publication]
-    if: ${{ always() && needs.github-publication.result == 'success' && (inputs.destination == 'github' || needs.release-admission.outputs.pypi_count == '0' || needs.pypi-publication.result == 'success') }}
+          packages-dir: .artifacts/release/shipping/pypi/package
+  github-record:
+    needs: github-publication
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -144,12 +208,34 @@ jobs:
           cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
       - uses: actions/download-artifact@v8
         with:
-          name: admitted-publication-${{ github.sha }}
+          name: github-publication-${{ github.sha }}
           path: .artifacts/release/shipping
-      - name: Confirm public PyPI digests
-        if: ${{ inputs.destination == 'github-pypi' }}
-        shell: bash
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-verify --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
       - name: Record the published Package composition and separate Package note
         shell: bash
         run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release record-package --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
+  pypi-record:
+    needs: [pypi-admission, pypi-publication]
+    if: ${{ !cancelled() && needs.pypi-admission.result == 'success' && (needs.pypi-admission.outputs.pypi_count == '0' || needs.pypi-publication.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+          cache: true
+          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
+      - uses: actions/download-artifact@v8
+        with:
+          name: pypi-publication-${{ github.sha }}
+          path: .artifacts/release/shipping
+      - name: Confirm public PyPI digests
+        shell: bash
+        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-verify --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
