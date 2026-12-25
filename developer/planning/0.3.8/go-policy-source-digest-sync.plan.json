@@ -476,6 +476,37 @@
           }
         }
       }
+    ],
+    "historical_digest_repair_authorization_20261225": {
+      "authority_source": "PROJECT_OWNER_DIRECT_TASK_BR16-G04-POLICY-INTEGRITY-RECOVERY",
+      "decision_source": "OWNER_DIRECT_TASK_2026_12_25",
+      "task_id": "BR16-G04-POLICY-INTEGRITY-RECOVERY",
+      "repository": "Kinirin/PTSIP",
+      "release": "0.3.8",
+      "scope": "INTEGRITY_RECOVERY_OF_ALREADY_APPROVED_OPTION_B_POLICY_CHANGE_ONLY",
+      "approved_option": "B",
+      "authorized_actor": "PROJECT_OWNER_OR_AGENT_1",
+      "release_scope": "PTSIP_PACKAGE_0.3.8",
+      "release_publication": "HOLD",
+      "automatic_publication": "SUSPENDED",
+      "target": "developer/policy/ARCH/MPD-ARCH-5000.yaml",
+      "source_item": "SRC-0009",
+      "previous_source_blob": "dd6441e8b9389a1f004afdd9788598c5094f0db8",
+      "modified_source_blob": "06d2d486e071e59b64126667c9e21a06f8dfedf5",
+      "prior_source_sha256": "839efb3b8b40083c377f46982ac403af3b1b437a4701f4dd768c156418f538f3",
+      "canonical_source_sha256": "79ccf6354b8494cd20f73fa3aa42656752b97af66940898c09b1a98c4a7e955f",
+      "canonical_digest_scope": "src/ptsip/common_contract/source.ReconstructedDigest over Policy_Content.items",
+      "policy_semantics_change_authorized": false,
+      "historical_digest_repair_authorized": true
+    },
+    "authorized_repair_requests": [
+      {
+        "target": "developer/policy/ARCH/MPD-ARCH-5000.yaml",
+        "baseline_file_sha256": "82c7b6e13151e80a5ec75b664d0771be8b7d673b24c7b4be88c953a90a9ee4b3",
+        "approval_ref": "BR16-G04-POLICY-INTEGRITY-RECOVERY-20261225",
+        "prior_source_sha256": "839efb3b8b40083c377f46982ac403af3b1b437a4701f4dd768c156418f538f3",
+        "canonical_source_sha256": "79ccf6354b8494cd20f73fa3aa42656752b97af66940898c09b1a98c4a7e955f"
+      }
     ]
   }
 }

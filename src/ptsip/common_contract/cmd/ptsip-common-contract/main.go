@@ -107,15 +107,22 @@ func inspectResource(request record,root string) record {
     }
     docs:=map[string]map[string]any{id:schema}
     // Allow $ref to other declared sources without making them official bindings.
+    dependencyProblem:=""
     for _,other:=range r.DiagnosticFields() {
         if other==field {continue}
         _,related,err:=r.InspectDiagnostic(other)
-        if err!=nil {continue}
+        if err!=nil {
+            if dependencyProblem=="" {dependencyProblem=err.Error()}
+            continue
+        }
         if relatedID:=source.String(related["$id"]);relatedID!="" {docs[relatedID]=related}
     }
     compiled,err:=validator.Compile(resolver.Graph{Root:id,Docs:docs})
     if err!=nil {
         result["structure"]=record{"status":"UNRESOLVED","problem":"SCHEMA_COMPILE_ERROR: "+err.Error()}
+        if dependencyProblem!="" {
+            result["reference_resolution"]=record{"status":"UNRESOLVED","problem":"DIAGNOSTIC_DEPENDENCY_UNRESOLVED: "+dependencyProblem}
+        }
         return result
     }
     result["status"]="RESOLVED"

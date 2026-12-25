@@ -2,6 +2,7 @@
 package registry
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -242,6 +243,9 @@ func (r *Registry) readSchema(resource, expectedDigest string) ([]byte, error) {
 		return nil, err
 	}
 	if fmt.Sprintf("%x", sha256.Sum256(raw)) != expectedDigest {
+		if bytes.Contains(raw, []byte("\r\n")) && fmt.Sprintf("%x", sha256.Sum256(bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n")))) == expectedDigest {
+			return nil, fmt.Errorf("STALE_SCHEMA: %s: WORKING_TREE_CRLF_LINE_ENDINGS; registered LF bytes differ only by CRLF conversion; restore with: git checkout-index --force -- <path>", resource)
+		}
 		return nil, fmt.Errorf("STALE_SCHEMA: %s", resource)
 	}
 	return raw, nil
