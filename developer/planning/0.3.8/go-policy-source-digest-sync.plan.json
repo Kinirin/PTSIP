@@ -435,6 +435,191 @@
     },
     "authorized_update_requests": [
       {
+        "target": "developer/policy/ARCH/MPD-ARCH-5000.yaml",
+        "baseline_file_sha256": "a727a3540022fbcc5f4605eafaf0cc3586dc74cc36c946154afd74b80058455c",
+        "approval_ref": "BR16-OPTION-B-IDENTITY-SIMPLIFICATION-20261225",
+        "values": {
+          "SRC-0009": {
+            "id": "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2",
+            "rule": "DISTRIBUTION_EXECUTION_CONTROL",
+            "responsibility_family": "CTRL",
+            "responsibility": "PLATFORM_PUBLICATION_EXECUTION_AND_AUTHORITY_CONTROL",
+            "approved_basis": [
+              {
+                "path": "developer/policy/ARCH/MPD-ARCH-0009.yaml",
+                "revision": "8e2641c90d0904d02ac163d104c4a7f6a3671a92",
+                "source_item": "SRC-0012",
+                "decision_key": "release_build_responsibility_20261202.publication_execution_independence_20261202"
+              },
+              {
+                "path": "developer/policy/ARCH/MPD-ARCH-0009.yaml",
+                "revision": "8e2641c90d0904d02ac163d104c4a7f6a3671a92",
+                "source_item": "SRC-0012",
+                "decision_key": "release_build_responsibility_20261202.release_trigger_policy_20261202"
+              }
+            ],
+            "publication_independence": {
+              "decision_source": "USER_EXPLICIT_CHAT_2026_12_02_OPTION_A",
+              "conflict_resolution": "KEEP_LATEST",
+              "prior_policy_revision": "8dd550a4ba957aac14db3adb089ee4300e367010",
+              "scope": "PTSIP_REPOSITORY_DISTRIBUTION_PLATFORM_PUBLICATION",
+              "platform_dimension": "DISTRIBUTION_SERVICE",
+              "model": "FULL_PLATFORM_INDEPENDENCE",
+              "execution": "INDEPENDENT_PER_DISTRIBUTION_PLATFORM",
+              "standalone_publication": true,
+              "result": "INDEPENDENT_PER_DISTRIBUTION_PLATFORM",
+              "other_platform_publication_success_required": false,
+              "other_platform_publication_failure_blocks_own_publication": false,
+              "integrated_all_platform_publication_gate_required": false,
+              "platform_specific_verification_and_approval_obligations": "PRESERVED",
+              "shared_code_reuse_grants_cross_platform_execution_dependency": false,
+              "publication_authorization_from_this_decision": false,
+              "implementation_authorized": false,
+              "execution_interface_and_migration": "PLAN_DERIVED"
+            },
+            "release_trigger": {
+              "decision_source": "USER_EXPLICIT_CHAT_2026_12_02",
+              "prior_policy_revision": "9e3665073ad5f4e15975f9b4bcfbb891f97cec01",
+              "scope": "AUTOMATIC_RELEASE_VERIFICATION_AND_PUBLICATION_TRIGGER",
+              "state": "DEFERRED_PENDING_EXPLICIT_USER_DECISION",
+              "automatic_publication": "SUSPENDED",
+              "automatic_release_trigger_activation_authorized": false,
+              "prior_main_merge_automatic_release": "SUSPENDED",
+              "future_preference": {
+                "trigger": "VERSION_BRANCH_MERGE",
+                "action": "START_RELEASE_VERIFICATION_AND_PUBLICATION",
+                "authority": "PREFERENCE_ONLY_NOT_APPROVED_FOR_ACTIVATION"
+              },
+              "resume_authority": "USER_EXPLICIT",
+              "existing_non_release_development_verification": "UNCHANGED",
+              "existing_manual_publication_authority": "UNCHANGED_NOT_GRANTED_BY_THIS_DECISION",
+              "verification_and_approval_timing": "UNRESOLVED",
+              "implementation_authorized": false
+            },
+            "actual_publication_admission": "CONDITIONAL_SUCCESSOR_POLICY_FOR_0_3_8_ONLY; OTHERWISE_EXISTING_ADMISSION_HOLD_PRESERVED",
+            "plan_status_permission_catalog": "UNCHANGED",
+            "actual_publication_authorized": false,
+            "temporary_publication_admission_20261220": {
+              "decision_source": "OWNER_EXPLICIT_CHAT_2026_12_20",
+              "task_id": "PTSIP-038-RELEASE-01",
+              "prior_policy_revision": "ff79fdeb760dd462b64e893fe8d129da2dac901d",
+              "approval_basis": {
+                "release_intent": "OWNER_VIA_DOT_2026_12_20_14_29_KST",
+                "executor_delegation": "OWNER_VIA_DOT_2026_12_20_15_24_KST",
+                "policy_direction": "OWNER_APPROVED_OPTION_A_CONDITIONAL_APPROVAL_AND_CONTRACT_CENTERED_ADMISSION",
+                "subordinate_policy": "OWNER_TEMPORARY_APPROVAL_OF_SIMPLEST_SUBORDINATE_POLICIES",
+                "reflection_and_alignment": "OWNER_APPROVED_FINAL_CONFORMITY_REVIEW_POLICY_REFLECTION_AND_AGENT_3_EXISTING_PLAN_ALIGNMENT",
+                "standalone_preflight": "OWNER_DIRECTED_OMISSION_OF_SEPARATE_AGENT_1_PREFLIGHT; MANDATORY_VERIFICATION_AND_ADMISSION_PRESERVED_BY_LATEST_RELAY",
+                "executor_scope_amendment": "OWNER_VIA_APOLLO_2026_12_25_18_14_52_KST_OPTION_B"
+              },
+              "scope": {
+                "repository": "Kinirin/PTSIP",
+                "branch": "main",
+                "package_version": "0.3.8",
+                "release_type": "PTSIP_PACKAGE",
+                "distribution_services": [
+                  "GITHUB_NATIVE_ZIP",
+                  "PYPI_WHEEL"
+                ],
+                "target_requirements": "PRESERVE_SRC_0005_AND_APPLICABLE_PLATFORM_POLICY",
+                "separate_engine_publication": false
+              },
+              "supersession": {
+                "prior_admission": "NOT_GRANTED; EXISTING_APPLICABLE_GATE_PRESERVED; UNRESOLVED_SUCCESSOR_AUTHORITY_NOT_BYPASSED",
+                "scope": "ONLY_THIS_TEMPORARY_RELEASE; NO_RETIRED_CTRL_REACTIVATION",
+                "manual_owner_only_restriction": "SUPERSEDED_FOR_THIS_RELEASE_BY_CONDITIONAL_OWNER_OR_AGENT_1_EXECUTION_AFTER_GOVERNING_PLAN_ALIGNMENT",
+                "automatic_trigger_timing": "UNCHANGED_UNRESOLVED"
+              },
+              "admission": {
+                "model": "CONDITIONAL_OWNER_APPROVAL_CONTRACT_CENTERED",
+                "normative_owner": "CTRL",
+                "approval_owner": "PROJECT_OWNER",
+                "verification_owner": "EXISTING_APPLICABLE_ASSURE_AND_CONSUMER_RESPONSIBILITIES",
+                "judgment": "APPROVED_CONTRACT_EVALUATES_EXISTING_AUTHORITY_AND_REQUIRED_EVIDENCE; DOES_NOT_CREATE_AUTHORITY",
+                "required_conditions": [
+                  "VALID_EXPLICIT_OWNER_RELEASE_APPROVAL",
+                  "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY",
+                  "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED",
+                  "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY",
+                  "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"
+                ],
+                "evidence_reuse": "ONLY_PROVEN_EQUIVALENT_VALID_EVIDENCE_WITH_EXACT_CANDIDATE_APPLICABILITY; NO_AUTOMATIC_SHA_INHERITANCE",
+                "timing": "OWNER_PREAPPROVAL; REQUIRED_VERIFICATION_AND_ADMISSION_BEFORE_ACTUAL_PUBLICATION",
+                "repeat_owner_approval": "NOT_REQUIRED_FOR_SAME_PROVEN_APPROVED_SCOPE; MATERIAL_CHANGE_REQUIRES_OWNER_APPROVAL",
+                "failure": "FAIL_CLOSED_FOR_AFFECTED_OPERATION_AND_ACTUAL_DEPENDENTS; REPORT_MISSING_INVALID_OR_UNRESOLVED_CONDITIONS",
+                "independent_services": "PRESERVE_PUBLICATION_AND_VERIFICATION_INDEPENDENCE",
+                "standalone_agent_1_preflight": "OMIT_SEPARATE_EXECUTION_ONLY",
+                "mandatory_verification": "PRESERVED_NO_WAIVER; OBTAIN_REQUIRED_EVIDENCE_BEFORE_PUBLICATION",
+                "actual_publication_record": "PRESERVE_EXISTING_RECORD_AND_PRODUCT_HISTORY_OBLIGATIONS"
+              },
+              "execution_delegation": {
+                "grantor": "PROJECT_OWNER",
+                "executor": "PROJECT_OWNER_OR_AGENT_1",
+                "scope": "THIS_INTEGRATED_0_3_8_RELEASE_ONLY",
+                "mode": "MANUAL_EXISTING_RELEASE_WORKFLOW",
+                "dispatch_condition": "EFFECTIVE_GOVERNING_PLAN_AND_AUTHORIZED_IMPLEMENTATION_READY; EXISTING_DISPATCH_GATES_SATISFIED",
+                "publication_condition": "EFFECTIVE_ADMISSION_AND_ALL_APPLICABLE_MANDATORY_VERIFICATION_SATISFIED_BEFORE_EXTERNAL_PUBLICATION",
+                "other_executor_authorized": false,
+                "redelegation": false,
+                "automatic_publication": false,
+                "termination": "RELEASE_COMPLETION_OR_OWNER_REVOCATION",
+                "future_release_inheritance": false,
+                "authorized_executors": [
+                  "PROJECT_OWNER",
+                  "AGENT_1"
+                ],
+                "agent_1_existing_limited_delegation": "RETAINED",
+                "concurrent_or_duplicate_publication": false,
+                "duplicate_prevention": "REQUIRED_PER_RELEASE_AND_DISTRIBUTION_SERVICE_WITH_PLATFORM_INDEPENDENCE_PRESERVED",
+                "scope_amendment": {
+                  "decision_source": "OWNER_VIA_APOLLO",
+                  "approved_at": "2026-12-25T18:14:52+09:00",
+                  "decision": "OPTION_B_CONDITIONAL_OWNER_AND_AGENT_1_MANUAL_EXECUTION",
+                  "prior_policy_blob": "dd6441e8b9389a1f004afdd9788598c5094f0db8",
+                  "prior_executor": "AGENT_1",
+                  "supersedes": "AGENT_1_ONLY_EXECUTOR_RESTRICTION_FOR_THIS_RELEASE_ONLY"
+                },
+                "executor_identity_recording": {
+                  "role_declaration": "SELF_DECLARED",
+                  "platform_execution_evidence": "REUSE_EXISTING_GITHUB_EXECUTION_RECORDS",
+                  "independent_role_authentication": "NOT_REQUIRED_FOR_THIS_RELEASE",
+                  "declaration_grants_authority": false,
+                  "platform_account_to_agent_role_binding": "NOT_REQUIRED_FOR_THIS_RELEASE",
+                  "new_identity_infrastructure": "EXCLUDED",
+                  "existing_platform_authentication_and_access_control": "PRESERVED",
+                  "existing_release_specific_authority": "PRESERVED",
+                  "artifact_producer_job_attempt_binding": "PRESERVED",
+                  "mandatory_g02_g06_verification": "PRESERVED"
+                },
+                "identity_simplification_20261225": {
+                  "decision_source": "OWNER_EXPLICIT_CHAT_2026_12_25",
+                  "decision": "BR16_OPTION_B_IDENTITY_SIMPLIFICATION_A_AND_B_APPROVED",
+                  "prior_policy_blob": "b778c6b72ce88e240b79a6c278d78191643241a6",
+                  "supersedes": "authenticated_executor_binding",
+                  "withdrawn_requirement": "REQUIRED_MATCH_TO_EFFECTIVE_RELEASE_SPECIFIC_AUTHORITY",
+                  "scope": "THIS_INTEGRATED_0_3_8_RELEASE_ONLY",
+                  "existing_execution_authority": "PRESERVED",
+                  "immediate_dispatch_authorized": false,
+                  "current_publication_authorized": false,
+                  "new_identity_system_authorized": false
+                }
+              },
+              "reflection_boundary": {
+                "policy_decision": "APPROVED_TEMPORARY",
+                "plan_alignment": "AGENT_3_AUTHORIZED_EXISTING_PLAN_ONLY",
+                "implementation_authorized": false,
+                "immediate_dispatch_authorized": false,
+                "current_publication_authorized": false,
+                "contract_and_implementation": "PLAN_DERIVED_SEPARATE_IMPLEMENTATION_APPROVAL",
+                "ra_rac_aec_and_lifecycle": "UNCHANGED",
+                "new_authority_system": false,
+                "unrelated_historical_reference_correction": "EXCLUDED"
+              }
+            }
+          }
+        }
+      },
+      {
         "target": "developer/policy/GOV/MPD-GOV-0004.yaml",
         "baseline_file_sha256": "c0ff8bd39e7a128624ce3cd24b640ae461bdde50a76cef417c88f93336367b9c",
         "approval_ref": "WU15-OPERATING-VERIFICATION-DUPLICATE-RULE-CLEANUP-20261127",
