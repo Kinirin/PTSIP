@@ -78,7 +78,7 @@ var validators = map[string]Validator{
 func main() {
 	root := flag.String("root", ".", "repository root")
 	selected := flag.String("validator", "schema-check", "registered developer validator")
-	operation := flag.String("operation", "check", "authoring: check, generate, describe, update; release-version-diff: preview, check, apply; release-documentation: check, preview, generate")
+	operation := flag.String("operation", "check", "authoring: check, generate, describe, update, repair; release-version-diff: preview, check, apply; release-documentation: check, preview, generate")
 	family := flag.String("family", "", "explicit Root Family for policy-rules generation or description")
 	input := flag.String("input", "", "repository-relative JSON/YAML input, or - for stdin")
 	dryRun := flag.Bool("dry-run", false, "resolve a contract entry or preview an exact policy update without writing")
@@ -154,23 +154,42 @@ func main() {
 		os.Exit(code)
 	}
 	if *selected == "policy-rules" || *selected == "responsibility-authority" {
-		if *selected == "policy-rules" && *operation == "update" {
+		if *selected == "policy-rules" && (*operation == "update" || *operation == "repair") {
 			if *family != "" || *output != "" || *target != "" {
 				emit(map[string]any{"status": "FAIL", "problem": "POLICY_UPDATE_REQUIRES_BOUND_REQUEST_ONLY", "execution_authorized": false})
 				os.Exit(2)
 			}
+			repair := *operation == "repair"
 			if *dryRun {
-				report, code := policy_update.Preview(*root, *input)
+				var report any
+				var code int
+				if repair {
+					report, code = policy_update.PreviewRepair(*root, *input)
+				} else {
+					report, code = policy_update.Preview(*root, *input)
+				}
 				emit(report)
 				os.Exit(code)
 			}
-			authorize, err := policy_update.DelegatedAuthorizer(*root)
+			var authorize policy_update.Authorizer
+			var err error
+			if repair {
+				authorize, err = policy_update.DelegatedRepairAuthorizer(*root)
+			} else {
+				authorize, err = policy_update.DelegatedAuthorizer(*root)
+			}
 			if err != nil {
 				emit(map[string]any{"status": "FAIL", "problem": err.Error(),
 					"execution_authorized": false, "lifecycle_transition_authorized": false, "normative_approval": false})
 				os.Exit(2)
 			}
-			report, code := policy_update.Run(context.Background(), *root, *input, authorize)
+			var report any
+			var code int
+			if repair {
+				report, code = policy_update.RunRepair(context.Background(), *root, *input, authorize)
+			} else {
+				report, code = policy_update.Run(context.Background(), *root, *input, authorize)
+			}
 			emit(report)
 			os.Exit(code)
 		}

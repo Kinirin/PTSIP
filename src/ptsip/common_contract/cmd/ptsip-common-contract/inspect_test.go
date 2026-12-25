@@ -1,12 +1,77 @@
 package main
 
 import (
+	"bytes"
+	"io/fs"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/registry"
 )
+
+func TestDiagnosticReportsStaleRegisteredDependency(t *testing.T) {
+	root := filepath.Join("..", "..")
+	temp := t.TempDir()
+	common := filepath.Join(temp, "common_contract")
+	manifest, err := os.ReadFile(filepath.Join(root, registry.Manifest))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(common, "registry"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(common, registry.Manifest), manifest, 0644); err != nil {
+		t.Fatal(err)
+	}
+	sourceSchemas := filepath.Join(root, "..", "schemas")
+	if err := filepath.WalkDir(sourceSchemas, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		relative, err := filepath.Rel(sourceSchemas, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(temp, "schemas", relative)
+		if entry.IsDir() {
+			return os.MkdirAll(target, 0755)
+		}
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, raw, 0644)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	content := filepath.Join(temp, "schemas", "policy", "content", "PTSIP_policy_content.schema.json")
+	raw, err := os.ReadFile(content)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(content, bytes.ReplaceAll(raw, []byte("\n"), []byte("\r\n")), 0644); err != nil {
+		t.Fatal(err)
+	}
+	report := dispatch(record{"format": protocol, "operation": "inspect-resource", "field": "Policy_Document"}, common)
+	resolution, _ := report["reference_resolution"].(record)
+	problem, _ := resolution["problem"].(string)
+	if report["status"] != "UNRESOLVED" || resolution["status"] != "UNRESOLVED" ||
+		!strings.Contains(problem, "DIAGNOSTIC_DEPENDENCY_UNRESOLVED") ||
+		!strings.Contains(problem, "STALE_SCHEMA") || !strings.Contains(problem, "WORKING_TREE_CRLF_LINE_ENDINGS") {
+		t.Fatalf("stale dependency was not attributed: %#v", report)
+	}
+	structure, _ := report["structure"].(record)
+	if structure["status"] != "UNRESOLVED" || !strings.Contains(structure["problem"].(string), "SCHEMA_COMPILE_ERROR") {
+		t.Fatalf("compile diagnostic was lost: %#v", report)
+	}
+	direct := dispatch(record{"format": protocol, "operation": "inspect-resource", "field": "Policy_Content"}, common)
+	directResolution, _ := direct["reference_resolution"].(record)
+	if direct["status"] != "UNRESOLVED" || !strings.Contains(directResolution["problem"].(string), "STALE_SCHEMA") {
+		t.Fatalf("direct stale schema diagnostic missing: %#v", direct)
+	}
+}
 
 func TestDiagnosticResourceSources(t *testing.T) {
 	root := filepath.Join("..", "..")
