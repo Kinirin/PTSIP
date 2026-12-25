@@ -761,9 +761,9 @@ work_unit:
           - ".github/workflows/tooling-release.yml"
         actions:
           - "Design new publisher entrypoints without importing legacy controller, registry, shipping, recovery or retired policy logic; use existing release domain boundary, no new engine."
-          - "Use tooling-release.yml as executor with minimal required change: manual workflow_dispatch by Agent 1 only for the integrated 0.3.8 release after effective plan, authorized implementation and existing dispatch gates; independent GitHub ZIP and PyPI Wheel selection and invocation. Remove GitHub success prerequisite for PyPI, PyPI staging as a GitHub prerequisite, and unrelated all-service recording gates; preserve actual dependencies."
-          - "Provide non-publishing dry-run/test paths and per-service conditional admission checks under SRC-0009 temporary_publication_admission_20261220. Align Common/admission.json and its existing verifier/consumer interfaces to evaluate explicit Owner approval, release-specific executor authority, effective plan and contract, exact source/artifact identity and all mandatory evidence. No upload, tag or publication before applicable admission; omit only separate Agent 1 preflight execution, not its required evidence."
-          - "Keep automatic release trigger suspended; do not activate main merge or version branch triggers. Agent 1 is sole delegated executor for this integrated 0.3.8 release only; no redelegation or future inheritance. Fail closed for affected operations and actual dependents; reuse evidence only with proven exact-candidate applicability."
+          - "Use tooling-release.yml as executor with minimal required change: manual workflow_dispatch by PROJECT_OWNER or AGENT_1 with authenticated release-specific authority for the integrated 0.3.8 release after effective plan, authorized implementation and existing dispatch gates; independent GitHub ZIP and PyPI Wheel selection and invocation. Remove GitHub success prerequisite for PyPI, PyPI staging as a GitHub prerequisite, and unrelated all-service recording gates; preserve actual dependencies."
+          - "Provide non-publishing dry-run/test paths and per-service conditional admission checks under SRC-0009 temporary_publication_admission_20261220. Align Common/admission.json and its existing verifier/consumer interfaces to evaluate explicit Owner approval, authenticated release-specific executor authority, effective plan and contract, exact source/artifact identity and all mandatory evidence. Prevent concurrent or duplicate publication per release and distribution service, preserving platform independence. No upload, tag or publication before applicable admission; omit only separate Agent 1 preflight execution, not its required evidence."
+          - "Keep automatic release trigger suspended; do not activate main merge or version branch triggers. PROJECT_OWNER or AGENT_1 is conditionally authorized for this integrated 0.3.8 release only; no other executor, redelegation or future inheritance. Fail closed for affected operations and actual dependents; reuse evidence only with proven exact-candidate applicability."
           - "Normal development tooling-test remains independent; necessary caller rewiring only under approved cutover."
         acceptance:
           - "GitHub and PyPI publisher dry-run independently; negative case another service failure does not prevent own authorized action."
@@ -1044,7 +1044,7 @@ planning_gates:
     owner: "CTRL"
     policy_ref: "SRC-0009"
     subject: "Temporary conditional publication admission and release-specific executor authority"
-    disposition: "CONDITIONAL_OWNER_APPROVAL_0_3_8_ONLY; AGENT_1_SOLE_DELEGATED_EXECUTOR; DISPATCH_REQUIRES_EFFECTIVE_PLAN_AUTHORIZED_IMPLEMENTATION_AND_EXISTING_DISPATCH_GATES; PUBLICATION_REQUIRES_EFFECTIVE_CONTRACT_AND_ALL_APPLICABLE_MANDATORY_VERIFICATION; CURRENTLY_HOLD"
+    disposition: "CONDITIONAL_OWNER_APPROVAL_0_3_8_ONLY; PROJECT_OWNER_OR_AGENT_1; AUTHENTICATED_RELEASE_SPECIFIC_EXECUTOR_BINDING_REQUIRED; PER_RELEASE_AND_SERVICE_DUPLICATE_PREVENTION_REQUIRED; DISPATCH_REQUIRES_EFFECTIVE_PLAN_AUTHORIZED_IMPLEMENTATION_AND_EXISTING_DISPATCH_GATES; PUBLICATION_REQUIRES_EFFECTIVE_CONTRACT_AND_ALL_APPLICABLE_MANDATORY_VERIFICATION; CURRENTLY_HOLD"
     blocks:
       - "actual publication"
       - "dispatch until effective plan, authorized implementation and existing dispatch gates are satisfied"
@@ -1406,10 +1406,10 @@ release_blocker_resolution_20261211:
     owner: "PROJECT_OWNER"
     workflow: ".github/workflows/tooling-release.yml"
     trigger: "workflow_dispatch"
-    agent_dispatch_or_publication: "CONDITIONAL_AGENT_1_ONLY_FOR_INTEGRATED_0_3_8"
+    agent_dispatch_or_publication: "CONDITIONAL_PROJECT_OWNER_OR_AGENT_1_FOR_INTEGRATED_0_3_8"
     decision_ref: "MPD-ARCH-5000#SRC-0009/temporary_publication_admission_20261220"
-    policy_revision: "d88453daf5f686d9e6e80cc5303b526ab4394224"
-    executor: "AGENT_1"
+    policy_revision: "89682f727aea9ad87c315638daf3c9e9ede765eb"
+    executor: "PROJECT_OWNER_OR_AGENT_1"
     release_scope: "Kinirin/PTSIP main integrated PTSIP_PACKAGE 0.3.8; GitHub native ZIP and PyPI Wheel only"
     delegation_end: "RELEASE_COMPLETION_OR_OWNER_REVOCATION; NO_REDELEGATION_OR_FUTURE_INHERITANCE"
     implementation_approval: "OWNER_APPROVED_BR16_A01_A06_20261220"
@@ -1429,9 +1429,9 @@ release_blocker_resolution_20261211:
     current_dispatch_and_publication: "HOLD"
     automatic_trigger: "SUSPENDED"
     actual_workflow_gap: "Current pypi-publication needs github-publication; release-admission stages PyPI before GitHub; package-record couples results. Align independent per-service admission, publication and actual-publication history while preserving actual dependencies and exact-source evidence."
-    authority: "Conditional Owner approval under temporary SRC-0009; Agent 1 dispatch only after effective governing plan, authorized implementation and existing dispatch gates. External publication only after effective admission and all applicable mandatory verification. No repeat Owner approval for same proven approved scope; material change requires Owner approval."
+    authority: "Conditional Owner approval under temporary SRC-0009; PROJECT_OWNER or AGENT_1 dispatch only with authenticated binding to effective release-specific authority after effective governing plan, authorized implementation and existing dispatch gates. No other executor, redelegation or future inheritance. Prevent concurrent or duplicate publication per release and distribution service, preserving platform independence. External publication only after effective admission and all applicable mandatory verification. No repeat Owner approval for same proven approved scope; material change requires Owner approval."
     gates: ["G04", "G05_FOR_AUTOMATION", "G06_WHERE_POLICY_UNRESOLVED"]
-    acceptance: "Agent 1 only within temporary scope; independent GitHub ZIP and PyPI Wheel; exact source and artifact evidence; dry-run and negative verification; omit only separate standalone Agent 1 preflight; preserve G02 coverage, G05 suspension, G06 actual evidence dependencies and S09 actual-publication history. No current dispatch or publication."
+    acceptance: "PROJECT_OWNER or AGENT_1 only within temporary scope with authenticated release-specific authority; reject unbound or unauthorized actors and concurrent or duplicate publication per release and distribution service; independent GitHub ZIP and PyPI Wheel; exact source and artifact evidence; dry-run and negative verification; omit only separate standalone Agent 1 preflight; preserve G02 coverage, G05 suspension, G06 actual evidence dependencies and S09 actual-publication history. No current dispatch or publication."
 scope_exclusions:
   - "New policy lifecycle or status/permission constants"
   - "policy contract or RA/RAC/AEC redesign"
