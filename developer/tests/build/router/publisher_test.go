@@ -23,7 +23,16 @@ func publisherFixture(t *testing.T) (string, string) {
 	t.Helper()
 	root, route := routerFixture(t)
 	testrepo.CopyFiles(t, testrepo.Open(root), boundary.AdmissionPath, boundary.Path, publisherPlan, publisherPolicy)
+	alignPublisherPlan(t, root)
 	return root, route
+}
+
+// alignPublisherPlan applies the Option B plan projection to an isolated test
+// fixture copy only. The official plan is retained by Agent 3.
+func alignPublisherPlan(t *testing.T, root string) {
+	t.Helper()
+	replacePublisherFile(t, root, publisherPlan, `executor: "AGENT_1"`, `executor: "PROJECT_OWNER_OR_AGENT_1"`)
+	replacePublisherFile(t, root, publisherPlan, `policy_revision: "d88453daf5f686d9e6e80cc5303b526ab4394224"`, `policy_revision: "284463559e294c12407d22620b9693f5480c335c"`)
 }
 
 func publisherScope(sha string) boundary.ManualScope {
@@ -299,6 +308,8 @@ func publisherNegativeScope(t *testing.T, root string, scope boundary.ManualScop
 		{"unapproved_implementation", publisherPlan, "OWNER_APPROVED_BR16_A01_A06_20261220", "PENDING"},
 		{"invalid_implementation_scope", publisherPlan, "APPROVED_BR16_A01_A06_IMPLEMENTATION_ONLY", "PUBLICATION"},
 		{"hold_removed", publisherPlan, `current_dispatch_and_publication: "HOLD"`, `current_dispatch_and_publication: "ALLOW"`},
+		{"agent1_only_plan", publisherPlan, `executor: "PROJECT_OWNER_OR_AGENT_1"`, `executor: "AGENT_1"`},
+		{"old_policy_revision", publisherPlan, `policy_revision: "284463559e294c12407d22620b9693f5480c335c"`, `policy_revision: "d88453daf5f686d9e6e80cc5303b526ab4394224"`},
 		{"changed_owner_policy", publisherPolicy, "VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "WAIVED"},
 		{"forged_contract", boundary.AdmissionPath, `"publication_authorized": false`, `"publication_authorized": true`},
 	} {

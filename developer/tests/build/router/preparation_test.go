@@ -236,6 +236,7 @@ func TestPreparationInvocationPreservesOwnerFailures(t *testing.T) {
 func TestManualCandidateEvidence(t *testing.T) {
 	root, _ := routerFixture(t)
 	testrepo.CopyFiles(t, testrepo.Open(root), boundary.AdmissionPath, boundary.Path, "developer/policy/ARCH/MPD-ARCH-5000.yaml", "developer/planning/0.3.8/build-release-platform-reconstruction.yaml")
+	alignPublisherPlan(t, root)
 	scope := boundary.ManualScope{Repository: "Kinirin/PTSIP", Ref: "refs/heads/main", Event: "workflow_dispatch", Executor: "AGENT_1", ReleaseType: "PTSIP_PACKAGE", Version: "0.3.8"}
 	bind := func(sha string) { scope.Head = sha; scope.Source = sha; scope.Main = sha }
 	gh, g := githubPreparationFixture(t, root)

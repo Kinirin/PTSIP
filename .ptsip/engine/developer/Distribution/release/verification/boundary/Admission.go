@@ -24,24 +24,30 @@ func CheckAdmissionContract(root string) error {
 		return err
 	}
 	defer f.Close()
+	// Option B projection: SRC-0009 temporary_publication_admission_20261220
+	// execution_delegation.executor = PROJECT_OWNER_OR_AGENT_1 with the
+	// enumerated release-scoped roles. publication_authorized stays false.
 	expected := map[string]any{
-		"schema_version":            "ptsip-release-admission/v2",
-		"normative_policy_status":   "NOT_ACTIVE_NORMATIVE_POLICY",
-		"old_root_policy_fallback":  "FORBIDDEN",
-		"verification_module":       ".ptsip/engine/developer/Distribution/release/",
-		"publication_authorized":    false,
-		"verification_boundary_ref": ".ptsip/contracts/release/Platform/Common/verification-boundary.json",
-		"decision_ref":              "MPD-ARCH-5000#SRC-0009/temporary_publication_admission_20261220",
-		"plan":                      "plan-BR16/WU-BR-016/G04/S08",
-		"repository":                "Kinirin/PTSIP",
-		"branch":                    "main",
-		"release_type":              "PTSIP_PACKAGE",
-		"version":                   "0.3.8",
-		"executor":                  "AGENT_1",
-		"trigger":                   "workflow_dispatch",
-		"services":                  []any{"GITHUB_NATIVE_ZIP", "PYPI_WHEEL"},
-		"termination":               "RELEASE_COMPLETION_OR_OWNER_REVOCATION",
-		"required_conditions":       []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
+		"schema_version":                 "ptsip-release-admission/v2",
+		"normative_policy_status":        "NOT_ACTIVE_NORMATIVE_POLICY",
+		"old_root_policy_fallback":       "FORBIDDEN",
+		"verification_module":            ".ptsip/engine/developer/Distribution/release/",
+		"publication_authorized":         false,
+		"verification_boundary_ref":      ".ptsip/contracts/release/Platform/Common/verification-boundary.json",
+		"decision_ref":                   "MPD-ARCH-5000#SRC-0009/temporary_publication_admission_20261220",
+		"plan":                           "plan-BR16/WU-BR-016/G04/S08",
+		"repository":                     "Kinirin/PTSIP",
+		"branch":                         "main",
+		"release_type":                   "PTSIP_PACKAGE",
+		"version":                        "0.3.8",
+		"executor":                       "PROJECT_OWNER_OR_AGENT_1",
+		"authorized_executors":           []any{"PROJECT_OWNER", "AGENT_1"},
+		"authenticated_executor_binding": "REQUIRED_MATCH_TO_EFFECTIVE_RELEASE_SPECIFIC_AUTHORITY",
+		"duplicate_prevention":           "REQUIRED_PER_RELEASE_AND_DISTRIBUTION_SERVICE_WITH_PLATFORM_INDEPENDENCE_PRESERVED",
+		"trigger":                        "workflow_dispatch",
+		"services":                       []any{"GITHUB_NATIVE_ZIP", "PYPI_WHEEL"},
+		"termination":                    "RELEASE_COMPLETION_OR_OWNER_REVOCATION",
+		"required_conditions":            []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
 	}
 	dec := json.NewDecoder(f)
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {

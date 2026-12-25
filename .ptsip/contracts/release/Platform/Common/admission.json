@@ -11,7 +11,13 @@
   "branch": "main",
   "release_type": "PTSIP_PACKAGE",
   "version": "0.3.8",
-  "executor": "AGENT_1",
+  "executor": "PROJECT_OWNER_OR_AGENT_1",
+  "authorized_executors": [
+    "PROJECT_OWNER",
+    "AGENT_1"
+  ],
+  "authenticated_executor_binding": "REQUIRED_MATCH_TO_EFFECTIVE_RELEASE_SPECIFIC_AUTHORITY",
+  "duplicate_prevention": "REQUIRED_PER_RELEASE_AND_DISTRIBUTION_SERVICE_WITH_PLATFORM_INDEPENDENCE_PRESERVED",
   "trigger": "workflow_dispatch",
   "services": [
     "GITHUB_NATIVE_ZIP",
