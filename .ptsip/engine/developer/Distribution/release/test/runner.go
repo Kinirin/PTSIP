@@ -163,25 +163,7 @@ func CheckEvidenceRoute(root, contractRef string, contract TestContract) error {
 		contract.Runners["linux-x64"] != "ubuntu-24.04" {
 		return fmt.Errorf("registered test-only verification contract differs or requests publication")
 	}
-	var gate struct {
-		Schema      string `json:"schema_version"`
-		Policy      string `json:"normative_policy_status"`
-		Fallback    string `json:"old_root_policy_fallback"`
-		Module      string `json:"verification_module"`
-		Publication *bool  `json:"publication_authorized"`
-		Boundary    string `json:"verification_boundary_ref"`
-	}
-	if err := release.ReadJSON(root, ".ptsip/contracts/release/Platform/Common/admission.json", &gate); err != nil {
-		return fmt.Errorf("read-only release admission boundary missing: %w", err)
-	}
-	if gate.Schema != "ptsip-release-admission-direction-projection/v1" ||
-		gate.Policy != "NOT_ACTIVE_NORMATIVE_POLICY" ||
-		gate.Fallback != "FORBIDDEN" ||
-		gate.Module != ".ptsip/engine/developer/Distribution/release/" ||
-		gate.Publication == nil || *gate.Publication || gate.Boundary != boundary.Path {
-		return fmt.Errorf("policy authority remains unresolved; test-only execution requires publication blocked")
-	}
-	return nil
+	return boundary.CheckAdmissionContract(root)
 }
 
 func command(root string, environment []string, argv ...string) error {

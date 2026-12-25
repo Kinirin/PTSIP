@@ -3,6 +3,7 @@ package router_test
 import (
 	"crypto/sha256"
 	"fmt"
+	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/boundary"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -230,4 +231,73 @@ func TestPreparationInvocationPreservesOwnerFailures(t *testing.T) {
 			}
 		})
 	})
+}
+
+func TestManualCandidateEvidence(t *testing.T) {
+	root, _ := routerFixture(t)
+	testrepo.CopyFiles(t, testrepo.Open(root), boundary.AdmissionPath, boundary.Path, "developer/policy/ARCH/MPD-ARCH-5000.yaml", "developer/planning/0.3.8/build-release-platform-reconstruction.yaml")
+	scope := boundary.ManualScope{Repository: "Kinirin/PTSIP", Ref: "refs/heads/main", Event: "workflow_dispatch", Executor: "AGENT_1", ReleaseType: "PTSIP_PACKAGE", Version: "0.3.8"}
+	bind := func(sha string) { scope.Head = sha; scope.Source = sha; scope.Main = sha }
+	gh, g := githubPreparationFixture(t, root)
+	bind(g.Package.SourceRevision)
+	if err := scope.CheckGitHub(root, gh, g); err != nil {
+		t.Fatal(err)
+	}
+	for _, change := range []func(*boundary.ManualScope){
+		func(s *boundary.ManualScope) { s.Repository = "fork/PTSIP" },
+		func(s *boundary.ManualScope) { s.Ref = "refs/heads/dev" },
+		func(s *boundary.ManualScope) { s.Event = "push" },
+		func(s *boundary.ManualScope) { s.Executor = "AGENT_2" },
+		func(s *boundary.ManualScope) { s.ReleaseType = "ENGINE_ONLY" },
+		func(s *boundary.ManualScope) { s.Version = "0.3.9" },
+		func(s *boundary.ManualScope) { s.Completed = true },
+		func(s *boundary.ManualScope) { s.Revoked = true },
+		func(s *boundary.ManualScope) { s.Redelegated = true },
+		func(s *boundary.ManualScope) { s.Head = strings.Repeat("b", 40) },
+		func(s *boundary.ManualScope) { s.Main = "" },
+	} {
+		bad := scope
+		change(&bad)
+		if bad.Check() == nil {
+			t.Fatalf("invalid scope accepted %+v", bad)
+		}
+	}
+	g.InstallSmoke = nil
+	if scope.CheckGitHub(root, gh, g) == nil {
+		t.Fatal("missing install evidence accepted")
+	}
+	wh, w := pypiPreparationFixture(t, root)
+	bind(w.Wheel.Revision)
+	if scope.CheckPyPI(root, wh, w) == nil {
+		t.Fatal("test index accepted")
+	}
+	p := filepath.Join(root, pypi.ConfigPath)
+	raw, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := strings.NewReplacer("testpypi", "pypi", "test.pypi.org", "pypi.org").Replace(string(raw))
+	if err := os.WriteFile(p, []byte(config), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := scope.CheckPyPI(root, wh, w); err != nil {
+		t.Fatal(err)
+	}
+	w.Wheel.BytesSHA256 = strings.Repeat("0", 64)
+	if scope.CheckPyPI(root, wh, w) == nil {
+		t.Fatal("altered digest accepted")
+	}
+	bind(strings.Repeat("c", 40))
+	if scope.CheckPyPI(root, wh, pypi.IndependentlyCheckedWheel{Wheel: wh.Wheel(), MeasuredSize: wh.Size(), ContentsPassed: true, InstallResults: map[string]bool{"fixture-wheel-start": true}}) == nil {
+		t.Fatal("prior SHA accepted")
+	}
+	if err := boundary.RequirePublication(root); err == nil || !strings.Contains(err.Error(), "plan=HOLD") {
+		t.Fatalf("dry run escaped hold: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "developer/policy/ARCH/MPD-ARCH-5000.yaml"), []byte("{}"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := boundary.RequirePublication(root); err == nil || !strings.Contains(err.Error(), "SRC-0009") {
+		t.Fatalf("missing owner decision: %v", err)
+	}
 }

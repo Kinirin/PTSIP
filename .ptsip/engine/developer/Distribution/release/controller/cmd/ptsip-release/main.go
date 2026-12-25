@@ -68,8 +68,8 @@ func main() {
 			}
 			*targets = strings.Join(ids, ",")
 		}
-		value, err = release.PreparePublication(*root, *targets, *optional, *output)
-	case "admit", "prepare-shipping", "publish-carrier", "pypi-stage", "pypi-verify", "record-package":
+		value, err = release.PrepareServicePublication(*root, *targets, *optional, *output,*destination)
+	case "admit", "prepare-shipping", "publish-carrier", "pypi-stage", "pypi-verify", "pypi-check", "record-package":
 		var s release.Selection
 		if command != "admit" && command != "prepare-shipping" {
 			var manifest release.ShippingManifest
@@ -109,7 +109,12 @@ func main() {
 			}
 		} else if command == "prepare-shipping" {
 			value, err = release.PrepareShipping(*root, s, *runID, *inputRef, *output)
-		} else if command == "pypi-stage" || command == "pypi-verify" {
+		} else if command=="pypi-check"{
+ var m release.ShippingManifest
+ m,err=release.Shipping(*root,s,*output)
+ if err==nil{err=release.AdmitShipping(*root,m)}
+ if err==nil{err=release.CheckStagedWheels(*root,*output,m)}
+ } else if command == "pypi-stage" || command == "pypi-verify" {
 			err = release.PyPIStage(*root, s, *output, command == "pypi-verify")
 			if err == nil && command == "pypi-stage" {
 				matrix := struct {
