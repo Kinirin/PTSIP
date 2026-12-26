@@ -25,6 +25,7 @@ type HistoricalComparison struct {
 	Status, Reason                                                  string
 	Deferred                                                        bool
 	SourceMatches, ArtifactMatches                                  []string
+	Lineage                                                         *HistoricalLineageEvidence
 }
 type HistoricalComparisonReport struct {
 	Previous, Candidate                      Publication
@@ -220,6 +221,7 @@ func Assess038HistoricalComparisons(ctx context.Context, root string, previous, 
 		return report, fmt.Errorf("prior source inventory unavailable")
 	}
 	sourceMatches, artifactMatches := map[string][]string{}, map[string][]string{}
+	sourceDigests, artifactDigests := map[string]string{}, map[string]string{}
 	slices.Sort(paths)
 	sh := sha256.New()
 	seen := map[string]bool{}
@@ -252,6 +254,9 @@ func Assess038HistoricalComparisons(ctx context.Context, root string, previous, 
 				walk(v)
 			}
 		}
+		if bytes.Contains(b, []byte(legacy038PlanID)) || stringsFound[legacy038PlanID] {
+			m["legacy-plan-owner-identity"] = append(m["legacy-plan-owner-identity"], n)
+		}
 		for k, c := range currentContracts {
 			if bytes.Contains(b, []byte(c.ID)) || stringsFound[c.ID] {
 				m[k] = append(m[k], n)
@@ -276,7 +281,8 @@ func Assess038HistoricalComparisons(ctx context.Context, root string, previous, 
 		if len(b) > source.MaxBytes {
 			return report, fmt.Errorf("prior source metadata exceeds bound: %s", n)
 		}
-		fmt.Fprintf(sh, "%s\x00%s\n", n, digestHistory(b))
+		sourceDigests[n] = digestHistory(b)
+		fmt.Fprintf(sh, "%s\x00%s\n", n, sourceDigests[n])
 		report.SourceFiles++
 		check(b, n, sourceMatches)
 	}
@@ -294,7 +300,8 @@ func Assess038HistoricalComparisons(ctx context.Context, root string, previous, 
 		if err != nil {
 			return report, fmt.Errorf("incomplete prior artifact identity search: %s", n)
 		}
-		fmt.Fprintf(ah, "%s\x00%s\n", n, digestHistory(b))
+		artifactDigests[n] = digestHistory(b)
+		fmt.Fprintf(ah, "%s\x00%s\n", n, artifactDigests[n])
 		report.ArtifactFiles++
 		check(b, n, artifactMatches)
 	}
@@ -313,6 +320,7 @@ func Assess038HistoricalComparisons(ctx context.Context, root string, previous, 
 		return report, err
 	}
 	plan := HistoryPlan{root: root}
+	lineageOwner, lineageOwnerErr := read038Owner(ctx, candidate.SourceSHA, readSource)
 	for _, r := range resources {
 		c := currentContracts[r.Key]
 		item := HistoricalComparison{Key: c.Key, Domain: c.Domain, CurrentID: c.ID, CurrentVersion: c.Version, CurrentPath: c.SourcePath, CurrentSHA: c.SHA256, SourceMatches: sourceMatches[c.Key], ArtifactMatches: artifactMatches[c.Key]}
@@ -351,21 +359,30 @@ func Assess038HistoricalComparisons(ctx context.Context, root string, previous, 
 				return report, fmt.Errorf("prior Profile source and published mirror differ")
 			}
 		default:
-			// For these registered schema roles only, no same-ID or canonical
-			// previous path in either complete view establishes missing exact
-			// predecessor evidence. Keep comparison unresolved, not a new baseline.
-			// If any matching identity/path exists it must be resolved, not deferred.
-			if (c.Domain != "plan" && c.Domain != "policy" && c.Domain != "rbac") || seen["src/VERSION"] || seen["src/ptsip/schemas/config.json"] || seen[c.SourcePath] || len(item.SourceMatches) > 0 || len(item.ArtifactMatches) > 0 || prior[r.WheelPath] != nil {
-				item.Status = "UNRESOLVED"
+			item.Status = "UNRESOLVED"
+			if lineageOwnerErr != nil {
+				item.Reason = "historical lineage owner evidence unavailable: " + lineageOwnerErr.Error()
+				report.ComparisonReady = false
+			} else if (c.Domain != "plan" && c.Domain != "policy" && c.Domain != "rbac") || seen["src/VERSION"] || seen["src/ptsip/schemas/config.json"] || seen[c.SourcePath] || len(item.SourceMatches) > 0 || len(item.ArtifactMatches) > 0 || prior[r.WheelPath] != nil {
 				item.Reason = "prior exact mapping may be recoverable; no deferral authorized"
 				report.ComparisonReady = false
 			} else {
-				item.Status = "UNRESOLVED"
-				item.Deferred = true
-				item.Reason = "exact registered predecessor unavailable: complete prior Git metadata and published Wheel metadata searched for this canonical identity and path; no owner mapping established; future recovery retained"
+				lineage, recovered, e := resolve038OwnerLineage(ctx, lineageOwner, c, previous, readSource, prior, seen, sourceDigests, artifactDigests, sourceMatches["legacy-plan-owner-identity"], artifactMatches["legacy-plan-owner-identity"])
+				item.Lineage = &lineage
+				if e != nil {
+					item.Reason = "historical owner resolution incomplete: " + e.Error()
+					report.ComparisonReady = false
+				} else if recovered != nil {
+					oldRaw, oldID, oldVersion, oldPath = recovered, lineage.MappedPredecessorID, lineage.MappedPredecessorVersion, lineage.MappedPredecessorPath
+				} else {
+					item.Deferred = true
+					item.Reason = "exact registered predecessor unavailable after explicit owner lineage and prior published/source evidence resolution; future recovery retained"
+				}
 			}
-			report.Items = append(report.Items, item)
-			continue
+			if oldRaw == nil {
+				report.Items = append(report.Items, item)
+				continue
+			}
 		}
 		old := PublishedContract{Key: c.Key, Domain: c.Domain, ID: oldID, Version: oldVersion, SourcePath: oldPath, SHA256: digestHistory(oldRaw), Bytes: oldRaw}
 		if _, err := validatePublishedContracts([]PublishedContract{old}); err != nil {

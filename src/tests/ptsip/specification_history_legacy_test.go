@@ -33,7 +33,11 @@ func TestSpecification038LegacyItemComparison(t *testing.T) {
 	if currentSHA == priorSHA {
 		t.Fatal("fixture revision collision")
 	}
+	ownerAvailable := true
 	currentRead := func(_ context.Context, rev, name string) ([]byte, error) {
+		if !ownerAvailable && name == "src/planning/0.3.8/ptsip-schema-centralization.plan.json" {
+			return nil, fmt.Errorf("owner unavailable")
+		}
 		if rev != currentSHA {
 			return nil, fmt.Errorf("unexpected current source")
 		}
@@ -89,6 +93,10 @@ func TestSpecification038LegacyItemComparison(t *testing.T) {
 	old[profilePath] = profileBytes
 	old["src/ptsip/specdata/ptsip-profile-pp-1.02.schema.json"] = profileBytes
 	old["src/ptsip/specdata/project-profile-contracts.yaml"] = []byte("schema_version: ptsip-project-profile-contract-registry/v1\nauthority: PTSIP_PROJECT_PROFILE_CONTRACT_IDENTITY\ncurrent: pp.1.02\ncontracts:\n  - version: pp.1.02\n    lifecycle: CURRENT\n    schema: schemas/ptsip-profile-pp-1.02.schema.json\n")
+	supportRegistry := "src/policy/registries/ptsip-support-authority-schema-registry.yaml"
+	old[supportRegistry] = []byte("schema_version: ptsip-support-authority-schema-registry/v1\npolicy_class: PTSIP_SUPPORT_FEATURE\nregistry_role: SUPPORT_AUTHORITY_CAPABILITY_CATALOG_NOT_PROJECT_AUTHORITY\n")
+	old["src/ptsip/specdata/compile-sealed-rbac/candidate-index.json"] = []byte(`{"status":"DRAFT_NON_NORMATIVE"}`)
+	old["src/ptsip/specdata/compile-sealed-rbac-registry-fields.json"] = []byte(`{"purpose":"ID_AND_FILE_REFERENCE_DISCOVERY_NOT_CONTRACT_OWNERSHIP"}`)
 	archive := func(files map[string][]byte) []byte {
 		t.Helper()
 		var b bytes.Buffer
@@ -115,7 +123,9 @@ func TestSpecification038LegacyItemComparison(t *testing.T) {
 	run := func(prior map[string][]byte, candidateFiles map[string][]byte, corrupt bool, actual bool) (specification.HistoricalComparisonReport, error) {
 		oldWheel := map[string][]byte{"ptsip/package-composition.json": []byte(`{"source_sha":"` + priorSHA + `"}`)}
 		for n, b := range prior {
-			if strings.HasPrefix(n, "src/") {
+			if strings.HasPrefix(n, "src/policy/") {
+				oldWheel["ptsip/support/"+strings.TrimPrefix(n, "src/policy/")] = b
+			} else if strings.HasPrefix(n, "src/") {
 				oldWheel[strings.TrimPrefix(n, "src/")] = b
 			}
 		}
@@ -200,6 +210,9 @@ func TestSpecification038LegacyItemComparison(t *testing.T) {
 		if item.Status == "UNRESOLVED" && !item.Deferred {
 			t.Fatalf("unexpected blocked item: %+v", item)
 		}
+		if item.Deferred && (item.Lineage == nil || item.Lineage.OwnerSHA == "" || item.Lineage.Decision == "") {
+			t.Fatalf("deferred without exact owner lineage %+v", item)
+		}
 		if item.Deferred && item.PreviousSHA != "" {
 			t.Fatalf("synthetic comparison %+v", item)
 		}
@@ -226,6 +239,57 @@ func TestSpecification038LegacyItemComparison(t *testing.T) {
 		t.Fatal("potentially recoverable item was deferred")
 	}
 	delete(old, "src/ptsip/specdata/possible-predecessor.json")
+	// An earlier differently identified and located Plan is explicitly
+	// registered by the owner migration ledger, so it must be compared.
+	legacyPlanPath := "src/ptsip/schemas/plan/public-structure-plan.v1.schema.json"
+	legacyPlanID := "urn:ptsip:contract:public-structure-plan"
+	old[legacyPlanPath] = []byte(`{"$id":"` + legacyPlanID + `","version":"v.1","type":"object"}`)
+	r, err = run(old, currentFiles, false, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, item := range r.Items {
+		if item.Domain == "plan" {
+			found = true
+			if item.Status != "CHANGED" || item.Deferred || item.PreviousID != legacyPlanID || item.PreviousPath != legacyPlanPath || item.PreviousSHA == "" {
+				t.Fatalf("owner-mapped predecessor not actually compared %+v", item)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("plan item absent")
+	}
+	delete(old, legacyPlanPath)
+	// Unmapped old identifier at a different path is not automatically deferred.
+	old["src/ptsip/specdata/possible-old-plan.json"] = []byte(`{"$id":"` + legacyPlanID + `","version":"v.1"}`)
+	r, err = run(old, currentFiles, false, false)
+	if err != nil || r.ComparisonReady {
+		t.Fatal("unmapped prior plan identity was not blocked", err)
+	}
+	delete(old, "src/ptsip/specdata/possible-old-plan.json")
+	// Absence of current ID/path cannot authorize deferral without owner lineage.
+	ownerAvailable = false
+	r, err = run(old, currentFiles, false, false)
+	if err != nil || r.ComparisonReady {
+		t.Fatal("missing owner lineage was not blocked", err)
+	}
+	for _, item := range r.Items {
+		if item.Deferred {
+			t.Fatalf("unproven owner deferral %+v", item)
+		}
+	}
+	ownerAvailable = true
+	// A related but unclassified old registry must not be accepted as
+	// evidence of absence. The explicit old owner role is required.
+	originalSupport := old[supportRegistry]
+	old[supportRegistry] = []byte("policy_class: PTSIP_SUPPORT_FEATURE\nregistry_role: UNKNOWN\n")
+	r, err = run(old, currentFiles, false, false)
+	if err != nil || r.ComparisonReady {
+		t.Fatal("unknown prior governance role was not blocked", err)
+	}
+	old[supportRegistry] = originalSupport
+
 	if _, err = run(old, currentFiles, true, false); err == nil {
 		t.Fatal("wrong prior artifact accepted")
 	}
