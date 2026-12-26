@@ -85,7 +85,9 @@ func loadGitSource(root string) (productSource, error) {
 		return productSource{}, err
 	}
 	revision := strings.TrimSpace(string(revisionBytes))
-	arguments := []string{"archive", "--format=tar", revision, "--", "src/ptsip", "src/VERSION", "README.md", "License-Authority", "pyproject.toml"}
+	// Preserve the exact committed bytes across Windows and Linux. A local
+	// autocrlf setting must not alter a proof-bound version or resource digest.
+	arguments := []string{"-c", "core.autocrlf=false", "archive", "--format=tar", revision, "--", "src/ptsip", "src/VERSION", "README.md", "License-Authority", "pyproject.toml"}
 	build, err := runGit(root, "ls-tree", "-d", "--name-only", revision, "--", "src/build")
 	if err != nil {
 		return productSource{}, err
