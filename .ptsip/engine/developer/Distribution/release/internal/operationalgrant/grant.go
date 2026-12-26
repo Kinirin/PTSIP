@@ -110,13 +110,29 @@ func CheckEligibility(conditions []Condition, binding Binding) error {
 // presently recognized HOLD projection is not that activation. Unknown values
 // must not be interpreted as approval, even if all five conditions pass.
 func Issue(conditions []Condition, binding Binding, currentPlanState string) (Permit, error) {
+	return issueAfterActivation(conditions, binding, func() error {
+		if currentPlanState == "HOLD" {
+			return fmt.Errorf("OPERATIONAL_ADMISSION_ACTIVATION_HOLD")
+		}
+		return fmt.Errorf("OPERATIONAL_ADMISSION_ACTIVATION_UNRECOGNIZED")
+	})
+}
+
+// issueAfterActivation is private to this package. Only a trusted activation
+// verifier may reach grant construction; production Issue has no applicable
+// active representation yet. Positive tests can exercise the same constructor
+// without exposing an activation flag, external mutation, or operational permit.
+func issueAfterActivation(conditions []Condition, binding Binding, verifyActivation func() error) (Permit, error) {
 	if err := CheckEligibility(conditions, binding); err != nil {
 		return Permit{}, err
 	}
-	if currentPlanState == "HOLD" {
-		return Permit{}, fmt.Errorf("OPERATIONAL_ADMISSION_ACTIVATION_HOLD")
+	if verifyActivation == nil {
+		return Permit{}, fmt.Errorf("OPERATIONAL_ADMISSION_ACTIVATION_ABSENT")
 	}
-	return Permit{}, fmt.Errorf("OPERATIONAL_ADMISSION_ACTIVATION_UNRECOGNIZED")
+	if err := verifyActivation(); err != nil {
+		return Permit{}, err
+	}
+	return Permit{bound: binding, granted: true}, nil
 }
 
 // Check enforces exact invocation/artifact binding and rejects absent permits.

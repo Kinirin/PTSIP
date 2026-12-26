@@ -36,6 +36,7 @@ func ExecuteIndependentService(root, output, destination string) (IndependentSer
 		return out, err
 	}
 	var first *boundary.AdmissionEvidence
+	var admitted []admittedServiceAsset
 	for _, target := range approvedReleaseTargets {
 		dir := output + "/" + destination + "-" + target
 		spec, err := ReadPreviewSpec(root, dir+"/preview.json")
@@ -101,10 +102,30 @@ func ExecuteIndependentService(root, output, destination string) (IndependentSer
 		}
 		if err != nil {
 			out.Blockers = append(out.Blockers, target+": "+err.Error())
+		} else {
+			admitted = append(admitted, admittedServiceAsset{spec: spec, permit: permit, claim: claim})
 		}
 	}
-	// Do not confuse technical eligibility with a normative activation, or
-	// create a release before its approved presentation/History consumers exist.
-	out.Blockers = append(out.Blockers, "RELEASE_PRESENTATION_AND_HISTORY_READINESS_UNRESOLVED")
-	return out, fmt.Errorf("INDEPENDENT_SERVICE_PUBLICATION_BLOCKED: %s", strings.Join(out.Blockers, "; "))
+	var presentation *IndependentPresentation
+	if first != nil && destination == "github" {
+		prepared, err := PrepareIndependentPresentation(root, first.SourceSHA, first.Version)
+		if err != nil {
+			out.Blockers = append(out.Blockers, "RELEASE_PRESENTATION_UNRESOLVED: "+err.Error())
+		} else {
+			presentation = &prepared
+		}
+	}
+	// The previous actual publication's authoritative historical resource view
+	// and current independent History consumer connection are not yet resolved.
+	// Keep this explicit blocker; no transport or actual History mutation.
+	out.Blockers = append(out.Blockers, "INDEPENDENT_HISTORY_READINESS_UNRESOLVED")
+	if len(out.Blockers) > 0 {
+		return out, fmt.Errorf("INDEPENDENT_SERVICE_PUBLICATION_BLOCKED: %s", strings.Join(out.Blockers, "; "))
+	}
+	if err := executeServiceTransfers(root, out.Service, admitted, presentation, operationalTransports); err != nil {
+		return out, err
+	}
+	out.Status = "SERVICE_ASSETS_OBSERVED"
+	out.PublicationAuthorized = true
+	return out, nil
 }

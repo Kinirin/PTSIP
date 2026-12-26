@@ -121,3 +121,27 @@ func TestPermitCannotBeSerialized(t *testing.T) {
 		t.Fatal("deserialized permit usable")
 	}
 }
+
+func TestIsolatedConditionalGrantConstruction(t *testing.T) {
+	for _, service := range []string{"GITHUB_NATIVE_ZIP", "PYPI_WHEEL"} {
+		t.Run(service, func(t *testing.T) {
+			b, c := fixture(service)
+			called := 0
+			permit, e := issueAfterActivation(c, b, func() error { called++; return nil })
+			if e != nil || called != 1 || permit.Check(b) != nil {
+				t.Fatalf("isolated positive rejected: %v", e)
+			}
+			c[0].Status = "UNRESOLVED"
+			if p, e := issueAfterActivation(c, b, func() error { called++; return nil }); e == nil || p.Check(b) == nil || called != 1 {
+				t.Fatal("missing Owner condition reached activation")
+			}
+			b, c = fixture(service)
+			if p, e := issueAfterActivation(c, b, nil); e == nil || p.Check(b) == nil {
+				t.Fatal("absent activation accepted")
+			}
+			if p, e := Issue(c, b, "HOLD"); e == nil || p.Check(b) == nil {
+				t.Fatal("actual HOLD accepted")
+			}
+		})
+	}
+}
