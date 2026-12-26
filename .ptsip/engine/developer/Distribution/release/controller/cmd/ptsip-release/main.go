@@ -85,6 +85,12 @@ func main() {
 		value, err = release.MaterializeIndependentCandidate(*root, *output, release.IndependentSelection{
 			Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt,
 		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun, coverage...)
+	case "preview-independent-presentation":
+		var source []byte
+		source, err = release.Run(*root, "git", "rev-parse", "HEAD")
+		if err == nil {
+			value, err = release.PrepareIndependentPresentation(*root, strings.TrimSpace(string(source)), *selector)
+		}
 	case "publish-independent-service":
 		var result release.IndependentServiceResult
 		result, err = release.ExecuteIndependentService(*root, *output, *destination)
