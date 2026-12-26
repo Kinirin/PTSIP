@@ -139,6 +139,10 @@ func wheelTags(target contract.WheelTarget) (string, error) {
 		if manyLinuxX8664.MatchString(target.PlatformTag) {
 			platform = target.PlatformTag
 		}
+	case contract.NativeTarget{OS: "linux", Architecture: "arm64"}:
+		if manyLinuxAArch64.MatchString(target.PlatformTag) {
+			platform = target.PlatformTag
+		}
 	}
 	// This product supplies scripts with no CPython ABI dependency. The Linux
 	// tag remains a family selection until the actual Wheel passes the ABI audit.

@@ -1,38 +1,17 @@
 package releasecontroller
 
-import (
-	"fmt"
-	"strings"
-)
+import "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github"
 
-// CheckPackageCarrierIdentity prevents a new source-tag carrier for an already
-// occupied package identity. Same-source retry is left to ResolveCarrier and
-// its immutable asset validation; a different revision is never silently
-// accepted as the original source. The registered presentation version note
-// is also checked in case a release title has been edited.
+// Delegate the same duplicate guard to the independent GitHub owner rather
+// than maintain competing release identity rules.
 func CheckPackageCarrierIdentity(rows []Carrier, tag, version, title string) error {
-	if !strings.HasPrefix(tag, "ptsip-release-") || version == "" || title != "PTSIP_Package "+version {
-		return fmt.Errorf("invalid package carrier identity")
-	}
-	same := 0
+	observed := make([]github.CarrierIdentity, 0, len(rows))
 	for _, row := range rows {
-		if row.Tag == tag {
-			same++
-			if same > 1 || row.ID <= 0 {
-				return fmt.Errorf("ambiguous existing source carrier")
-			}
-			continue
-		}
-		if !strings.HasPrefix(row.Tag, "ptsip-release-") {
-			continue
-		}
-		match := row.Name == title
+		item := github.CarrierIdentity{ID: row.ID, Tag: row.Tag, Title: row.Name}
 		for _, asset := range row.Assets {
-			match = match || asset.Name == version+".md"
+			item.AssetNames = append(item.AssetNames, asset.Name)
 		}
-		if match {
-			return fmt.Errorf("package version already has a different source carrier: %s", row.Tag)
-		}
+		observed = append(observed, item)
 	}
-	return nil
+	return github.CheckPackageCarrierIdentity(observed, tag, version, title)
 }

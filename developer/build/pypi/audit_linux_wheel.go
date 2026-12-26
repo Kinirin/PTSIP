@@ -11,14 +11,19 @@ import (
 	"runtime"
 )
 
-var manyLinuxX8664 = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_x86_64$`)
+var (
+	manyLinuxX8664   = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_x86_64$`)
+	manyLinuxAArch64 = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_aarch64$`)
+)
 
 // AuditLinuxWheel checks the actual ELF dependencies with PyPA auditwheel
 // 6.8 or newer. The selected tag must equal its observed compatibility floor.
 // The auditor is a developer tool only and never becomes a Wheel dependency.
 func AuditLinuxWheel(ctx context.Context, filename, expectedTag string) error {
-	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" || !manyLinuxX8664.MatchString(expectedTag) {
-		return fmt.Errorf("manylinux x86-64 compatibility requires a native Linux/amd64 auditor and a selected manylinux tag")
+	matching := runtime.GOARCH == "amd64" && manyLinuxX8664.MatchString(expectedTag) ||
+		runtime.GOARCH == "arm64" && manyLinuxAArch64.MatchString(expectedTag)
+	if runtime.GOOS != "linux" || !matching {
+		return fmt.Errorf("manylinux compatibility requires a matching native Linux auditor and selected architecture tag: host=%s/%s tag=%s", runtime.GOOS, runtime.GOARCH, expectedTag)
 	}
 	filename, err := filepath.Abs(filename)
 	if err != nil {

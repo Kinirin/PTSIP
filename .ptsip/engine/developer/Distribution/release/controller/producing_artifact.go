@@ -21,14 +21,16 @@ type ProducingArtifact struct {
 	ArtifactID    int64  `json:"artifact_id"`
 	ArtifactName  string `json:"artifact_name"`
 	ArchiveDigest string `json:"archive_digest"`
+	RunConclusion string `json:"run_conclusion"`
 }
 
 type observedRun struct {
-	ID                       int64
-	Attempt                  int64  `json:"run_attempt"`
-	Head                     string `json:"head_sha"`
-	Path, Status, Conclusion string
-	Repository               struct {
+	ID                              int64
+	Attempt                         int64  `json:"run_attempt"`
+	Head                            string `json:"head_sha"`
+	HeadBranch                      string `json:"head_branch"`
+	Path, Event, Status, Conclusion string
+	Repository                      struct {
 		FullName string `json:"full_name"`
 	}
 }
@@ -65,6 +67,32 @@ const provenanceRepo = "repos/Kinirin/PTSIP/actions"
 // injected functions are test seams, never unverified admission inputs.
 // Caller-supplied artifact IDs/digests must match independently observed data.
 func ObserveProducingArtifact(source string, runID, attempt int64, jobName, stepName string, artifact ActionArtifact, api ReleaseAPI, jobLog func(int64) ([]byte, error)) (ProducingArtifact, error) {
+	return observeProducingArtifact(source, runID, attempt, jobName, stepName, artifact, api, jobLog, producingWholeRun, "")
+}
+
+// ObserveReleaseRequestArtifact links the exact manual release request archive
+// to the successful producing job while the release workflow is running. The
+// result is evidence, not publication authority.
+func ObserveReleaseRequestArtifact(source string, runID, attempt int64, artifact ActionArtifact, api ReleaseAPI, jobLog func(int64) ([]byte, error)) (ProducingArtifact, error) {
+	expected := fmt.Sprintf("release-request-evidence-%s-%d-%d", source, runID, attempt)
+	if artifact.Name != expected {
+		return ProducingArtifact{}, fmt.Errorf("G06_PRODUCING_JOB_UNVERIFIED: release request archive name differs")
+	}
+	return observeProducingArtifact(source, runID, attempt, "release-request-validation", "Run actions/upload-artifact@v7", artifact, api, jobLog, producingReleaseRequest, "Validate manual release request and exact checkout binding")
+}
+
+type producingScope int
+
+const (
+	producingWholeRun producingScope = iota
+	producingNativeZIP
+	producingReleaseRequest
+)
+
+// Only the separately registered native ZIP evidence path may use successful
+// isolated target-job evidence in a completed failed run. General shipping
+// still requires whole-run success in ObserveProducingArtifact.
+func observeProducingArtifact(source string, runID, attempt int64, jobName, stepName string, artifact ActionArtifact, api ReleaseAPI, jobLog func(int64) ([]byte, error), scope producingScope, requiredStep string) (ProducingArtifact, error) {
 	reject := func(reason string) (ProducingArtifact, error) {
 		return ProducingArtifact{}, fmt.Errorf("G06_PRODUCING_JOB_UNVERIFIED: %s", reason)
 	}
@@ -76,7 +104,16 @@ func ObserveProducingArtifact(source string, runID, attempt int64, jobName, step
 	if err := api("GET", runPath, nil, &run); err != nil {
 		return reject("run attempt lookup failed")
 	}
-	if run.ID != runID || run.Attempt != attempt || run.Head != source || run.Path != toolingVerificationWorkflow || run.Status != "completed" || run.Conclusion != "success" || run.Repository.FullName != "Kinirin/PTSIP" {
+	expectedWorkflow := toolingVerificationWorkflow
+	validRun := run.Status == "completed" && run.Conclusion == "success"
+	switch scope {
+	case producingNativeZIP:
+		validRun = run.Event == "workflow_dispatch" && run.Status == "completed" && (run.Conclusion == "success" || run.Conclusion == "failure")
+	case producingReleaseRequest:
+		expectedWorkflow = ".github/workflows/tooling-release.yml"
+		validRun = run.Event == "workflow_dispatch" && run.HeadBranch == "main" && (validRun || (run.Status == "in_progress" && run.Conclusion == ""))
+	}
+	if run.ID != runID || run.Attempt != attempt || run.Head != source || run.Path != expectedWorkflow || !validRun || run.Repository.FullName != "Kinirin/PTSIP" {
 		return reject("run attempt source, workflow, repository or result mismatch")
 	}
 	var jobs []observedJob
@@ -105,6 +142,20 @@ func ObserveProducingArtifact(source string, runID, attempt int64, jobName, step
 	if job.ID <= 0 || job.RunID != runID || job.Attempt != attempt || job.Head != source || job.Status != "completed" || job.Conclusion != "success" {
 		return reject("producer job run, attempt, checkout or result mismatch")
 	}
+	if requiredStep != "" {
+		mandatory := 0
+		for _, step := range job.Steps {
+			if step.Name == requiredStep {
+				if step.Status != "completed" || step.Conclusion != "success" {
+					return reject("required producer step did not succeed")
+				}
+				mandatory++
+			}
+		}
+		if mandatory != 1 {
+			return reject("required producer step missing or ambiguous")
+		}
+	}
 	var steps []observedStep
 	for _, step := range job.Steps {
 		if step.Name == stepName {
@@ -128,7 +179,7 @@ func ObserveProducingArtifact(source string, runID, attempt int64, jobName, step
 	if err := verifyUploadLog(log, steps[0], artifact); err != nil {
 		return reject(err.Error())
 	}
-	return ProducingArtifact{source, toolingVerificationWorkflow, runID, attempt, job.ID, job.Name, stepName, artifact.ID, artifact.Name, artifact.Digest}, nil
+	return ProducingArtifact{source, expectedWorkflow, runID, attempt, job.ID, job.Name, stepName, artifact.ID, artifact.Name, artifact.Digest, run.Conclusion}, nil
 }
 
 func verifyUploadLog(log []byte, step observedStep, artifact ActionArtifact) error {

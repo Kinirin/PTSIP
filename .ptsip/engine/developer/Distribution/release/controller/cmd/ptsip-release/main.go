@@ -58,6 +58,25 @@ func main() {
 		if len(decision.Unsatisfied) > 0 {
 			exitCode = 4
 		}
+	case "publish-independent":
+		var evidence *boundary.AdmissionEvidence
+		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)
+		if err != nil {
+			break
+		}
+		var spec release.PreviewSpec
+		spec, err = release.ReadPreviewSpec(*root, *previewPath)
+		if err != nil {
+			break
+		}
+		var result release.IndependentOperationResult
+		result, err = release.ExecuteIndependentPublication(*root, spec, evidence)
+		value = result
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
 	case "preview-publication":
 		var spec release.PreviewSpec
 		spec, err = release.ReadPreviewSpec(*root, *previewPath)

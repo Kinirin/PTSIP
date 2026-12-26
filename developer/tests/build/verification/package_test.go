@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"maps"
 	"os/exec"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -322,8 +323,9 @@ func TestGitHubLinuxARM64ArchiveComposition(t *testing.T) {
 	})
 }
 
-func TestPyPILinuxARM64RemainsOutsideWheelImplementation(t *testing.T) {
-	// The shared runtime mapping does not establish a Wheel tag or ABI.
+func TestPyPILinuxARM64WheelComposition(t *testing.T) {
+	// Header-only fixtures exercise independent layout/identity checks. They
+	// never constitute an actual manylinux audit or runtime verification.
 	program := build.Member{Data: elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_AARCH64, elf.ET_EXEC, 0x1000), Executable: true}
 	source, native := fixtureWithNativeIdentity(t, program, "", "aarch64-unknown-linux-gnu", "linux-arm64")
 	project, err := pypibuild.ProjectMetadata(source)
@@ -332,13 +334,54 @@ func TestPyPILinuxARM64RemainsOutsideWheelImplementation(t *testing.T) {
 	}
 	target := pypi.WheelTarget{PythonTag: "py3", ABITag: "none", PlatformTag: "manylinux_2_34_aarch64", NativeTarget: pypi.NativeTarget{OS: "linux", Architecture: "arm64"}}
 	version := source.Versions.DistributionVersion()
-	if _, _, err := pypibuild.Layout(project, version, target, native); err == nil || !strings.Contains(err.Error(), "no compatible Wheel tags have been established") {
-		t.Fatalf("wanted current Wheel tag rejection, got %v", err)
+	name, _, err := pypibuild.Layout(project, version, target, native)
+	if err != nil || name != "ptsip-"+version+"-py3-none-manylinux_2_34_aarch64.whl" {
+		t.Fatalf("ARM64 Wheel layout identity differs: %s, %v", name, err)
 	}
-	req := pypi.WheelVerificationInput{Wheel: pypi.WheelFile{
-		Filename: "ptsip-" + version + "-py3-none-manylinux_2_34_aarch64.whl", Compatibility: target, Revision: source.Revision, Version: version, BytesSHA256: strings.Repeat("a", 64),
-	}}
-	if _, err := PyPI(t.Context(), "unused.whl", req, source, build.Composition{}); err == nil || err.Error() != "Wheel filename or compatibility identity differs" {
-		t.Fatalf("wanted independent Wheel compatibility rejection before artifact inspection, got %v", err)
+	for _, invalid := range []string{"manylinux_2_34_x86_64", "linux_aarch64", "manylinux_2_34_aarch64.manylinux2014_aarch64"} {
+		t.Run(invalid, func(t *testing.T) {
+			wrong := target
+			wrong.PlatformTag = invalid
+			if _, _, err := pypibuild.Layout(project, version, wrong, native); err == nil || !strings.Contains(err.Error(), "no compatible Wheel tags have been established") {
+				t.Fatalf("wanted mismatched/unverified Wheel tag rejection, got %v", err)
+			}
+			req := pypi.WheelVerificationInput{Wheel: pypi.WheelFile{
+				Filename: "ptsip-" + version + "-py3-none-" + invalid + ".whl", Compatibility: wrong, Revision: source.Revision, Version: version, BytesSHA256: strings.Repeat("a", 64),
+			}}
+			if _, err := PyPI(t.Context(), "unused.whl", req, source, build.Composition{}); err == nil || err.Error() != "Wheel filename or compatibility identity differs" {
+				t.Fatalf("wanted independent Wheel compatibility rejection before artifact inspection, got %v", err)
+			}
+		})
 	}
+	t.Run("wrong_elf", func(t *testing.T) {
+		wrong := native
+		wrong.Programs = maps.Clone(native.Programs)
+		wrong.Programs["ptsip-app"] = build.Member{Data: elfFixture(t, elf.ELFCLASS64, elf.ELFDATA2LSB, elf.EM_X86_64, elf.ET_EXEC, 0x1000), Executable: true}
+		name, members, err := pypibuild.Layout(project, version, target, wrong)
+		if err != nil {
+			t.Fatal(err)
+		}
+		artifact, digest, err := build.SaveZIP(t.TempDir(), name, members)
+		if err != nil {
+			t.Fatal(err)
+		}
+		req := pypi.WheelVerificationInput{Wheel: pypi.WheelFile{
+			Filename: name, Compatibility: target, Revision: source.Revision, Version: version, BytesSHA256: digest,
+		}}
+		if _, err := PyPI(t.Context(), artifact, req, source, build.Composition{}); err == nil || !strings.Contains(err.Error(), "archive member is not a native executable for linux/arm64:") {
+			t.Fatalf("wanted independent ARM64 ELF rejection before ABI audit, got %v", err)
+		}
+	})
+	t.Run("cross_architecture_audit", func(t *testing.T) {
+		// Neither selected architecture may be audited on a different host.
+		for _, tag := range []string{"manylinux_2_34_x86_64", "manylinux_2_34_aarch64"} {
+			if runtime.GOOS == "linux" && ((runtime.GOARCH == "amd64" && strings.HasSuffix(tag, "x86_64")) || (runtime.GOARCH == "arm64" && strings.HasSuffix(tag, "aarch64"))) {
+				continue
+			}
+			err := pypibuild.AuditLinuxWheel(t.Context(), "unused.whl", tag)
+			if err == nil || !strings.Contains(err.Error(), "matching native Linux auditor") {
+				t.Fatalf("cross-host audit was not rejected before execution: %v", err)
+			}
+		}
+	})
 }

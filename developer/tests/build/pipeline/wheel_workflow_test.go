@@ -24,9 +24,10 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 		Run  string            `yaml:"run"`
 	}
 	type job struct {
-		Needs yaml.Node `yaml:"needs"`
-		If    string    `yaml:"if"`
-		Steps []step    `yaml:"steps"`
+		Needs  yaml.Node `yaml:"needs"`
+		If     string    `yaml:"if"`
+		RunsOn string    `yaml:"runs-on"`
+		Steps  []step    `yaml:"steps"`
 	}
 	var workflow struct {
 		Jobs map[string]job `yaml:"jobs"`
@@ -63,7 +64,7 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 	const proofName = "current-engine-source-verification"
 	const mode = "github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts'"
 	const wheelIf = "${{ success() && " + mode + " }}"
-	const zipIf = "${{ " + mode + " }}"
+	const zipIf = "${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'developer-build-release-contracts' || (inputs.mode == 'developer-native-amd64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena')) }}"
 	proof := get("current-engine-proof")
 	if !slices.Equal(dependencies(proof), []string{"current-engine-derivation"}) || proof.If != "" {
 		t.Fatal("proof must depend on successful independent derivations")
@@ -79,13 +80,13 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 		t.Fatal("proof job must upload the exact-source receipt or fail")
 	}
 
-	for _, name := range []string{"developer-windows-wheel-install", "developer-linux-wheel-install"} {
+	for _, name := range []string{"developer-windows-wheel-install", "developer-linux-wheel-install", "developer-linux-arm64-wheel-install"} {
 		t.Run(name, func(t *testing.T) {
 			j := get(name)
 			if !slices.Equal(dependencies(j), []string{"current-engine-proof"}) || j.If != wheelIf {
 				t.Fatal("Wheel must execute only after successful proof; no failure/always bypass")
 			}
-			var checkedOut, downloaded, consumed bool
+			var checkedOut, downloaded, consumed, armNative, armUpload bool
 			for _, s := range j.Steps {
 				if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["ref"] == "${{ github.sha }}" && s.With["fetch-depth"] == "0" {
 					checkedOut = true
@@ -96,9 +97,30 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 				if downloaded && name == "developer-windows-wheel-install" && s.Env["PTSIP_ENGINE_SOURCE_PROOF"] == "${{ runner.temp }}/wheel-engine-proof/engine-source-verification.json" && strings.Contains(s.Run, "go -C developer/tests/build test") {
 					consumed = true
 				}
-				if downloaded && name == "developer-linux-wheel-install" && strings.Contains(s.Run, "--volume \"$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro\"") && strings.Contains(s.Run, "--env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json") && strings.Contains(s.Run, "go -C developer/tests/build test") {
+				if downloaded && (name == "developer-linux-wheel-install" || name == "developer-linux-arm64-wheel-install") && strings.Contains(s.Run, "--volume \"$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro\"") && strings.Contains(s.Run, "--env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json") && strings.Contains(s.Run, "go -C developer/tests/build test") {
 					consumed = true
 				}
+				if name == "developer-linux-arm64-wheel-install" {
+					if strings.Contains(s.Run, `test "$RUNNER_ARCH" = ARM64`) &&
+						strings.Contains(s.Run, `test "$(uname -m)" = aarch64`) &&
+						strings.Contains(s.Run, `--platform linux/arm64`) &&
+						strings.Contains(s.Run, `test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = linux/arm64`) &&
+						strings.Contains(s.Run, `test "$(go env GOOS)/$(go env GOARCH)" = linux/arm64`) &&
+						strings.Contains(s.Run, `test "$(git rev-parse HEAD)" = "$PTSIP_NATIVE_BUILD_REVISION"`) &&
+						strings.Contains(s.Run, `PTSIP_NATIVE_BUILD_WHEEL_TAG=manylinux_2_34_aarch64`) &&
+						strings.Contains(s.Run, `auditwheel==6.8.1`) &&
+						strings.Contains(s.Run, `--- PASS: TestPyPINativeBuildAndInstall (`) {
+						armNative = true
+					}
+					if strings.HasPrefix(s.Uses, "actions/upload-artifact@") &&
+						s.With["name"] == "wheel-verification-linux-arm64-attempt-${{ github.run_attempt }}" &&
+						s.With["path"] == "${{ runner.temp }}/wheel-evidence/*.json" && s.With["if-no-files-found"] == "error" {
+						armUpload = true
+					}
+				}
+			}
+			if name == "developer-linux-arm64-wheel-install" && (j.RunsOn != "ubuntu-24.04-arm" || !armNative || !armUpload) {
+				t.Fatal("ARM64 Wheel must verify a real matching native runner, exact source, audit, installation, and per-attempt evidence")
 			}
 			if !checkedOut || !downloaded || !consumed {
 				t.Fatalf("exact checkout, same-run receipt and native test handoff required: %t %t %t", checkedOut, downloaded, consumed)

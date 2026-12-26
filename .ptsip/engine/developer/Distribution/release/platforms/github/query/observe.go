@@ -52,6 +52,7 @@ func (e HTTPError) Error() string { return fmt.Sprintf("GitHub query returned HT
 type Release struct {
 	ID          int64      `json:"id"`
 	Tag         string     `json:"tag_name"`
+	Name        string     `json:"name"`
 	Draft       *bool      `json:"draft"`
 	Prerelease  *bool      `json:"prerelease"`
 	PublishedAt *time.Time `json:"published_at"`
@@ -71,6 +72,29 @@ func (c *Client) ReleaseByTag(ctx context.Context, tag string) (Release, error) 
 	}
 	observed.ObservedAt = time.Now().UTC()
 	return observed, nil
+}
+
+// Releases reads one actual provider page, not a caller-created release list.
+func (c *Client) Releases(ctx context.Context, page int) ([]Release, bool, error) {
+	if page < 1 {
+		return nil, false, fmt.Errorf("invalid GitHub release page")
+	}
+	var rows []Release
+	header, err := c.get(ctx, fmt.Sprintf("/releases?per_page=100&page=%d", page), &rows)
+	if err != nil {
+		return nil, false, err
+	}
+	if rows == nil {
+		return nil, false, fmt.Errorf("GitHub response does not provide a release list")
+	}
+	seen := map[int64]bool{}
+	for _, row := range rows {
+		if row.ID <= 0 || !validTag(row.Tag) || row.Draft == nil || seen[row.ID] {
+			return nil, false, fmt.Errorf("invalid GitHub release listing")
+		}
+		seen[row.ID] = true
+	}
+	return rows, hasNextPage(header), nil
 }
 
 type GitObject struct {
@@ -186,17 +210,17 @@ func (c *Client) ReleaseAssets(ctx context.Context, releaseID int64, page int) (
 }
 
 type WorkflowRun struct {
-	Repository RepositoryIdentity `json:"repository"`
+	Repository     RepositoryIdentity `json:"repository"`
 	HeadRepository RepositoryIdentity `json:"head_repository"`
-	Path string `json:"path"`
-	Event string `json:"event"`
-	ID         int64     `json:"id"`
-	WorkflowID int64     `json:"workflow_id"`
-	Attempt    int       `json:"run_attempt"`
-	HeadSHA    string    `json:"head_sha"`
-	Status     string    `json:"status"`
-	Conclusion *string   `json:"conclusion"`
-	ObservedAt time.Time `json:"observed_at"`
+	Path           string             `json:"path"`
+	Event          string             `json:"event"`
+	ID             int64              `json:"id"`
+	WorkflowID     int64              `json:"workflow_id"`
+	Attempt        int                `json:"run_attempt"`
+	HeadSHA        string             `json:"head_sha"`
+	Status         string             `json:"status"`
+	Conclusion     *string            `json:"conclusion"`
+	ObservedAt     time.Time          `json:"observed_at"`
 }
 
 func (c *Client) WorkflowRun(ctx context.Context, runID int64) (WorkflowRun, error) {
@@ -215,24 +239,24 @@ func (c *Client) WorkflowRun(ctx context.Context, runID int64) (WorkflowRun, err
 }
 
 type WorkflowJob struct {
-	Attempt int `json:"run_attempt"`
-	Steps []WorkflowStep `json:"steps"`
-	ID         int64   `json:"id"`
-	RunID      int64   `json:"run_id"`
-	HeadSHA    string  `json:"head_sha"`
+	Attempt    int            `json:"run_attempt"`
+	Steps      []WorkflowStep `json:"steps"`
+	ID         int64          `json:"id"`
+	RunID      int64          `json:"run_id"`
+	HeadSHA    string         `json:"head_sha"`
+	Name       string         `json:"name"`
+	Status     string         `json:"status"`
+	Conclusion *string        `json:"conclusion"`
+}
+
+type WorkflowStep struct {
 	Name       string  `json:"name"`
 	Status     string  `json:"status"`
 	Conclusion *string `json:"conclusion"`
 }
 
-type WorkflowStep struct {
-	Name string `json:"name"`
-	Status string `json:"status"`
-	Conclusion *string `json:"conclusion"`
-}
-
 type WorkflowJobPage struct {
-	TotalCount *int `json:"total_count"`
+	TotalCount *int          `json:"total_count"`
 	RunID      int64         `json:"run_id"`
 	Attempt    int           `json:"attempt"`
 	Jobs       []WorkflowJob `json:"jobs"`
@@ -248,8 +272,8 @@ func (c *Client) WorkflowJobs(ctx context.Context, runID int64, attempt, page in
 		return WorkflowJobPage{}, fmt.Errorf("invalid GitHub workflow job selection")
 	}
 	var observed struct {
-		Jobs []WorkflowJob `json:"jobs"`
-		TotalCount *int `json:"total_count"`
+		Jobs       []WorkflowJob `json:"jobs"`
+		TotalCount *int          `json:"total_count"`
 	}
 	endpoint := fmt.Sprintf("/actions/runs/%d/attempts/%d/jobs?per_page=100&page=%d", runID, attempt, page)
 	header, err := c.get(ctx, endpoint, &observed)
