@@ -184,7 +184,7 @@ func TestGitHubLinuxARM64WorkflowIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	const mode = "developer-linux-arm64-github-zip"
-	const condition = "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' || github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena') }}"
+	const condition = "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' || github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena' || github.ref == 'refs/heads/main') }}"
 	j, ok := workflow.Jobs[mode]
 	if !ok || j.If != condition || j.Needs.Kind != 0 || j.RunsOn != "ubuntu-24.04-arm" ||
 		len(j.Permissions) != 1 || j.Permissions["contents"] != "read" {
@@ -223,7 +223,7 @@ func TestGitHubLinuxARM64WorkflowIsolation(t *testing.T) {
 	}
 	const routePrefix = `set -euo pipefail
 case "$GITHUB_REF" in
-  'refs/heads/work/ptsip-0.3.8-wheel-proof'|'refs/heads/work/ptsip-0.3.8-br16-athena') ;;
+  'refs/heads/work/ptsip-0.3.8-wheel-proof'|'refs/heads/work/ptsip-0.3.8-br16-athena'|'refs/heads/main') ;;
   *) exit 1 ;;
 esac
 test "$REQUESTED_MODE" = 'developer-linux-arm64-github-zip'
@@ -233,7 +233,7 @@ test "$EXPECTED_SHA" = "$GITHUB_SHA"
 	if !strings.HasPrefix(guard.Run, routePrefix) {
 		t.Fatal("case-sensitive route and exact-SHA guards must precede native checks")
 	}
-	pfPrefix := strings.ReplaceAll(strings.ReplaceAll(routePrefix, mode, preflight), "set -euo pipefail", "set -euxo pipefail")
+	pfPrefix := strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(routePrefix, mode, preflight), "set -euo pipefail", "set -euxo pipefail"), "|'refs/heads/main'", "")
 	if !strings.HasPrefix(pfGuard.Run, pfPrefix) || !strings.Contains(pfGuard.Run, `test "$RUNNER_ARCH" = ARM64`) ||
 		!strings.Contains(pfGuard.Run, `test "$(uname -m)" = aarch64`) {
 		t.Fatal("preflight must use equivalent case-sensitive ref, mode, SHA, and native guards")
@@ -258,7 +258,11 @@ test "$EXPECTED_SHA" = "$GITHUB_SHA"
 		{"athena_suffix", athenaRef + "-other", mode, sha, sha, false},
 		{"ref_case", strings.ToUpper(ref), mode, sha, sha, false},
 		{"mode_case", ref, strings.ToUpper(mode), sha, sha, false},
-		{"other_ref", "refs/heads/main", mode, sha, sha, false},
+		{"main_exact", "refs/heads/main", mode, sha, sha, true},
+		{"main_wrong_sha", "refs/heads/main", mode, sha, strings.Repeat("b", 40), false},
+		{"main_tag", "refs/tags/main", mode, sha, sha, false},
+		{"main_ref_case", "refs/heads/MAIN", mode, sha, sha, false},
+		{"other_ref", "refs/heads/unapproved", mode, sha, sha, false},
 		{"tag", "refs/tags/work/ptsip-0.3.8-wheel-proof", mode, sha, sha, false},
 		{"other_mode", ref, "developer-build-release-contracts", sha, sha, false},
 		{"empty_mode", ref, "", sha, sha, false},
