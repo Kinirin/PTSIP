@@ -987,6 +987,12 @@ jobs:
           path: ${{ runner.temp }}/wheel-evidence/*.json
           if-no-files-found: error
 
+      # Temporary 0.3.8 workaround for G06 whole-second upload-log overlap.
+      # Remove when authenticated step-scoped provenance replaces timestamp-only extraction.
+      - name: Separate Wheel upload log windows (temporary)
+        shell: pwsh
+        run: Start-Sleep -Seconds 3
+
       - name: Preserve exact verified Wheel bytes
         uses: actions/upload-artifact@v7
         with:
@@ -1058,6 +1064,12 @@ jobs:
           name: wheel-verification-linux-amd64-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/wheel-evidence/*.json
           if-no-files-found: error
+
+      # Temporary 0.3.8 workaround for G06 whole-second upload-log overlap.
+      # Remove when authenticated step-scoped provenance replaces timestamp-only extraction.
+      - name: Separate Wheel upload log windows (temporary)
+        shell: bash
+        run: sleep 3
 
       - name: Preserve exact verified Wheel bytes
         uses: actions/upload-artifact@v7
@@ -1141,6 +1153,12 @@ jobs:
           name: wheel-verification-linux-arm64-attempt-${{ github.run_attempt }}
           path: ${{ runner.temp }}/wheel-evidence/*.json
           if-no-files-found: error
+
+      # Temporary 0.3.8 workaround for G06 whole-second upload-log overlap.
+      # Remove when authenticated step-scoped provenance replaces timestamp-only extraction.
+      - name: Separate Wheel upload log windows (temporary)
+        shell: bash
+        run: sleep 3
 
       - name: Preserve exact verified Wheel bytes
         uses: actions/upload-artifact@v7

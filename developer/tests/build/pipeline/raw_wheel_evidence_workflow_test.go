@@ -174,3 +174,35 @@ func TestRawWheelEvidenceRetentionRejectsRegression(t *testing.T) {
 		})
 	}
 }
+
+// Temporary release 0.3.8 execution workaround, not a provenance acceptance rule.
+// Remove this check together with the delay after exact step log extraction is available.
+func TestWheelUploadTimingWorkaround(t *testing.T) {
+	jobs := loadWheelRetentionJobs(t)
+	for job, target := range map[string]string{"developer-windows-wheel-install": "windows-amd64", "developer-linux-wheel-install": "linux-amd64", "developer-linux-arm64-wheel-install": "linux-arm64"} {
+		t.Run(target, func(t *testing.T) {
+			steps := jobs[job].Steps
+			report, delay, upload := -1, -1, -1
+			for i, s := range steps {
+				switch s.Name {
+				case "Preserve producer and independent Wheel measurements":
+					report = i
+				case "Separate Wheel upload log windows (temporary)":
+					shell, run := "bash", "sleep 3"
+					if target == "windows-amd64" {
+						shell, run = "pwsh", "Start-Sleep -Seconds 3"
+					}
+					if delay >= 0 || s.Shell != shell || strings.TrimSpace(s.Run) != run || s.If != "" || (s.ContinueOnError != "" && s.ContinueOnError != "false") {
+						t.Fatal("temporary log-window separation missing or bypassable")
+					}
+					delay = i
+				case "Preserve exact verified Wheel bytes":
+					upload = i
+				}
+			}
+			if report < 0 || delay != report+1 || upload != delay+1 {
+				t.Fatalf("expected report, delay, raw upload in order: %d %d %d", report, delay, upload)
+			}
+		})
+	}
+}
