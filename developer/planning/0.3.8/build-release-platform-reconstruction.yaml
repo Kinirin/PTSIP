@@ -314,13 +314,18 @@ work_unit:
               supported_os:
                 - "windows"
                 - "linux"
-              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
+              architecture_scope: "OWNER_APPROVED_RELEASE_SPECIFIC_TARGET_MATRIX"
+              release_version: "0.3.8"
+              supported_targets:
+                - {os: "windows", architecture: "amd64"}
+                - {os: "linux", architecture: "amd64"}
+                - {os: "linux", architecture: "arm64"}
               excluded_os:
                 - "macos"
               exact_archive_formats_and_target_matrix: "PLAN_DERIVED"
-              unsupported_or_unverified_target: "EXPLICIT_BLOCKER_NO_SILENT_OMISSION_OR_FALSE_SUPPORT_CLAIM"
+              unsupported_or_unverified_target: "WITHIN_RELEASE_SCOPE_UNVERIFIED_BLOCKS_AFFECTED_REQUIRED_TARGET; OUTSIDE_RELEASE_SCOPE_NOT_A_RELEASE_BLOCKER_OR_TECHNICAL_UNSUPPORTED_VERDICT"
             plan_derived_values:
-              - "Native archive format and format-dependent naming, complete target matrix and capability coverage evidence"
+              - "Native archive format and format-dependent naming, complete approved 0.3.8 target matrix and actual capability coverage evidence"
               - "Concrete G01 module invocation interface"
             unresolved_values:
               - "G04: actual publication intent/admission, credential use and tag creation"
@@ -532,13 +537,18 @@ work_unit:
               supported_os:
                 - "windows"
                 - "linux"
-              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
+              architecture_scope: "OWNER_APPROVED_RELEASE_SPECIFIC_TARGET_MATRIX"
+              release_version: "0.3.8"
+              supported_targets:
+                - {os: "windows", architecture: "amd64"}
+                - {os: "linux", architecture: "amd64"}
+                - {os: "linux", architecture: "arm64"}
               excluded_os:
                 - "macos"
               exact_wheel_tags_and_target_matrix: "PLAN_DERIVED"
-              unsupported_or_unverified_target: "EXPLICIT_BLOCKER_NO_SILENT_OMISSION_OR_FALSE_SUPPORT_CLAIM"
+              unsupported_or_unverified_target: "WITHIN_RELEASE_SCOPE_UNVERIFIED_BLOCKS_AFFECTED_REQUIRED_TARGET; OUTSIDE_RELEASE_SCOPE_NOT_A_RELEASE_BLOCKER_OR_TECHNICAL_UNSUPPORTED_VERDICT"
             plan_derived_values:
-              - "Actual Python/ABI/platform tags and complete native target matrix with capability coverage evidence"
+              - "Actual Python/ABI/platform tags and complete approved 0.3.8 native target matrix with actual capability coverage evidence"
               - "Concrete G01 module invocation interface"
             unresolved_values:
               - "G04: publishing destination admission and authentication method/credential use"
@@ -557,7 +567,7 @@ work_unit:
             semantic_tests:
               - "Resolve actual source references and reject missing or unregistered resources."
               - "Reject invalid format/target combinations, incomplete product package, wrong version/source/hash, and developer-runtime dependency."
-              - "Account for all Windows and Linux architecture candidates from authoritative toolchain and distribution capabilities independently per platform; report blocked or unverified targets explicitly, never silently narrow to x64 and ARM64."
+              - "Preserve existing authoritative candidate inventory and evidence independently per service. For 0.3.8 require exactly windows/amd64, linux/amd64 and linux/arm64 per service for release coverage; reject missing required or out-of-release-scope targets in effective release configuration. Distinguish out-of-release-scope from proven technical unsupported and unverified required targets; no build or remediation obligation for out-of-scope candidates in this release."
               - "Reject unapproved upload/tag/publication or automatic trigger regardless of config validity."
               - "Require evidence only under the consuming responsibility; no cross-platform gate."
             implementation_location: "PLATFORM_SPECIFIC_BUILD_VERIFICATION_UNDER_developer/tests/build/"
@@ -624,7 +634,7 @@ work_unit:
         proposed_paths:
           - "developer/build/github/"
         actions:
-          - "Build complete GitHub-specific native execution package(s) for Windows and Linux from its own configuration and exact source; do not use PyPI artifact or format as mandatory input. Derive archive formats and enumerate all architecture targets; report unsupported or unverified targets explicitly."
+          - "Build complete GitHub-specific native execution package(s) for Windows and Linux from its own configuration and exact source; do not use PyPI artifact or format as mandatory input. Derive archive formats and build the three approved 0.3.8 targets in G02-GITHUB; report unverified required targets and distinguish proven unsupported from outside-release-scope candidates."
           - "Determine artifact naming, manifest and metadata from approved platform format and canonical source version, not Registry-generated package version."
           - "Return output inventory, digest and source binding for consuming verification; do not publish."
         acceptance:
@@ -657,7 +667,7 @@ work_unit:
           - "pyproject.toml"
           - "MANIFEST.in"
         actions:
-          - "Build only complete target-specific PyPI wheels for Windows and Linux from own config and canonical src/VERSION projection, independently of GitHub. Consume P01 valid current Engine Proof and exact committed clean source according to cross_plan_release_prerequisites_20261211; enumerate all architecture targets and derive compatible wheel tags; report unsupported or unverified targets explicitly."
+          - "Build only complete target-specific PyPI wheels for Windows and Linux from own config and canonical src/VERSION projection, independently of GitHub. Consume P01 valid current Engine Proof and exact committed clean source according to cross_plan_release_prerequisites_20261211; build the three approved 0.3.8 targets in G02-PYPI and derive compatible wheel tags from actual target evidence; report unverified required targets and distinguish proven unsupported from outside-release-scope candidates."
           - "Proposed Python packaging path: pyproject.toml and MANIFEST.in serve PyPI if required by approved format; remove obsolete centralized composition, published Registry projections and src/build backend references only after replacement is verified."
           - "Do not distribute sdist in current scope; preserve developer/product boundary and verify no developer-runtime dependency. G03 is not applicable unless future policy reopens sdist."
           - "Return artifact inventory, content hash and exact source binding; do not upload."
@@ -693,7 +703,7 @@ work_unit:
           - "Only test the Build responsibility here; separate publication admission, API operation checks and unrelated product/developer tests."
           - "Record independent machine-readable pass/fail and transient artifact evidence, not a repository publication history ledger."
           - "Negative tests: missing required component, wrong source/version/hash, invalid format, prohibited developer content, and other-platform failure not blocking own validation. For Wheel, reject absent, stale or incomplete current Proof, wrong source SHA, digest, version, contract or dependency, and unsupported evidence reuse; prove recovery without historical Sync Run while preserving actual version-change synchronization."
-          - "Verify actual GitHub ZIP and PyPI Wheel independently on available verified native targets with clean isolated install/extraction and supported Profile read/validation/result handoff smoke. Retired schemas/module absent; official Profile resources preserved; retired Draft support explicitly rejected. Report unsupported/unverified targets. Do not invoke legacy src/tests/build/."
+          - "Verify actual GitHub ZIP and PyPI Wheel independently on each of the three required native targets per service for 0.3.8 with clean isolated install/extraction and supported Profile read/validation/result handoff smoke. Retired schemas/module absent; official Profile resources preserved; retired Draft support explicitly rejected. Report unverified required targets as blockers for the affected service; record proven unsupported separately from out-of-release-scope candidates. Do not invoke legacy src/tests/build/."
         acceptance:
           - "Each platform test succeeds/fails on its own artifact and required inputs."
           - "No old Build verifier calls, no integrated all-platform verification gate, unrelated tests unchanged."
@@ -1023,14 +1033,14 @@ planning_gates:
     owner: "INFO"
     policy_ref: "SRC-0005"
     subject: "GitHub distribution format and target requirements"
-    disposition: "POLICY_DIRECTION_RESOLVED; NATIVE_EXECUTION_PACKAGE_CENTERED; WINDOWS_LINUX_ALL_ARCHITECTURES; MACOS_EXCLUDED; EXACT_ARCHIVE_AND_TARGET_MATRIX_PLAN_DERIVED"
+    disposition: "POLICY_DIRECTION_RESOLVED; NATIVE_EXECUTION_PACKAGE_CENTERED; PTSIP_0_3_8_WINDOWS_AMD64_LINUX_AMD64_LINUX_ARM64_ONLY; MACOS_EXCLUDED; EXACT_ARCHIVE_AND_TARGET_MATRIX_PLAN_DERIVED"
     blocks: []
   -
     id: "G02-PYPI"
     owner: "INFO"
     policy_ref: "SRC-0005"
     subject: "PyPI distribution format and target requirements"
-    disposition: "POLICY_DIRECTION_RESOLVED; WHEEL_ONLY; WINDOWS_LINUX_ALL_ARCHITECTURES; MACOS_EXCLUDED; EXACT_WHEEL_TAGS_AND_TARGET_MATRIX_PLAN_DERIVED"
+    disposition: "POLICY_DIRECTION_RESOLVED; WHEEL_ONLY; PTSIP_0_3_8_WINDOWS_AMD64_LINUX_AMD64_LINUX_ARM64_ONLY; MACOS_EXCLUDED; EXACT_WHEEL_TAGS_AND_TARGET_MATRIX_PLAN_DERIVED"
     blocks: []
   -
     id: "G03_IF_SDIST"
@@ -1359,15 +1369,22 @@ release_blocker_resolution_20261211:
   architecture_evidence_loop:
     policy_refs: ["MPD-ARCH-5000#R-ID-90979E81712564BA855DFBC5FC25325A", "MPD-ARCH-5000#R-ID-D444ACDFECA3DBDE31788091E440D3D1"]
     tasks: ["S03", "S04", "S05", "S06", "S10", "S11"]
-    baseline: "5 Windows and 27 Linux compiler candidates recorded; 2 amd64 previously verified; 30 other candidates require evidence. Re-enumerate from authoritative current toolchain and platform capability; do not hardcode candidate count as final support matrix."
-    scope: "Independent GitHub ZIP and PyPI Wheel target applicability; candidate compiler target is not proof of supported runtime or distribution target."
+    baseline: "Historical inventory: 5 Windows and 27 Linux compiler candidates recorded; 2 amd64 previously verified; 30 other candidates then lacked evidence. Preserve inventory and prior evidence. The approved 0.3.8 release scope is three targets per service; discovery does not establish support and is not an all-candidate release prerequisite."
+    scope: "Independent GitHub ZIP and PyPI Wheel target applicability for PTSIP 0.3.8 only; windows/amd64, linux/amd64, linux/arm64 per service. Candidate compiler target is not proof of supported runtime or distribution target. Outside-release-scope candidates need no build or remediation for this release; future support is incremental, Owner-approved and requires actual applicable verification; no automatic scope inheritance."
+    release_scope_policy:
+      path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
+      source_item: "SRC-0005"
+      decision_key: "distribution_format_and_target_selection_20261204"
+      revision: "03d9135f993ee938f0a6538d6795ad8afde1bfe3"
+      blob: "23d153f586278289894c7c1c15b6a500225a3325"
+      source_digest: "cd330acfa8855736d09801fd0baa8e2ddb6c5377380bbaff0a07388f8d27e85d"
     loop_steps:
-      - "Enumerate all current Windows and Linux candidates, exact toolchain/ABI/runtime/runner and per-service artifact requirements; reconcile against historical candidate inventory."
-      - "Run independent target-specific evidence probes and build/verification where supported; collect exact source SHA, commands, toolchain versions, output and failure classification."
+      - "Reconcile the three approved targets per service against preserved candidate inventory and actual toolchain/ABI/runtime/runner and artifact requirements. Discover further candidates only where relevant, not as a release gate."
+      - "For each required target, reuse only proven applicable evidence or run independent target-specific probes and build/verification; collect exact source SHA, commands, toolchain versions, output and failure classification."
       - "Diagnose failures; repair approved implementation, target mapping, tool supply, CI/test config or packaging within existing authority; do not modify policy or version implicitly."
       - "Repeat with a different justified remediation or evidence route; re-run affected target and regressions after source changes; independent jobs parallel where supported."
-      - "For supported targets require artifact ABI/tag and content integrity plus isolated installation and runtime/engine/contract smoke checks using suitable actual target execution environment; cross-compilation alone is insufficient."
-      - "Record per-service target result as VERIFIED, PROVEN_UNSUPPORTED, or UNRESOLVED; unsupported requires authoritative toolchain/platform evidence; no silent exclusion or fabricated success."
+      - "For each required release target require artifact ABI/tag and content integrity plus isolated installation and runtime/engine/contract smoke checks using suitable actual target execution environment; cross-compilation alone is insufficient."
+      - "Record required per-service target results as VERIFIED, PROVEN_UNSUPPORTED, or UNRESOLVED; unsupported requires authoritative toolchain/platform evidence and does not satisfy a required target. Record other candidates as OUTSIDE_RELEASE_SCOPE without implying technical incompatibility; retain prior evidence and separate technical classification. No silent exclusion or fabricated success."
     initial_execution_evidence:
       state: "PARTIAL_NON_REPOSITORY_TOOLCHAIN_PROBE; NO_ARTIFACT_OR_RUNTIME_VERIFICATION"
       reviewed_repository_revision: "bdef2e1064bd432eedeae039ec99b9104a46b22d"
@@ -1390,7 +1407,7 @@ release_blocker_resolution_20261211:
       execution: "Agent-driven repeatable work loop in approved implementation; no background or scheduled execution implied."
     evidence_fields: ["SERVICE", "OS_ARCH_ABI", "SOURCE_SHA", "TOOLCHAIN", "ATTEMPT", "COMMAND", "RESULT", "ARTIFACT_DIGEST", "INSTALL_RUNTIME_PROOF", "FAILURE_CAUSE", "NEXT_REMEDIATION", "CI_RUN_REF"]
     verification: "Prefer existing .github/test_modes.yaml and tooling-test.yml; inspect effective runner/config wiring including test_modes.json where actually consumed; minimal executor changes; independent jobs parallel; logs transient outside Git."
-    acceptance: "Every enumerated candidate accounted for independently per service. All admitted supported targets verified; no unproven support claim. Remaining unresolved required target blocks only applicable release scope."
+    acceptance: "All three approved 0.3.8 targets per service require applicable complete build, install, runtime and evidence verification independently; no unproven support claim. Missing, failed or unverified required targets block the affected service and actual dependents. Outside-release-scope candidates are not release blockers and their inventory and evidence remain preserved."
   cross_plan_release_prerequisites_20261211:
     reviewed_revision: "517898e1f19ba3690b1e1f34890c69c53b1cf650"
     policy_refs: ["SFP-CNTR-0005#official_version_sync_clean_build_handoff", "SFP-CNTR-0005#SRC-0010/approved_decisions/engine_proof_lifecycle", "SFP-CNTR-0009#schema_publication_history_20261124", "MPD-ARCH-5000#distribution_format_and_target_selection_20261204"]
