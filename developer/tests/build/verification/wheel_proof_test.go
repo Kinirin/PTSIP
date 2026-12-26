@@ -40,6 +40,7 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 		return fmt.Sprintf("%x", sha256.Sum256(raw))
 	}
 	snapshotDigest, graphDigest := digest(snapshot), digest(graph)
+	versionDigest := digest("src/VERSION")
 	different := func(s string) string {
 		if s[0] == '0' {
 			return "1" + s[1:]
@@ -78,6 +79,7 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 			}
 			for _, tc := range []struct {
 				name, mode, field, value, want, sync string
+				current                              bool
 			}{
 				{name: "missing-path", mode: "unset", want: "Wheel build requires an absolute independent engine source proof path"},
 				{name: "missing-file", mode: "absent", want: "locate independent engine source proof"},
@@ -89,6 +91,13 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 				// A matching fixture may reach the Native tripwire, but it
 				// cannot compile, emit a Wheel or stand in for CI evidence.
 				{name: "matching-fixture-reaches-native-tripwire", want: nativeError},
+				{name: "current-proof-reaches-native-tripwire", current: true, want: nativeError},
+				{name: "current-proof-wrong-version-digest", current: true, field: "version_source_sha256", value: different(versionDigest), want: "current engine proof differs from committed src/VERSION"},
+				{name: "current-proof-wrong-source", current: true, field: "source_sha", value: different(source.Revision), want: "does not bind the exact Wheel source"},
+				{name: "current-proof-wrong-snapshot", current: true, field: "snapshot_sha256", value: different(snapshotDigest), want: "independent engine source proof differs from committed " + snapshot},
+				{name: "current-proof-wrong-graph", current: true, field: "dependency_graph_sha256", value: different(graphDigest), want: "independent engine source proof differs from committed " + graph},
+				{name: "current-proof-cannot-claim-sync", current: true, field: "sync_sha", value: source.Revision, want: "invalid current engine source assurance proof shape"},
+				{name: "unknown-proof-kind", current: true, field: "proof_kind", value: "HISTORICAL_SUCCESS", want: "invalid historical engine synchronization proof shape"},
 			} {
 				t.Run(tc.name, func(t *testing.T) {
 					buildSource, syncSHA := source, source.Revision
@@ -106,6 +115,11 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 						receipt := map[string]string{
 							"source_sha": buildSource.Revision, "sync_sha": syncSHA,
 							"snapshot_sha256": snapshotDigest, "dependency_graph_sha256": graphDigest,
+						}
+						if tc.current {
+							delete(receipt, "sync_sha")
+							receipt["proof_kind"] = "CURRENT_SOURCE_ASSURANCE"
+							receipt["version_source_sha256"] = versionDigest
 						}
 						if tc.field != "" {
 							receipt[tc.field] = tc.value
@@ -245,4 +259,61 @@ func wheelProofSyncHistory(t *testing.T) (*build.Source, string, string) {
 	}
 	t.Cleanup(func() { source.Close() })
 	return source, unrelated, ancestor
+}
+
+// TestCurrentEngineProofGeneration executes the product-owned producer, not a
+// fabricated receipt. No historical run, artificial version change, or
+// historical-success claim is supplied. The verified current evidence is
+// deterministic and tied to the actual source.
+func TestCurrentEngineProofGeneration(t *testing.T) {
+	git := func(args ...string) []byte {
+		t.Helper()
+		out, err := exec.CommandContext(t.Context(), "git", args...).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	root := strings.TrimSpace(string(git("rev-parse", "--show-toplevel")))
+	head := strings.TrimSpace(string(git("rev-parse", "HEAD")))
+	run := func() []byte {
+		t.Helper()
+		cmd := exec.CommandContext(t.Context(), "go", "-C", filepath.Join(root, "src/build"), "run", "-mod=readonly", ".", "verify-current-engine-proof", "-root", root)
+		out, err := cmd.Output()
+		if err != nil {
+			t.Fatalf("actual current proof failed: %v", err)
+		}
+		return out
+	}
+	raw := run()
+	var proof map[string]string
+	if err := json.Unmarshal(raw, &proof); err != nil {
+		t.Fatal(err)
+	}
+	if len(proof) != 5 || proof["proof_kind"] != "CURRENT_SOURCE_ASSURANCE" || proof["source_sha"] != head || proof["sync_sha"] != "" {
+		t.Fatalf("invalid current source proof: %v", proof)
+	}
+	for key, path := range map[string]string{"version_source_sha256": "src/VERSION", "snapshot_sha256": "src/ptsip/engines/contracts/engines_registries/derived-snapshot.json", "dependency_graph_sha256": "src/ptsip/engines/contracts/dependency-graph.json"} {
+		actual := fmt.Sprintf("%x", sha256.Sum256(git("show", head+":"+path)))
+		if proof[key] != actual {
+			t.Fatalf("proof %s does not match exact committed source", key)
+		}
+	}
+	if string(run()) != string(raw) {
+		t.Fatal("current assurance is not deterministic")
+	}
+	// Consume the actual proof via the registered developer build gate.
+	dir := t.TempDir()
+	filename := filepath.Join(dir, "engine-proof.json")
+	if err := os.WriteFile(filename, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	source, err := build.OpenSource(t.Context(), root, head)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer source.Close()
+	if err := source.RequireWheelSourceProof(t.Context(), filename); err != nil {
+		t.Fatal(err)
+	}
 }

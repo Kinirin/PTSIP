@@ -25,7 +25,7 @@ on:
         type: string
         default: ''
       engine_verification_run:
-        description: Engine version sync run that verified the committed sync lineage (required for Wheel verification)
+        description: Legacy historical sync run reference (not used as current source assurance or a Wheel prerequisite)
         type: string
         default: ''
       preflight_source_sha:
@@ -184,46 +184,20 @@ jobs:
           pattern: engine-*
           path: ${{ runner.temp }}/current-engine-derivation
           merge-multiple: true
-      - name: Verify sync lineage and both current derivations
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ENGINE_VERIFICATION_RUN: ${{ inputs.engine_verification_run }}
+      - name: Verify both current derivations and exact committed source assurance
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=all)"
-          [[ "$ENGINE_VERIFICATION_RUN" =~ ^[0-9]+$ ]]
-          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$ENGINE_VERIFICATION_RUN"
-          gh api "$endpoint" > "$RUNNER_TEMP/prior-engine-run.json"
-          jq -e --arg repo "$GITHUB_REPOSITORY" '
-            .path == ".github/workflows/engine-version-sync.yml" and
-            .event == "push" and .head_branch == "main" and .status == "completed" and
-            .repository.full_name == $repo and .head_repository.full_name == $repo
-          ' "$RUNNER_TEMP/prior-engine-run.json" >/dev/null
-          gh api "$endpoint/jobs?filter=latest&per_page=100" | jq -e '
-            [.jobs[] | select(.conclusion == "success") | .name] |
-            index("sync") != null and index("Commit and verify exact final source") != null
-          ' >/dev/null
-
-          prior="$RUNNER_TEMP/prior-engine-proof"
-          gh run download "$ENGINE_VERIFICATION_RUN" --repo "$GITHUB_REPOSITORY" \
-            --name engine-source-verification --dir "$prior"
-          seed="$prior/engine-source-verification.json"
-          sync_sha="$(jq -er '.sync_sha | select(test("^[0-9a-f]{40}$"))' "$seed")"
-          prior_sha="$(jq -er '.source_sha | select(test("^[0-9a-f]{40}$"))' "$seed")"
-          trigger_sha="$(jq -er '.head_sha | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/prior-engine-run.json")"
-          git merge-base --is-ancestor "$trigger_sha" "$sync_sha"
-          git merge-base --is-ancestor "$sync_sha" "$prior_sha"
-          git merge-base --is-ancestor "$prior_sha" "$GITHUB_SHA"
-
           derived="$RUNNER_TEMP/current-engine-derivation"
           cmp src/ptsip/engines/contracts/engines_registries/derived-snapshot.json "$derived/engine-snapshot.json"
           cmp src/ptsip/engines/contracts/dependency-graph.json "$derived/engine-dependency-graph.json"
           controller=.ptsip/engine/developer/Distribution/release/controller
           go -C "$controller" run -mod=readonly ./cmd/ptsip-release check-version -root "$GITHUB_WORKSPACE"
-          go -C src/build run -mod=readonly . verify-engine-derived -root "$GITHUB_WORKSPACE" -sync-sha "$sync_sha" \
+          go -C src/build run -mod=readonly . verify-current-engine-proof -root "$GITHUB_WORKSPACE" \
             > "$RUNNER_TEMP/engine-source-verification.json"
+          jq -e --arg sha "$GITHUB_SHA" '.proof_kind == "CURRENT_SOURCE_ASSURANCE" and .source_sha == $sha and (has("sync_sha") | not)' "$RUNNER_TEMP/engine-source-verification.json" >/dev/null
       - name: Preserve existing common-contract prebuild verification
         if: inputs.mode == 'ptsip-common-contract'
         shell: bash
@@ -296,7 +270,7 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main
           proof_file="$RUNNER_TEMP/common-contract-engine-proof/engine-source-verification.json"
           export PTSIP_VERIFIED_ENGINE_SOURCE_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["source_sha"])' "$proof_file")"
-          export PTSIP_ENGINE_VERSION_SYNC_SHA="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["sync_sha"])' "$proof_file")"
+          export PTSIP_CURRENT_ENGINE_PROOF="$proof_file"
           test "$PTSIP_VERIFIED_ENGINE_SOURCE_SHA" = "$GITHUB_SHA"
           go -C src/build run -mod=readonly . wheel-ready -root "$GITHUB_WORKSPACE"
           go -C src/tests/build run -mod=readonly . -root "$GITHUB_WORKSPACE" -stage prebuild

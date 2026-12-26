@@ -18,7 +18,7 @@ func main() {
 }
 
 func run(args []string, stdout, stderr io.Writer) (int, error) {
-	const usage = "usage: ptsip-build check|source|revision|assets|wheel|wheel-ready|engine-snapshot|engine-dependency-graph|verify-engine-derived -root <source>"
+	const usage = "usage: ptsip-build check|source|revision|assets|wheel|wheel-ready|engine-snapshot|engine-dependency-graph|verify-engine-derived|verify-current-engine-proof -root <source>"
 	if len(args) == 0 {
 		return 2, fmt.Errorf("%s", usage)
 	}
@@ -36,7 +36,7 @@ func run(args []string, stdout, stderr io.Writer) (int, error) {
 		return 2, fmt.Errorf("%s", usage)
 	}
 	switch args[0] {
-	case "engine-snapshot", "engine-dependency-graph", "verify-engine-derived", "wheel-ready":
+	case "engine-snapshot", "engine-dependency-graph", "verify-engine-derived", "verify-current-engine-proof", "wheel-ready":
 		if *base != "" || *output != "" || *platformTag != "" {
 			return 2, fmt.Errorf("%s", usage)
 		}

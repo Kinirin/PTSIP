@@ -134,20 +134,46 @@ func (s *Source) RequireWheelSourceProof(ctx context.Context, filename string) e
 		return fmt.Errorf("decode independent engine source proof: %w", err)
 	}
 	object, ok := value.(map[string]any)
-	if !ok || len(object) != 4 {
+	if !ok {
 		return errors.New("invalid independent engine source proof shape")
 	}
 	var proof struct {
-		Source   string `json:"source_sha"`
-		Sync     string `json:"sync_sha"`
-		Snapshot string `json:"snapshot_sha256"`
-		Graph    string `json:"dependency_graph_sha256"`
+		Source        string `json:"source_sha"`
+		Sync          string `json:"sync_sha"`
+		Kind          string `json:"proof_kind"`
+		VersionDigest string `json:"version_source_sha256"`
+		Snapshot      string `json:"snapshot_sha256"`
+		Graph         string `json:"dependency_graph_sha256"`
 	}
 	if err := json.Unmarshal(raw, &proof); err != nil {
 		return err
 	}
+	_, hasKind := object["proof_kind"]
+	current := hasKind && proof.Kind == "CURRENT_SOURCE_ASSURANCE"
+	if hasKind && !current {
+		return errors.New("invalid historical engine synchronization proof shape")
+	}
+	requiredKeys := []string{"source_sha", "snapshot_sha256", "dependency_graph_sha256"}
+	if current {
+		requiredKeys = append(requiredKeys, "proof_kind", "version_source_sha256")
+	} else {
+		requiredKeys = append(requiredKeys, "sync_sha")
+	}
+	for _, key := range requiredKeys {
+		if _, exists := object[key]; !exists {
+			return errors.New("independent engine source proof is missing a required field")
+		}
+	}
+	if current {
+		_, hasSync := object["sync_sha"]
+		if len(object) != 5 || hasSync || !fullDigest.MatchString(proof.VersionDigest) {
+			return errors.New("invalid current engine source assurance proof shape")
+		}
+	} else if hasKind || len(object) != 4 || !fullSHA.MatchString(proof.Sync) || proof.VersionDigest != "" {
+		return errors.New("invalid historical engine synchronization proof shape")
+	}
 	if !fullSHA.MatchString(proof.Source) || proof.Source != s.Revision ||
-		!fullSHA.MatchString(proof.Sync) || !fullDigest.MatchString(proof.Snapshot) || !fullDigest.MatchString(proof.Graph) {
+		!fullDigest.MatchString(proof.Snapshot) || !fullDigest.MatchString(proof.Graph) {
 		return errors.New("independent engine proof does not bind the exact Wheel source and sync revision")
 	}
 	if s.root == "" || s.repository == "" {
@@ -170,11 +196,18 @@ func (s *Source) RequireWheelSourceProof(ctx context.Context, filename string) e
 	if err := checkHead(); err != nil {
 		return err
 	}
-	if _, err := git("merge-base", "--is-ancestor", proof.Sync, proof.Source); err != nil {
-		return fmt.Errorf("Wheel source must descend from the version synchronization commit: %w", err)
-	}
-	if _, err := git("diff", "--quiet", proof.Sync, proof.Source, "--", versionsource.Path); err != nil {
-		return fmt.Errorf("Wheel version source differs from the synchronized source: %w", err)
+	if current {
+		version, err := s.Read(versionsource.Path)
+		if err != nil || digest(version) != proof.VersionDigest {
+			return errors.New("current engine proof differs from committed src/VERSION")
+		}
+	} else {
+		if _, err := git("merge-base", "--is-ancestor", proof.Sync, proof.Source); err != nil {
+			return fmt.Errorf("Wheel source must descend from the version synchronization commit: %w", err)
+		}
+		if _, err := git("diff", "--quiet", proof.Sync, proof.Source, "--", versionsource.Path); err != nil {
+			return fmt.Errorf("Wheel version source differs from the synchronized source: %w", err)
+		}
 	}
 	for _, item := range []struct{ path, sha string }{
 		{productPrefix + "engines/contracts/engines_registries/derived-snapshot.json", proof.Snapshot},

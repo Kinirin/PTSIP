@@ -10,8 +10,8 @@ import (
 )
 
 // TestWheelWorkflowProofDependency protects the actual committed executor
-// wiring. A separate dispatch with missing engine_verification_run is needed
-// to observe GitHub Actions' runtime failure propagation.
+// wiring. Current proof generation is independent of the historical Sync Run;
+// both current derivations remain mandatory for Wheel consumption.
 func TestWheelWorkflowProofDependency(t *testing.T) {
 	raw, err := exec.CommandContext(t.Context(), "git", "show", "HEAD:.github/workflows/tooling-test.yml").Output()
 	if err != nil {
@@ -70,14 +70,25 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 		t.Fatal("proof must depend on successful independent derivations")
 	}
 	published := false
+	currentAssurance := false
 	for _, s := range proof.Steps {
+		if strings.Contains(s.Run, "verify-current-engine-proof") {
+			currentAssurance = strings.Contains(s.Run, "cmp src/ptsip/engines/contracts/engines_registries/derived-snapshot.json") &&
+				strings.Contains(s.Run, "cmp src/ptsip/engines/contracts/dependency-graph.json") &&
+				strings.Contains(s.Run, "check-version") &&
+				strings.Contains(s.Run, "CURRENT_SOURCE_ASSURANCE")
+		}
+		if strings.Contains(s.Run, "gh run download") || strings.Contains(s.Run, "prior-engine-run") ||
+			strings.Contains(s.Run, "-sync-sha") || s.Env["ENGINE_VERIFICATION_RUN"] != "" {
+			t.Fatal("current proof must not require a historic sync run")
+		}
 		if strings.HasPrefix(s.Uses, "actions/upload-artifact@") && s.With["name"] == proofName &&
 			s.With["path"] == "${{ runner.temp }}/engine-source-verification.json" && s.With["if-no-files-found"] == "error" {
 			published = true
 		}
 	}
-	if !published {
-		t.Fatal("proof job must upload the exact-source receipt or fail")
+	if !published || !currentAssurance {
+		t.Fatal("proof job must independently verify current snapshot, graph, version and upload exact-source receipt or fail")
 	}
 
 	for _, name := range []string{"developer-windows-wheel-install", "developer-linux-wheel-install", "developer-linux-arm64-wheel-install"} {

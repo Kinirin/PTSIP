@@ -34,10 +34,12 @@ type fixtureWheelReceipt struct {
 }
 
 type fixtureEngineProof struct {
-	Source   string `json:"source_sha"`
-	Sync     string `json:"sync_sha"`
-	Snapshot string `json:"snapshot_sha256"`
-	Graph    string `json:"dependency_graph_sha256"`
+	Source        string `json:"source_sha"`
+	Sync          string `json:"sync_sha,omitempty"`
+	Kind          string `json:"proof_kind,omitempty"`
+	VersionDigest string `json:"version_source_sha256,omitempty"`
+	Snapshot      string `json:"snapshot_sha256"`
+	Graph         string `json:"dependency_graph_sha256"`
 }
 
 type nativeWheelFixture struct {
@@ -106,6 +108,8 @@ func newNativeWheelFixture(t *testing.T) nativeWheelFixture {
 		switch p {
 		case profilePath:
 			fixture.profileBytes = raw
+		case versionsource.Path:
+			fixture.proof.VersionDigest = Digest(raw)
 		case contract.Verification.Snapshot:
 			fixture.proof.Snapshot = Digest(raw)
 		case contract.Verification.Graph:
@@ -125,6 +129,8 @@ func newNativeWheelFixture(t *testing.T) nativeWheelFixture {
 	git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "Add fixture")
 	fixture.proof.Source = git("rev-parse", "HEAD")
 	fixture.proof.Sync = fixture.proof.Source
+	// Historical fixture has the original four-field identity.
+	fixture.proof.VersionDigest = ""
 	if status := git("status", "--porcelain", "--untracked-files=all"); status != "" {
 		t.Fatalf("repository fixture is not clean: %s", status)
 	}
@@ -288,5 +294,51 @@ func TestNativeWheelReceiptEngineProofUsesCommittedBytes(t *testing.T) {
 	}
 	if err := fixture.check(t, "exact"); err == nil || !strings.Contains(err.Error(), "requires a clean checkout") {
 		t.Fatalf("dirty checkout accepted: %v", err)
+	}
+}
+
+func TestNativeWheelReceiptCurrentSourceAssurance(t *testing.T) {
+	fixture := newNativeWheelFixture(t)
+	version, err := Run(fixture.root, "git", "show", fixture.proof.Source+":"+versionsource.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture.proof.Kind = "CURRENT_SOURCE_ASSURANCE"
+	fixture.proof.Sync = ""
+	fixture.proof.VersionDigest = Digest(version)
+	if err := fixture.check(t, "exact"); err != nil {
+		t.Fatal(err)
+	}
+	good := fixture.proof
+	for _, tc := range []struct {
+		name, want string
+		mutate     func(*fixtureEngineProof)
+	}{
+		{"wrong-version", "current engine proof differs from committed src/VERSION", func(p *fixtureEngineProof) { p.VersionDigest = strings.Repeat("0", 64) }},
+		{"wrong-graph", "digest differs from committed", func(p *fixtureEngineProof) { p.Graph = strings.Repeat("0", 64) }},
+		{"wrong-source", "does not bind the receipt source", func(p *fixtureEngineProof) { p.Source = strings.Repeat("0", 40) }},
+		{"wrong-snapshot", "does not bind the receipt source", func(p *fixtureEngineProof) { /* receipt uses this digest; graph check instead rejects committed digest mismatch */
+			p.Snapshot = strings.Repeat("0", 64)
+		}},
+		{"historical-claim", "invalid current engine source assurance proof shape", func(p *fixtureEngineProof) { p.Sync = p.Source }},
+		{"unknown-kind", "invalid historical engine synchronization proof shape", func(p *fixtureEngineProof) { p.Kind = "HISTORICAL_SUCCESS" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := fixture
+			f.proof = good
+			tc.mutate(&f.proof)
+			want := tc.want
+			if tc.name == "wrong-snapshot" {
+				want = "digest differs from committed"
+			}
+			// The receipt fixture uses proof source; a forged source is
+			// independently rejected by the actual clean HEAD check first.
+			if tc.name == "wrong-source" {
+				want = "receipt source SHA or filename differs"
+			}
+			if err := f.check(t, "exact"); err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("expected %q; got %v", want, err)
+			}
+		})
 	}
 }

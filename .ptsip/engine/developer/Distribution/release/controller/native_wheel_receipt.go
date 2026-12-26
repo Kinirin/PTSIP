@@ -46,10 +46,12 @@ type NativeWheelReceipt struct {
 }
 
 type engineVerificationProof struct {
-	Source   string `json:"source_sha"`
-	Sync     string `json:"sync_sha"`
-	Snapshot string `json:"snapshot_sha256"`
-	Graph    string `json:"dependency_graph_sha256"`
+	Source        string `json:"source_sha"`
+	Sync          string `json:"sync_sha"`
+	Kind          string `json:"proof_kind"`
+	VersionDigest string `json:"version_source_sha256"`
+	Snapshot      string `json:"snapshot_sha256"`
+	Graph         string `json:"dependency_graph_sha256"`
 }
 
 // VerifyNativeWheelReceipt binds existing installed verification evidence to an
@@ -176,21 +178,51 @@ func verifyWheelReceiptEngineProof(root, file string, contract Contract, receipt
 		return fmt.Errorf("decode independent engine source proof: %w", err)
 	}
 	object, ok := value.(map[string]any)
-	if !ok || len(object) != 4 {
+	if !ok {
 		return fmt.Errorf("independent engine source proof has an unexpected shape")
 	}
 	var proof engineVerificationProof
 	if err := json.Unmarshal(raw, &proof); err != nil {
 		return err
 	}
-	if proof.Source != receipt.Source || !wheelReceiptCommit.MatchString(proof.Sync) || proof.Snapshot != receipt.Snapshot {
+	_, hasKind := object["proof_kind"]
+	current := hasKind && proof.Kind == "CURRENT_SOURCE_ASSURANCE"
+	if hasKind && !current {
+		return fmt.Errorf("invalid historical engine synchronization proof shape")
+	}
+	requiredKeys := []string{"source_sha", "snapshot_sha256", "dependency_graph_sha256"}
+	if current {
+		requiredKeys = append(requiredKeys, "proof_kind", "version_source_sha256")
+	} else {
+		requiredKeys = append(requiredKeys, "sync_sha")
+	}
+	for _, key := range requiredKeys {
+		if _, exists := object[key]; !exists {
+			return fmt.Errorf("independent engine source proof is missing a required field")
+		}
+	}
+	if proof.Source != receipt.Source || proof.Snapshot != receipt.Snapshot {
 		return fmt.Errorf("independent engine source proof does not bind the receipt source and snapshot")
 	}
-	if _, err := Run(root, "git", "merge-base", "--is-ancestor", proof.Sync, proof.Source); err != nil {
-		return fmt.Errorf("native wheel source must descend from the engine synchronization commit: %w", err)
-	}
-	if _, err := Run(root, "git", "diff", "--quiet", proof.Sync, proof.Source, "--", versionsource.Path); err != nil {
-		return fmt.Errorf("native wheel version source differs from the engine synchronization commit: %w", err)
+	if current {
+		_, hasSync := object["sync_sha"]
+		if hasSync || len(object) != 5 {
+			return fmt.Errorf("invalid current engine source assurance proof shape")
+		}
+		version, err := Run(root, "git", "show", proof.Source+":"+versionsource.Path)
+		if err != nil || Digest(version) != proof.VersionDigest {
+			return fmt.Errorf("current engine proof differs from committed src/VERSION")
+		}
+	} else {
+		if hasKind || len(object) != 4 || !wheelReceiptCommit.MatchString(proof.Sync) || proof.VersionDigest != "" {
+			return fmt.Errorf("invalid historical engine synchronization proof shape")
+		}
+		if _, err := Run(root, "git", "merge-base", "--is-ancestor", proof.Sync, proof.Source); err != nil {
+			return fmt.Errorf("native wheel source must descend from the engine synchronization commit: %w", err)
+		}
+		if _, err := Run(root, "git", "diff", "--quiet", proof.Sync, proof.Source, "--", versionsource.Path); err != nil {
+			return fmt.Errorf("native wheel version source differs from the engine synchronization commit: %w", err)
+		}
 	}
 	for _, observed := range []struct{ path, digest string }{
 		{contract.Verification.Snapshot, proof.Snapshot},
