@@ -295,3 +295,51 @@ func TestStructureCheckRejectsReroutedAndPublishingIndexes(t *testing.T) {
 		})
 	}
 }
+
+func TestOperationalAdmissionRouteRejectsForgedOrMissingConnection(t *testing.T) {
+	for _, tc := range []struct {
+		path  string
+		key   string
+		value any
+	}{
+		{Path, "operational_admission_ref", "unregistered"},
+		{releaseIndexPath, "operational_admission_ref", "unregistered"},
+		{platformRoot + "Common/release_validation.json", "operational_admission_ref", "unregistered"},
+		{AdmissionPath, "operational_admission", map[string]any{
+			"observations":                   "INDEPENDENT_RUNTIME_OBSERVATION_OF_ALL_REQUIRED_CONDITIONS",
+			"activation":                     "EXPLICIT_APPLICABLE_GOVERNING_PLAN_ACTIVATION_REQUIRED",
+			"permit":                         "IN_MEMORY_EXACT_ARTIFACT_AND_RELEASE_INVOCATION",
+			"caller_reports_grant_authority": true,
+		}},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			root := fixture(t)
+			file := filepath.Join(root, tc.path)
+			raw, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, missing := range []bool{false, true} {
+				var doc map[string]any
+				if err := json.Unmarshal(raw, &doc); err != nil {
+					t.Fatal(err)
+				}
+				if missing {
+					delete(doc, tc.key)
+				} else {
+					doc[tc.key] = tc.value
+				}
+				changed, err := json.Marshal(doc)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(file, changed, 0644); err != nil {
+					t.Fatal(err)
+				}
+				if _, code := Run(root); code == 0 {
+					t.Fatalf("forged/missing runtime route accepted: %s", tc.key)
+				}
+			}
+		})
+	}
+}

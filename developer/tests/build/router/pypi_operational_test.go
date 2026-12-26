@@ -167,3 +167,89 @@ func TestPyPIOperationalRefusesInvalidCoordinates(t *testing.T) {
 		t.Fatal("accepted mismatching bytes")
 	}
 }
+
+func TestPyPICompleteServicePreflight(t *testing.T) {
+	source := strings.Repeat("a", 40)
+	expected := []pub.WheelAsset{}
+	raw := map[string][]byte{}
+	for i, target := range []pypi.NativeTarget{{OS: "windows", Architecture: "amd64"}, {OS: "linux", Architecture: "amd64"}, {OS: "linux", Architecture: "arm64"}} {
+		tags := []string{"win_amd64", "manylinux_2_34_x86_64", "manylinux_2_34_aarch64"}
+		tag := tags[i]
+		name := "ptsip-0.3.8-py3-none-" + tag + ".whl"
+		body := []byte("exact controlled wheel " + tag)
+		raw[name] = body
+		expected = append(expected, pub.WheelAsset{Candidate: pypi.WheelFile{Filename: name, Version: "0.3.8", Revision: source, BytesSHA256: fmt.Sprintf("%x", sha256.Sum256(body)), Compatibility: pypi.WheelTarget{PythonTag: "py3", ABITag: "none", PlatformTag: tag, NativeTarget: target}}, Size: int64(len(body))})
+	}
+	cfg := pypi.QueryInput{APIBaseURL: "https://pypi.org"}
+	for _, tc := range []struct {
+		name           string
+		count          int
+		complete, fail bool
+	}{
+		{"absent", 0, false, false},
+		{"partial_exact", 1, false, false},
+		{"complete_exact", 3, true, false},
+		{"incomplete_final", 1, true, true},
+		{"conflict_later_target_before_any_writes", 3, false, true},
+		{"unexpected_same_version_asset", 1, false, true},
+		{"corrupt_public_bytes", 1, false, true},
+		{"yanked", 1, false, true},
+		{"duplicate_metadata", 1, false, true},
+		{"denied", 0, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			writes := 0
+			transport := pypiOperationalTransport(func(r *http.Request) (*http.Response, error) {
+				if r.Method != "GET" {
+					writes++
+					t.Fatal("preflight executed a mutation")
+				}
+				switch r.URL.Host {
+				case "pypi.org":
+					if tc.name == "denied" {
+						return pypiOperationalResponse(403, nil), nil
+					}
+					if tc.name == "absent" {
+						return pypiOperationalResponse(404, nil), nil
+					}
+					files := []map[string]any{}
+					for i, a := range expected[:tc.count] {
+						d := a.Candidate.BytesSHA256
+						if tc.name == "conflict_later_target_before_any_writes" && i == 2 {
+							d = strings.Repeat("0", 64)
+						}
+						f := map[string]any{"filename": a.Candidate.Filename, "packagetype": "bdist_wheel", "size": a.Size, "url": "https://files.pythonhosted.org/packages/test/" + a.Candidate.Filename, "yanked": tc.name == "yanked", "digests": map[string]string{"sha256": d}}
+						files = append(files, f)
+					}
+					if tc.name == "unexpected_same_version_asset" {
+						files[0]["filename"] = "ptsip-0.3.8-py3-none-win_arm64.whl"
+					}
+					if tc.name == "duplicate_metadata" {
+						files = append(files, files[0])
+					}
+					b, _ := json.Marshal(map[string]any{"info": map[string]string{"name": "PTSIP", "version": "0.3.8"}, "urls": files})
+					return pypiOperationalResponse(200, b), nil
+				case "files.pythonhosted.org":
+					name := strings.TrimPrefix(r.URL.Path, "/packages/test/")
+					b := raw[name]
+					if tc.name == "corrupt_public_bytes" {
+						b = bytes.Repeat([]byte("x"), len(b))
+					}
+					return pypiOperationalResponse(200, b), nil
+				default:
+					t.Fatalf("unexpected request %s", r.URL)
+				}
+				return nil, fmt.Errorf("unexpected request")
+			})
+			var err error
+			if tc.complete {
+				err = pub.CheckCompleteOperationalWheelSet(context.Background(), cfg, expected, transport)
+			} else {
+				err = pub.CheckOperationalWheelSet(context.Background(), cfg, expected, transport)
+			}
+			if (err != nil) != tc.fail || writes != 0 {
+				t.Fatalf("service preflight err=%v fail=%t writes=%d", err, tc.fail, writes)
+			}
+		})
+	}
+}

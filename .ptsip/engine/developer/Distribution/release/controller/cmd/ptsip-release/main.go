@@ -43,6 +43,7 @@ func main() {
 	nativeTarget := f.String("native-target", "", "registered native target for independent materialization")
 	executorRole := f.String("executor-role", "", "self-declared role in current authenticated release request")
 	dryRun := f.Bool("dry-run", true, "materialize a non-publishing release request only")
+	coverageJSON := f.String("coverage-json", "", "three service-specific producing record coordinates (not verification assertions)")
 	f.Parse(os.Args[2:])
 	// Publication commands are reachable only through the independent CTRL
 	// normative admission gate. No legacy developer policy resolver fallback.
@@ -75,9 +76,24 @@ func main() {
 		if err != nil {
 			break
 		}
+		var coverage []boundary.TargetVerificationCoordinate
+		if *coverageJSON != "" {
+			if err = json.Unmarshal([]byte(*coverageJSON), &coverage); err != nil {
+				break
+			}
+		}
 		value, err = release.MaterializeIndependentCandidate(*root, *output, release.IndependentSelection{
 			Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt,
-		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun)
+		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun, coverage...)
+	case "publish-independent-service":
+		var result release.IndependentServiceResult
+		result, err = release.ExecuteIndependentService(*root, *output, *destination)
+		value = result
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
 	case "publish-independent":
 		var evidence *boundary.AdmissionEvidence
 		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)

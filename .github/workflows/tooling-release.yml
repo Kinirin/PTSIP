@@ -30,7 +30,7 @@ on:
         default: PROJECT_OWNER
         options: [PROJECT_OWNER, AGENT_1]
       github_amd64_verification_run:
-        description: 'Optional exact AMD64 ZIP verification workflow run ID (non-publishing materialization)'
+        description: 'Exact AMD64 ZIP verification workflow run ID'
         type: string
         default: ''
       github_amd64_verification_attempt:
@@ -38,7 +38,7 @@ on:
         type: string
         default: ''
       github_arm64_verification_run:
-        description: 'Optional exact ARM64 ZIP verification workflow run ID (non-publishing materialization)'
+        description: 'Exact ARM64 ZIP verification workflow run ID'
         type: string
         default: ''
       github_arm64_verification_attempt:
@@ -46,7 +46,7 @@ on:
         type: string
         default: ''
       pypi_verification_run:
-        description: 'Optional exact native Wheel verification workflow run ID (non-publishing materialization)'
+        description: 'Exact native Wheel verification workflow run ID'
         type: string
         default: ''
       pypi_verification_attempt:
@@ -493,106 +493,14 @@ jobs:
           test -f .github/test_modes.json
           go -C developer/tests test -mod=readonly ./distribution/release/test -run '^TestReleaseStructure' -count=1
           go -C .ptsip/engine/developer run . --validator release-admission-check --root "$GITHUB_WORKSPACE"
-      - name: Admit the effective CTRL normative release policy (fail closed)
-        shell: bash
-        run: |
-          set -euo pipefail
-          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release admit-policy --root "$GITHUB_WORKSPACE"
-  github-admission:
-    needs: release-admission
-    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.destination != 'pypi' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      RELEASE_TYPE: ${{ inputs.release_type }}
-      COMPONENTS: ${{ inputs.components }}
-      OPTIONAL: ${{ inputs.optional_platforms }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify exact clean checkout binding
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain --untracked-files=no)"
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
-          cache: true
-          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
-      - name: Resolve original verification and prepare admitted publication
-        shell: bash
-        run: |
-          set -euo pipefail
-          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release prepare-publication --destination github --root "$GITHUB_WORKSPACE" --release-type "$RELEASE_TYPE" --components "$COMPONENTS" --optional-platforms "$OPTIONAL" --output .artifacts/release/shipping
-      - uses: actions/upload-artifact@v7
-        with:
-          name: github-publication-${{ github.sha }}
-          path: .artifacts/release/shipping
-          if-no-files-found: error
-  pypi-admission:
-    needs: release-admission
-    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.destination != 'github' }}
-    outputs:
-      publication_matrix: ${{ steps.preflight.outputs.publication_matrix }}
-      pypi_count: ${{ steps.preflight.outputs.pypi_count }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-      RELEASE_TYPE: ${{ inputs.release_type }}
-      COMPONENTS: ${{ inputs.components }}
-      OPTIONAL: ${{ inputs.optional_platforms }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify exact clean checkout binding
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain --untracked-files=no)"
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
-          cache: true
-          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
-      - name: Resolve original verification and prepare admitted publication
-        shell: bash
-        run: |
-          set -euo pipefail
-          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release prepare-publication --destination pypi --root "$GITHUB_WORKSPACE" --release-type "$RELEASE_TYPE" --components "$COMPONENTS" --optional-platforms "$OPTIONAL" --output .artifacts/release/shipping
-      - name: Consume immutable PyPI file identities before publication
-        id: preflight
-        shell: bash
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-stage --root "$GITHUB_WORKSPACE" --destination pypi --output .artifacts/release/shipping
-      - uses: actions/upload-artifact@v7
-        with:
-          name: pypi-publication-${{ github.sha }}
-          path: .artifacts/release/shipping
-          if-no-files-found: error
-  github-publication:
-    # OBS-01: concurrency is keyed by the actual publication resource
-    # (repository + release type + version + distribution service), not by the
-    # source SHA, so different revisions targeting the same release service are
-    # excluded concurrently. The source SHA remains an immutable admission and
-    # evidence attribute. Sequential retry safety, durable duplicate prevention,
-    # artifact digest conflicts and partial-success recovery are owned by the
-    # controller (ResolveCarrier/PublishCarrier) and its existing checks.
-    needs: [github-admission, release-request-validation]
-    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' }}
+      # Publication authority is evaluated only by the service controller
+      # with exact runtime evidence and the separate governing activation.
+      # Structural success here neither authorizes writes nor lifts HOLD.
+  github-independent-publication:
+    needs: [release-admission, release-request-validation]
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && needs.release-request-validation.outputs.production_target == 'true' && inputs.destination != 'pypi' }}
+    # The lock spans complete per-service materialization, all target writes,
+    # and finalization. It is independent of SHA and the PyPI publication.
     concurrency:
       group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-github-publication
       cancel-in-progress: false
@@ -600,145 +508,122 @@ jobs:
     permissions:
       contents: write
       actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-      - name: Verify exact clean checkout binding
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain --untracked-files=no)"
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
-          cache: true
-          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
-      - uses: actions/download-artifact@v8
-        with:
-          name: github-publication-${{ github.sha }}
-          path: .artifacts/release/shipping
-      - name: Publish one verified source-SHA Release
-        shell: bash
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release publish-carrier --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
-  pypi-publication:
-    # OBS-01: per-release, per-service concurrency identity independent of the
-    # GitHub publication path. Matrix components share the PyPI service lock.
-    needs: [pypi-admission, release-request-validation]
-    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && needs.pypi-admission.outputs.pypi_count != '' && needs.pypi-admission.outputs.pypi_count != '0' }}
-    concurrency:
-      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-pypi-publication-${{ matrix.component }}
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    environment: ${{ matrix.environment }}
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.pypi-admission.outputs.publication_matrix) }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: pypi-publication-${{ github.sha }}
-          path: .artifacts/release/shipping
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          clean: false
-      - name: Verify exact checkout binding
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain --untracked-files=no)"
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
-      - name: Recheck exact staged package before credential use
-        id: recheck
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-check --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
-      - name: Upload the admitted original wheel set
-        if: steps.recheck.outputs.upload_required == 'true'
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          user: __token__
-          password: ${{ secrets.PYPI_API_TOKEN }}
-          attestations: false
-          packages-dir: .artifacts/release/shipping/pypi/package
-  github-record:
-    needs: [github-publication, release-request-validation]
-    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' }}
-    concurrency:
-      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-github-record
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
-      - name: Verify exact clean checkout binding
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -z "$(git status --porcelain --untracked-files=no)"
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
-          cache: true
-          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
-      - uses: actions/download-artifact@v8
-        with:
-          name: github-publication-${{ github.sha }}
-          path: .artifacts/release/shipping
-      - name: Record the published Package composition and separate Package note
-        shell: bash
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release record-package --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
-  pypi-record:
-    needs: [pypi-admission, pypi-publication, release-request-validation]
-    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && !cancelled() && needs.pypi-admission.result == 'success' && (needs.pypi-admission.outputs.pypi_count == '0' || (needs.pypi-admission.outputs.pypi_count != '' && needs.pypi-publication.result == 'success')) }}
-    concurrency:
-      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-pypi-record
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact clean checkout binding
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+      - name: Materialize exact GitHub target set under service lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PTSIP_RELEASE_REQUEST_DESTINATION: ${{ inputs.destination }}
+          EXECUTOR_ROLE: ${{ inputs.executor_role }}
+          AMD_RUN: ${{ inputs.github_amd64_verification_run }}
+          AMD_ATTEMPT: ${{ inputs.github_amd64_verification_attempt }}
+          ARM_RUN: ${{ inputs.github_arm64_verification_run }}
+          ARM_ATTEMPT: ${{ inputs.github_arm64_verification_attempt }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
+          for coordinate in "$AMD_RUN" "$AMD_ATTEMPT" "$ARM_RUN" "$ARM_ATTEMPT"; do
+            [[ "$coordinate" =~ ^[1-9][0-9]*$ ]]
+          done
+          coverage=$(python3 - <<'PY'
+          import json, os
+          def coordinate(target, prefix):
+              return {"platform": target, "workflow_run_id": int(os.environ[prefix+"_RUN"]), "workflow_run_attempt": int(os.environ[prefix+"_ATTEMPT"])}
+          print(json.dumps([coordinate("windows-amd64","AMD"),coordinate("linux-amd64","AMD"),coordinate("linux-arm64","ARM")]))
+          PY
+          )
+          for target in windows-amd64 linux-amd64 linux-arm64; do
+            run="$AMD_RUN"
+            attempt="$AMD_ATTEMPT"
+            if [ "$target" = linux-arm64 ]; then
+              run="$ARM_RUN"
+              attempt="$ARM_ATTEMPT"
+            fi
+            go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release materialize-independent --root "$GITHUB_WORKSPACE" --destination github --native-target "$target" --run-id "$run" --verification-attempt "$attempt" --executor-role "$EXECUTOR_ROLE" --dry-run=false --coverage-json "$coverage" --output ".artifacts/release/independent/github-$target"
+          done
+      - name: Execute only independently admitted GitHub service
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release publish-independent-service --root "$GITHUB_WORKSPACE" --destination github --output .artifacts/release/independent
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: independent-github-result-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: .artifacts/release/independent
+          if-no-files-found: ignore
+  pypi-independent-publication:
+    needs: [release-admission, release-request-validation]
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && needs.release-request-validation.outputs.production_target == 'true' && inputs.destination != 'github' }}
+    concurrency:
+      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-pypi-publication
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    # Existing publisher routing declares the pypi environment and the
+    # PTSIP-only API token. No OIDC fallback or new credential is inferred.
+    environment: pypi
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
-          cache: true
-          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
-      - uses: actions/download-artifact@v8
-        with:
-          name: pypi-publication-${{ github.sha }}
-          path: .artifacts/release/shipping
-      - name: Confirm public PyPI digests
+      - name: Materialize exact PyPI target set under service lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PTSIP_RELEASE_REQUEST_DESTINATION: ${{ inputs.destination }}
+          EXECUTOR_ROLE: ${{ inputs.executor_role }}
+          VERIFY_RUN: ${{ inputs.pypi_verification_run }}
+          VERIFY_ATTEMPT: ${{ inputs.pypi_verification_attempt }}
         shell: bash
-        run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-verify --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          for coordinate in "$VERIFY_RUN" "$VERIFY_ATTEMPT"; do
+            [[ "$coordinate" =~ ^[1-9][0-9]*$ ]]
+          done
+          coverage=$(python3 - <<'PY'
+          import json, os
+          print(json.dumps([{"platform": target, "workflow_run_id": int(os.environ["VERIFY_RUN"]), "workflow_run_attempt": int(os.environ["VERIFY_ATTEMPT"])} for target in ["windows-amd64","linux-amd64","linux-arm64"]]))
+          PY
+          )
+          for target in windows-amd64 linux-amd64 linux-arm64; do
+            go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release materialize-independent --root "$GITHUB_WORKSPACE" --destination pypi --native-target "$target" --run-id "$VERIFY_RUN" --verification-attempt "$VERIFY_ATTEMPT" --executor-role "$EXECUTOR_ROLE" --dry-run=false --coverage-json "$coverage" --output ".artifacts/release/independent/pypi-$target"
+          done
+      - name: Execute only independently admitted PyPI service
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release publish-independent-service --root "$GITHUB_WORKSPACE" --destination pypi --output .artifacts/release/independent
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: independent-pypi-result-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: .artifacts/release/independent
+          if-no-files-found: ignore
+
+  # Actual History is a separate consumer of the independently observed
+  # publication, not the legacy shipping manifest or CI success. Its current
+  # unbound production evidence supplier must fail closed; no legacy record
+  # command is invoked from this workflow.

@@ -21,6 +21,7 @@ import (
 type RuntimeAdmissionObservation struct {
 	ExecutorObserved  bool
 	CandidateObserved bool
+	MandatoryObserved bool
 	ExecutorDetail    string
 	CandidateDetail   string
 	MandatoryDetail   string
@@ -61,6 +62,9 @@ func EvaluateRuntimeAdmission(root string, ev *boundary.AdmissionEvidence, candi
 			}
 			c.Detail = observation.CandidateDetail
 		case boundary.ConditionMandatoryEvidence:
+			if observation.MandatoryObserved && observation.ExecutorObserved && currentRuntimeMatches(ev) {
+				c.Status = boundary.ConditionSatisfied
+			}
 			c.Detail = observation.MandatoryDetail
 		}
 	}
@@ -142,6 +146,14 @@ func ObserveRuntimeAdmission(root string, ev *boundary.AdmissionEvidence, candid
 		out.CandidateObserved = true
 		out.CandidateDetail = "Exact main revision, clean tracked checkout, registered producing job, authenticated archive and candidate raw bytes independently matched."
 		out.MandatoryDetail = "PARTIAL: candidate producing-job archive and exact raw bytes confirmed; all mandatory build/install and target-coverage obligations are not yet established"
+		if len(ev.TargetCoverage) > 0 {
+			if err := observeServiceCoverage(root, ev, candidatePath, api, jobLog, archive); err == nil {
+				out.MandatoryObserved = true
+				out.MandatoryDetail = "Actual exact source and all three selected service targets independently verified against authenticated producing archives and build/install measurements."
+			} else {
+				out.MandatoryDetail += ": " + err.Error()
+			}
+		}
 	} else {
 		out.CandidateDetail += ": " + err.Error()
 	}

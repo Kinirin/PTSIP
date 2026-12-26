@@ -284,3 +284,44 @@ func TestOfficialRepositoryPlanAlignmentSatisfiedButAdmissionBlockedWithoutEvide
 		t.Fatalf("official repository publication gate: %v", err)
 	}
 }
+
+func TestAdmissionCoverageCoordinatesAreNeverVerificationClaims(t *testing.T) {
+	root := evaluationFixture(t)
+	evidence := validEvidence(ServiceGitHub)
+	evidence.TargetCoverage = []TargetVerificationCoordinate{
+		{Platform: "windows-amd64", WorkflowRunID: 1, WorkflowRunAttempt: 1},
+		{Platform: "linux-amd64", WorkflowRunID: 1, WorkflowRunAttempt: 1},
+		{Platform: "linux-arm64", WorkflowRunID: 2, WorkflowRunAttempt: 1},
+	}
+	d := EvaluatePublicationAdmission(root, evidence)
+	c := condition(d, ConditionMandatoryEvidence)
+	if c.Status != ConditionUnresolved || !strings.Contains(c.Detail, "TARGET_COVERAGE_RUNTIME_OBSERVATION_REQUIRED") ||
+		d.Status != AdmissionStatusBlocked || d.PublicationAuthorized {
+		t.Fatalf("caller coordinates incorrectly established verification: %+v", d)
+	}
+	// A forged, incomplete, or unsupported coordinate set remains blocked.
+	for _, tc := range []struct {
+		name   string
+		mutate func(*AdmissionEvidence)
+	}{
+		{"duplicate", func(e *AdmissionEvidence) { e.TargetCoverage[2].Platform = "linux-amd64" }},
+		{"absent", func(e *AdmissionEvidence) { e.TargetCoverage = e.TargetCoverage[:2] }},
+		{"unregistered", func(e *AdmissionEvidence) { e.TargetCoverage[2].Platform = "windows-arm64" }},
+		{"invalid_run", func(e *AdmissionEvidence) { e.TargetCoverage[2].WorkflowRunID = 0 }},
+		{"invalid_attempt", func(e *AdmissionEvidence) { e.TargetCoverage[2].WorkflowRunAttempt = 0 }},
+		{"unrecognized_candidate", func(e *AdmissionEvidence) { e.Artifact.Platform = "other" }},
+		{"missing_g06", func(e *AdmissionEvidence) { e.Verification = e.Verification[:3] }},
+		{"failed_install", func(e *AdmissionEvidence) { e.Verification[1].Result = "FAIL" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := validEvidence(ServiceGitHub)
+			e.TargetCoverage = append([]TargetVerificationCoordinate(nil), evidence.TargetCoverage...)
+			tc.mutate(e)
+			d := EvaluatePublicationAdmission(root, e)
+			c := condition(d, ConditionMandatoryEvidence)
+			if c.Status != ConditionUnsatisfied || d.PublicationAuthorized {
+				t.Fatalf("invalid coverage accepted: %+v", d)
+			}
+		})
+	}
+}

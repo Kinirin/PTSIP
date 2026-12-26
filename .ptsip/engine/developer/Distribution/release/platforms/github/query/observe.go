@@ -53,6 +53,7 @@ type Release struct {
 	ID          int64      `json:"id"`
 	Tag         string     `json:"tag_name"`
 	Name        string     `json:"name"`
+	Body        string     `json:"body"`
 	Draft       *bool      `json:"draft"`
 	Prerelease  *bool      `json:"prerelease"`
 	PublishedAt *time.Time `json:"published_at"`
@@ -69,6 +70,23 @@ func (c *Client) ReleaseByTag(ctx context.Context, tag string) (Release, error) 
 	}
 	if observed.ID <= 0 || observed.Tag != tag || observed.Draft == nil || observed.Prerelease == nil {
 		return Release{}, fmt.Errorf("GitHub response does not identify the requested release")
+	}
+	observed.ObservedAt = time.Now().UTC()
+	return observed, nil
+}
+
+// ReleaseByID reads the exact carrier during draft lifecycle before it is
+// necessarily addressable by the published release-by-tag endpoint.
+func (c *Client) ReleaseByID(ctx context.Context, id int64) (Release, error) {
+	var observed Release
+	if id <= 0 {
+		return observed, fmt.Errorf("invalid GitHub release ID")
+	}
+	if _, err := c.get(ctx, fmt.Sprintf("/releases/%d", id), &observed); err != nil {
+		return Release{}, err
+	}
+	if observed.ID != id || !validTag(observed.Tag) || observed.Draft == nil || observed.Prerelease == nil {
+		return Release{}, fmt.Errorf("GitHub response does not identify requested release")
 	}
 	observed.ObservedAt = time.Now().UTC()
 	return observed, nil

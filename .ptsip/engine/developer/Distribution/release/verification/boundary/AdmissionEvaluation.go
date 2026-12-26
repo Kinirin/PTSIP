@@ -106,25 +106,35 @@ type VerificationEvidence struct {
 	Origin             string `json:"origin"`
 }
 
+// TargetVerificationCoordinate selects an existing workflow run for independent
+// runtime observation. A coordinate is a lookup input, not verification evidence,
+// nor a caller-supplied assertion that an obligation passed.
+type TargetVerificationCoordinate struct {
+	Platform           string `json:"platform"`
+	WorkflowRunID      int64  `json:"workflow_run_id"`
+	WorkflowRunAttempt int64  `json:"workflow_run_attempt"`
+}
+
 // AdmissionEvidence is supplied by the caller/evaluator and describes the
 // release candidate being evaluated. Missing sections never become success:
 // each absence is reported as an unsatisfied or unresolved condition.
 type AdmissionEvidence struct {
-	SchemaVersion string                    `json:"schema_version"`
-	Repository    string                    `json:"repository"`
-	Ref           string                    `json:"ref"`
-	Event         string                    `json:"event"`
-	SourceSHA     string                    `json:"source_sha"`
-	HeadSHA       string                    `json:"head_sha"`
-	MainSHA       string                    `json:"main_sha"`
-	ReleaseType   string                    `json:"release_type"`
-	Version       string                    `json:"version"`
-	Destination   string                    `json:"destination"`
-	Service       string                    `json:"service"`
-	OwnerRevoked  bool                      `json:"owner_revoked"`
-	Executor      *ExecutorIdentityEvidence `json:"executor"`
-	Artifact      *ArtifactIdentity         `json:"artifact"`
-	Verification  []VerificationEvidence    `json:"verification"`
+	SchemaVersion  string                         `json:"schema_version"`
+	Repository     string                         `json:"repository"`
+	Ref            string                         `json:"ref"`
+	Event          string                         `json:"event"`
+	SourceSHA      string                         `json:"source_sha"`
+	HeadSHA        string                         `json:"head_sha"`
+	MainSHA        string                         `json:"main_sha"`
+	ReleaseType    string                         `json:"release_type"`
+	Version        string                         `json:"version"`
+	Destination    string                         `json:"destination"`
+	Service        string                         `json:"service"`
+	OwnerRevoked   bool                           `json:"owner_revoked"`
+	Executor       *ExecutorIdentityEvidence      `json:"executor"`
+	Artifact       *ArtifactIdentity              `json:"artifact"`
+	Verification   []VerificationEvidence         `json:"verification"`
+	TargetCoverage []TargetVerificationCoordinate `json:"target_coverage,omitempty"`
 }
 
 // AdmissionDecision is the condition-by-condition evaluation result. It never
@@ -288,6 +298,37 @@ func evaluateMandatoryEvidence(ev *AdmissionEvidence) Condition {
 			"MANDATORY_EVIDENCE_ABSENT: no verification evidence supplied"}
 	}
 	required := []string{ObligationBuild, ObligationInstall, ObligationTargetCoverage, ObligationG06}
+	if len(ev.TargetCoverage) != 0 {
+		// Operational coordinates are not PASS evidence. The runtime provider
+		// independently resolves all three exact-service, exact-source targets.
+		expected := map[string]bool{"windows-amd64": false, "linux-amd64": false, "linux-arm64": false}
+		for _, coordinate := range ev.TargetCoverage {
+			seen, registered := expected[coordinate.Platform]
+			if !registered || seen || coordinate.WorkflowRunID <= 0 || coordinate.WorkflowRunAttempt <= 0 {
+				return fail("INVALID_TARGET_COVERAGE_COORDINATE: distinct registered target and positive run/attempt required")
+			}
+			expected[coordinate.Platform] = true
+		}
+		for _, present := range expected {
+			if !present {
+				return fail("TARGET_COVERAGE_COORDINATES_INCOMPLETE")
+			}
+		}
+		platform := ev.Artifact.Platform
+		var candidateCoordinate string
+		switch {
+		case (platform == "windows-x64" || platform == "windows-amd64") && ev.Artifact.Architecture == "amd64":
+			candidateCoordinate = "windows-amd64"
+		case (platform == "linux-x64" || platform == "linux-amd64") && ev.Artifact.Architecture == "amd64":
+			candidateCoordinate = "linux-amd64"
+		case platform == "linux-arm64" && ev.Artifact.Architecture == "arm64":
+			candidateCoordinate = "linux-arm64"
+		}
+		if candidateCoordinate == "" {
+			return fail("TARGET_COVERAGE_CANDIDATE_MISMATCH")
+		}
+		required = []string{ObligationBuild, ObligationInstall, ObligationG06}
+	}
 	for _, obligation := range required {
 		found := false
 		for _, item := range ev.Verification {
@@ -317,6 +358,10 @@ func evaluateMandatoryEvidence(ev *AdmissionEvidence) Condition {
 		if !found {
 			return fail("MANDATORY_OBLIGATION_MISSING: " + obligation)
 		}
+	}
+	if len(ev.TargetCoverage) != 0 {
+		return Condition{ConditionMandatoryEvidence, ConditionUnresolved,
+			"TARGET_COVERAGE_RUNTIME_OBSERVATION_REQUIRED: lookup coordinates and caller evidence are not operational verification"}
 	}
 	return Condition{ConditionMandatoryEvidence, ConditionSatisfied,
 		fmt.Sprintf("mandatory G02 build/install/target-coverage accounting and G06 provenance evidence bound to source and artifact digest for %s", ev.Service)}

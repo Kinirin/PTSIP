@@ -31,11 +31,11 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 	p := github.NativePackage{FileName: "ptsip-0.3.8-linux-amd64.zip", Target: github.NativeTarget{OS: "linux", Architecture: "amd64"}, ArchiveFormat: "zip", SourceRevision: source, Version: "0.3.8", SHA256: digest}
 	prepared := github.ReleasePreparation{Repository: cfg.Repository, Package: p, BuildVerified: true, PublicationAction: "not_executed"}
 	cases := []struct {
-		name                                                                                                     string
-		existing, duplicate, conflict, published, wrongTag, wrongResponse, missingAfter, wrongBytes, crossSource bool
-		prerelease, listingAbsent, listingMismatch, interveningExact, interveningConflict                        bool
-		wantUploads                                                                                              int
-		fail                                                                                                     bool
+		name                                                                                                                string
+		existing, duplicate, conflict, published, wrongTag, wrongResponse, missingAfter, wrongBytes, crossSource            bool
+		prerelease, listingAbsent, listingMismatch, interveningExact, interveningConflict, draftLookup404, fallbackWrongTag bool
+		wantUploads                                                                                                         int
+		fail                                                                                                                bool
 	}{
 		{name: "draft upload and exact readback", wantUploads: 1},
 		{name: "sequential identical retry", existing: true},
@@ -44,6 +44,8 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 		{name: "duplicate filename", existing: true, duplicate: true, fail: true},
 		{name: "wrong source tag", wrongTag: true, fail: true},
 		{name: "prerelease carrier refused", prerelease: true, fail: true},
+		{name: "draft tag endpoint absent resolved by stable ID", draftLookup404: true, wantUploads: 1},
+		{name: "draft fallback mismatched tag", draftLookup404: true, fallbackWrongTag: true, fail: true},
 		{name: "source carrier omitted from listing", listingAbsent: true, fail: true},
 		{name: "source carrier listing mismatched identity", listingMismatch: true, fail: true},
 		{name: "intervening exact asset reused", interveningExact: true},
@@ -78,7 +80,16 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 					}
 					return ghOperationalResponse(r, 200, fmt.Sprintf(`{"ref":"refs/tags/%s","object":{"type":"commit","sha":"%s"}}`, tag, sha)), nil
 				case strings.Contains(r.URL.Path, "/releases/tags/"):
+					if tc.draftLookup404 {
+						return ghOperationalResponse(r, 404, "{}"), nil
+					}
 					return ghOperationalResponse(r, 200, fmt.Sprintf(`{"id":42,"tag_name":"%s","draft":%t,"prerelease":%t}`, tag, !tc.published, tc.prerelease)), nil
+				case strings.HasSuffix(r.URL.Path, "/releases/42"):
+					observedTag := tag
+					if tc.fallbackWrongTag {
+						observedTag = "ptsip-release-" + strings.Repeat("b", 40)
+					}
+					return ghOperationalResponse(r, 200, fmt.Sprintf(`{"id":42,"tag_name":"%s","draft":true,"prerelease":false}`, observedTag)), nil
 				case strings.HasSuffix(r.URL.Path, "/releases"):
 					rows := []map[string]any{{"id": 42, "tag_name": tag, "name": "renamed current", "draft": !tc.published}}
 					if tc.listingAbsent {

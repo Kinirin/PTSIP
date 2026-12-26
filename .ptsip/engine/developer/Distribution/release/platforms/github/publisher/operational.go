@@ -3,6 +3,7 @@ package publisher
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -131,37 +132,87 @@ func NewOperationalBinding(ctx context.Context, config github.QueryInput, tag st
 }
 
 func observeCarrier(ctx context.Context, client *query.Client, tag, source string) (query.Release, error) {
-	ref, err := client.TagReference(ctx, tag)
-	if err != nil {
+	if err := observeSourceTag(ctx, client, tag, source); err != nil {
 		return query.Release{}, err
-	}
-	object := ref.Object
-	seen := map[string]bool{}
-	for object.Type == "tag" {
-		if len(seen) >= 8 || seen[object.SHA] {
-			return query.Release{}, fmt.Errorf("ambiguous GitHub annotated tag chain")
-		}
-		seen[object.SHA] = true
-		next, err := client.AnnotatedTag(ctx, object.SHA)
-		if err != nil {
-			return query.Release{}, err
-		}
-		if next.Tag != tag {
-			return query.Release{}, fmt.Errorf("GitHub annotated tag differs")
-		}
-		object = next.Object
-	}
-	if object.Type != "commit" || object.SHA != source {
-		return query.Release{}, fmt.Errorf("GitHub release source tag differs")
 	}
 	release, err := client.ReleaseByTag(ctx, tag)
 	if err != nil {
-		return query.Release{}, err
+		var lookup query.HTTPError
+		if !errors.As(err, &lookup) || lookup.Status != http.StatusNotFound {
+			return query.Release{}, err
+		}
+		// A draft may not yet be addressable by the published tag endpoint.
+		// Reuse only a unique matching ID independently obtained by listing.
+		id, err := sourceCarrierID(ctx, client, tag)
+		if err != nil || id <= 0 {
+			return query.Release{}, fmt.Errorf("GitHub source carrier unavailable")
+		}
+		release, err = client.ReleaseByID(ctx, id)
+		if err != nil {
+			return query.Release{}, err
+		}
+		if release.Tag != tag || release.Draft == nil || !*release.Draft {
+			return query.Release{}, fmt.Errorf("GitHub draft lookup differs from listing")
+		}
 	}
 	if release.Prerelease == nil || *release.Prerelease {
 		return query.Release{}, fmt.Errorf("GitHub package carrier is not a stable release")
 	}
 	return release, nil
+}
+
+func observeSourceTag(ctx context.Context, client *query.Client, tag, source string) error {
+	ref, err := client.TagReference(ctx, tag)
+	if err != nil {
+		return err
+	}
+	object := ref.Object
+	seen := map[string]bool{}
+	for object.Type == "tag" {
+		if len(seen) >= 8 || seen[object.SHA] {
+			return fmt.Errorf("ambiguous GitHub annotated tag chain")
+		}
+		seen[object.SHA] = true
+		next, err := client.AnnotatedTag(ctx, object.SHA)
+		if err != nil {
+			return err
+		}
+		if next.Tag != tag {
+			return fmt.Errorf("GitHub annotated tag differs")
+		}
+		object = next.Object
+	}
+	if object.Type != "commit" || object.SHA != source {
+		return fmt.Errorf("GitHub release source tag differs")
+	}
+	return nil
+}
+
+func sourceCarrierID(ctx context.Context, client *query.Client, tag string) (int64, error) {
+	var id int64
+	seen := map[int64]bool{}
+	for page := 1; page <= 100; page++ {
+		rows, more, err := client.Releases(ctx, page)
+		if err != nil {
+			return 0, err
+		}
+		for _, row := range rows {
+			if seen[row.ID] {
+				return 0, fmt.Errorf("duplicate GitHub release listing identity")
+			}
+			seen[row.ID] = true
+			if row.Tag == tag {
+				if id != 0 {
+					return 0, fmt.Errorf("duplicate source release carrier")
+				}
+				id = row.ID
+			}
+		}
+		if !more {
+			return id, nil
+		}
+	}
+	return 0, fmt.Errorf("GitHub release pagination exceeded bound")
 }
 
 // observeAsset accepts exactly one matching immutable file, and never

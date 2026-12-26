@@ -216,7 +216,7 @@ func ObserveIndependentCandidate(root, source, version string, sel IndependentSe
 // MaterializeIndependentCandidate is read-only with respect to provider state.
 // It requires an actual current main release workflow request, then writes
 // exact local bytes and candidate coordinates; it performs no publication.
-func MaterializeIndependentCandidate(root, output string, selection IndependentSelection, role, destination string, dryRun bool) (IndependentMaterialization, error) {
+func MaterializeIndependentCandidate(root, output string, selection IndependentSelection, role, destination string, dryRun bool, coverage ...boundary.TargetVerificationCoordinate) (IndependentMaterialization, error) {
 	var result IndependentMaterialization
 	source := os.Getenv("GITHUB_SHA")
 	runID, err := strconv.ParseInt(os.Getenv("GITHUB_RUN_ID"), 10, 64)
@@ -231,7 +231,15 @@ func MaterializeIndependentCandidate(root, output string, selection IndependentS
 	if err != nil {
 		return result, err
 	}
-	ev := boundary.AdmissionEvidence{Repository: "Kinirin/PTSIP", Ref: "refs/heads/main", Event: "workflow_dispatch", SourceSHA: source, HeadSHA: source, MainSHA: source, ReleaseType: "PTSIP_PACKAGE", Version: version, Destination: destination, Service: selection.Service,
+	if len(coverage) > 0 || !dryRun {
+		if err := validateCoverageCoordinates(coverage, selection.Platform, selection.RunID, selection.Attempt); err != nil {
+			return result, err
+		}
+		if err := verifyReleaseTargetScope(root, selection.Service, version); err != nil {
+			return result, err
+		}
+	}
+	ev := boundary.AdmissionEvidence{TargetCoverage: coverage, Repository: "Kinirin/PTSIP", Ref: "refs/heads/main", Event: "workflow_dispatch", SourceSHA: source, HeadSHA: source, MainSHA: source, ReleaseType: "PTSIP_PACKAGE", Version: version, Destination: destination, Service: selection.Service,
 		Executor: &boundary.ExecutorIdentityEvidence{Role: role, Repository: "Kinirin/PTSIP", WorkflowPath: ".github/workflows/tooling-release.yml", WorkflowRef: "refs/heads/main", Event: "workflow_dispatch", RunID: runID, RunAttempt: attempt, ProducingJob: "release-request-validation", ActorLogin: os.Getenv("GITHUB_ACTOR"), DelegationRef: "MPD-ARCH-5000#SRC-0009/temporary_publication_admission_20261220#execution_delegation"}}
 	scope := boundary.ManualScope{Repository: ev.Repository, Ref: ev.Ref, Event: ev.Event, Executor: role, ReleaseType: ev.ReleaseType, Version: version, Source: source, Head: source, Main: source}
 	if err := scope.Check(); err != nil || !currentRuntimeMatches(&ev) {
@@ -289,10 +297,23 @@ func MaterializeIndependentCandidate(root, output string, selection IndependentS
 	if err = os.WriteFile(candidate, raw, 0600); err != nil {
 		return result, err
 	}
+	absoluteRoot, err := filepath.Abs(root)
+	if err != nil {
+		return result, err
+	}
+	absoluteCandidate, err := filepath.Abs(candidate)
+	if err != nil {
+		return result, err
+	}
+	relativeCandidate, err := filepath.Rel(absoluteRoot, absoluteCandidate)
+	if err != nil || relativeCandidate == ".." || strings.HasPrefix(relativeCandidate, ".."+string(filepath.Separator)) {
+		return result, fmt.Errorf("candidate outside repository-relative materialization path")
+	}
+	relativeCandidate = filepath.ToSlash(relativeCandidate)
 	if result.Preview.GitHub != nil {
-		result.Preview.GitHub.ContentsPath = candidate
+		result.Preview.GitHub.ContentsPath = relativeCandidate
 	} else {
-		result.Preview.PyPI.ContentsPath = candidate
+		result.Preview.PyPI.ContentsPath = relativeCandidate
 	}
 	preview, err := PreviewPublication(root, result.Preview)
 	if err != nil || !preview.PreviewExecuted || preview.PublishExecuted || preview.PublicationAuthorized {

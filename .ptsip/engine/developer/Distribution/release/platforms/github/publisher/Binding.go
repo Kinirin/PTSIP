@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/internal/operationalgrant"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/internal/publisherbytes"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/boundary"
@@ -26,6 +27,23 @@ type ExecutionBinding struct {
 // identity, the independent Build verification, and the common admission gate.
 // No binding can replace the gate. A missing production binding fails closed.
 func RunWithBinding(root, mode string, scope boundary.ManualScope, request github.NativePackageRequest, candidate github.NativePackage, contents io.Reader, evidence github.VerifiedReleasePackage, binding ExecutionBinding) (out github.ReleasePreparation, runErr error) {
+	return runWithBinding(root, mode, scope, request, candidate, contents, evidence, binding, func() error { return boundary.RequirePublication(root) })
+}
+
+// RunWithOperationalBinding retains all existing exact byte and independent
+// Build checks, but requires the opaque, actual-runtime operational grant.
+// Neither caller-supplied coordinates nor a valid ordinary preview authorize it.
+func RunWithOperationalBinding(root string, scope boundary.ManualScope, request github.NativePackageRequest, candidate github.NativePackage, contents io.Reader, evidence github.VerifiedReleasePackage, binding ExecutionBinding, permit operationalgrant.Permit, claim operationalgrant.Binding) (github.ReleasePreparation, error) {
+	if claim.Repository != scope.Repository || claim.Ref != scope.Ref || claim.Event != scope.Event || claim.Role != scope.Executor || claim.ReleaseType != scope.ReleaseType || claim.Version != scope.Version ||
+		claim.SourceSHA != scope.Source || claim.SourceSHA != candidate.SourceRevision || claim.Version != candidate.Version || claim.Service != boundary.ServiceGitHub ||
+		claim.FileName != candidate.FileName || claim.SHA256 != candidate.SHA256 || claim.SizeBytes != evidence.ByteCount ||
+		claim.Platform != candidate.Target.OS+"-"+candidate.Target.Architecture || claim.Architecture != candidate.Target.Architecture || claim.Stage != "VERIFIED" {
+		return github.ReleasePreparation{}, fmt.Errorf("GitHub operational permit coordinates differ from exact candidate")
+	}
+	return runWithBinding(root, "publish", scope, request, candidate, contents, evidence, binding, func() error { return boundary.RequireOperationalPublication(root, permit, claim) })
+}
+
+func runWithBinding(root, mode string, scope boundary.ManualScope, request github.NativePackageRequest, candidate github.NativePackage, contents io.Reader, evidence github.VerifiedReleasePackage, binding ExecutionBinding, authorize func() error) (out github.ReleasePreparation, runErr error) {
 	if mode != "dry-run" && mode != "publish" {
 		return github.ReleasePreparation{}, github.Failure{Code: "GITHUB_OPERATION_UNKNOWN", Detail: "unrecognized GitHub publisher action"}
 	}
@@ -70,7 +88,7 @@ func RunWithBinding(root, mode string, scope boundary.ManualScope, request githu
 	}
 	// No publication transport is callable before this gate. The current
 	// G04 plan is HOLD, so the following binding remains unreachable.
-	if err := boundary.RequirePublication(root); err != nil {
+	if err := authorize(); err != nil {
 		return result, err
 	}
 	if binding.Publish == nil {

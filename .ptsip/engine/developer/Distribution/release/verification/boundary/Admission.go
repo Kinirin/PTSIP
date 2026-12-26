@@ -11,6 +11,7 @@ import (
 )
 
 const AdmissionPath = ".ptsip/contracts/release/Platform/Common/admission.json"
+const OperationalAdmissionRef = AdmissionPath + "#/operational_admission"
 
 // CheckAdmissionContract validates routing and constraints only. No candidate
 // acquires publication authority from a checked-in projection.
@@ -55,7 +56,13 @@ func CheckAdmissionContract(root string) error {
 		"trigger":              "workflow_dispatch",
 		"services":             []any{"GITHUB_NATIVE_ZIP", "PYPI_WHEEL"},
 		"termination":          "RELEASE_COMPLETION_OR_OWNER_REVOCATION",
-		"required_conditions":  []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
+		"operational_admission": map[string]any{
+			"observations":                   "INDEPENDENT_RUNTIME_OBSERVATION_OF_ALL_REQUIRED_CONDITIONS",
+			"activation":                     "EXPLICIT_APPLICABLE_GOVERNING_PLAN_ACTIVATION_REQUIRED",
+			"permit":                         "IN_MEMORY_EXACT_ARTIFACT_AND_RELEASE_INVOCATION",
+			"caller_reports_grant_authority": false,
+		},
+		"required_conditions": []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
 	}
 	dec := json.NewDecoder(f)
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/internal/operationalgrant"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/internal/publisherbytes"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/pypi"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/boundary"
@@ -22,6 +23,23 @@ type ExecutionBinding struct {
 }
 
 func RunWithBinding(root, mode string, scope boundary.ManualScope, request pypi.WheelProduction, candidate pypi.WheelFile, contents io.Reader, evidence pypi.IndependentlyCheckedWheel, binding ExecutionBinding) (out pypi.UploadPreview, runErr error) {
+	return runWithBinding(root, mode, scope, request, candidate, contents, evidence, binding, func() error { return boundary.RequirePublication(root) })
+}
+
+// RunWithOperationalBinding requires the opaque actual-runtime grant and an
+// exact candidate claim; the ordinary public entrypoint remains fail-closed.
+func RunWithOperationalBinding(root string, scope boundary.ManualScope, request pypi.WheelProduction, candidate pypi.WheelFile, contents io.Reader, evidence pypi.IndependentlyCheckedWheel, binding ExecutionBinding, permit operationalgrant.Permit, claim operationalgrant.Binding) (pypi.UploadPreview, error) {
+	target := candidate.Compatibility.NativeTarget
+	if claim.Repository != scope.Repository || claim.Ref != scope.Ref || claim.Event != scope.Event || claim.Role != scope.Executor || claim.ReleaseType != scope.ReleaseType || claim.Version != scope.Version ||
+		claim.SourceSHA != scope.Source || claim.SourceSHA != candidate.Revision || claim.Version != candidate.Version || claim.Service != boundary.ServicePyPI ||
+		claim.FileName != candidate.Filename || claim.SHA256 != candidate.BytesSHA256 || claim.SizeBytes != evidence.MeasuredSize ||
+		claim.Platform != target.OS+"-"+target.Architecture || claim.Architecture != target.Architecture || claim.Stage != "VERIFIED" {
+		return pypi.UploadPreview{}, fmt.Errorf("PyPI operational permit coordinates differ from exact candidate")
+	}
+	return runWithBinding(root, "publish", scope, request, candidate, contents, evidence, binding, func() error { return boundary.RequireOperationalPublication(root, permit, claim) })
+}
+
+func runWithBinding(root, mode string, scope boundary.ManualScope, request pypi.WheelProduction, candidate pypi.WheelFile, contents io.Reader, evidence pypi.IndependentlyCheckedWheel, binding ExecutionBinding, authorize func() error) (out pypi.UploadPreview, runErr error) {
 	if mode != "dry-run" && mode != "publish" {
 		return pypi.UploadPreview{}, pypi.Issue{Kind: "unknown-distribution-operation", Message: "unrecognized PyPI publisher action"}
 	}
@@ -64,7 +82,7 @@ func RunWithBinding(root, mode string, scope boundary.ManualScope, request pypi.
 		}
 		return result, nil
 	}
-	if err := boundary.RequirePublication(root); err != nil {
+	if err := authorize(); err != nil {
 		return result, err
 	}
 	if binding.Publish == nil {
