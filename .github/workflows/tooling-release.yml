@@ -29,6 +29,30 @@ on:
         type: choice
         default: PROJECT_OWNER
         options: [PROJECT_OWNER, AGENT_1]
+      github_amd64_verification_run:
+        description: 'Optional exact AMD64 ZIP verification workflow run ID (non-publishing materialization)'
+        type: string
+        default: ''
+      github_amd64_verification_attempt:
+        description: 'Exact AMD64 ZIP verification attempt'
+        type: string
+        default: ''
+      github_arm64_verification_run:
+        description: 'Optional exact ARM64 ZIP verification workflow run ID (non-publishing materialization)'
+        type: string
+        default: ''
+      github_arm64_verification_attempt:
+        description: 'Exact ARM64 ZIP verification attempt'
+        type: string
+        default: ''
+      pypi_verification_run:
+        description: 'Optional exact native Wheel verification workflow run ID (non-publishing materialization)'
+        type: string
+        default: ''
+      pypi_verification_attempt:
+        description: 'Exact native Wheel verification attempt'
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -357,6 +381,81 @@ jobs:
         with:
           name: non-publishing-verification-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: .artifacts/release/evidence
+          if-no-files-found: error
+  github-independent-preparation:
+    needs: release-request-validation
+    if: ${{ inputs.dry_run == true && needs.release-request-validation.outputs.production_target == 'true' && inputs.destination != 'pypi' && inputs.github_amd64_verification_run != '' && inputs.github_amd64_verification_attempt != '' && inputs.github_arm64_verification_run != '' && inputs.github_arm64_verification_attempt != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: windows-amd64, run: "${{ inputs.github_amd64_verification_run }}", attempt: "${{ inputs.github_amd64_verification_attempt }}"}
+          - {target: linux-amd64, run: "${{ inputs.github_amd64_verification_run }}", attempt: "${{ inputs.github_amd64_verification_attempt }}"}
+          - {target: linux-arm64, run: "${{ inputs.github_arm64_verification_run }}", attempt: "${{ inputs.github_arm64_verification_attempt }}"}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+      - name: Materialize independent verified ZIP (no publication)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PTSIP_RELEASE_REQUEST_DESTINATION: ${{ inputs.destination }}
+          EXECUTOR_ROLE: ${{ inputs.executor_role }}
+          TARGET: ${{ matrix.target }}
+          VERIFY_RUN: ${{ matrix.run }}
+          VERIFY_ATTEMPT: ${{ matrix.attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release materialize-independent --root "$GITHUB_WORKSPACE" --destination github --native-target "$TARGET" --run-id "$VERIFY_RUN" --verification-attempt "$VERIFY_ATTEMPT" --executor-role "$EXECUTOR_ROLE" --dry-run=true --output ".artifacts/release/independent/github-$TARGET"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: independent-materialization-github-${{ matrix.target }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: .artifacts/release/independent/github-${{ matrix.target }}
+          if-no-files-found: error
+  pypi-independent-preparation:
+    needs: release-request-validation
+    if: ${{ inputs.dry_run == true && needs.release-request-validation.outputs.production_target == 'true' && inputs.destination != 'github' && inputs.pypi_verification_run != '' && inputs.pypi_verification_attempt != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [windows-amd64, linux-amd64, linux-arm64]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+      - name: Materialize independent verified Wheel (no publication)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PTSIP_RELEASE_REQUEST_DESTINATION: ${{ inputs.destination }}
+          EXECUTOR_ROLE: ${{ inputs.executor_role }}
+          TARGET: ${{ matrix.target }}
+          VERIFY_RUN: ${{ inputs.pypi_verification_run }}
+          VERIFY_ATTEMPT: ${{ inputs.pypi_verification_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release materialize-independent --root "$GITHUB_WORKSPACE" --destination pypi --native-target "$TARGET" --run-id "$VERIFY_RUN" --verification-attempt "$VERIFY_ATTEMPT" --executor-role "$EXECUTOR_ROLE" --dry-run=true --output ".artifacts/release/independent/pypi-$TARGET"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: independent-materialization-pypi-${{ matrix.target }}-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: .artifacts/release/independent/pypi-${{ matrix.target }}
           if-no-files-found: error
   release-admission:
     needs: release-request-validation

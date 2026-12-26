@@ -88,6 +88,13 @@ func TestGitHubNativeBuildAndInstall(t *testing.T) {
 		t.Fatalf("unexpected non-publishing GitHub preparation: %+v", prepared)
 	}
 	t.Logf("actual GitHub config and exact native artifact prepared, publication not executed: %+v", prepared)
+	// The authenticated native artifact archive includes this existing log.
+	// Emit the exact typed independent measurement, not reconstructed labels.
+	raw, err := json.Marshal(verified)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("publisher-github-measurement=%s", raw)
 }
 
 // A prepared artifact is tied to a committed config for the same source.

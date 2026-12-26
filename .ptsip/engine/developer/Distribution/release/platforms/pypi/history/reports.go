@@ -15,10 +15,10 @@ import (
 // producerReport is the existing Build Output.MarshalJSON projection.
 // WheelPath is diagnostic only and is never opened.
 type producerReport struct {
-	WheelPath string `json:"wheel_path"`
-	Wheel pypi.WheelFile `json:"wheel"`
-	Checks pypi.WheelChecks `json:"production_checks"`
-	Size int64 `json:"size"`
+	WheelPath string           `json:"wheel_path"`
+	Wheel     pypi.WheelFile   `json:"wheel"`
+	Checks    pypi.WheelChecks `json:"production_checks"`
+	Size      int64            `json:"size"`
 }
 
 func strictReport(raw []byte, result any) error {
@@ -82,10 +82,10 @@ func readReports(raw []byte) (producerReport, pypi.IndependentlyCheckedWheel, er
 	return producer, independent, nil
 }
 
-// checkReports validates consistency, not authenticity of the report supplier.
+// CheckReports validates consistency, not authenticity of the report supplier.
 // Never promote these results to admitted History evidence without the
 // independent provenance gate in the service consumer.
-func checkReports(config pypi.Config, project, version, revision, filename, digest string, target pypi.WheelTarget,
+func CheckReports(config pypi.Config, project, version, revision, filename, digest string, target pypi.WheelTarget,
 	raw, wheelBytes []byte,
 ) (pypi.WheelHandoff, pypi.IndependentlyCheckedWheel, error) {
 	producer, independent, err := readReports(raw)

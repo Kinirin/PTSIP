@@ -39,6 +39,10 @@ func main() {
 	engineProof := f.String("engine-proof", "", "independent engine source verification receipt")
 	evidencePath := f.String("evidence", "", "admission evidence JSON (evaluate-admission)")
 	previewPath := f.String("preview", "", "Publisher preview spec JSON (preview-publication)")
+	verificationAttempt := f.Int64("verification-attempt", 0, "exact verification workflow attempt")
+	nativeTarget := f.String("native-target", "", "registered native target for independent materialization")
+	executorRole := f.String("executor-role", "", "self-declared role in current authenticated release request")
+	dryRun := f.Bool("dry-run", true, "materialize a non-publishing release request only")
 	f.Parse(os.Args[2:])
 	// Publication commands are reachable only through the independent CTRL
 	// normative admission gate. No legacy developer policy resolver fallback.
@@ -58,6 +62,22 @@ func main() {
 		if len(decision.Unsatisfied) > 0 {
 			exitCode = 4
 		}
+	case "materialize-independent":
+		service := ""
+		switch *destination {
+		case "github":
+			service = boundary.ServiceGitHub
+		case "pypi":
+			service = boundary.ServicePyPI
+		default:
+			err = fmt.Errorf("select exactly one service for materialization")
+		}
+		if err != nil {
+			break
+		}
+		value, err = release.MaterializeIndependentCandidate(*root, *output, release.IndependentSelection{
+			Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt,
+		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun)
 	case "publish-independent":
 		var evidence *boundary.AdmissionEvidence
 		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)

@@ -241,6 +241,7 @@ type actualReleaseRequest struct {
 		Role        string `json:"executor_role"`
 		Type        string `json:"release_type"`
 		Destination string
+		DryRun      string `json:"dry_run"`
 	}
 	Production bool `json:"production_target"`
 	Identity   struct {
@@ -268,6 +269,12 @@ type actualReleaseJob struct {
 }
 
 func observeReleaseRequest(ev *boundary.AdmissionEvidence, api ReleaseAPI, jobLog, archive func(int64) ([]byte, error)) error {
+	return observeReleaseRequestMode(ev, api, jobLog, archive, false)
+}
+
+// A diagnostic materializer can observe an explicitly non-publishing request.
+// Runtime publication admission never accepts this dry-run record.
+func observeReleaseRequestMode(ev *boundary.AdmissionEvidence, api ReleaseAPI, jobLog, archive func(int64) ([]byte, error), dryRun bool) error {
 	x := ev.Executor
 	if x == nil || !artifactSourcePattern.MatchString(ev.SourceSHA) || x.RunID <= 0 || x.RunAttempt <= 0 {
 		return fmt.Errorf("release request coordinates incomplete")
@@ -299,6 +306,9 @@ func observeReleaseRequest(ev *boundary.AdmissionEvidence, api ReleaseAPI, jobLo
 	}
 	if request.Schema != "ptsip-release-request-evidence/v1" || request.Repository != ev.Repository || request.Ref != ev.Ref || request.Event != ev.Event || request.Source != ev.SourceSHA || request.Version != ev.Version || request.Run != runID || request.Attempt != attempt || request.Actor != run.Actor.Login || request.Inputs.Role != x.Role || request.Inputs.Type != ev.ReleaseType || request.Inputs.Destination != ev.Destination || !request.Production || request.Identity.Source != "GITHUB_EVENT_AND_RUN_CONTEXT" || request.Identity.Workflow != "Kinirin/PTSIP/.github/workflows/tooling-release.yml@refs/heads/main" || request.Identity.Run != runID || request.Identity.Attempt != attempt || request.Identity.Actor != run.Actor.Login {
 		return fmt.Errorf("authenticated request evidence does not bind expected self-declaration and target")
+	}
+	if request.Inputs.DryRun != strconv.FormatBool(dryRun) {
+		return fmt.Errorf("release request dry-run mode does not match required invocation")
 	}
 	if job.Schema != "ptsip-release-job-evidence/v1" || job.Repository != ev.Repository || job.Source != ev.SourceSHA || job.Run != runID || job.Attempt != attempt || job.Job != "release-request-validation" || job.Status != "success" || job.Outcome != "success" {
 		return fmt.Errorf("job evidence did not confirm successful validation")
