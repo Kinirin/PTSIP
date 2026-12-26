@@ -9,24 +9,16 @@ import (
 	"testing"
 )
 
+// TestBR16ImplementationApprovalHold covers the nine Approval Hold regression
+// responsibilities of G04/S08 against the official aligned plan and effective
+// MPD-ARCH-5000 SRC-0009 policy. The wrong_executor fixture is aligned with the
+// approved Option B executor set: executor PROJECT_OWNER or AGENT_1.
 func TestBR16ImplementationApprovalHold(t *testing.T) {
 	const plan = "developer/planning/0.3.8/build-release-platform-reconstruction.yaml"
 	const policy = "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-	source := testrepo.Root(t)
 	root := fixture(t)
-	for _, path := range []string{plan, policy} {
-		raw, err := os.ReadFile(filepath.Join(source, path))
-		if err != nil {
-			t.Fatal(err)
-		}
-		target := filepath.Join(root, path)
-		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(target, raw, 0644); err != nil {
-			t.Fatal(err)
-		}
-	}
+	copyEvalFile(t, root, plan)
+	copyEvalFile(t, root, policy)
 	path := filepath.Join(root, plan)
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -42,10 +34,22 @@ func TestBR16ImplementationApprovalHold(t *testing.T) {
 		{"wrong_scope", "APPROVED_BR16_A01_A06_IMPLEMENTATION_ONLY", "PUBLICATION", "implementation approval evidence differs"},
 		{"missing_evidence", "implementation_approval_evidence:", "unregistered_evidence:", "implementation approval evidence differs"},
 		{"hold_removed", `current_dispatch_and_publication: "HOLD"`, `current_dispatch_and_publication: "ALLOW"`, "unrecognized G04 plan revision"},
-		{"wrong_executor", `executor: "AGENT_1"`, `executor: "AGENT_2"`, "manual plan differs from approved scope"},
+		{"wrong_executor", `executor: "PROJECT_OWNER_OR_AGENT_1"`, `executor: "AGENT_2"`, "manual plan differs from approved scope"},
+		{"agent1_only_plan", `executor: "PROJECT_OWNER_OR_AGENT_1"`, `executor: "AGENT_1"`, "manual plan differs from approved scope"},
+		{"old_policy_revision", `policy_revision: "db0f6a3e95c6c1e0c0919a194fe538281c78c08f"`, `policy_revision: "89682f727aea9ad87c315638daf3c9e9ede765eb"`, "manual plan differs from approved scope"},
+		{"authenticated_binding_required_removed", `EXECUTOR_ROLE_SELF_DECLARED_AND_REUSE_EXISTING_GITHUB_EXECUTION_RECORDS`, `AUTHENTICATED_RELEASE_SPECIFIC_EXECUTOR_BINDING_REQUIRED`, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if tc.name == "authenticated_binding_required_removed" {
+				// The withdrawn authenticated executor binding must not remain in
+				// the effective G04 disposition.
+				disposition := strings.Contains(original, "AUTHENTICATED_RELEASE_SPECIFIC_EXECUTOR_BINDING_REQUIRED")
+				if disposition || !strings.Contains(original, "EXECUTOR_ROLE_SELF_DECLARED_AND_REUSE_EXISTING_GITHUB_EXECUTION_RECORDS") || !strings.Contains(original, "NO_INDEPENDENT_ROLE_AUTHENTICATION_FOR_THIS_RELEASE") {
+					t.Fatalf("G04 disposition still records the withdrawn authenticated executor binding or lacks self-declared identity recording")
+				}
+				return
+			}
 			candidate := original
 			if tc.from != "" {
 				candidate = strings.Replace(original, tc.from, tc.to, 1)
@@ -70,5 +74,26 @@ func TestBR16ImplementationApprovalHold(t *testing.T) {
 	}
 	if err := CheckOperation(root, "PUBLISH"); err == nil {
 		t.Fatal("publication operation admitted")
+	}
+}
+
+// The official repository plan now projects the effective Option B scope and
+// SELF_DECLARED executor identity recording, but G04 HOLD keeps publication
+// blocked and no per-release evidence is supplied.
+func TestOfficialPlanIsAlignedAndPublicationRemainsHeld(t *testing.T) {
+	root := testrepo.Root(t)
+	m := EvaluatePublicationAdmission(root, nil)
+	if m.Status == AdmissionStatusSatisfied || m.PublicationAuthorized {
+		t.Fatalf("official repository admitted publication: %+v", m)
+	}
+	plan := condition(m, ConditionPlanContractAligned)
+	if plan.Status != ConditionSatisfied {
+		t.Fatalf("official aligned plan condition = %+v", plan)
+	}
+	if m.ExecutorIdentityRecording != ExecutorIdentityRecording || m.DeclarationGrantsAuthority {
+		t.Fatalf("executor identity recording = %s declaration_grants_authority=%v", m.ExecutorIdentityRecording, m.DeclarationGrantsAuthority)
+	}
+	if err := RequirePublication(root); err == nil || !strings.Contains(err.Error(), "RELEASE_PUBLICATION_BLOCKED") || !strings.Contains(err.Error(), "G04 plan=HOLD") {
+		t.Fatalf("official repository publication gate: %v", err)
 	}
 }

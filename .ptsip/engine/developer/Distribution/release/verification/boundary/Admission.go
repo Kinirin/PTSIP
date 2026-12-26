@@ -24,6 +24,12 @@ func CheckAdmissionContract(root string) error {
 		return err
 	}
 	defer f.Close()
+	// Option B projection: SRC-0009 temporary_publication_admission_20261220
+	// execution_delegation.executor = PROJECT_OWNER_OR_AGENT_1 with the
+	// enumerated release-scoped roles. Executor identity is SELF_DECLARED and
+	// existing GitHub execution records are reused; independent role
+	// authentication is withdrawn for this release. A declaration grants no
+	// authority and publication_authorized stays false.
 	expected := map[string]any{
 		"schema_version":            "ptsip-release-admission/v2",
 		"normative_policy_status":   "NOT_ACTIVE_NORMATIVE_POLICY",
@@ -37,11 +43,19 @@ func CheckAdmissionContract(root string) error {
 		"branch":                    "main",
 		"release_type":              "PTSIP_PACKAGE",
 		"version":                   "0.3.8",
-		"executor":                  "AGENT_1",
-		"trigger":                   "workflow_dispatch",
-		"services":                  []any{"GITHUB_NATIVE_ZIP", "PYPI_WHEEL"},
-		"termination":               "RELEASE_COMPLETION_OR_OWNER_REVOCATION",
-		"required_conditions":       []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
+		"executor":                  "PROJECT_OWNER_OR_AGENT_1",
+		"authorized_executors":      []any{"PROJECT_OWNER", "AGENT_1"},
+		"executor_identity_recording": map[string]any{
+			"role_declaration":                "SELF_DECLARED",
+			"platform_execution_evidence":     "REUSE_EXISTING_GITHUB_EXECUTION_RECORDS",
+			"independent_role_authentication": "NOT_REQUIRED_FOR_THIS_RELEASE",
+			"declaration_grants_authority":    false,
+		},
+		"duplicate_prevention": "REQUIRED_PER_RELEASE_AND_DISTRIBUTION_SERVICE_WITH_PLATFORM_INDEPENDENCE_PRESERVED",
+		"trigger":              "workflow_dispatch",
+		"services":             []any{"GITHUB_NATIVE_ZIP", "PYPI_WHEEL"},
+		"termination":          "RELEASE_COMPLETION_OR_OWNER_REVOCATION",
+		"required_conditions":  []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
 	}
 	dec := json.NewDecoder(f)
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {

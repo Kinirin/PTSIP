@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	release "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/controller"
+	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/boundary"
 )
 
 func main() {
@@ -36,12 +37,41 @@ func main() {
 	wheel := f.String("wheel", "", "native source-bound wheel")
 	receipt := f.String("receipt", "", "native wheel receipt from installed verification")
 	engineProof := f.String("engine-proof", "", "independent engine source verification receipt")
+	evidencePath := f.String("evidence", "", "admission evidence JSON (evaluate-admission)")
+	previewPath := f.String("preview", "", "Publisher preview spec JSON (preview-publication)")
 	f.Parse(os.Args[2:])
 	// Publication commands are reachable only through the independent CTRL
 	// normative admission gate. No legacy developer policy resolver fallback.
 	var value any
 	var err error
+	exitCode := 0
 	switch command {
+	case "evaluate-admission":
+		var evidence *boundary.AdmissionEvidence
+		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)
+		if err != nil {
+			break
+		}
+		decision := release.EvaluateAdmission(*root, evidence)
+		value = decision
+		// Non-publishing condition evaluation: never publication authorization.
+		if len(decision.Unsatisfied) > 0 {
+			exitCode = 4
+		}
+	case "preview-publication":
+		var spec release.PreviewSpec
+		spec, err = release.ReadPreviewSpec(*root, *previewPath)
+		if err != nil {
+			break
+		}
+		var preview release.PublisherPreviewResult
+		preview, err = release.PreviewPublication(*root, spec)
+		value = preview
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
 	case "sync-version", "check-version":
 		value, err = release.SyncPackageVersion(*root, command == "check-version")
 	case "verify-native-wheel-receipt":
@@ -68,7 +98,7 @@ func main() {
 			}
 			*targets = strings.Join(ids, ",")
 		}
-		value, err = release.PrepareServicePublication(*root, *targets, *optional, *output,*destination)
+		value, err = release.PrepareServicePublication(*root, *targets, *optional, *output, *destination)
 	case "admit", "prepare-shipping", "publish-carrier", "pypi-stage", "pypi-verify", "pypi-check", "record-package":
 		var s release.Selection
 		if command != "admit" && command != "prepare-shipping" {
@@ -109,12 +139,16 @@ func main() {
 			}
 		} else if command == "prepare-shipping" {
 			value, err = release.PrepareShipping(*root, s, *runID, *inputRef, *output)
-		} else if command=="pypi-check"{
- var m release.ShippingManifest
- m,err=release.Shipping(*root,s,*output)
- if err==nil{err=release.AdmitShipping(*root,m)}
- if err==nil{err=release.CheckStagedWheels(*root,*output,m)}
- } else if command == "pypi-stage" || command == "pypi-verify" {
+		} else if command == "pypi-check" {
+			var m release.ShippingManifest
+			m, err = release.Shipping(*root, s, *output)
+			if err == nil {
+				err = release.AdmitShipping(*root, m)
+			}
+			if err == nil {
+				err = release.CheckStagedWheels(*root, *output, m)
+			}
+		} else if command == "pypi-stage" || command == "pypi-verify" {
 			err = release.PyPIStage(*root, s, *output, command == "pypi-verify")
 			if err == nil && command == "pypi-stage" {
 				matrix := struct {
@@ -215,4 +249,7 @@ func main() {
 		}
 	}
 	json.NewEncoder(os.Stdout).Encode(value)
+	if exitCode != 0 {
+		os.Exit(exitCode)
+	}
 }

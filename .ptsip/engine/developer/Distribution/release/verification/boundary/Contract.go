@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"slices"
+	"strings"
 
 	authoring "github.com/Kinirin/PTSIP/.ptsip/engine/developer/internal/contract_authoring"
 )
@@ -87,7 +88,12 @@ func RequirePublication(root string) error {
 	if m["current_dispatch_and_publication"] != "HOLD" {
 		return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED: unrecognized G04 plan revision")
 	}
-	return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED: G04 plan=HOLD; authenticated Agent 1 delegation status, G02 target coverage and G06 exact candidate evidence required")
+	// Report the condition-by-condition evaluation with no per-release runtime
+	// evidence supplied. The decision never authorizes publication: G04 stays
+	// HOLD, executor identity is self-declared without role authentication and
+	// G02 target coverage and G06 exact candidate evidence remain required.
+	decision := EvaluatePublicationAdmission(root, nil)
+	return fmt.Errorf("RELEASE_PUBLICATION_BLOCKED: SUCCESSOR_AUTHORITY_UNRESOLVED: G04 plan=HOLD; publication_authorized=false; unsatisfied conditions: %s", strings.Join(decision.Unsatisfied, "; "))
 }
 
 func Run(root string) (any, int) {
