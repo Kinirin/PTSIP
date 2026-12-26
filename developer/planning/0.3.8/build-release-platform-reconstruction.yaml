@@ -775,12 +775,14 @@ work_unit:
           - "Provide non-publishing dry-run/test paths and per-service conditional admission checks under SRC-0009 temporary_publication_admission_20261220. Align Common/admission.json and its existing verifier/consumer interfaces to evaluate explicit Owner approval, release-specific executor authority with the self-declared executor role recorded and existing GitHub execution records reused (SELF_DECLARED; declaration grants no authority; no independent role authentication for this release), effective plan and contract, exact source/artifact identity and all mandatory evidence. Prevent concurrent or duplicate publication per release and distribution service, preserving platform independence. No upload, tag or publication before applicable admission; omit only separate Agent 1 preflight execution, not its required evidence."
           - "Keep automatic release trigger suspended; do not activate main merge or version branch triggers. PROJECT_OWNER or AGENT_1 is conditionally authorized for this integrated 0.3.8 release only; no other executor, redelegation or future inheritance. Fail closed for affected operations and actual dependents; reuse evidence only with proven exact-candidate applicability."
           - "Normal development tooling-test remains independent; necessary caller rewiring only under approved cutover."
+          - "S09/VC-12 History readiness consumes the approved 0.3.8 limited_historical_comparison_deferral_20261227: proven irrecoverable legacy comparison alone is not a release prerequisite; retain current publication evidence, recoverable comparisons and all other applicable admission/verification conditions. Current HOLD and actual release authorization are unchanged."
         acceptance:
           - "GitHub and PyPI publisher dry-run independently; negative case another service failure does not prevent own authorized action."
           - "No actual publication in implementation verification or automatic trigger activation. Negative tests reject wrong executor, scope, source, artifact, missing/invalid/unresolved mandatory evidence and unapproved implementation; prove independent service admission and actual-publication recording."
       -
         id: "S09"
         name: "제품 계약 이력·Release Note 연결 경계"
+        historical_comparison_policy_ref: "SFP-CNTR-0009#SRC-0006/schema_publication_history_20261124/limited_historical_comparison_deferral_20261227"
         policy_rules:
           -
             family: "INFO"
@@ -801,10 +803,12 @@ work_unit:
         actions:
           - "Supply platform-observed exact published source/artifact facts to applicable existing product specification history responsibility without duplicating product history or inventing published events."
           - "Preserve SFP-CNTR-0009 and VC-12 actual publication condition, existing immutable history and exact resource mapping requirements. No history generation from CI success alone."
+          - "Consume VC-12 limited_historical_comparison_deferral_20261227 under SFP-CNTR-0009 SRC-0006 / SFP-CNTR-0009/R-02 for 0.3.8 only. Supply exact old and new actual publication facts, artifact/source digests and item-specific recoverability evidence to the product specification owner; perform all recoverable exact comparisons. Only proven irrecoverable pre-0.3.8 comparison and History generation judgments remain UNRESOLVED and are not a prerequisite of this release by themselves. Preserve future recovery, immutable History and all current mandatory evidence; missing src/VERSION alone does not prove irrecoverability. No synthetic History, b5-for-b6 substitution, automatic first baseline, fabricated PASS or overall completion assertion."
           - "Preserve MPD-RECORD-0004 independent Release Note obligations and README/doc responsibilities; no blanket removal of document generators. New release presentation consumes required notes without central Registry."
           - "Verify integration with existing consumers by fixture/dry-run; do not mutate product history or publish."
         acceptance:
           - "History consumer contract and ownership intact; absent/forged evidence fails affected task."
+          - "Verify recoverable changed/unchanged comparisons and proven irrecoverable item-specific deferral independently; retain exact publication and recovery evidence, reject unsupported deferral and missing/invalid current mandatory evidence. Product comparison and History ownership stays in src/ptsip/ptsip_specification/; authenticated publication evidence and execution stay in .ptsip/engine/developer/Distribution/release/; product tests in src/tests/ptsip/ and developer tests in developer/tests/. Existing History remains immutable; actual History writes require confirmed publication."
           - "No synthetic history, no repository duplicate publication ledger, unrelated README/Release Note functions preserved."
       -
         id: "S10"
