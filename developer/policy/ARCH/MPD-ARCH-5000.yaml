@@ -296,8 +296,12 @@ Policy_Content:
           platform_specific_format_selection: "USER_APPROVED_GITHUB_NATIVE_EXECUTION_PACKAGE_AND_PYPI_WHEEL_ONLY"
           sdist_build_tool_supply: "NOT_APPLICABLE_TO_CURRENT_WHEEL_ONLY_DISTRIBUTION_SCOPE"
           distribution_format_and_target_selection_20261204:
-            decision_source: "USER_EXPLICIT_CHAT_2026_12_04_G02"
-            prior_policy_revision: "5d1bf2aaf9c873ab74d69ae349216c956360cd32"
+            decision_source: "OWNER_EXPLICIT_VIA_APOLLO_2026_12_26_2150_KST_G02"
+            prior_policy_revision: "ddf61bdf30f34d58ed91b822865fcbf1003979f1"
+            prior_decision_source: "USER_EXPLICIT_CHAT_2026_12_04_G02"
+            supersedes: "UNCONDITIONAL_ALL_ARCHITECTURES_OF_SUPPORTED_OS_FOR_0_3_8"
+            scope: "PTSIP_PACKAGE_0_3_8_ONLY"
+            package_version: "0.3.8"
             github:
               distribution_model: "NATIVE_EXECUTION_PACKAGE_CENTERED"
               complete_installable_package_per_target: true
@@ -305,8 +309,11 @@ Policy_Content:
               supported_os:
                 - "windows"
                 - "linux"
-              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
-              arbitrary_architecture_allowlist_restriction: false
+              architecture_scope: "OWNER_APPROVED_RELEASE_SPECIFIC_TARGET_MATRIX"
+              supported_targets:
+                - {os: "windows", architecture: "amd64"}
+                - {os: "linux", architecture: "amd64"}
+                - {os: "linux", architecture: "arm64"}
             pypi:
               distribution_model: "WHEEL_ONLY"
               sdist_distribution: false
@@ -314,18 +321,33 @@ Policy_Content:
               supported_os:
                 - "windows"
                 - "linux"
-              architecture_scope: "ALL_ARCHITECTURES_OF_SUPPORTED_OS"
-              arbitrary_architecture_allowlist_restriction: false
+              architecture_scope: "OWNER_APPROVED_RELEASE_SPECIFIC_TARGET_MATRIX"
+              supported_targets:
+                - {os: "windows", architecture: "amd64"}
+                - {os: "linux", architecture: "amd64"}
+                - {os: "linux", architecture: "arm64"}
               wheel_compatibility_tags: "PLAN_DERIVED_FROM_ACTUAL_TARGET_AND_PUBLIC_PACKAGING_SPECIFICATIONS"
             current_excluded_os:
               - "macos"
             target_resolution:
               scope: "EACH_DISTRIBUTION_PLATFORM_INDEPENDENTLY"
-              enumerate_os_architecture_targets_from_authoritative_toolchain_and_platform_capabilities: true
-              unsupported_or_unverified_target: "REPORT_EXPLICIT_BLOCKER_NO_SILENT_OMISSION_OR_FALSE_SUPPORT_CLAIM"
-              exact_target_matrix: "PLAN_DERIVED_WITH_COMPLETE_TARGET_COVERAGE_ACCOUNTING"
+              candidate_discovery: "AUTHORITATIVE_TOOLCHAIN_AND_PLATFORM_CAPABILITIES_WHERE_RELEVANT"
+              candidate_inventory_and_existing_evidence: "PRESERVE"
+              candidate_discovery_establishes_support: false
+              exact_target_matrix: "PLAN_DERIVED_WITHIN_OWNER_APPROVED_RELEASE_OS_ARCHITECTURE_SCOPE"
+              actual_abi_runtime_and_packaging_compatibility: "REQUIRES_ACTUAL_TARGET_EVIDENCE"
               actual_support_claim: "REQUIRES_APPLICABLE_COMPLETE_BUILD_INSTALLATION_AND_RUNTIME_VERIFICATION"
+              within_release_scope_unverified_target: "EXPLICIT_BLOCKER_FOR_AFFECTED_REQUIRED_TARGET_NO_FALSE_SUPPORT_CLAIM"
+              outside_release_support_scope: "EXPLICITLY_OUTSIDE_0_3_8_SUPPORTED_AND_VERIFIED_DISTRIBUTION_SCOPE"
+              outside_scope_build_or_remediation_required_for_this_release: false
+              exclusion_alone_establishes_technical_incompatibility: false
+              technical_unsupported_classification: "EVIDENCE_REQUIRED_DISTINCT_FROM_RELEASE_SCOPE_EXCLUSION"
               cross_platform_target_coupling: false
+            future_support_admission:
+              permanent_or_global_exclusion: false
+              automatic_future_release_scope_inheritance: false
+              expansion: "INCREMENTAL_BASED_ON_DEMAND_AND_OWNER_APPROVED_SUPPORT_SCOPE"
+              actual_support_claim: "REQUIRES_APPLICABLE_COMPLETE_BUILD_INSTALLATION_AND_RUNTIME_VERIFICATION"
             product_completeness: "PRESERVE_EFFECTIVE_SFP_CNTR_0005_REQUIREMENTS"
             sdist_gate: "NOT_APPLICABLE_UNLESS_FUTURE_POLICY_REOPENS_SDIST"
             implementation_and_publication_authority: "UNCHANGED"
@@ -650,7 +672,7 @@ Policy_Content:
         published_contract_history: "PRESERVE_SFP_CNTR_0009"
   source_document:
     path: "developer/policy/ARCH/MPD-ARCH-5000.yaml"
-    sha256: "9096a1941aed4c525b7d80ac0ef88f775296c3e6a15f37036774a2c900e82bda"
+    sha256: "cd330acfa8855736d09801fd0baa8e2ddb6c5377380bbaff0a07388f8d27e85d"
 Policy_Migration:
   baseline_head: "8e2641c90d0904d02ac163d104c4a7f6a3671a92"
   source_format: "NEW_USER_APPROVED_POLICY"
