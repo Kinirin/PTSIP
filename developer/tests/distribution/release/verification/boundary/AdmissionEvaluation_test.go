@@ -229,6 +229,7 @@ func TestAdmissionEvaluationRejectsIdentityAndEvidenceMismatch(t *testing.T) {
 		{"evidence_other_artifact", ConditionMandatoryEvidence, func(e *AdmissionEvidence) {
 			e.Verification[0].ArtifactSHA256 = strings.Repeat("f", 64)
 		}, "EVIDENCE_INAPPLICABLE"},
+		{"different_evidence_platform", ConditionMandatoryEvidence, func(e *AdmissionEvidence) { e.Verification[0].Platform = "linux-x64" }, "EVIDENCE_PLATFORM_MISMATCH"},
 		{"missing_producing_job", ConditionMandatoryEvidence, func(e *AdmissionEvidence) { e.Verification[0].ProducingJob = "" }, "PRODUCING_JOB_PROVENANCE_INCOMPLETE"},
 		{"missing_run_attempt", ConditionMandatoryEvidence, func(e *AdmissionEvidence) { e.Verification[0].WorkflowRunAttempt = 0 }, "PRODUCING_JOB_PROVENANCE_INCOMPLETE"},
 	}

@@ -41,7 +41,7 @@ permissions:
 jobs:
   developer-linux-arm64-preflight:
     name: Native Linux ARM64 environment preflight
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-preflight' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-preflight' && (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' || github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     permissions:
@@ -51,8 +51,14 @@ jobs:
         shell: bash
         env:
           EXPECTED_SHA: ${{ inputs.preflight_source_sha }}
+          REQUESTED_MODE: ${{ inputs.mode }}
         run: |
           set -euxo pipefail
+          case "$GITHUB_REF" in
+            'refs/heads/work/ptsip-0.3.8-wheel-proof'|'refs/heads/work/ptsip-0.3.8-br16-athena') ;;
+            *) exit 1 ;;
+          esac
+          test "$REQUESTED_MODE" = 'developer-linux-arm64-preflight'
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$EXPECTED_SHA" = "$GITHUB_SHA"
           test "$RUNNER_OS" = Linux
@@ -805,7 +811,7 @@ jobs:
 
   developer-linux-arm64-github-zip:
     name: Build and install / github / ubuntu-24.04-arm
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' || github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 40
     permissions:
@@ -818,7 +824,10 @@ jobs:
           REQUESTED_MODE: ${{ inputs.mode }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REF" = 'refs/heads/work/ptsip-0.3.8-wheel-proof'
+          case "$GITHUB_REF" in
+            'refs/heads/work/ptsip-0.3.8-wheel-proof'|'refs/heads/work/ptsip-0.3.8-br16-athena') ;;
+            *) exit 1 ;;
+          esac
           test "$REQUESTED_MODE" = 'developer-linux-arm64-github-zip'
           [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$EXPECTED_SHA" = "$GITHUB_SHA"

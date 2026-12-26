@@ -146,7 +146,22 @@ func main() {
 				err = release.AdmitShipping(*root, m)
 			}
 			if err == nil {
-				err = release.CheckStagedWheels(*root, *output, m)
+				var count int
+				count, err = release.RefreshStagedWheels(*root, *output, m)
+				if err == nil {
+					value = map[string]any{"status": "PASS", "upload_count": count}
+					if outputPath := os.Getenv("GITHUB_OUTPUT"); outputPath != "" {
+						file, openErr := os.OpenFile(outputPath, os.O_WRONLY|os.O_APPEND, 0600)
+						if openErr != nil {
+							err = openErr
+						} else {
+							_, err = fmt.Fprintf(file, "upload_required=%t\n", count > 0)
+							if closeErr := file.Close(); err == nil {
+								err = closeErr
+							}
+						}
+					}
+				}
 			}
 		} else if command == "pypi-stage" || command == "pypi-verify" {
 			err = release.PyPIStage(*root, s, *output, command == "pypi-verify")

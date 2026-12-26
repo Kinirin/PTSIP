@@ -155,18 +155,14 @@ func evaluateOwnerApproval(root string, ev *AdmissionEvidence) Condition {
 	if err := checkPolicy(root); err != nil {
 		return fail(err.Error())
 	}
-	m, err := readPlan(root)
-	if err != nil {
-		return fail("GOVERNING_PLAN_INVALID: " + err.Error())
-	}
-	if err := checkImplementationApproval(m); err != nil {
-		return fail(err.Error())
-	}
+	// checkPolicy pins the exact SRC-0009 bytes including the independent
+	// Owner release_intent and release-specific scope. Implementation approval
+	// belongs to plan alignment; it is not an additional release authorization.
 	if ev != nil && ev.OwnerRevoked {
 		return fail("OWNER_REVOKED: explicit Owner revocation recorded")
 	}
 	return Condition{ConditionOwnerApproval, ConditionSatisfied,
-		"effective SRC-0009 policy digest, Option B admission projection and recorded implementation approval match"}
+		"effective SRC-0009 policy digest includes the recorded Owner release intent and conditional release scope; implementation approval is not publication authorization"}
 }
 
 func evaluateExecutorAuthority(ev *AdmissionEvidence) Condition {
@@ -217,6 +213,9 @@ func evaluatePlanContractAlignment(root string) Condition {
 	if err := planAlignment(m); err != nil {
 		return fail("GOVERNING_PLAN_NOT_ALIGNED: " + err.Error() +
 			" (effective Option B requires executor PROJECT_OWNER_OR_AGENT_1 and policy_revision " + policyRevision + ")")
+	}
+	if err := checkImplementationApproval(m); err != nil {
+		return fail("IMPLEMENTATION_APPROVAL_INVALID: " + err.Error())
 	}
 	return Condition{ConditionPlanContractAligned, ConditionSatisfied,
 		"governing plan projects Option B executor scope, SELF_DECLARED identity recording and the effective SRC-0009 policy revision"}
@@ -310,6 +309,9 @@ func evaluateMandatoryEvidence(ev *AdmissionEvidence) Condition {
 			}
 			if strings.TrimSpace(item.Platform) == "" {
 				return fail("EVIDENCE_PLATFORM_ABSENT for " + obligation)
+			}
+			if item.Platform != ev.Artifact.Platform {
+				return fail("EVIDENCE_PLATFORM_MISMATCH for " + obligation)
 			}
 		}
 		if !found {

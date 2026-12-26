@@ -314,6 +314,26 @@ func PublishCarrier(root string, s Selection, output string, resumeID int64) err
 	if err != nil {
 		return err
 	}
+	body, err := os.ReadFile(filepath.Join(out, "release-body.md"))
+	if err != nil {
+		return err
+	}
+	title, expectedBody, err := ReleasePresentation(root, s, m.Snapshot)
+	if err != nil {
+		return err
+	}
+	if string(body) != expectedBody {
+		return fmt.Errorf("release body differs from the admitted presentation contract")
+	}
+	// The workflow holds the per-version service lock here. Check the live
+	// provider's existing carriers BEFORE creating a source tag or draft.
+	rows, err := Carriers()
+	if err != nil {
+		return err
+	}
+	if err := CheckPackageCarrierIdentity(rows, s.Tag, m.Snapshot.Version, title); err != nil {
+		return err
+	}
 	refs, err := Run(root, "git", "ls-remote", "origin", "refs/tags/"+s.Tag)
 	if err != nil {
 		return err
@@ -326,17 +346,6 @@ func PublishCarrier(root string, s Selection, output string, resumeID int64) err
 		if _, err := Run(root, append([]string{"gh"}, args...)...); err != nil {
 			return err
 		}
-	}
-	body, err := os.ReadFile(filepath.Join(out, "release-body.md"))
-	if err != nil {
-		return err
-	}
-	title, expectedBody, err := ReleasePresentation(root, s, m.Snapshot)
-	if err != nil {
-		return err
-	}
-	if string(body) != expectedBody {
-		return fmt.Errorf("release body differs from the admitted presentation contract")
 	}
 	carrier, err := ResolveCarrier(s.Tag, s.SourceSHA, title, string(body), resumeID, GitHubReleaseAPI)
 	if err != nil {

@@ -21,6 +21,7 @@ type Asset struct {
 type Carrier struct {
 	ID        int64
 	Tag       string `json:"tag_name"`
+	Name      string `json:"name"`
 	Draft     bool
 	Published string `json:"published_at"`
 	Assets    []Asset

@@ -560,10 +560,12 @@ jobs:
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
       - name: Recheck exact staged package before credential use
+        id: recheck
         env:
           GH_TOKEN: ${{ github.token }}
         run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release pypi-check --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
       - name: Upload the admitted original wheel set
+        if: steps.recheck.outputs.upload_required == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           user: __token__
