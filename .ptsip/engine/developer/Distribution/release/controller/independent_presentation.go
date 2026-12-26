@@ -3,10 +3,13 @@ package releasecontroller
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
+	"path/filepath"
 	"regexp"
 	"strings"
 
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/releasenote"
+	releaseversion "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/version"
 )
 
 type IndependentPresentation struct {
@@ -71,7 +74,44 @@ func PrepareIndependentPresentation(root, source, version string) (IndependentPr
 		if e != nil || Digest(exact) != n.Digest {
 			return "", fmt.Errorf("note version provenance differs: %s", ref)
 		}
+		prior, e := releaseversion.VersionsAtCommit(root, n.Base)
+		if e != nil || prior[component] != n.Change.Previous {
+			return "", fmt.Errorf("note previous version differs: %s", ref)
+		}
+		current, e := releaseversion.VersionsAtCommit(root, n.Head)
+		if e != nil || current[component] != ver {
+			return "", fmt.Errorf("note current version differs: %s", ref)
+		}
 		text := strings.ReplaceAll(string(body), "\r\n", "\n")
+		// Archive-relative documentation links are not correct on the GitHub
+		// release surface. Resolve only the note's typed registered links and
+		// preserve their exact original source reference if no longer current.
+		for _, link := range n.Documentation {
+			if _, e = SafePath(root, link.Path); e != nil {
+				return "", e
+			}
+			rev := source
+			if _, e = read(link.Path); e != nil {
+				rev = n.Head
+				if _, e = Run(root, "git", "show", rev+":"+link.Path); e != nil {
+					return "", fmt.Errorf("note reference unavailable: %s", link.Path)
+				}
+			}
+			relative, e := filepath.Rel(filepath.Dir(filepath.FromSlash(ref)), filepath.FromSlash(link.Path))
+			if e != nil {
+				return "", e
+			}
+			from := "[" + link.Title + "](" + filepath.ToSlash(relative) + ")"
+			if strings.Count(text, from) != 1 {
+				return "", fmt.Errorf("note link does not match typed source: %s", ref)
+			}
+			parts := strings.Split(link.Path, "/")
+			for i := range parts {
+				parts[i] = url.PathEscape(parts[i])
+			}
+			to := "[" + link.Title + "](https://github.com/Kinirin/PTSIP/blob/" + rev + "/" + strings.Join(parts, "/") + ")"
+			text = strings.Replace(text, from, to, 1)
+		}
 		if !strings.HasPrefix(text, "# ") {
 			return "", fmt.Errorf("note body missing: %s", ref)
 		}
