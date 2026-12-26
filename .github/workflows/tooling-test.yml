@@ -963,17 +963,22 @@ jobs:
           grep -F -- "--- PASS: ${SELECTED_TEST} (" "$PTSIP_WHEEL_EVIDENCE_DIR/native-install-test.log"
 
       - name: Bind exact native Wheel bytes to the successful verification
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          shopt -s nullglob
-          wheels=("$RUNNER_TEMP/wheel-artifacts"/*.whl)
-          test "${#wheels[@]}" -eq 1
-          digest=$(sha256sum "${wheels[0]}")
-          digest=${digest%% *}
-          grep -F "sha256=$digest source=$GITHUB_SHA" "$RUNNER_TEMP/wheel-evidence/native-install-test.log"
-          test -s "$RUNNER_TEMP/wheel-evidence/producer.json"
-          test -s "$RUNNER_TEMP/wheel-evidence/independent.json"
+          $ErrorActionPreference = 'Stop'
+          $wheels = @(Get-ChildItem -LiteralPath (Join-Path $env:RUNNER_TEMP 'wheel-artifacts') -File -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw "Expected exactly one native Wheel" }
+          $digest = (Get-FileHash -LiteralPath $wheels[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $evidence = Join-Path $env:RUNNER_TEMP 'wheel-evidence'
+          $binding = "sha256=$digest source=$env:GITHUB_SHA"
+          if (-not (Select-String -LiteralPath (Join-Path $evidence 'native-install-test.log') -SimpleMatch $binding -Quiet)) {
+            throw "Installed-test log does not bind exact Wheel bytes and source"
+          }
+          foreach ($name in @('producer.json','independent.json')) {
+            $file = Get-Item -LiteralPath (Join-Path $evidence $name)
+            if ($file.PSIsContainer -or $file.Length -le 0) { throw "Required measurement missing: $name" }
+          }
+          Write-Output $binding
 
       - name: Preserve producer and independent Wheel measurements
         uses: actions/upload-artifact@v7
