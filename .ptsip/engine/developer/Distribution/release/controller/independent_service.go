@@ -2,6 +2,8 @@ package releasecontroller
 
 import (
 	"fmt"
+	historyspec "github.com/Kinirin/PTSIP/src/ptsip/ptsip_specification"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -11,17 +13,19 @@ import (
 )
 
 type IndependentServiceResult struct {
-	Service               string                                `json:"service"`
-	Status                string                                `json:"status"`
-	PublicationAuthorized bool                                  `json:"publication_authorized"`
-	Targets               map[string]boundary.AdmissionDecision `json:"targets"`
-	Blockers              []string                              `json:"blockers"`
+	Service               string                                  `json:"service"`
+	Status                string                                  `json:"status"`
+	PublicationAuthorized bool                                    `json:"publication_authorized"`
+	Targets               map[string]boundary.AdmissionDecision   `json:"targets"`
+	History               *historyspec.HistoricalComparisonReport `json:"history,omitempty"`
+	HistoryRecords        []historyspec.HistoryRecord             `json:"history_records,omitempty"`
+	Blockers              []string                                `json:"blockers"`
 }
 
 // ExecuteIndependentService evaluates every required target before any
 // credential-bearing transport could be constructed. The operational activation
-// and release presentation/History prerequisites are still unresolved; no
-// asset upload or carrier creation is reachable in this candidate.
+// and release presentation/History prerequisites remain fail-closed; only
+// a separately authorized future invocation can reach asset transport.
 func ExecuteIndependentService(root, output, destination string) (IndependentServiceResult, error) {
 	out := IndependentServiceResult{Status: "BLOCKED", Targets: map[string]boundary.AdmissionDecision{}}
 	switch destination {
@@ -37,6 +41,10 @@ func ExecuteIndependentService(root, output, destination string) (IndependentSer
 	}
 	var first *boundary.AdmissionEvidence
 	var admitted []admittedServiceAsset
+	var historySelection IndependentSelection
+	var historyArtifact *boundary.ArtifactIdentity
+	var historyCandidate string
+	historyChecks := 0
 	for _, target := range approvedReleaseTargets {
 		dir := output + "/" + destination + "-" + target
 		spec, err := ReadPreviewSpec(root, dir+"/preview.json")
@@ -88,6 +96,27 @@ func ExecuteIndependentService(root, output, destination string) (IndependentSer
 		}
 		decision := EvaluateRuntimeAdmission(root, ev, candidate)
 		out.Targets[target] = decision
+		exact, mandatory := false, false
+		for _, c := range decision.Conditions {
+			if c.Condition == boundary.ConditionExactIdentity {
+				exact = c.Status == boundary.ConditionSatisfied
+			}
+			if c.Condition == boundary.ConditionMandatoryEvidence {
+				mandatory = c.Status == boundary.ConditionSatisfied
+			}
+		}
+		if exact && mandatory {
+			historyChecks++
+			if target == "linux-amd64" {
+				for _, coord := range ev.TargetCoverage {
+					if coord.Platform == target {
+						historySelection = IndependentSelection{Service: out.Service, Platform: target, RunID: coord.WorkflowRunID, Attempt: coord.WorkflowRunAttempt}
+						historyArtifact = a
+						historyCandidate = candidate
+					}
+				}
+			}
+		}
 		conditions := make([]operationalgrant.Condition, 0, len(decision.Conditions))
 		for _, c := range decision.Conditions {
 			conditions = append(conditions, operationalgrant.Condition{Name: c.Condition, Status: c.Status})
@@ -115,10 +144,42 @@ func ExecuteIndependentService(root, output, destination string) (IndependentSer
 			presentation = &prepared
 		}
 	}
-	// The previous actual publication's authoritative historical resource view
-	// and current independent History consumer connection are not yet resolved.
-	// Keep this explicit blocker; no transport or actual History mutation.
-	out.Blockers = append(out.Blockers, "INDEPENDENT_HISTORY_READINESS_UNRESOLVED")
+	var history legacyHistoryPreparation
+	var historyErr error
+	// History verification is independent of permission issuance; the current
+	// exact three-target evidence must be satisfied before preflight.
+	if historyChecks != len(approvedReleaseTargets) || historyArtifact == nil || first == nil || historySelection.RunID <= 0 || historySelection.Attempt <= 0 {
+		historyErr = fmt.Errorf("exact service verification evidence unavailable")
+	} else {
+		path, e := SafePath(root, historyCandidate)
+		if e != nil {
+			historyErr = e
+		} else {
+			info, e := os.Lstat(path)
+			if e != nil || !info.Mode().IsRegular() || info.Size() != historyArtifact.SizeBytes || info.Size() > runtimeMemberLimit {
+				historyErr = fmt.Errorf("invalid candidate bytes for History")
+			} else {
+				raw, e := os.ReadFile(path)
+				if e != nil || int64(len(raw)) != historyArtifact.SizeBytes || Digest(raw) != historyArtifact.SHA256 {
+					historyErr = fmt.Errorf("candidate History bytes differ")
+				} else {
+					history, historyErr = prepareIndependentLegacyHistory(root, out.Service, first.SourceSHA, first.Version, historyArtifact.FileName, historyArtifact.SHA256, raw)
+					out.History = &history.report
+					if historyErr == nil && (!history.report.ComparisonReady || !history.report.HistoryReady) {
+						historyErr = fmt.Errorf("item-specific comparison or immutable History preflight unresolved: %s", history.report.HistoryBlocker)
+					}
+					if reportPath, e := SafePath(root, output+"/"+destination+"-history-preflight.json"); e != nil {
+						historyErr = e
+					} else if e = WriteJSON(reportPath, history.report); e != nil {
+						historyErr = e
+					}
+				}
+			}
+		}
+	}
+	if historyErr != nil {
+		out.Blockers = append(out.Blockers, "INDEPENDENT_HISTORY_READINESS_UNRESOLVED: "+historyErr.Error())
+	}
 	if len(out.Blockers) > 0 {
 		return out, fmt.Errorf("INDEPENDENT_SERVICE_PUBLICATION_BLOCKED: %s", strings.Join(out.Blockers, "; "))
 	}
@@ -127,5 +188,13 @@ func ExecuteIndependentService(root, output, destination string) (IndependentSer
 	}
 	out.Status = "SERVICE_ASSETS_OBSERVED"
 	out.PublicationAuthorized = true
+	records, err := history.complete(root, output, historySelection)
+	out.HistoryRecords = records
+	if err != nil {
+		out.Status = "SERVICE_ASSETS_OBSERVED_HISTORY_UNRESOLVED"
+		out.Blockers = append(out.Blockers, "ACTUAL_HISTORY_UNRESOLVED: "+err.Error())
+		return out, err
+	}
+	out.Status = "SERVICE_ASSETS_OBSERVED_HISTORY_MATERIALIZED"
 	return out, nil
 }

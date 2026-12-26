@@ -85,6 +85,24 @@ func main() {
 		value, err = release.MaterializeIndependentCandidate(*root, *output, release.IndependentSelection{
 			Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt,
 		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun, coverage...)
+	case "history-readiness":
+		service := ""
+		switch *destination {
+		case "github":
+			service = boundary.ServiceGitHub
+		case "pypi":
+			service = boundary.ServicePyPI
+		default:
+			err = fmt.Errorf("select exactly one service for historical comparison")
+		}
+		if err != nil {
+			break
+		}
+		var source []byte
+		source, err = release.Run(*root, "git", "rev-parse", "HEAD")
+		if err == nil {
+			value, err = release.AssessIndependentHistoryPreparation(*root, strings.TrimSpace(string(source)), *selector, release.IndependentSelection{Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt})
+		}
 	case "preview-independent-presentation":
 		var source []byte
 		source, err = release.Run(*root, "git", "rev-parse", "HEAD")
