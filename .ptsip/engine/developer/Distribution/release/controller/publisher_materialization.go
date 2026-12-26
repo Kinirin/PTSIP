@@ -92,7 +92,12 @@ func ObserveIndependentCandidate(root, source, version string, sel IndependentSe
 		if err != nil {
 			return ProducingArtifact{}, artifact, err
 		}
-		proof, err := observeProducingArtifact(source, sel.RunID, sel.Attempt, job, uploadStep, artifact, api, jobLog, producingNativeZIP, requiredStep)
+		// Only the registered native ZIP path permits a successful isolated job in a failed run.
+		scope := producingWholeRun
+		if sel.Service == boundary.ServiceGitHub {
+			scope = producingNativeZIP
+		}
+		proof, err := observeProducingArtifact(source, sel.RunID, sel.Attempt, job, uploadStep, artifact, api, jobLog, scope, requiredStep)
 		return proof, artifact, err
 	}
 	proof, artifact, err := proofOf(name, step)

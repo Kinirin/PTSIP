@@ -21,7 +21,7 @@ func TestIndependentCandidateMaterialization(t *testing.T) {
 	checks := map[string]bool{"installed-version": true, "official-engine-installation": true, "common-contract-lookup": true, "registered-profile-verification": true}
 	root := testrepo.Root(t)
 	for _, service := range []string{boundary.ServiceGitHub, boundary.ServicePyPI} {
-		for _, name := range []string{"exact", "wrong_raw", "missing_smoke", "wrong_upload_log", "wrong_job"} {
+		for _, name := range []string{"exact", "failed_run", "wrong_raw", "missing_smoke", "wrong_upload_log", "wrong_job"} {
 			t.Run(service+"/"+name, func(t *testing.T) {
 				measurementChecks := map[string]bool{}
 				for k, v := range checks {
@@ -73,7 +73,11 @@ func TestIndependentCandidateMaterialization(t *testing.T) {
 					var body any
 					switch path {
 					case prefix + "/runs/50/attempts/3":
-						body = map[string]any{"id": 50, "run_attempt": 3, "head_sha": source, "path": ".github/workflows/tooling-test.yml", "event": "workflow_dispatch", "status": "completed", "conclusion": "failure", "repository": map[string]string{"full_name": "Kinirin/PTSIP"}}
+						conclusion := "success"
+						if name == "failed_run" {
+							conclusion = "failure"
+						}
+						body = map[string]any{"id": 50, "run_attempt": 3, "head_sha": source, "path": ".github/workflows/tooling-test.yml", "event": "workflow_dispatch", "status": "completed", "conclusion": conclusion, "repository": map[string]string{"full_name": "Kinirin/PTSIP"}}
 					case prefix + "/runs/50/attempts/3/jobs?per_page=100&page=1":
 						body = map[string]any{"jobs": []any{map[string]any{"id": 70, "run_id": 50, "run_attempt": 3, "head_sha": source, "name": jobName, "status": "completed", "conclusion": "success", "steps": steps}}}
 					case prefix + "/runs/50/artifacts?per_page=100&page=1":
@@ -107,7 +111,7 @@ func TestIndependentCandidateMaterialization(t *testing.T) {
 					return []byte(msg), nil
 				}
 				result, contents, err := release.ObserveIndependentCandidate(root, source, "0.3.8", release.IndependentSelection{Service: service, Platform: "windows-amd64", RunID: 50, Attempt: 3}, api, jobLog, func(id int64) ([]byte, error) { return archives[id], nil })
-				if name != "exact" {
+				if name != "exact" && !(name == "failed_run" && service == boundary.ServiceGitHub) {
 					if err == nil {
 						t.Fatalf("invalid evidence accepted: %+v", result)
 					}
