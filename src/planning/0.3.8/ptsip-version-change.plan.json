@@ -680,15 +680,15 @@
     {
       "id": "VC-10",
       "status": "USER_DIRECTED_POLICY_ALIGNED_PLAN_REVISION",
-      "responsibility": "DERIVED_SNAPSHOT_REGENERATION_VALIDATION_AND_CONSUMPTION_GATE",
-      "direction": "REGENERATE_FRESH_DERIVED_SNAPSHOT_FROM_CURRENT_REGISTERED_ENGINE_SOURCES_AND_VERIFY_CURRENT_SOURCE_MATCH_BEFORE_CONSUMPTION",
+      "responsibility": "CURRENT_ENGINE_SOURCE_ASSURANCE_AND_DERIVED_SNAPSHOT_CONSUMPTION_GATE",
+      "direction": "VERIFY_CURRENT_REGISTERED_ENGINE_SOURCE_ASSURANCE_INDEPENDENT_OF_HISTORICAL_SYNC_RUN; REUSE_VALID_APPLICABLE_EVIDENCE_AND_REVERIFY_UNMET_ASSURANCE",
       "prior_plan_verification_as_completion_authority": "INVALIDATED",
       "snapshot_implementation_completion_claim": "NOT_ASSUMED",
       "currently_executable_source_digest_checks": "PRESERVE_AND_REQUIRE_CURRENT_SOURCE_SHA256_VERIFICATION",
       "scope_limitation": "DERIVED_SNAPSHOT_REMAINS_NONAUTHORITATIVE_AND_REQUIRED_SOURCE_FRESHNESS_VERIFICATION_CANNOT_BE_BYPASSED",
       "invent_new_derived_snapshot_work_unit": "FORBIDDEN",
       "legacy_snapshot_freshness_requirement": "REQUIRED_PRESERVED",
-      "implementation_target": "developer/build/ registered-resource consumer checks; preserve product-owned derived-artifact authority",
+      "implementation_target": "Existing product Engine Proof generation and registered-resource consumers; src/build/engine_derived.go and src/build/main.go; developer/build/ source consumer and applicable release controller/Workflow connections; preserve product-owned authority and actual sync obligations",
       "retain_snapshot_as_authority": "NONAUTHORITATIVE_WITH_REQUIRED_VERIFICATION",
       "independent_registered_source_presence": "PRESERVE",
       "authorization": {
@@ -697,22 +697,22 @@
         "policy_change_authorized": false,
         "implementation_authorized": true
       },
-      "requested_disposition": "GENERATE_FRESH_DERIVED_SNAPSHOT_AND_VERIFY_SOURCE_IDENTITY_SHA256_CONTRACT_DEPENDENCY_AND_FRESHNESS_BEFORE_CONSUMPTION",
+      "requested_disposition": "CURRENT_ENGINE_PROOF_FROM_EXACT_COMMITTED_SOURCE_WITH_INDEPENDENT_SNAPSHOT_AND_APPLICABLE_GRAPH_VERIFICATION; REUSE_ONLY_VERIFIED_CURRENT_APPLICABILITY; INDEPENDENT_REVERIFICATION_OF_UNMET_ASSURANCE",
       "async_artifact_job_owner_plan": "src/planning/0.3.8/ptsip-version-change.plan.json",
       "async_artifact_relation": "SEPARATE_ASYNCHRONOUS_WORK_HANDOFF_NOT_VERSION_SYNC_COMPLETION",
       "policy_violation_scope": "PREVIOUS_SHA256_AND_FRESHNESS_REMOVAL_REQUEST_WITHDRAWN_NO_ACTIVE_VC_10_POLICY_CONFLICT",
       "withdrawn_prior_request": "RETIRE_LEGACY_DERIVED_SNAPSHOT_SHA256_COMPARISON_AND_RELATED_FRESHNESS_REQUIREMENT_NO_REPLACEMENT",
       "acceptance_contract": {
-        "source_change_trigger": "CURRENT_REGISTERED_ENGINE_MANIFEST_OR_EXECUTION_BINDING_CHANGE_NOTICE_FROM_VC_01_VC_02",
-        "snapshot_generation": "REGENERATE_FROM_CURRENT_REGISTERED_FEDERATED_OWNER_MANIFEST_CONTRACT_AND_BINDING_SOURCES",
+        "source_change_trigger": "CURRENT_REQUIRED_SOURCE_ASSURANCE_REQUEST_OR_REGISTERED_SOURCE_CHANGE; ACTUAL_VERSION_CHANGE_NOTICE_FROM_VC_01_VC_02_REMAINS_APPLICABLE",
+        "snapshot_generation": "INDEPENDENT_CURRENT_SNAPSHOT_GENERATION_OR_VERIFIED_APPLICABLE_EXISTING_EVIDENCE; NO_VERSION_INCREMENT_OR_PRIOR_AGGREGATE_PROOF_REQUIRED",
         "snapshot_authority": "NONAUTHORITATIVE_DERIVED_VIEW",
         "verification": "VERIFY_ALL_REQUIRED_SOURCE_REFERENCES_EXIST_AND_MATCH_CURRENT_SOURCE_IDENTITY_VERSION_CONTRACT_DEPENDENCY_AND_SHA256_PROOF_FRESHNESS",
-        "consumption_admission": "ALLOW_ONLY_AFTER_FRESH_GENERATED_SNAPSHOT_AND_CURRENT_REFERENCED_SOURCES_VERIFY_SUCCESSFULLY",
-        "failure_disposition": "FAIL_CLOSED_AFFECTED_DISCOVERY_OR_ELIGIBILITY_IF_STALE_INVALID_OR_UNVERIFIABLE",
-        "completion_evidence": "INDEPENDENT_ASYNC_JOB_GENERATION_AND_MACHINE_VERIFICATION_EVIDENCE_REQUIRED",
+        "consumption_admission": "ALLOW_ONLY_IF_ALL_MANDATORY_CURRENT_ASSURANCE_VERIFIED; NO_HISTORICAL_SYNC_RUN_UNCONDITIONAL_GATE; NO_HISTORICAL_SUCCESS_INFERENCE",
+        "failure_disposition": "FAIL_CLOSED_AFFECTED_CONSUMERS_AND_DEPENDENTS_IF_REQUIRED_ASSURANCE_STALE_INVALID_UNAVAILABLE_OR_UNVERIFIABLE; RECORD_LOST_HISTORICAL_EVIDENCE_UNVERIFIED",
+        "completion_evidence": "ASSURANCE_RESPONSIBILITY_SPECIFIC_MACHINE_VERIFICATION_EVIDENCE_BOUND_TO_EXACT_CURRENT_SOURCE; NO_AUTOMATIC_SOURCE_SHA_INHERITANCE",
         "inline_version_sync_snapshot_mutation": "FORBIDDEN_SEPARATE_ASYNC_JOB",
-        "wheel_build_gate": "WAIT_FOR_INDEPENDENT_ASYNC_SNAPSHOT_REGENERATION_AND_CURRENT_SOURCE_VERIFICATION_THEN_BUILD_FROM_EXACT_FINAL_COMMITTED_VERIFIED_SOURCE_REVISION",
-        "build_before_snapshot_completion": "FORBIDDEN"
+        "wheel_build_gate": "REQUIRE_VALID_CURRENT_ENGINE_PROOF_AND_EXACT_FINAL_COMMITTED_VERIFIED_CLEAN_SOURCE; ACTUAL_VERSION_CHANGE_SYNC_OBLIGATIONS_PRESERVED",
+        "build_before_snapshot_completion": "FORBIDDEN_IF_REQUIRED_CURRENT_SNAPSHOT_ASSURANCE_INCOMPLETE_OR_UNVERIFIED"
       },
       "implementation_approval": {
         "state": "APPROVED",
@@ -720,7 +720,16 @@
         "preserve_design_reconciliation_and_verification": true,
         "approval_ref": "authority/latest_implementation_approval"
       },
-      "prior_implementation_target": "src/build/inventory.go#inspectEngines (historical consumer)"
+      "prior_implementation_target": "src/build/inventory.go#inspectEngines (historical consumer)",
+      "cd02_alignment": {
+        "policy_ref": "SFP-CNTR-0005#SRC-0010/approved_decisions/engine_proof_lifecycle",
+        "policy_revision": "30f0e088e80d1d8c3af9f6750efd36e5e3089cc3",
+        "changed_implementation_scope": "HOLD_PENDING_AFFECTED_DELTA_APPROVAL_AND_PLAN_CONFORMITY",
+        "prior_approval": "PRESERVED_FOR_PROVEN_UNAFFECTED_OR_EQUIVALENT_SCOPE_ONLY",
+        "actual_version_change": "UP-01 approved_order applies when a real version change requires synchronization; no version change or historical Sync Run required for current Proof recovery",
+        "negative_verification": ["wrong source SHA", "wrong digest, version, contract or dependency", "stale or incomplete required assurance", "historical success inferred from current proof", "unproven evidence reuse"],
+        "publication": "HOLD; automatic publication SUSPENDED"
+      }
     },
     {
       "id": "VC-11",
@@ -1234,7 +1243,7 @@
       "src/policy/CNTR/SFP-CNTR-0009.yaml#schema_publication_history_20261124",
       "developer/policy/ARCH/MPD-ARCH-5000.yaml#distribution_format_and_target_selection_20261204"
     ],
-    "snapshot": "REQUIRED_BEFORE_WHEEL_BUILD_PER_SFP_CNTR_0005; NO_DEFERRAL_OR_INFERENCE_OF_FRESHNESS_FROM_FILE_EXISTENCE Existing tooling-test.yml (blob f3645f1e371bee06bb35e3098bfa2cf78a143ae4) current-engine-derivation/current-engine-proof are wired to ptsip-common-contract; developer-native-build-install and developer-linux-wheel-install run developer-build-release-contracts independently without an explicit needs/download of that proof. Native install test calls build.OpenSource (developer/tests/build/verification/native_install_test.go, blob 65b4fee352535175091d57d4824a9aecdb95196c). Trace and bind existing required exact-source proof to the new Wheel route; federation resource checks alone do not establish completed independent snapshot verification. Do not revive public sdist or obsolete producer authority to satisfy this gate.",
+    "snapshot": "REQUIRED_BEFORE_WHEEL_BUILD_PER_SFP_CNTR_0005; NO_DEFERRAL_OR_INFERENCE_OF_FRESHNESS_FROM_FILE_EXISTENCE Existing tooling-test.yml (blob f3645f1e371bee06bb35e3098bfa2cf78a143ae4) current-engine-derivation/current-engine-proof are wired to ptsip-common-contract; developer-native-build-install and developer-linux-wheel-install run developer-build-release-contracts independently without an explicit needs/download of that proof. Native install test calls build.OpenSource (developer/tests/build/verification/native_install_test.go, blob 65b4fee352535175091d57d4824a9aecdb95196c). Trace and bind existing required exact-source proof to the new Wheel route; federation resource checks alone do not establish completed independent snapshot verification. Do not revive public sdist or obsolete producer authority to satisfy this gate. CD-02 current gate: valid current Engine Proof is required; reuse verified applicable assurance, independently reverify unmet assurance; no unconditional historical Sync Run. Prior execution evidence remains historical.",
     "graph": "INDEPENDENT_EXISTING_APPLICABLE_VERIFICATION; NO_INLINE_VERSION_SYNC_MUTATION_OR_UNIVERSAL_NEW_GATE",
     "build_owner": "developer/planning/0.3.8/build-release-platform-reconstruction.yaml; exact final committed source, independent package artifact and runtime proof; no cross-platform publication dependency",
     "history": "VC12 fixture and exact mapping verification before affected release; real history capture only after actual applicable distribution platform publication. Historical run 47531973458 is not current SHA evidence.",
@@ -1262,9 +1271,9 @@
     "LEGACY_INSTALLATION_PLAN_NOT_INTERMEDIATE_VERSION_AUTHORITY_REQUIRED_VERIFICATION_PRESERVED_UNTIL_CONSUMER_CLOSURE",
     "LEGACY_RELEASE_COMPOSITION_RESPONSIBILITIES_REBOUND_TO_INDEPENDENT_PLATFORM_CONTRACTS_UNDER_PLAN_BR16_WITH_VERIFIED_CONSUMER_CLOSURE; NO_NEW_CENTRAL_CONTRACT_OR_GATE_RETIREMENT",
     "BASELINE_GO_TEST_AND_CARGO_METADATA_RESULTS_ARE_NOT_PROOF_OF_NATIVE_WHEEL_BUILD_OR_DISTRIBUTION_PASS",
-    "GITHUB_ACTIONS_SYNC_COMMIT_MUST_PRECEDE_COMPLETED_INDEPENDENT_SNAPSHOT_JOB_AND_WHEEL_BUILD_MUST_USE_EXACT_FINAL_VERIFIED_COMMITTED_SOURCE_REVISION",
+    "WHEN_ACTUAL_VERSION_CHANGE_REQUIRES_SYNC_PRESERVE_SYNC_OBLIGATIONS; WHEEL_BUILD_ALWAYS_USES_EXACT_FINAL_VERIFIED_COMMITTED_SOURCE_AND_VALID_CURRENT_ENGINE_PROOF",
     "GITHUB_ACTIONS_BUILD_CHECKOUT_MUST_BE_CLEAN_WITHOUT_BYPASSING_EXISTING_BUILD_REVISION_GATE",
-    "WHEEL_BUILD_MUST_NOT_START_UNTIL_DERIVED_SNAPSHOT_IS_REGENERATED_AND_SOURCE_IDENTITY_VERSION_CONTRACT_DEPENDENCY_SHA256_AND_FRESHNESS_VERIFIED",
+    "WHEEL_BUILD_MUST_NOT_START_UNTIL_ALL_MANDATORY_CURRENT_ENGINE_PROOF_ASSURANCE_VALID_INCLUDING_SOURCE_IDENTITY_VERSION_CONTRACT_DEPENDENCY_SHA256_AND_FRESHNESS",
     "RBAC_SYSTEM_VERSION_SEPARATE_FROM_THREE_SCHEMA_VERSIONS;NO_AUTOMATIC_MAJOR",
     "ALL_SIX_APPROVED_SCHEMA_VERSION_KEYS_MATCH_EXACT_REGISTERED_OWNERS_AND_INSTALLED_RESOURCES",
     "VC_12_SPECIFICATION_OWNER_IMPLEMENTED_WITH_PUBLICATION_EVIDENCE_AND_IMMUTABLE_HISTORY_TESTS"
@@ -1501,8 +1510,8 @@
         "version_source": "Exact src/VERSION path and owner-bound section mapping for package, tool, RBAC, common_contract, engines and schemas.",
         "registered_sources": "Exact engine index, schema config and Common Contract registry refs. Assert identity, versions, digest and current source requirements at selection.",
         "build_projection": "Exact native builder/assembly paths, actual target platform, package name/version, compiled engine versions, component SHA-256 and RECORD.",
-        "verification_gates": "Existing build, verification boundary, mode registry, release admission and artifact identity checks. Bind independent snapshot and applicable dependency graph verification to exact final source SHA.",
-        "artifact_receipt": "Exact final committed source SHA, verified snapshot digest, component inventory, wheel filename, platform and SHA-256. Fail closed on absent, stale or mismatching evidence.",
+        "verification_gates": "Existing build, verification boundary, mode registry, release admission and artifact identity checks. Bind valid current Engine Proof, independent snapshot and applicable dependency graph assurance to exact final source SHA; no unconditional historical Sync Run.",
+        "artifact_receipt": "Exact final committed source SHA, valid current Engine Proof and verified snapshot digest, component inventory, wheel filename, platform and SHA-256. Fail closed on absent, stale or mismatching mandatory evidence.",
         "publication_boundary": "Verify and preserve immutable published state and package registry receipts. This contract grants no runtime activation or publication."
       },
       "current_consumer_cutover": [
@@ -1728,7 +1737,7 @@
         "Validate the new release composition route and all affected consumers, with no loss of verification or publication evidence.",
         "Prove required artifact member and digest parity via registered build verification before VC-06 completion and release; user explicitly approved immediate source removal of the two legacy package-data tables without waiving asset coverage."
       ],
-      "operational_sequence": "Use resolved UP-01 and VC-10. Complete the independent snapshot job and final exact clean source verification before building the wheel. Keep dependency graph verification as a separate job and publication subject to its own authorization.",
+      "operational_sequence": "Use UP-01 actual-change sequence when applicable; independently generate or recover current Engine Proof using verified applicable evidence and reverify unmet assurance. Verify exact final clean committed source before Wheel build. Preserve separate applicable graph verification and separate publication authority.",
       "no_unverified_claims": "A design decision, local simulation, historical acceptance, source-only test or staged implementation does not admit production use or release."
     },
     "scoped_legacy_snapshot_sha_removal_authorization": {
@@ -1842,13 +1851,13 @@
         "completion_evidence": "POLICY_COMPLIANT_SNAPSHOT_VERIFICATION_WHEN_CONSUMED",
         "policy_ref": "src/policy/CNTR/SFP-CNTR-0005.yaml",
         "sha256_and_freshness_obligation": "PRESERVED_UNCHANGED",
-        "generation_requirement": "REGENERATE_CURRENT_SNAPSHOT_AFTER_REGISTERED_SOURCE_VERSION_CHANGE_NOTICE",
+        "generation_requirement": "INDEPENDENT_CURRENT_SNAPSHOT_ASSURANCE_GENERATION_OR_VERIFIED_CURRENT_APPLICABILITY_REUSE; ACTUAL_VERSION_CHANGE_NOTICE_PRESERVED",
         "source_verification_requirement": "CHECK_CURRENT_REGISTERED_SOURCE_REFERENCES_IDENTITY_VERSION_CONTRACT_DEPENDENCY_SHA256_AND_FRESHNESS",
-        "consumption_gate": "REQUIRE_SUCCESSFUL_CURRENT_SNAPSHOT_GENERATION_AND_SOURCE_VERIFICATION_BEFORE_USE",
+        "consumption_gate": "REQUIRE_ALL_MANDATORY_CURRENT_SNAPSHOT_ASSURANCE_AND_EXACT_SOURCE_VERIFICATION; REVERIFY_UNMET_ASSURANCE; NO_UNCONDITIONAL_HISTORICAL_SYNC_RUN_GATE",
         "stale_or_unverifiable": "FAIL_CLOSED_AFFECTED_DISCOVERY_OR_ELIGIBILITY",
         "build_dependency": "REQUIRED_BEFORE_WHEEL_BUILD",
-        "final_source_revision_evidence": "COMMITTED_SNAPSHOT_MATCHES_CURRENT_REFERENCED_SOURCES_AND_VERIFIED_SOURCE_SHA",
-        "pending_or_failed": "BLOCK_WHEEL_BUILD"
+        "final_source_revision_evidence": "EXACT_COMMITTED_CURRENT_SOURCE_SHA_AND_SNAPSHOT_SOURCE_REFERENCES_VERSION_CONTRACT_DEPENDENCY_SHA256_FRESHNESS_VERIFIED; NO_AUTOMATIC_SOURCE_SHA_INHERITANCE",
+        "pending_or_failed": "BLOCK_AFFECTED_WHEEL_BUILD_WHEN_REQUIRED_CURRENT_ASSURANCE_INCOMPLETE_OR_FAILED"
       },
       {
         "id": "VC-ASYNC-02",
@@ -1860,15 +1869,15 @@
         "no_implicit_inline_sync": true,
         "completion_evidence": "POLICY_COMPLIANT_GRAPH_REFERENCE_VERIFICATION_WHEN_CONSUMED",
         "policy_ref": "src/policy/CNTR/SFP-CNTR-0005.yaml",
-        "dependency_source_evidence_requirement": "PRESERVED_UNCHANGED"
+        "dependency_source_evidence_requirement": "PRESERVE_INDEPENDENT_APPLICABLE_GRAPH_VERIFICATION; REUSE_ONLY_VERIFIED_CURRENT_APPLICABILITY_AND_REVERIFY_UNMET_ASSURANCE"
       }
     ],
     "execution_order": "NOT_ASSUMED",
     "completion_rule": "EACH_ASYNC_JOB_HAS_OWN_ACCEPTANCE_EVIDENCE_NOT_A_VERSION_SYNC_FIELD_PROJECTION",
-    "admission_rule": "EFFECTIVE_POLICY_REQUIRES_FRESH_GENERATED_SNAPSHOT_AND_CURRENT_SOURCE_VERIFICATION_BEFORE_CONSUMPTION",
+    "admission_rule": "EFFECTIVE_POLICY_REQUIRES_VALID_CURRENT_ENGINE_PROOF_WITH_ALL_MANDATORY_ASSURANCE_BEFORE_CONSUMPTION; HISTORICAL_EXECUTION_EVIDENCE_SEPARATE",
     "validation_bypass": "FORBIDDEN",
     "legacy_plan_retirement_does_not_revoke_effective_policy": true,
-    "build_admission": "FINAL_COMMITTED_SOURCE_REQUIRES_COMPLETED_FRESH_VERIFIED_SNAPSHOT_BEFORE_WHEEL_BUILD",
+    "build_admission": "FINAL_EXACT_COMMITTED_CLEAN_SOURCE_REQUIRES_VALID_CURRENT_ENGINE_PROOF_BEFORE_WHEEL_BUILD_WITHOUT_UNCONDITIONAL_HISTORICAL_SYNC_RUN",
     "dependency_graph_job_relation_to_build": "PRESERVE_EXISTING_APPLICABLE_VERIFICATION_GATES_SEPARATE_JOB"
   },
   "prechange_validation_evidence": {
@@ -1950,7 +1959,7 @@
       "id": "UP-01",
       "topic": "SYNC_AND_CLEAN_BUILD_SOURCE_BOUNDARY",
       "decision": "RESOLVED_BY_USER_POLICY_DIRECTION",
-      "policy_ref": "src/policy/CNTR/SFP-CNTR-0005.yaml#/authority_semantics/unit_ptsip_engine_draft/approved_decisions/official_version_sync_clean_build_handoff",
+      "policy_ref": "src/policy/CNTR/SFP-CNTR-0005.yaml#/authority_semantics/unit_ptsip_engine_draft/approved_decisions/engine_proof_lifecycle",
       "approved_order": [
         "LOCAL_SRC_VERSION_EDIT_COMMIT_AND_PUSH",
         "GITHUB_ACTIONS_SYNC_VERSION",
@@ -1962,12 +1971,16 @@
       "build_requires_clean_source": true,
       "workflow_implementation": "AUTHORIZED_BY_OWNER_INITIAL_CUTOVER_APPROVAL",
       "implementation_blocking": false,
+      "cd02_changed_scope_implementation": "HOLD_PENDING_AFFECTED_DELTA_APPROVAL_AND_PLAN_CONFORMITY",
+      "approved_order_applicability": "ACTUAL_VERSION_CHANGE_REQUIRING_SYNC_ONLY; CURRENT_PROOF_RECOVERY_INDEPENDENT",
       "local_source_sync": "USER_INITIATED_EXISTING_GIT_PULL_FROM_REMOTE_REPOSITORY",
       "local_automatic_pull": "NOT_REQUIRED",
       "local_source_sync_extra_delivery_mechanism": "NOT_REQUIRED",
       "build_commit_must_equal_final_verified_commit": true,
       "final_verified_commit_descends_from_sync_commit": true,
+      "sync_ancestry_requirement_scope": "ACTUAL_VERSION_CHANGE_REQUIRING_SYNC_ONLY; NOT_A_CURRENT_PROOF_RECOVERY_PREREQUISITE",
       "snapshot_job_complete_before_build": true,
+      "snapshot_job_completion_evidence": "MANDATORY_CURRENT_SNAPSHOT_ASSURANCE_VERIFIED_BEFORE_BUILD_INDEPENDENT_GENERATION_OR_VERIFIED_APPLICABLE_EVIDENCE",
       "snapshot_sha256_and_freshness_verification_before_build": true,
       "build_if_snapshot_stale_unverifiable": "FORBIDDEN_FAIL_CLOSED"
     },
