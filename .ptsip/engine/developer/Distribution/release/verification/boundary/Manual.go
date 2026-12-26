@@ -21,7 +21,7 @@ const (
 	// Exact effective SRC-0009 Owner decision (Option B executor identity
 	// simplification, policy commit db0f6a3e) and its surrounding authority.
 	// This detects drift, never authenticates the caller or lifts the plan hold.
-	policyDigest = "04bc394198058bf08f5864b73d46480a9353d74acb5d2afbb3650f7e52f3f898"
+	policyDigest = "9dbd1b78ef31e87d66c87fb6cf93d2238b66d4f19b38524cef412d47ecff8229"
 	// Commit that recorded the effective SRC-0009 Owner decision. The governing
 	// plan cites this revision as manual_publication.policy_revision.
 	policyRevision = "db0f6a3e95c6c1e0c0919a194fe538281c78c08f"
