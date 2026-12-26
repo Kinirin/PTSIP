@@ -7,9 +7,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/dispatch"
 	github "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github"
 	pypi "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/pypi"
 	"github.com/Kinirin/PTSIP/developer/build"
@@ -52,50 +54,66 @@ func TestGitHubNativeBuildAndInstall(t *testing.T) {
 		t.Fatalf("selected GitHub target %s differs from native test host %s/%s", expected, target.OS, target.Architecture)
 	}
 	t.Logf("GitHub native target=%s/%s", target.OS, target.Architecture)
-	settings := github.BuildInput{
-		VersionSource: build.PackageVersionRef, Targets: []github.NativeTarget{target}, ArtifactFormats: []string{"zip"},
+	root := testrepo.Root(t)
+	requireCommittedReleaseConfig(t, root, source.Revision, github.ConfigPath)
+	config, err := github.LoadConfig(root, github.ConfigPath)
+	if err != nil {
+		t.Fatal(err)
 	}
+	settings := config.BuildInput()
 	product, err := githubbuild.Build(t.Context(), source, settings, target, "zip", out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	request := github.VerificationInput{Package: product.Handoff.Package(), InstallSmokeKeys: checks}
+	request, err := config.VerificationInput(product.Handoff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireNativeSmokeChecks(t, checks, request.InstallSmokeKeys)
 	t.Logf("artifact=%s sha256=%s source=%s", product.Path, request.Package.SHA256, source.Revision)
-	verified, err := GitHubInstalled(t.Context(), product.Path, request, source, build.Composition{})
+	selection := build.Composition{Excludes: settings.Composition.ExcludePaths}
+	for _, ref := range settings.Composition.ResourceRefs {
+		selection.Resources = append(selection.Resources, build.ResourceRef{Path: ref.Path, Pointer: ref.Pointer})
+	}
+	verified, err := GitHubInstalled(t.Context(), product.Path, request, source, selection)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Logf("github archive and installed verification: %+v", verified)
+	prepared, err := dispatch.PrepareGitHub(root, product.Handoff, verified)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prepared.PublicationAction != "not_executed" || !prepared.BuildVerified || prepared.Package != product.Handoff.Package() {
+		t.Fatalf("unexpected non-publishing GitHub preparation: %+v", prepared)
+	}
+	t.Logf("actual GitHub config and exact native artifact prepared, publication not executed: %+v", prepared)
 }
 
-// Use the independent PyPI configuration fixture for the selected runner.
-// Build and verification receive only their respective configuration fields.
-func nativeWheelConfig(t *testing.T, target pypi.WheelTarget, checks []string) pypi.Config {
+// A prepared artifact is tied to a committed config for the same source.
+// Merely supplying a config in a working directory never establishes this.
+func requireCommittedReleaseConfig(t *testing.T, root, revision, path string) {
 	t.Helper()
-	root := t.TempDir()
-	testrepo.CopyFiles(t, testrepo.Open(root), ".github/release-config/pypi.schema.json")
-	raw, err := os.ReadFile("../pypi/testdata/pypi.json")
-	if err != nil {
-		t.Fatal(err)
+	for _, ref := range []string{path, strings.TrimSuffix(path, ".json") + ".schema.json"} {
+		if err := exec.CommandContext(t.Context(), "git", "-C", root, "cat-file", "-e", revision+":"+ref).Run(); err != nil {
+			t.Fatalf("operational configuration or schema absent at exact revision: %s", ref)
+		}
+		status, err := exec.CommandContext(t.Context(), "git", "-C", root, "status", "--porcelain", "--untracked-files=all", "--", ref).Output()
+		if err != nil || len(status) != 0 {
+			t.Fatalf("operational configuration or schema differs from checkout: %s", ref)
+		}
 	}
-	var doc map[string]any
-	if err := json.Unmarshal(raw, &doc); err != nil {
-		t.Fatal(err)
+}
+
+// The registered native verification obligations remain mandatory even if
+// a changed operational configuration omits one of the checks.
+func requireNativeSmokeChecks(t *testing.T, required, configured []string) {
+	t.Helper()
+	for _, check := range required {
+		if !slices.Contains(configured, check) {
+			t.Fatalf("operational configuration omits mandatory native check %s", check)
+		}
 	}
-	doc["wheel_targets"] = []pypi.WheelTarget{target}
-	doc["verification"] = map[string][]string{"install_smoke_checks": checks}
-	raw, err = json.Marshal(doc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(root, pypi.ConfigPath), raw, 0600); err != nil {
-		t.Fatal(err)
-	}
-	config, err := pypi.LoadConfig(root, pypi.ConfigPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return config
 }
 
 func TestPyPINativeBuildAndInstall(t *testing.T) {
@@ -118,7 +136,12 @@ func TestPyPINativeBuildAndInstall(t *testing.T) {
 	}
 	target := pypi.WheelTarget{PythonTag: "py3", ABITag: "none", PlatformTag: tag,
 		NativeTarget: pypi.NativeTarget{OS: runtime.GOOS, Architecture: runtime.GOARCH}}
-	config := nativeWheelConfig(t, target, checks)
+	root := testrepo.Root(t)
+	requireCommittedReleaseConfig(t, root, source.Revision, pypi.ConfigPath)
+	config, err := pypi.LoadConfig(root, pypi.ConfigPath)
+	if err != nil {
+		t.Fatal(err)
+	}
 	settings := config.BuildInput()
 	product, err := pypibuild.Build(t.Context(), source, settings, target, out)
 	if err != nil {
@@ -128,6 +151,7 @@ func TestPyPINativeBuildAndInstall(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	requireNativeSmokeChecks(t, checks, request.InstallChecks)
 	if request.Wheel.Revision != source.Revision {
 		t.Fatalf("Wheel revision %s differs from proof-verified source %s", request.Wheel.Revision, source.Revision)
 	}
@@ -143,6 +167,14 @@ func TestPyPINativeBuildAndInstall(t *testing.T) {
 	if err := config.CheckIndependentWheel(product.Handoff, verified); err != nil {
 		t.Fatal(err)
 	}
+	prepared, err := dispatch.PreparePyPI(root, product.Handoff, verified)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prepared.UploadPerformed || prepared.Verification != "own-build-verified" || prepared.Candidate != product.Handoff.Wheel() {
+		t.Fatalf("unexpected non-publishing PyPI preparation: %+v", prepared)
+	}
+	t.Logf("actual PyPI config and exact native artifact prepared, upload not performed: %+v", prepared)
 	if dir := os.Getenv("PTSIP_WHEEL_EVIDENCE_DIR"); dir != "" {
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)

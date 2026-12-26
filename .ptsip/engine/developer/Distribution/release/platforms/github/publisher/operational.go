@@ -46,7 +46,7 @@ func NewOperationalBinding(ctx context.Context, config github.QueryInput, tag st
 		if err != nil {
 			return prepared, err
 		}
-		if err := checkOtherCarriers(ctx, client, tag, p.Version); err != nil {
+		if err := checkOtherCarriers(ctx, client, tag, p.Version, release.ID); err != nil {
 			return prepared, err
 		}
 		req, err := wire.AssetRequest(ctx, release.ID, config.APIVersion, p.FileName, p.SHA256, size, captured)
@@ -72,6 +72,19 @@ func NewOperationalBinding(ctx context.Context, config github.QueryInput, tag st
 		}
 		if current.ID != release.ID || current.Draft == nil || !*current.Draft {
 			return reject("GitHub draft changed before asset transfer")
+		}
+		if err := checkOtherCarriers(ctx, client, tag, p.Version, current.ID); err != nil {
+			return prepared, err
+		}
+		// The asset list may have changed since the earlier observation.
+		// Reuse an exact newly arrived asset; never replace it or upload over a conflict.
+		existing, err = observeAsset(ctx, client, current.ID, p.FileName, p.SHA256, size)
+		if err != nil {
+			return prepared, err
+		}
+		if existing {
+			prepared.PublicationAction = "identical_asset_reused"
+			return prepared, nil
 		}
 		response, err := upload.Do(req)
 		if err != nil {
@@ -141,7 +154,14 @@ func observeCarrier(ctx context.Context, client *query.Client, tag, source strin
 	if object.Type != "commit" || object.SHA != source {
 		return query.Release{}, fmt.Errorf("GitHub release source tag differs")
 	}
-	return client.ReleaseByTag(ctx, tag)
+	release, err := client.ReleaseByTag(ctx, tag)
+	if err != nil {
+		return query.Release{}, err
+	}
+	if release.Prerelease == nil || *release.Prerelease {
+		return query.Release{}, fmt.Errorf("GitHub package carrier is not a stable release")
+	}
+	return release, nil
 }
 
 // observeAsset accepts exactly one matching immutable file, and never
@@ -172,9 +192,10 @@ func observeAsset(ctx context.Context, client *query.Client, id int64, name, dig
 
 // Reuse the shared carrier guard using actual provider asset names instead of
 // depending only on mutable presentation metadata.
-func checkOtherCarriers(ctx context.Context, client *query.Client, tag, version string) error {
+func checkOtherCarriers(ctx context.Context, client *query.Client, tag, version string, expectedID int64) error {
 	var rows []github.CarrierIdentity
 	seen := map[int64]bool{}
+	currentSeen := false
 	for page := 1; page <= 100; page++ {
 		releases, more, err := client.Releases(ctx, page)
 		if err != nil {
@@ -185,6 +206,13 @@ func checkOtherCarriers(ctx context.Context, client *query.Client, tag, version 
 				return fmt.Errorf("duplicate GitHub release listing identity")
 			}
 			seen[release.ID] = true
+			if release.Tag == tag {
+				if currentSeen || release.ID != expectedID {
+					return fmt.Errorf("GitHub carrier listing differs from source-tag observation")
+				}
+				currentSeen = true
+			}
+
 			item := github.CarrierIdentity{ID: release.ID, Tag: release.Tag, Title: release.Name}
 			if release.Tag != tag && strings.HasPrefix(release.Tag, "ptsip-release-") {
 				for ap := 1; ap <= 100; ap++ {
@@ -206,6 +234,9 @@ func checkOtherCarriers(ctx context.Context, client *query.Client, tag, version 
 			rows = append(rows, item)
 		}
 		if !more {
+			if !currentSeen {
+				return fmt.Errorf("GitHub source carrier absent from release listing")
+			}
 			return github.CheckPackageCarrierIdentity(rows, tag, version, "PTSIP_Package "+version)
 		}
 	}

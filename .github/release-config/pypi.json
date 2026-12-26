@@ -1,0 +1,79 @@
+{
+  "project": {
+    "name_ref": "pyproject.toml#project.name",
+    "requires_python_ref": "pyproject.toml#project.requires-python",
+    "version_source": "src/VERSION#package.version"
+  },
+  "distributions": [
+    "wheel"
+  ],
+  "wheel_targets": [
+    {
+      "python_tag": "py3",
+      "abi_tag": "none",
+      "platform_tag": "win_amd64",
+      "native_target": {
+        "os": "windows",
+        "architecture": "amd64"
+      }
+    },
+    {
+      "python_tag": "py3",
+      "abi_tag": "none",
+      "platform_tag": "manylinux_2_34_x86_64",
+      "native_target": {
+        "os": "linux",
+        "architecture": "amd64"
+      }
+    },
+    {
+      "python_tag": "py3",
+      "abi_tag": "none",
+      "platform_tag": "manylinux_2_34_aarch64",
+      "native_target": {
+        "os": "linux",
+        "architecture": "arm64"
+      }
+    }
+  ],
+  "composition": {
+    "resource_refs": [
+      {
+        "path": "src/VERSION"
+      },
+      {
+        "path": "src/ptsip/schemas/config.json"
+      },
+      {
+        "path": "src/ptsip/engines/index.json"
+      },
+      {
+        "path": "src/ptsip/engines/discovery/profile-support.json"
+      },
+      {
+        "path": "src/ptsip/common_contract/registry/manifest.json"
+      },
+      {
+        "path": "src/ptsip/common_contract/cmd/ptsip-common-contract/protocol.json"
+      }
+    ]
+  },
+  "verification": {
+    "install_smoke_checks": [
+      "installed-version",
+      "official-engine-installation",
+      "common-contract-lookup",
+      "registered-profile-verification"
+    ]
+  },
+  "upload": {
+    "repository": "pypi",
+    "authentication": {
+      "method": "api_token",
+      "secret_ref": "secrets.PYPI_API_TOKEN"
+    }
+  },
+  "query": {
+    "api_base_url": "https://pypi.org"
+  }
+}

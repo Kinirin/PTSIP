@@ -33,6 +33,7 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 	cases := []struct {
 		name                                                                                                     string
 		existing, duplicate, conflict, published, wrongTag, wrongResponse, missingAfter, wrongBytes, crossSource bool
+		prerelease, listingAbsent, listingMismatch, interveningExact, interveningConflict                        bool
 		wantUploads                                                                                              int
 		fail                                                                                                     bool
 	}{
@@ -42,6 +43,11 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 		{name: "conflicting digest", existing: true, conflict: true, fail: true},
 		{name: "duplicate filename", existing: true, duplicate: true, fail: true},
 		{name: "wrong source tag", wrongTag: true, fail: true},
+		{name: "prerelease carrier refused", prerelease: true, fail: true},
+		{name: "source carrier omitted from listing", listingAbsent: true, fail: true},
+		{name: "source carrier listing mismatched identity", listingMismatch: true, fail: true},
+		{name: "intervening exact asset reused", interveningExact: true},
+		{name: "intervening conflicting asset refused", interveningConflict: true, fail: true},
 		{name: "renamed different source native version carrier", crossSource: true, fail: true},
 		{name: "no new unreviewed published asset", published: true, fail: true},
 		{name: "bad response identity", wrongResponse: true, wantUploads: 1, fail: true},
@@ -55,7 +61,7 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 			reads := 0
 			asset := func(id int) map[string]any {
 				d := digest
-				if tc.conflict {
+				if tc.conflict || (tc.interveningConflict && reads >= 2) {
 					d = strings.Repeat("0", 64)
 				}
 				return map[string]any{"id": id, "name": p.FileName, "state": "uploaded", "size": len(data), "digest": "sha256:" + d}
@@ -72,9 +78,14 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 					}
 					return ghOperationalResponse(r, 200, fmt.Sprintf(`{"ref":"refs/tags/%s","object":{"type":"commit","sha":"%s"}}`, tag, sha)), nil
 				case strings.Contains(r.URL.Path, "/releases/tags/"):
-					return ghOperationalResponse(r, 200, fmt.Sprintf(`{"id":42,"tag_name":"%s","draft":%t,"prerelease":false}`, tag, !tc.published)), nil
+					return ghOperationalResponse(r, 200, fmt.Sprintf(`{"id":42,"tag_name":"%s","draft":%t,"prerelease":%t}`, tag, !tc.published, tc.prerelease)), nil
 				case strings.HasSuffix(r.URL.Path, "/releases"):
 					rows := []map[string]any{{"id": 42, "tag_name": tag, "name": "renamed current", "draft": !tc.published}}
+					if tc.listingAbsent {
+						rows = []map[string]any{}
+					} else if tc.listingMismatch {
+						rows[0]["id"] = 99
+					}
 					if tc.crossSource {
 						rows = append(rows, map[string]any{"id": 43, "tag_name": "ptsip-release-" + strings.Repeat("b", 40), "name": "changed presentation", "draft": false})
 					}
@@ -88,7 +99,7 @@ func TestGitHubOperationalAssetTransfer(t *testing.T) {
 				case strings.HasSuffix(r.URL.Path, "/releases/42/assets"):
 					reads++
 					rows := []map[string]any{}
-					if stored {
+					if stored || ((tc.interveningExact || tc.interveningConflict) && reads >= 2) {
 						rows = append(rows, asset(1))
 						if tc.duplicate {
 							rows = append(rows, asset(2))
