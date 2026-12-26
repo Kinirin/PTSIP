@@ -20,14 +20,347 @@ on:
         type: choice
         default: github-pypi
         options: [github, pypi, github-pypi]
+      dry_run:
+        description: 'Non-publishing verification only (default). Set false only for the admitted manual publication.'
+        type: boolean
+        default: true
+      executor_role:
+        description: 'Self-declared executor role (SELF_DECLARED; grants no authority). Must be PROJECT_OWNER or AGENT_1.'
+        type: choice
+        default: PROJECT_OWNER
+        options: [PROJECT_OWNER, AGENT_1]
 permissions:
   contents: read
-concurrency:
-  group: ptsip-component-publication
-  cancel-in-progress: false
 jobs:
+  release-request-validation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      production_target: ${{ steps.validate.outputs.production_target }}
+      source_sha: ${{ steps.validate.outputs.source_sha }}
+      source_version: ${{ steps.validate.outputs.source_version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate manual release request and exact checkout binding
+        id: validate
+        shell: bash
+        env:
+          RELEASE_TYPE: ${{ inputs.release_type }}
+          COMPONENTS: ${{ inputs.components }}
+          OPTIONAL_PLATFORMS: ${{ inputs.optional_platforms }}
+          DESTINATION: ${{ inputs.destination }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          EXECUTOR_ROLE: ${{ inputs.executor_role }}
+          SENDER_ID: ${{ github.event.sender.id }}
+          SENDER_TYPE: ${{ github.event.sender.type }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/release/evidence
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          source_version=$(python3 - <<'PY'
+          from pathlib import Path
+
+          section = ""
+          for raw in Path("src/VERSION").read_text(encoding="utf-8").splitlines():
+              line = raw.strip()
+              if line.startswith("[") and line.endswith("]"):
+                  section = line[1:-1]
+                  continue
+              if section == "package" and line.startswith("version"):
+                  print(line.split("=", 1)[1].strip().strip('"'))
+                  break
+          PY
+          )
+          test -n "$source_version"
+          export SOURCE_VERSION="$source_version"
+          python3 - "$GITHUB_SHA" <<'PY'
+          import json
+          import os
+          import sys
+
+          sha = sys.argv[1]
+          inputs = {
+              "release_type": os.environ.get("RELEASE_TYPE", ""),
+              "components": os.environ.get("COMPONENTS", ""),
+              "optional_platforms": os.environ.get("OPTIONAL_PLATFORMS", ""),
+              "destination": os.environ.get("DESTINATION", ""),
+              "dry_run": os.environ.get("DRY_RUN", ""),
+              "executor_role": os.environ.get("EXECUTOR_ROLE", ""),
+          }
+          checks = {
+              "repository": os.environ.get("GITHUB_REPOSITORY") == "Kinirin/PTSIP",
+              "branch": os.environ.get("GITHUB_REF") == "refs/heads/main",
+              "manual_event": os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch",
+              "release_type": inputs["release_type"] == "PTSIP_PACKAGE",
+              "components_empty": inputs["components"] == "",
+              "optional_platforms_empty": inputs["optional_platforms"] == "",
+              "destination_registered": inputs["destination"] in {"github", "pypi", "github-pypi"},
+              "version_0_3_8": os.environ.get("SOURCE_VERSION") == "0.3.8",
+              "executor_role_authorized": inputs["executor_role"] in {"PROJECT_OWNER", "AGENT_1"},
+          }
+          production_target = all(checks.values())
+          record = {
+              "schema_version": "ptsip-release-request-evidence/v1",
+              "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+              "ref": os.environ.get("GITHUB_REF", ""),
+              "event": os.environ.get("GITHUB_EVENT_NAME", ""),
+              "source_sha": sha,
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "actor": os.environ.get("GITHUB_ACTOR", ""),
+              "triggering_actor": os.environ.get("GITHUB_TRIGGERING_ACTOR", ""),
+              "inputs": inputs,
+              "source_version": os.environ.get("SOURCE_VERSION", ""),
+              "checks": checks,
+              "production_target": production_target,
+              "runtime_identity_evidence": {
+                  "source": "GITHUB_EVENT_AND_RUN_CONTEXT",
+                  "sender_id": os.environ.get("SENDER_ID", ""),
+                  "sender_type": os.environ.get("SENDER_TYPE", ""),
+                  "actor": os.environ.get("GITHUB_ACTOR", ""),
+                  "triggering_actor": os.environ.get("GITHUB_TRIGGERING_ACTOR", ""),
+                  "workflow_ref": os.environ.get("WORKFLOW_REF", ""),
+                  "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                  "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              },
+              "executor_identity_recording": {
+                  "executor_role": inputs["executor_role"],
+                  "role_declaration": "SELF_DECLARED",
+                  "platform_execution_evidence": "REUSE_EXISTING_GITHUB_EXECUTION_RECORDS",
+                  "independent_role_authentication": "NOT_REQUIRED_FOR_THIS_RELEASE",
+                  "declaration_grants_authority": False,
+                  "source": "WORKFLOW_DISPATCH_DECLARED_ROLE; EXISTING_GITHUB_EXECUTION_RECORD_REUSED",
+              },
+              "publication_hold": "HOLD",
+              "automatic_publication": "SUSPENDED",
+          }
+          with open(".artifacts/release/evidence/release-request.json", "w", encoding="utf-8") as handle:
+              json.dump(record, handle, indent=2, sort_keys=True)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write(f"production_target={'true' if production_target else 'false'}\n")
+              handle.write(f"source_sha={sha}\n")
+              handle.write("source_version=" + os.environ.get("SOURCE_VERSION", "") + "\n")
+          print(json.dumps(record, indent=2, sort_keys=True))
+          if not production_target:
+              failed = [name for name, ok in checks.items() if not ok]
+              print("NON_PRODUCTION_TARGET_CHECKS_FAILED: " + ",".join(failed))
+          PY
+          production_target=$(python3 -c "import json; print('true' if json.load(open('.artifacts/release/evidence/release-request.json'))['production_target'] else 'false')")
+          if [ "$DRY_RUN" != "true" ] && [ "$production_target" != "true" ]; then
+            echo "BLOCKED: non-production release request cannot enter the publication path; use dry_run=true for non-publishing verification only"
+            exit 1
+          fi
+      - name: Record rejected or failed request evidence with producing-job provenance
+        if: ${{ always() }}
+        shell: bash
+        env:
+          JOB_NAME: release-request-validation
+          JOB_STATUS: ${{ job.status }}
+          VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/release/evidence
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          evidence_dir = Path(".artifacts/release/evidence")
+          files = []
+          for path in sorted(evidence_dir.glob("*.json")):
+              raw = path.read_bytes()
+              files.append({"file": path.name, "size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          record = {
+              "schema_version": "ptsip-release-job-evidence/v1",
+              "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+              "source_sha": os.environ.get("GITHUB_SHA", ""),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "producing_job": os.environ.get("JOB_NAME", ""),
+              "job_status": os.environ.get("JOB_STATUS", ""),
+              "step_outcome": os.environ.get("VALIDATION_OUTCOME", ""),
+              "platform": "NONE",
+              "evidence_files": files,
+              "publication_authorized": False,
+              "publication_performed": False,
+              "automatic_publication": "SUSPENDED",
+          }
+          (evidence_dir / "job-evidence.json").write_text(json.dumps(record, indent=2, sort_keys=True), encoding="utf-8")
+          print(json.dumps(record, indent=2, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: release-request-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .artifacts/release/evidence
+          if-no-files-found: error
+  non-publishing-verification:
+    needs: release-request-validation
+    if: ${{ inputs.dry_run == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
+          cache: true
+          cache-dependency-path: .ptsip/engine/developer/Distribution/release/controller/go.sum
+      - name: Run non-publishing release structure verification
+        id: structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/release/evidence
+          go -C developer/tests test -mod=readonly -count=1 ./distribution/release/test -run '^TestReleaseStructure'
+          go -C .ptsip/engine/developer run . --validator release-admission-check --root "$GITHUB_WORKSPACE" > .artifacts/release/evidence/release-admission-check.json
+          cat .artifacts/release/evidence/release-admission-check.json
+          python3 - .artifacts/release/evidence/release-admission-check.json <<'PY'
+          import json
+          import sys
+
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert report["status"] == "CONTRACT_STRUCTURE_VALID", report
+          assert report["publication_admission"] == "UNVERIFIED", report
+          assert report["publication_authorized"] is False, report
+          print("Temporary contract structure verified; publication remains unresolved.")
+          PY
+      - name: Confirm publication admission fails closed while HOLD is in effect
+        id: ctrl_admission
+        shell: bash
+        run: |
+          set -euo pipefail
+          if go -C .ptsip/engine/developer run . --validator ctrl-release-admission-check --root "$GITHUB_WORKSPACE" > .artifacts/release/evidence/ctrl-release-admission-check.json; then
+            echo "BLOCKED: unresolved publication authority was unexpectedly admitted"
+            exit 1
+          fi
+          cat .artifacts/release/evidence/ctrl-release-admission-check.json
+          python3 - .artifacts/release/evidence/ctrl-release-admission-check.json <<'PY'
+          import json
+          import sys
+
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert report["status"] == "UNVERIFIED", report
+          assert report["problem"] == "SUCCESSOR_AUTHORITY_UNRESOLVED", report
+          assert report["publication_authorized"] is False, report
+          assert report["per_release_evidence"] == "NOT_ASSERTED", report
+          print("Publication authority remains unresolved; no publication performed.")
+          PY
+      - name: Evaluate the five required admission conditions (non-publishing)
+        id: admission_evaluation
+        shell: bash
+        run: |
+          set -euo pipefail
+          if go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release evaluate-admission --root "$GITHUB_WORKSPACE" > .artifacts/release/evidence/admission-evaluation.json; then
+            echo "BLOCKED: admission evaluation unexpectedly satisfied every condition"
+            exit 1
+          fi
+          cat .artifacts/release/evidence/admission-evaluation.json
+          python3 - .artifacts/release/evidence/admission-evaluation.json <<'PY'
+          import json
+          import sys
+
+          decision = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert decision["status"] == "ADMISSION_BLOCKED", decision
+          assert decision["publication_authorized"] is False, decision
+          assert decision["effective_plan_state"] == "HOLD", decision
+          assert decision["automatic_publication"] == "SUSPENDED", decision
+          assert decision["executor_identity_recording"] == "SELF_DECLARED_ROLE_AND_EXISTING_GITHUB_EXECUTION_RECORDS", decision
+          assert decision["declaration_grants_authority"] is False, decision
+          assert len(decision["conditions"]) == 5, decision
+          plan = [c for c in decision["conditions"] if c["condition"] == "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED"][0]
+          assert plan["status"] == "SATISFIED", plan
+          unsatisfied = {c["condition"]: c["status"] for c in decision["conditions"] if c["status"] != "SATISFIED"}
+          assert unsatisfied == {
+              "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY": "UNRESOLVED",
+              "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY": "UNRESOLVED",
+              "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED": "UNRESOLVED",
+          }, decision
+          print("Admission evaluation blocked as expected; publication_authorized=false.")
+          PY
+      - name: Exercise non-publishing platform admission and Publisher preview checks
+        id: preview_checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Real non-publishing dry-run previews: isolated fixtures only, no transport, no credentials.
+          go -C developer/tests test -mod=readonly -count=1 ./distribution/release/verification/boundary ./distribution/release/verification/admission ./distribution/release/controller
+          go -C developer/tests/build test -mod=readonly -count=1 ./router
+      - name: Record verification evidence with producing-job provenance (always)
+        if: ${{ always() }}
+        shell: bash
+        env:
+          JOB_NAME: non-publishing-verification
+          JOB_STATUS: ${{ job.status }}
+          STRUCTURE_OUTCOME: ${{ steps.structure.outcome }}
+          CTRL_ADMISSION_OUTCOME: ${{ steps.ctrl_admission.outcome }}
+          ADMISSION_EVALUATION_OUTCOME: ${{ steps.admission_evaluation.outcome }}
+          PREVIEW_CHECKS_OUTCOME: ${{ steps.preview_checks.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p .artifacts/release/evidence
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          evidence_dir = Path(".artifacts/release/evidence")
+          files = []
+          for path in sorted(evidence_dir.glob("*.json")):
+              raw = path.read_bytes()
+              files.append({"file": path.name, "size_bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+          record = {
+              "schema_version": "ptsip-release-job-evidence/v1",
+              "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+              "source_sha": os.environ.get("GITHUB_SHA", ""),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "producing_job": os.environ.get("JOB_NAME", ""),
+              "job_status": os.environ.get("JOB_STATUS", ""),
+              "step_outcomes": {
+                  "structure": os.environ.get("STRUCTURE_OUTCOME", ""),
+                  "ctrl_admission": os.environ.get("CTRL_ADMISSION_OUTCOME", ""),
+                  "admission_evaluation": os.environ.get("ADMISSION_EVALUATION_OUTCOME", ""),
+                  "preview_checks": os.environ.get("PREVIEW_CHECKS_OUTCOME", ""),
+              },
+              "platform": "COMMON_NON_PUBLISHING",
+              "evidence_files": files,
+              "publication_authorized": False,
+              "publication_performed": False,
+              "automatic_publication": "SUSPENDED",
+          }
+          (evidence_dir / "job-evidence.json").write_text(json.dumps(record, indent=2, sort_keys=True), encoding="utf-8")
+          print(json.dumps(record, indent=2, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: non-publishing-verification-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .artifacts/release/evidence
+          if-no-files-found: error
   release-admission:
-    if: ${{ github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.release_type == 'PTSIP_PACKAGE' && inputs.components == '' && inputs.optional_platforms == '' }}
+    needs: release-request-validation
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.release_type == 'PTSIP_PACKAGE' && inputs.components == '' && inputs.optional_platforms == '' && needs.release-request-validation.outputs.production_target == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -42,6 +375,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
@@ -61,7 +401,7 @@ jobs:
           go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release admit-policy --root "$GITHUB_WORKSPACE"
   github-admission:
     needs: release-admission
-    if: ${{ inputs.destination != 'pypi' }}
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.destination != 'pypi' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -76,6 +416,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
@@ -93,7 +440,7 @@ jobs:
           if-no-files-found: error
   pypi-admission:
     needs: release-admission
-    if: ${{ inputs.destination != 'github' }}
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && inputs.destination != 'github' }}
     outputs:
       publication_matrix: ${{ steps.preflight.outputs.publication_matrix }}
       pypi_count: ${{ steps.preflight.outputs.pypi_count }}
@@ -111,6 +458,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
@@ -131,7 +485,18 @@ jobs:
           path: .artifacts/release/shipping
           if-no-files-found: error
   github-publication:
-    needs: github-admission
+    # OBS-01: concurrency is keyed by the actual publication resource
+    # (repository + release type + version + distribution service), not by the
+    # source SHA, so different revisions targeting the same release service are
+    # excluded concurrently. The source SHA remains an immutable admission and
+    # evidence attribute. Sequential retry safety, durable duplicate prevention,
+    # artifact digest conflicts and partial-success recovery are owned by the
+    # controller (ResolveCarrier/PublishCarrier) and its existing checks.
+    needs: [github-admission, release-request-validation]
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' }}
+    concurrency:
+      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-github-publication
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -143,6 +508,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
@@ -156,8 +527,13 @@ jobs:
         shell: bash
         run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release publish-carrier --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
   pypi-publication:
-    needs: pypi-admission
-    if: ${{ needs.pypi-admission.outputs.pypi_count != '0' }}
+    # OBS-01: per-release, per-service concurrency identity independent of the
+    # GitHub publication path. Matrix components share the PyPI service lock.
+    needs: [pypi-admission, release-request-validation]
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && needs.pypi-admission.outputs.pypi_count != '' && needs.pypi-admission.outputs.pypi_count != '0' }}
+    concurrency:
+      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-pypi-publication-${{ matrix.component }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: ${{ matrix.environment }}
     permissions:
@@ -174,6 +550,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           clean: false
+      - name: Verify exact checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
@@ -189,7 +571,11 @@ jobs:
           attestations: false
           packages-dir: .artifacts/release/shipping/pypi/package
   github-record:
-    needs: github-publication
+    needs: [github-publication, release-request-validation]
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' }}
+    concurrency:
+      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-github-record
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -201,6 +587,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
@@ -214,8 +606,11 @@ jobs:
         shell: bash
         run: go -C .ptsip/engine/developer/Distribution/release/controller run ./cmd/ptsip-release record-package --root "$GITHUB_WORKSPACE" --output .artifacts/release/shipping
   pypi-record:
-    needs: [pypi-admission, pypi-publication]
-    if: ${{ !cancelled() && needs.pypi-admission.result == 'success' && (needs.pypi-admission.outputs.pypi_count == '0' || needs.pypi-publication.result == 'success') }}
+    needs: [pypi-admission, pypi-publication, release-request-validation]
+    if: ${{ inputs.dry_run != true && github.repository == 'Kinirin/PTSIP' && github.ref == 'refs/heads/main' && !cancelled() && needs.pypi-admission.result == 'success' && (needs.pypi-admission.outputs.pypi_count == '0' || (needs.pypi-admission.outputs.pypi_count != '' && needs.pypi-publication.result == 'success')) }}
+    concurrency:
+      group: ptsip-release-${{ github.repository_id }}-${{ inputs.release_type }}-${{ needs.release-request-validation.outputs.source_version }}-pypi-record
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -227,6 +622,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact clean checkout binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
       - uses: actions/setup-go@v6
         with:
           go-version-file: .ptsip/engine/developer/Distribution/release/controller/go.mod
