@@ -610,14 +610,15 @@ Policy_Content:
           synchronization_executor: GITHUB_ACTIONS
           synchronization_action: SYNC_VERSION_AND_COMMIT_CHANGED_DERIVED_TRACKED_SOURCES
           build_executor: GITHUB_ACTIONS
-          build_source_revision: FINAL_VERIFIED_COMMITTED_POST_SYNC_SOURCE_REVISION
+          build_source_revision: EXACT_FINAL_VERIFIED_COMMITTED_SOURCE_REVISION
           build_precondition: CLEAN_GIT_CHECKOUT_AT_FINAL_VERIFIED_SOURCE_REVISION
           required_order: LOCAL_VERSION_COMMIT_PUSH_THEN_ACTION_SYNC_THEN_ACTION_SYNC_COMMIT_THEN_ASYNC_SNAPSHOT_REGENERATION_AND_VERIFICATION_THEN_FINAL_COMMITTED_SOURCE_VERIFICATION_THEN_ACTION_WHEEL_BUILD
+          required_order_scope: ACTUAL_VERSION_CHANGE
           asynchronous_snapshot_responsibility: INDEPENDENT_DERIVED_ARTIFACT_JOB_NOT_INLINE_VERSION_SYNC
           snapshot_completion_gate: REQUIRED_BEFORE_WHEEL_BUILD
           final_source_verification_gate: REQUIRED_BEFORE_WHEEL_BUILD
           final_source_identity: EXACT_VERIFIED_COMMITTED_SOURCE_REVISION_INCLUDING_REQUIRED_CURRENT_SNAPSHOT
-          final_source_revision_relation: DESCENDANT_OR_SAME_OF_COMMITTED_SYNC_REVISION
+          final_source_revision_relation: DESCENDANT_OR_SAME_OF_COMMITTED_SYNC_REVISION_FOR_ACTUAL_VERSION_CHANGE
           build_revision_identity: EXACT_MATCH_FINAL_VERIFIED_SOURCE_REVISION
           incomplete_stale_or_unverified_snapshot: FAIL_CLOSED_NO_WHEEL_BUILD
           dependency_graph_verification: EXISTING_APPLICABLE_INDEPENDENT_REQUIREMENTS_PRESERVED
@@ -628,6 +629,69 @@ Policy_Content:
           source_version_increment: EXPLICIT_SOURCE_CHANGE_ONLY_NO_AUTOMATIC_INCREMENT
           repository_branch_creation_authority: UNCHANGED
           workflow_implementation_authorization: NOT_GRANTED_BY_POLICY_RECORD
+        engine_proof_lifecycle:
+          decision_source: USER_EXPLICIT_CD_02
+          approval_basis: {CD-02: C, CD-02-A: B, CD-02-B: C, CD-02-C: C}
+          prior_policy_revision: d24d4846a2dd805f7115bdf9a43b2f091634be8b
+          supersedes: UNCONDITIONAL_HISTORICAL_SYNC_RUN_DEPENDENCY_FOR_CURRENT_STATE_PROOF
+          responsibility: CURRENT_ENGINE_SOURCE_ASSURANCE
+          lifecycle:
+            model: SEPARATED_EVIDENCE_LIFECYCLE
+            version_synchronization: INDEPENDENT
+            proof_generation: INDEPENDENT
+            evidence_preservation: INDEPENDENT
+            evidence_consumption: INDEPENDENT
+          assurance:
+            model: CURRENT_STATE_ASSURANCE_CENTERED
+            historical_execution_evidence: SEPARATE_RESPONSIBILITY
+            historical_success_inference: FORBIDDEN
+            current_source_integrity: REQUIRED
+            exact_verified_source_identity: REQUIRED
+          version_synchronization:
+            existing_version_authority: PRESERVED
+            actual_version_change_sync_obligations: PRESERVED
+            source_version_increment_for_proof_recovery: FORBIDDEN
+            version_change_required_for_proof_generation: false
+          evidence_reconstruction:
+            model: ASSURANCE_RESPONSIBILITY_BASED
+            previous_aggregate_proof_required: false
+            valid_existing_evidence_reuse: ALLOWED
+            reuse_condition: VERIFIED_CURRENT_APPLICABILITY
+            unmet_assurance: INDEPENDENT_REVERIFICATION
+            mandatory_assurance_completion: REQUIRED
+            automatic_source_sha_inheritance: FORBIDDEN
+          evidence_management:
+            model: VALIDITY_BASED_RETENTION_AND_REGENERATION
+            existing_retention_obligations: PRESERVED
+            valid_accessible_evidence: REUSE
+            unavailable_or_inapplicable_evidence: REVERIFY
+            historical_evidence_loss: RECORD_UNVERIFIED
+            failed_required_assurance: FAIL_CLOSED
+            impact_scope: AFFECTED_CONSUMERS_AND_DEPENDENTS
+          snapshot_verification:
+            independent_generation: PRESERVED
+            source_identity_verification: REQUIRED
+            version_verification: REQUIRED
+            contract_verification: REQUIRED
+            dependency_verification: REQUIRED
+            sha256_verification: REQUIRED
+            freshness_verification: REQUIRED
+          dependency_graph:
+            independent_responsibility: PRESERVED
+            applicable_verification_obligations: PRESERVED
+          wheel_consumption:
+            valid_current_engine_proof: REQUIRED
+            exact_verified_committed_source: REQUIRED
+            clean_checkout: REQUIRED
+            historical_sync_run_as_unconditional_gate: false
+            applicable_historical_obligations: PRESERVED
+            incomplete_or_unverified_proof: FAIL_CLOSED
+          authority_boundary:
+            verification_waiver: FORBIDDEN
+            publication_provenance: PRESERVED
+            actual_publication_history: PRESERVED
+            publication_authority: NOT_GRANTED
+            implementation_authority: NOT_GRANTED_BY_POLICY
         operation_id_namespace_owner_binding:
           approval: USER_EXPLICIT_2026_11_18
           scope: REGISTERED_PTSIP_OPERATION_IDS
@@ -2128,7 +2192,7 @@ Policy_Content:
         - "SFP-CNTR-0001#SUP_CAPABILITY_AVAILABILITY_AND_COMPATIBILITY"
   source_document:
     path: src/policy/CNTR/SFP-CNTR-0005.yaml
-    sha256: 472ae342aba040b90697336e6c583c44b0c5617d5de27a2b9d338a602c1e57bc
+    sha256: 7bb53453d180db649b2d45379695b1c8273a09081f434b25cd20c3ab880b2678
 Policy_Migration:
   baseline_head: 7420848b01747e937b400e6647020b122ed3bf51
   source_format: ptsip-support-root-family-policy/v1
