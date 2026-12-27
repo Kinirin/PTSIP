@@ -34,19 +34,26 @@ func TestBR16ImplementationApprovalHold(t *testing.T) {
 		{"wrong_scope", "APPROVED_BR16_A01_A06_IMPLEMENTATION_ONLY", "PUBLICATION", "implementation approval evidence differs"},
 		{"missing_evidence", "implementation_approval_evidence:", "unregistered_evidence:", "implementation approval evidence differs"},
 		{"hold_removed", `current_dispatch_and_publication: "HOLD"`, `current_dispatch_and_publication: "ALLOW"`, "unrecognized G04 plan revision"},
-		{"wrong_executor", `executor: "PROJECT_OWNER_OR_AGENT_1"`, `executor: "AGENT_2"`, "manual plan differs from approved scope"},
-		{"agent1_only_plan", `executor: "PROJECT_OWNER_OR_AGENT_1"`, `executor: "AGENT_1"`, "manual plan differs from approved scope"},
+		{"wrong_executor", `executor: "PROJECT_OWNER_ONLY_FOR_ACTUAL_DIRECT_MANUAL_PUBLICATION"`, `executor: "AGENT_2"`, "manual plan differs from approved scope"},
+		{"agent1_only_plan", `executor: "PROJECT_OWNER_ONLY_FOR_ACTUAL_DIRECT_MANUAL_PUBLICATION"`, `executor: "AGENT_1"`, "manual plan differs from approved scope"},
 		{"old_policy_revision", `policy_revision: "db0f6a3e95c6c1e0c0919a194fe538281c78c08f"`, `policy_revision: "89682f727aea9ad87c315638daf3c9e9ede765eb"`, "manual plan differs from approved scope"},
 		{"authenticated_binding_required_removed", `EXECUTOR_ROLE_SELF_DECLARED_AND_REUSE_EXISTING_GITHUB_EXECUTION_RECORDS`, `AUTHENTICATED_RELEASE_SPECIFIC_EXECUTOR_BINDING_REQUIRED`, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			if tc.name == "authenticated_binding_required_removed" {
-				// The withdrawn authenticated executor binding must not remain in
-				// the effective G04 disposition.
-				disposition := strings.Contains(original, "AUTHENTICATED_RELEASE_SPECIFIC_EXECUTOR_BINDING_REQUIRED")
-				if disposition || !strings.Contains(original, "EXECUTOR_ROLE_SELF_DECLARED_AND_REUSE_EXISTING_GITHUB_EXECUTION_RECORDS") || !strings.Contains(original, "NO_INDEPENDENT_ROLE_AUTHENTICATION_FOR_THIS_RELEASE") {
-					t.Fatalf("G04 disposition still records the withdrawn authenticated executor binding or lacks self-declared identity recording")
+				// MAN-038 no longer treats the historical self-declared workflow
+				// executor as the direct manual Owner. Retain the held programmatic
+				// decision and insist on independent personal execution evidence.
+				for _, required := range []string{
+					"PROJECT_OWNER_ONLY_FOR_ACTUAL_DIRECT_MANUAL_PUBLICATION",
+					"self_declared_role_alone", "caller_boolean_alone",
+					"Independent final review per service",
+					"Existing operational_activation_20261227 object is preserved",
+				} {
+					if !strings.Contains(original, required) {
+						t.Fatalf("missing MAN-038 route boundary: %s", required)
+					}
 				}
 				return
 			}

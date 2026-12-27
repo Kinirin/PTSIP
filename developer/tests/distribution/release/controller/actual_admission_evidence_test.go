@@ -31,14 +31,15 @@ func TestEvaluateAdmissionDoesNotAuthenticateCallerJSON(t *testing.T) {
 	}
 	root := testrepo.Root(t)
 	structural := boundary.EvaluatePublicationAdmission(root, ev)
-	if structural.Status != boundary.AdmissionStatusSatisfied {
-		t.Fatalf("fixture structurally incomplete: %v", structural.Unsatisfied)
+	if structural.Status != boundary.AdmissionStatusBlocked || len(structural.Unsatisfied) != 1 ||
+		!strings.Contains(structural.Unsatisfied[0], boundary.ConditionOwnerApproval) {
+		t.Fatalf("fixture must retain unverified current approval: %v", structural.Unsatisfied)
 	}
 	runtime := release.EvaluateAdmission(root, ev)
 	if runtime.Status != boundary.AdmissionStatusBlocked || runtime.PublicationAuthorized {
 		t.Fatalf("caller proof promoted: %+v", runtime)
 	}
-	for _, name := range []string{boundary.ConditionExecutorAuthority, boundary.ConditionExactIdentity, boundary.ConditionMandatoryEvidence} {
+	for _, name := range []string{boundary.ConditionOwnerApproval, boundary.ConditionExecutorAuthority, boundary.ConditionExactIdentity, boundary.ConditionMandatoryEvidence} {
 		found := false
 		for _, c := range runtime.Conditions {
 			if c.Condition == name {

@@ -3,6 +3,7 @@ package boundary
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"os"
 	"regexp"
@@ -18,13 +19,17 @@ import (
 const (
 	policyPath = "developer/policy/ARCH/MPD-ARCH-5000.yaml"
 	planPath   = "developer/planning/0.3.8/build-release-platform-reconstruction.yaml"
-	// Exact effective SRC-0009 Owner decision (Option B executor identity
-	// simplification, policy commit db0f6a3e) and its surrounding authority.
-	// This detects drift, never authenticates the caller or lifts the plan hold.
-	policyDigest = "9dbd1b78ef31e87d66c87fb6cf93d2238b66d4f19b38524cef412d47ecff8229"
+	// Effective MAN-038 policy file identity. The historical Option B
+	// role projection below is retained for held programmatic and existing
+	// nonpublishing preparation only. No digest authenticates Owner approval.
+	policyDigest = "2df8dac48b001665333ad38cb9133816549903e9af262d60371206e3cd635086"
 	// Commit that recorded the effective SRC-0009 Owner decision. The governing
 	// plan cites this revision as manual_publication.policy_revision.
-	policyRevision = "db0f6a3e95c6c1e0c0919a194fe538281c78c08f"
+	policyRevision           = "db0f6a3e95c6c1e0c0919a194fe538281c78c08f" // historical held programmatic decision
+	manualDecisionRef        = policyDecisionRef + "/manual_owner_publication_20261227"
+	manualPolicyRevision     = "c9e8415a662c6ae89ce76faaf724cd7c424ca695"
+	manualPolicyBlob         = "96eafd29cdd06fa72a08566b96ee8d075029f6e9"
+	manualPolicySourceDigest = "ff4308442d1db4d611c56c6826315f5c06882acf03fd5f1369ed4f32cedc2a47"
 
 	// Effective executor scope values from the effective policy.
 	policyExecutor      = "PROJECT_OWNER_OR_AGENT_1"
@@ -52,14 +57,13 @@ const (
 	IndependentRoleAuthentication = "NOT_REQUIRED_FOR_THIS_RELEASE"
 )
 
-// AuthorizedExecutor reports whether a declared executor role is inside the
-// effective release-specific executor authority. The declaration itself is
-// never authority: this only rejects roles outside the approved set.
+// AuthorizedExecutor checks historical programmatic and nonpublishing
+// preparation role labels only. It never establishes personal Owner execution.
 func AuthorizedExecutor(role string) bool {
 	return role == policyExecutorOwner || role == policyExecutorAgent
 }
 
-// checkPolicy fixes the exact effective SRC-0009 policy bytes. It detects
+// checkPolicy fixes the exact effective MAN-038 SRC-0009 policy bytes. It detects
 // drift only; it does not authenticate any caller or lift the plan hold.
 func checkPolicy(root string) error {
 	p, err := authoring.LocalFile(root, policyPath)
@@ -109,13 +113,13 @@ func readPlan(root string) (map[string]any, error) {
 	return m, nil
 }
 
-// planAlignment requires the governing plan to project the effective Option B
-// decision: executor PROJECT_OWNER_OR_AGENT_1 and the current policy revision.
+// planAlignment binds the current MAN-038 direct-manual decision separately
+// from the preserved historical Option B programmatic/preparation projection.
 func planAlignment(m map[string]any) error {
 	if m["task"] != "S08" ||
-		m["executor"] != policyExecutor ||
+		m["executor"] != "PROJECT_OWNER_ONLY_FOR_ACTUAL_DIRECT_MANUAL_PUBLICATION" ||
 		m["owner"] != policyExecutorOwner ||
-		m["trigger"] != policyTrigger ||
+		m["trigger"] != "workflow_dispatch_NONPUBLISHING_PREPARATION_ONLY; OWNER_DIRECT_MANUAL_PLATFORM_PUBLICATION_SEPARATE_HOLD" ||
 		m["automatic_trigger"] != policyAutomatic ||
 		m["workflow"] != policyWorkflow ||
 		m["decision_ref"] != policyDecisionRef ||
@@ -123,6 +127,36 @@ func planAlignment(m map[string]any) error {
 		m["delegation_end"] != policyDelegationEnd ||
 		m["release_scope"] != policyReleaseScope {
 		return fmt.Errorf("G04 manual plan differs from approved scope")
+	}
+	man, ok := m["manual_owner_publication_20261227"].(map[string]any)
+	if !ok || man["decision_ref"] != manualDecisionRef ||
+		man["policy_rule"] != "R-ID-EABD637B24F3BFC61D4EB7D4FB0E07B2" ||
+		man["policy_revision"] != manualPolicyRevision ||
+		man["policy_blob"] != manualPolicyBlob ||
+		man["policy_source_sha256"] != manualPolicySourceDigest ||
+		man["policy_file_sha256"] != policyDigest {
+		return fmt.Errorf("G04 MAN-038 policy/plan identity differs from approved scope")
+	}
+	semantic, err := json.Marshal(man)
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(semantic)) != "4adfc643aba912560f08684bd4c04138cb86fbcdfb263ac14f9cf802ba5acd8b" {
+		return fmt.Errorf("G04 MAN-038 approved plan section differs from exact approved content")
+	}
+	approved, ok := man["approved_policy_decision"].(map[string]any)
+	if !ok || approved["decision"] != "MAN-038" || approved["decision_source"] != "OWNER_EXPLICIT_APPROVAL" ||
+		approved["scope"] != "THIS_INTEGRATED_0_3_8_RELEASE_ONLY" || approved["future_release_inheritance"] != false {
+		return fmt.Errorf("G04 MAN-038 approved decision missing or differs")
+	}
+	supersession, _ := approved["supersession"].(map[string]any)
+	delegated, _ := supersession["execution_delegation"].(map[string]any)
+	activation, _ := supersession["operational_activation"].(map[string]any)
+	direct, _ := activation["direct_manual_publication"].(map[string]any)
+	programmatic, _ := activation["programmatic_publication"].(map[string]any)
+	if delegated["executor"] != "PROJECT_OWNER_ONLY" || delegated["mode"] != "DIRECT_MANUAL_PLATFORM_PUBLICATION" ||
+		delegated["delegated_publication"] != "HOLD" || delegated["automatic_publication"] != "SUSPENDED" ||
+		direct["operational_permit"] != "NOT_APPLICABLE" || direct["signed_approval_activation"] != "NOT_APPLICABLE" ||
+		direct["dedicated_approval_ref"] != "NOT_REQUIRED" || direct["app_and_key_provisioning"] != "NOT_REQUIRED" ||
+		programmatic["existing_contract"] != "PRESERVED" || programmatic["execution"] != "HOLD" {
+		return fmt.Errorf("G04 MAN-038 route boundaries differ")
 	}
 	return nil
 }

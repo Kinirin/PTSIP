@@ -25,6 +25,7 @@ func TestReleasePrivateBoundarySuites(t *testing.T) {
 		{"Distribution/release/internal/operationalgrant", "grant_test.go", []string{"TestOperationalEligibilityIsNotAuthority", "TestOperationalEligibilityRejectsIncompleteConditionSetAndMismatchedBinding", "TestPermitExactBinding", "TestPermitCannotBeSerialized", "TestIsolatedConditionalGrantConstruction"}},
 		{"Distribution/release/platforms/github/history", "observe_test.go", []string{"TestReadNativeHistoryResource"}},
 		{"Distribution/release/verification/boundary", "OperationalPublication_test.go", []string{"TestOperationalPublicationRejectsUnactivatedCanonicalPlan"}},
+		{"Distribution/release/controller", "manual_history_transport_test.go", []string{"TestMAN038HistoryTransportRejectsMutationAndForeignEndpoints", "TestMAN038HistoryTransportPreservesPaginationAndRejectsBadResponse"}},
 	} {
 		t.Run(suite.pkg, func(t *testing.T) {
 			location := filepath.Join(module, filepath.FromSlash(suite.pkg), suite.file)
@@ -43,7 +44,11 @@ func TestReleasePrivateBoundarySuites(t *testing.T) {
 			if err := os.WriteFile(path, raw, 0600); err != nil {
 				t.Fatal(err)
 			}
-			cmd := exec.Command("go", "-C", module, "test", "-mod=readonly", "-count=1", "-v", "-overlay", path, "./"+suite.pkg)
+			workingModule, pkg := module, "./"+suite.pkg
+			if suite.pkg == "Distribution/release/controller" {
+				workingModule, pkg = filepath.Join(module, filepath.FromSlash(suite.pkg)), "."
+			}
+			cmd := exec.Command("go", "-C", workingModule, "test", "-mod=readonly", "-count=1", "-v", "-overlay", path, pkg)
 			out, err := cmd.CombinedOutput()
 			t.Logf("%s", out)
 			if err != nil {

@@ -141,6 +141,7 @@ type AdmissionEvidence struct {
 // sets publication_authorized: publication remains HOLD and this evaluator does
 // not authorize it.
 type AdmissionDecision struct {
+	ReviewRoute                string      `json:"review_route"`
 	SchemaVersion              string      `json:"schema_version"`
 	Status                     string      `json:"status"`
 	PublicationAuthorized      bool        `json:"publication_authorized"`
@@ -165,14 +166,13 @@ func evaluateOwnerApproval(root string, ev *AdmissionEvidence) Condition {
 	if err := checkPolicy(root); err != nil {
 		return fail(err.Error())
 	}
-	// checkPolicy pins the exact SRC-0009 bytes including the independent
-	// Owner release_intent and release-specific scope. Implementation approval
-	// belongs to plan alignment; it is not an additional release authorization.
+	// Policy integrity and recorded implementation approval are not current
+	// independent Owner execution approval for either route.
 	if ev != nil && ev.OwnerRevoked {
 		return fail("OWNER_REVOKED: explicit Owner revocation recorded")
 	}
-	return Condition{ConditionOwnerApproval, ConditionSatisfied,
-		"effective SRC-0009 policy digest includes the recorded Owner release intent and conditional release scope; implementation approval is not publication authorization"}
+	return Condition{ConditionOwnerApproval, ConditionUnresolved,
+		"CURRENT_OWNER_APPROVAL_UNVERIFIED: effective policy and plan establish requirements, not current authentic execution approval; programmatic activation remains HOLD"}
 }
 
 func evaluateExecutorAuthority(ev *AdmissionEvidence) Condition {
@@ -222,13 +222,13 @@ func evaluatePlanContractAlignment(root string) Condition {
 	}
 	if err := planAlignment(m); err != nil {
 		return fail("GOVERNING_PLAN_NOT_ALIGNED: " + err.Error() +
-			" (effective Option B requires executor PROJECT_OWNER_OR_AGENT_1 and policy_revision " + policyRevision + ")")
+			" (effective MAN-038 requires owner-direct route and policy_revision " + manualPolicyRevision + ")")
 	}
 	if err := checkImplementationApproval(m); err != nil {
 		return fail("IMPLEMENTATION_APPROVAL_INVALID: " + err.Error())
 	}
 	return Condition{ConditionPlanContractAligned, ConditionSatisfied,
-		"governing plan projects Option B executor scope, SELF_DECLARED identity recording and the effective SRC-0009 policy revision"}
+		"governing plan and contract bind MAN-038 direct-manual scope and retain the separate held programmatic projection"}
 }
 
 func evaluateExactIdentity(ev *AdmissionEvidence) Condition {
@@ -373,6 +373,7 @@ func evaluateMandatoryEvidence(ev *AdmissionEvidence) Condition {
 func EvaluatePublicationAdmission(root string, ev *AdmissionEvidence) AdmissionDecision {
 	decision := AdmissionDecision{
 		SchemaVersion:              "ptsip-release-admission-decision/v1",
+		ReviewRoute:                "HELD_PROGRAMMATIC_DIAGNOSTIC",
 		Status:                     AdmissionStatusBlocked,
 		PublicationAuthorized:      false,
 		EffectivePlanState:         "UNRECOGNIZED",
@@ -408,4 +409,43 @@ func EvaluatePublicationAdmission(root string, ev *AdmissionEvidence) AdmissionD
 	// Evaluation is never publication authorization.
 	decision.PublicationAuthorized = false
 	return decision
+}
+
+// EvaluateManualPublicationReview is a non-authorizing independent-review
+// worksheet. Runtime publisher records, role labels, caller reports and
+// policy digests cannot authenticate a human Owner act. Independent review
+// must establish actual current approval and personal execution outside
+// this machine projection. It never issues a Permit or claims completion.
+func EvaluateManualPublicationReview(root string, ev *AdmissionEvidence) AdmissionDecision {
+	d := EvaluatePublicationAdmission(root, ev)
+	d.ReviewRoute = "OWNER_DIRECT_MANUAL_INDEPENDENT_REVIEW"
+	d.ExecutorIdentityRecording = "OWNER_PERSONAL_EXECUTION_INDEPENDENT_CONFIRMATION_REQUIRED"
+	for i := range d.Conditions {
+		c := &d.Conditions[i]
+		switch c.Condition {
+		case ConditionExecutorAuthority:
+			if ev != nil && ev.Executor != nil && (ev.Executor.Role != "PROJECT_OWNER" || ev.Executor.Revoked || ev.Executor.Completed || ev.Executor.Redelegated ||
+				(ev.Executor.Repository != "" && ev.Executor.Repository != policyRepository) ||
+				(ev.Executor.WorkflowRef != "" && ev.Executor.WorkflowRef != "refs/heads/"+policyBranch)) {
+				c.Status = ConditionUnsatisfied
+				c.Detail = "OWNER_PERSONAL_SCOPE_INVALID: delegated, inactive or non-Owner execution is excluded"
+			} else {
+				c.Status = ConditionUnresolved
+				c.Detail = "OWNER_PERSONAL_EXECUTION_UNVERIFIED: workflow records, account, role and caller declarations are not independent evidence"
+			}
+		case ConditionExactIdentity, ConditionMandatoryEvidence:
+			if c.Status == ConditionSatisfied {
+				c.Status = ConditionUnresolved
+				c.Detail = "INDEPENDENT_OBSERVATION_REQUIRED: caller report is not authenticated producer or artifact evidence"
+			}
+		}
+	}
+	d.Status = AdmissionStatusBlocked
+	d.Unsatisfied = nil
+	for _, c := range d.Conditions {
+		if c.Status != ConditionSatisfied {
+			d.Unsatisfied = append(d.Unsatisfied, c.Condition+": "+c.Status+": "+c.Detail)
+		}
+	}
+	return d
 }

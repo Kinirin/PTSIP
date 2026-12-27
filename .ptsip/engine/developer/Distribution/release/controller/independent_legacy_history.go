@@ -2,19 +2,24 @@ package releasecontroller
 
 import (
 	"archive/zip"
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/sha1"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github"
 	ghhistory "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github/history"
+	ghquery "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/github/query"
 	pyhistory "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/pypi/history"
 	"io"
 	"net/http"
+	"net/textproto"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -383,11 +388,7 @@ func (p legacyHistoryPreparation) complete(root, output string, sel IndependentS
 		if err != nil {
 			return nil, err
 		}
-		query, _, err := operationalTransports(sel.Service)
-		if err != nil {
-			return nil, err
-		}
-		observer := ghhistory.Observer(root, cfg, query, func(_ context.Context, pub ghhistory.Publication) (github.NativePackageHandoff, github.VerifiedReleasePackage, error) {
+		observer := ghhistory.Observer(root, cfg, historyGitHubReadTransport{root}, func(_ context.Context, pub ghhistory.Publication) (github.NativePackageHandoff, github.VerifiedReleasePackage, error) {
 			return GitHubHistoryProducer(root, pub.SourceSHA, pub.Version, pub.ArtifactName, pub.ArtifactSHA256, sel)
 		}, func(_ context.Context, id int64) ([]byte, error) {
 			return readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(id, 10), "-H", "Accept: application/octet-stream")
@@ -462,4 +463,562 @@ func AssessIndependentHistoryPreparation(root, revision, version string, sel Ind
 	a := m.Evidence.Artifact
 	p, err := prepareIndependentLegacyHistory(root, sel.Service, revision, version, a.FileName, a.SHA256, raw)
 	return p.report, err
+}
+
+// historyGitHubReadTransport uses the existing authenticated gh read route
+// rather than constructing an upload credential or any mutation transport.
+// The query client supplies only exact GitHub API GET endpoints.
+type historyGitHubReadTransport struct{ root string }
+
+func (t historyGitHubReadTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.Method != http.MethodGet || req.URL.Scheme != "https" || req.URL.Host != "api.github.com" ||
+		req.URL.User != nil || !strings.HasPrefix(req.URL.Path, "/repos/Kinirin/PTSIP/") || req.Body != nil {
+		return nil, fmt.Errorf("History GitHub transport is read-only")
+	}
+	raw, err := readRuntimeGH(t.root, 32<<20, "--include", strings.TrimPrefix(req.URL.RequestURI(), "/"))
+	if err != nil {
+		return nil, err
+	}
+	return decodeHistoryGitHubReadResponse(req, raw)
+}
+func decodeHistoryGitHubReadResponse(req *http.Request, raw []byte) (*http.Response, error) {
+	header, body, ok := bytes.Cut(raw, []byte("\r\n\r\n"))
+	if !ok {
+		header, body, ok = bytes.Cut(raw, []byte("\n\n"))
+	}
+	if !ok {
+		return nil, fmt.Errorf("GitHub read response headers missing")
+	}
+	rd := textproto.NewReader(bufio.NewReader(bytes.NewReader(append(bytes.Clone(header), '\n', '\n'))))
+	status, err := rd.ReadLine()
+	if err != nil || !strings.HasPrefix(status, "HTTP/") {
+		return nil, fmt.Errorf("invalid GitHub read status")
+	}
+	fields := strings.Fields(status)
+	if len(fields) < 2 {
+		return nil, fmt.Errorf("invalid GitHub read status")
+	}
+	code, err := strconv.Atoi(fields[1])
+	if err != nil || code != http.StatusOK {
+		return nil, fmt.Errorf("GitHub read result is not successful")
+	}
+	h, err := rd.ReadMIMEHeader()
+	if err != nil {
+		return nil, fmt.Errorf("invalid GitHub read headers")
+	}
+	return &http.Response{StatusCode: code, Status: status, Header: http.Header(h), Body: io.NopCloser(bytes.NewReader(body)), Request: req}, nil
+}
+
+// ManualHistoryHandoff is the nonpublishing, exact prepublication evidence
+// returned to the Owner. Its serialized form is a selector, NOT authority.
+// Postpublication observation independently checks every producer and actual
+// service asset and re-observes the preserved previous selector, never latest.
+type ManualHistoryHandoff struct {
+	Service               string                                  `json:"service"`
+	Source                string                                  `json:"source_sha"`
+	Version               string                                  `json:"version"`
+	Coordinates           []boundary.TargetVerificationCoordinate `json:"coordinates"`
+	Artifacts             []boundary.ArtifactIdentity             `json:"artifacts"`
+	Producers             map[string][]ProducingArtifact          `json:"producers"`
+	Previous              spec.HistoricalComparisonReport         `json:"prepublication_history"`
+	ObservedAssets        []boundary.ArtifactIdentity             `json:"prepublication_matching_assets"`
+	ObservedAt            time.Time                               `json:"observed_at"`
+	Review                *boundary.AdmissionDecision             `json:"manual_prepublication_review,omitempty"`
+	PublicationAuthorized bool                                    `json:"publication_authorized"`
+}
+
+type ManualHistoryObservation struct {
+	Status           string                          `json:"status"`
+	Service          string                          `json:"service"`
+	Source           string                          `json:"source_sha"`
+	Artifacts        []boundary.ArtifactIdentity     `json:"independently_observed_exact_artifacts"`
+	PlatformMetadata []boundary.ArtifactIdentity     `json:"observed_platform_metadata,omitempty"`
+	History          spec.HistoricalComparisonReport `json:"history"`
+	Records          []spec.HistoryRecord            `json:"candidate_history_records"`
+	// Platform observations do not establish personal execution or approval.
+	OwnerPersonalExecution string `json:"owner_personal_execution"`
+	HistoryPersisted       bool   `json:"history_persisted"`
+	PublicationAuthorized  bool   `json:"publication_authorized"`
+}
+
+// ValidateManualHistoryHandoff checks structural exact bindings, not the
+// authenticity or time of a caller-provided prepublication record.
+func ValidateManualHistoryHandoff(h ManualHistoryHandoff) error {
+	if h.Review != nil && (h.Review.PublicationAuthorized || h.Review.DeclarationGrantsAuthority || h.Review.Status != boundary.AdmissionStatusBlocked || h.Review.ReviewRoute != "OWNER_DIRECT_MANUAL_INDEPENDENT_REVIEW") {
+		return fmt.Errorf("manual handoff claims publication authority")
+	}
+	if h.PublicationAuthorized || h.Version != "0.3.8" || !artifactSourcePattern.MatchString(h.Source) ||
+		(h.Service != boundary.ServiceGitHub && h.Service != boundary.ServicePyPI) ||
+		len(h.Artifacts) != len(approvedReleaseTargets) || len(h.Coordinates) != len(approvedReleaseTargets) ||
+		len(h.Producers) != len(approvedReleaseTargets) || h.ObservedAt.IsZero() || h.ObservedAt.After(time.Now().UTC()) ||
+		len(h.ObservedAssets) > len(approvedReleaseTargets) ||
+		!h.Previous.ComparisonReady || !h.Previous.HistoryReady || h.Previous.PublicationAuthorized {
+		return fmt.Errorf("incomplete or authorizing manual History handoff")
+	}
+	platform, ref := "github", "ptsip-release-"+h.Source
+	if h.Service == boundary.ServicePyPI {
+		platform, ref = "pypi", "ptsip/"+h.Version
+	}
+	prior, current := h.Previous.Previous, h.Previous.Candidate
+	if prior.Platform != platform || current.Platform != platform || current.Reference != ref ||
+		current.SourceSHA != h.Source || current.Version != h.Version || prior.SourceSHA == h.Source ||
+		!artifactSourcePattern.MatchString(prior.SourceSHA) || !legacyBeta.MatchString(prior.Version) ||
+		!legacyBetaWheel.MatchString(prior.ArtifactName) || !strings.HasPrefix(prior.ArtifactName, "ptsip-"+prior.Version+"-") ||
+		!regexp.MustCompile("^[0-9a-f]{64}$").MatchString(prior.ArtifactSHA256) || (platform == "github" && prior.Reference != "ptsip-release-"+prior.SourceSHA) ||
+		(platform == "pypi" && prior.Reference != "ptsip/"+prior.Version) {
+		return fmt.Errorf("stale or invalid preserved previous/current selector")
+	}
+	seen := map[string]bool{}
+	for _, a := range h.Artifacts {
+		if a.Service != h.Service || a.SourceSHA != h.Source || a.Version != h.Version ||
+			a.Stage != "VERIFIED" || a.SizeBytes <= 0 || a.SizeBytes > runtimeMemberLimit ||
+			!regexp.MustCompile("^[0-9a-f]{64}$").MatchString(a.SHA256) || seen[a.Platform] ||
+			!slices.Contains(approvedReleaseTargets, a.Platform) || len(h.Producers[a.Platform]) == 0 {
+			return fmt.Errorf("invalid or duplicate exact artifact handoff")
+		}
+		seen[a.Platform] = true
+		name := "ptsip-0.3.8-" + a.Platform + ".zip"
+		arch := strings.TrimPrefix(strings.TrimPrefix(a.Platform, "windows-"), "linux-")
+		if h.Service == boundary.ServicePyPI {
+			tags := map[string]string{"windows-amd64": "win_amd64", "linux-amd64": "manylinux_2_34_x86_64", "linux-arm64": "manylinux_2_34_aarch64"}
+			name = "ptsip-0.3.8-py3-none-" + tags[a.Platform] + ".whl"
+		}
+		if a.FileName != name || a.Architecture != arch {
+			return fmt.Errorf("manual artifact target identity differs")
+		}
+		if a.Platform == "linux-amd64" && (current.ArtifactName != a.FileName || current.ArtifactSHA256 != a.SHA256) {
+			return fmt.Errorf("preserved History candidate differs from authenticated service artifact")
+		}
+	}
+	if err := CompareManualAssetSet(h.Artifacts, h.ObservedAssets, false); err != nil {
+		return err
+	}
+	first := h.Coordinates[0]
+	return validateCoverageCoordinates(h.Coordinates, first.Platform, first.WorkflowRunID, first.WorkflowRunAttempt)
+}
+
+func manualHistorySource(root, revision, version, service string, coords []boundary.TargetVerificationCoordinate) (map[string]IndependentMaterialization, map[string][]byte, error) {
+	if !artifactSourcePattern.MatchString(revision) || len(coords) != len(approvedReleaseTargets) {
+		return nil, nil, fmt.Errorf("exact source and all three coordinates required")
+	}
+	for _, c := range boundary.EvaluateManualPublicationReview(root, nil).Conditions {
+		if c.Condition == boundary.ConditionPlanContractAligned && c.Status != boundary.ConditionSatisfied {
+			return nil, nil, fmt.Errorf("MAN-038 plan/contract alignment not verified: %s", c.Detail)
+		}
+	}
+	first := coords[0]
+	if err := CheckServiceCoverageSelection(root, service, version, first.Platform, first.WorkflowRunID, first.WorkflowRunAttempt, coords); err != nil {
+		return nil, nil, err
+	}
+	// This is not final merge authority; only the actually integrated clean source
+	// may be used for release evidence, not the implementation candidate branch.
+	head, err := Run(root, "git", "rev-parse", "HEAD")
+	if err != nil || strings.TrimSpace(string(head)) != revision {
+		return nil, nil, fmt.Errorf("exact current checkout required")
+	}
+	status, err := Run(root, "git", "status", "--porcelain", "--untracked-files=no")
+	if err != nil || len(bytes.TrimSpace(status)) != 0 {
+		return nil, nil, fmt.Errorf("clean tracked checkout required")
+	}
+	var main struct{ Object struct{ SHA string } }
+	if err := GitHubReleaseAPI("GET", "repos/Kinirin/PTSIP/git/ref/heads/main", nil, &main); err != nil || main.Object.SHA != revision {
+		return nil, nil, fmt.Errorf("exact current integrated main required")
+	}
+	results := map[string]IndependentMaterialization{}
+	raw := map[string][]byte{}
+	for _, c := range coords {
+		m, b, e := IndependentHistoryProducer(root, revision, version, IndependentSelection{Service: service, Platform: c.Platform, RunID: c.WorkflowRunID, Attempt: c.WorkflowRunAttempt})
+		if e != nil {
+			return nil, nil, e
+		}
+		if m.PublicationAuthorized || m.Evidence.Artifact == nil || m.Evidence.Artifact.Platform != c.Platform ||
+			int64(len(b)) != m.Evidence.Artifact.SizeBytes || Digest(b) != m.Evidence.Artifact.SHA256 {
+			return nil, nil, fmt.Errorf("exact independent evidence unavailable")
+		}
+		results[c.Platform], raw[c.Platform] = m, b
+	}
+	return results, raw, nil
+}
+
+// compareManualAssetSet rejects extra, duplicate, mismatched or incomplete
+// observations independently of candidate construction.
+func CompareManualAssetSet(expected []boundary.ArtifactIdentity, observed []boundary.ArtifactIdentity, complete bool) error {
+	byName := map[string]boundary.ArtifactIdentity{}
+	for _, a := range expected {
+		if a.FileName == "" || a.SizeBytes <= 0 || byName[a.FileName].FileName != "" {
+			return fmt.Errorf("invalid expected asset set")
+		}
+		byName[a.FileName] = a
+	}
+	seen := map[string]bool{}
+	for _, a := range observed {
+		e, ok := byName[a.FileName]
+		if !ok || seen[a.FileName] || e.SizeBytes != a.SizeBytes || e.SHA256 != a.SHA256 {
+			return fmt.Errorf("unexpected, duplicate or conflicting observed asset")
+		}
+		seen[a.FileName] = true
+	}
+	if complete && len(seen) != len(expected) {
+		return fmt.Errorf("partial publication set")
+	}
+	return nil
+}
+
+func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff, complete bool) ([]boundary.ArtifactIdentity, error) {
+	var observed []boundary.ArtifactIdentity
+	switch h.Service {
+	case boundary.ServiceGitHub:
+		cfg, err := github.LoadConfig(root, github.ConfigPath)
+		if err != nil {
+			return observed, err
+		}
+		q, err := ghquery.New(cfg.QueryInput(), historyGitHubReadTransport{root})
+		if err != nil {
+			return observed, err
+		}
+		var carriers []github.CarrierIdentity
+		var current *ghquery.Release
+		tag := "ptsip-release-" + h.Source
+		seen := map[int64]bool{}
+		for page := 1; page <= 100; page++ {
+			rows, more, e := q.Releases(ctx, page)
+			if e != nil {
+				return observed, e
+			}
+			for _, row := range rows {
+				if seen[row.ID] {
+					return observed, fmt.Errorf("duplicate release identity")
+				}
+				seen[row.ID] = true
+				item := github.CarrierIdentity{ID: row.ID, Tag: row.Tag, Title: row.Name}
+				if row.Tag == tag {
+					copy := row
+					current = &copy
+				}
+				if strings.HasPrefix(row.Tag, "ptsip-release-") {
+					for ap := 1; ap <= 100; ap++ {
+						assets, e := q.ReleaseAssets(ctx, row.ID, ap)
+						if e != nil {
+							return observed, e
+						}
+						for _, a := range assets.Assets {
+							item.AssetNames = append(item.AssetNames, a.Name)
+							if row.Tag == tag {
+								if a.Digest == nil || a.State != "uploaded" {
+									return observed, fmt.Errorf("unverified GitHub asset")
+								}
+								if !complete {
+									if a.Size <= 0 || a.Size > runtimeMemberLimit {
+										return observed, fmt.Errorf("prepublication GitHub asset size invalid")
+									}
+									b, e := readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(a.ID, 10), "-H", "Accept: application/octet-stream")
+									if e != nil || int64(len(b)) != a.Size || "sha256:"+Digest(b) != *a.Digest {
+										return observed, fmt.Errorf("prepublication asset byte identity differs")
+									}
+								}
+								observed = append(observed, boundary.ArtifactIdentity{FileName: a.Name, SizeBytes: a.Size, SHA256: strings.TrimPrefix(*a.Digest, "sha256:")})
+							}
+						}
+						if !assets.HasNext {
+							break
+						}
+						if ap == 100 {
+							return observed, fmt.Errorf("asset inventory incomplete")
+						}
+					}
+				}
+				carriers = append(carriers, item)
+			}
+			if !more {
+				break
+			}
+			if page == 100 {
+				return observed, fmt.Errorf("release inventory incomplete")
+			}
+		}
+		if err := github.CheckPackageCarrierIdentity(carriers, tag, h.Version, "PTSIP_Package "+h.Version); err != nil {
+			return observed, err
+		}
+		if current != nil {
+			t, e := q.TagReference(ctx, tag)
+			if e != nil || t.Object.Type != "commit" || t.Object.SHA != h.Source {
+				return observed, fmt.Errorf("current source tag mismatch")
+			}
+			if current.Draft == nil || (complete && (*current.Draft || current.PublishedAt == nil || current.Prerelease == nil || *current.Prerelease)) {
+				return observed, fmt.Errorf("actual stable GitHub publication not observed")
+			}
+		} else if complete {
+			return observed, fmt.Errorf("actual GitHub release not observed")
+		}
+	case boundary.ServicePyPI:
+		cfg, err := pypi.LoadConfig(root, pypi.ConfigPath)
+		if err != nil {
+			return observed, err
+		}
+		if cfg.QueryInput().APIBaseURL != "https://pypi.org" {
+			return observed, fmt.Errorf("production PyPI query required")
+		}
+		q, err := pyquery.New(cfg.QueryInput(), nil)
+		if err != nil {
+			return observed, err
+		}
+		rel, e := q.Release(ctx, "ptsip", h.Version)
+		if e != nil {
+			var absent pyquery.LookupFailure
+			if !complete && errors.As(e, &absent) && absent.HTTPStatus == http.StatusNotFound {
+				return observed, nil
+			}
+			return observed, e
+		}
+		for _, f := range rel.Files {
+			if f.PackageType != "bdist_wheel" || f.Digests.SHA256 == nil || f.Yanked == nil || *f.Yanked {
+				return observed, fmt.Errorf("non-Wheel or unverified PyPI file")
+			}
+			if !complete {
+				if f.Size <= 0 || f.Size > runtimeMemberLimit {
+					return observed, fmt.Errorf("prepublication Wheel size invalid")
+				}
+				b, e := q.ObserveWheel(ctx, "ptsip", h.Version, f.Name)
+				if e != nil || int64(len(b)) != f.Size || Digest(b) != *f.Digests.SHA256 {
+					return observed, fmt.Errorf("prepublication Wheel byte identity differs")
+				}
+			}
+			observed = append(observed, boundary.ArtifactIdentity{FileName: f.Name, SizeBytes: f.Size, SHA256: *f.Digests.SHA256})
+		}
+	default:
+		return observed, fmt.Errorf("unregistered service")
+	}
+	if err := CompareManualAssetSet(h.Artifacts, observed, complete); err != nil {
+		return observed, err
+	}
+	return observed, nil
+}
+
+// exactManualPrior re-observes the preserved prior coordinate, never a
+// newly selected latest release. The original comparison is reproduced below.
+func exactManualPrior(ctx context.Context, root string, prior spec.Publication) ([]byte, error) {
+	switch prior.Platform {
+	case "github":
+		cfg, e := github.LoadConfig(root, github.ConfigPath)
+		if e != nil {
+			return nil, e
+		}
+		q, e := ghquery.New(cfg.QueryInput(), historyGitHubReadTransport{root})
+		if e != nil {
+			return nil, e
+		}
+		rel, e := q.ReleaseByTag(ctx, prior.Reference)
+		if e != nil || rel.Draft == nil || *rel.Draft || rel.PublishedAt == nil {
+			return nil, fmt.Errorf("preserved previous GitHub release unavailable")
+		}
+		tag, e := q.TagReference(ctx, prior.Reference)
+		if e != nil || tag.Object.Type != "commit" || tag.Object.SHA != prior.SourceSHA {
+			return nil, fmt.Errorf("previous source tag mismatch")
+		}
+		var found ghquery.Asset
+		for page := 1; page <= 100; page++ {
+			rows, e := q.ReleaseAssets(ctx, rel.ID, page)
+			if e != nil {
+				return nil, e
+			}
+			for _, a := range rows.Assets {
+				if a.Name == prior.ArtifactName {
+					if found.ID != 0 {
+						return nil, fmt.Errorf("ambiguous previous asset")
+					}
+					found = a
+				}
+			}
+			if !rows.HasNext {
+				break
+			}
+			if page == 100 {
+				return nil, fmt.Errorf("previous assets incomplete")
+			}
+		}
+		if found.ID <= 0 || found.State != "uploaded" || found.Digest == nil || *found.Digest != "sha256:"+prior.ArtifactSHA256 || found.Size <= 0 || found.Size > runtimeMemberLimit {
+			return nil, fmt.Errorf("previous asset identity differs")
+		}
+		b, e := readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(found.ID, 10), "-H", "Accept: application/octet-stream")
+		if e != nil || int64(len(b)) != found.Size || Digest(b) != prior.ArtifactSHA256 {
+			return nil, fmt.Errorf("previous asset bytes differ")
+		}
+		return b, nil
+	case "pypi":
+		cfg, e := pypi.LoadConfig(root, pypi.ConfigPath)
+		if e != nil {
+			return nil, e
+		}
+		q, e := pyquery.New(cfg.QueryInput(), nil)
+		if e != nil {
+			return nil, e
+		}
+		b, e := q.ObserveWheel(ctx, "ptsip", prior.Version, prior.ArtifactName)
+		if e != nil || Digest(b) != prior.ArtifactSHA256 {
+			return nil, fmt.Errorf("preserved previous PyPI Wheel differs")
+		}
+		return b, nil
+	}
+	return nil, fmt.Errorf("previous platform unregistered")
+}
+
+func PrepareManualHistoryHandoff(root, revision, version, service string, coords []boundary.TargetVerificationCoordinate) (ManualHistoryHandoff, error) {
+	h := ManualHistoryHandoff{Service: service, Source: revision, Version: version, Coordinates: coords, Producers: map[string][]ProducingArtifact{}}
+	results, raw, err := manualHistorySource(root, revision, version, service, coords)
+	if err != nil {
+		return h, err
+	}
+	for _, target := range approvedReleaseTargets {
+		m := results[target]
+		h.Artifacts = append(h.Artifacts, *m.Evidence.Artifact)
+		h.Producers[target] = m.Producers
+	}
+	a := results["linux-amd64"].Evidence.Artifact
+	prep, err := prepareIndependentLegacyHistory(root, service, revision, version, a.FileName, a.SHA256, raw["linux-amd64"])
+	if err != nil {
+		return h, err
+	}
+	h.Previous = prep.report
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+	defer cancel()
+	h.ObservedAssets, err = manualObservedSet(ctx, root, h, false)
+	if err != nil {
+		return h, err
+	}
+	h.ObservedAt = time.Now().UTC()
+	if err := ValidateManualHistoryHandoff(h); err != nil {
+		return h, err
+	}
+	// Record only facts independently established by this nonpublishing
+	// preparation. The final human review and current approval/personal
+	// execution remain unresolved and do not turn this into an executable grant.
+	review := boundary.EvaluateManualPublicationReview(root, nil)
+	review.Unsatisfied = nil
+	for i := range review.Conditions {
+		c := &review.Conditions[i]
+		switch c.Condition {
+		case boundary.ConditionExactIdentity:
+			c.Status = boundary.ConditionSatisfied
+			c.Detail = "Exact integrated source and all three service artifacts independently observed from authenticated registered producers"
+		case boundary.ConditionMandatoryEvidence:
+			c.Status = boundary.ConditionUnresolved
+			c.Detail = "All three target producer/build/install/provenance and History readiness technically observed; final independent evidence review is required"
+		}
+		if c.Status != boundary.ConditionSatisfied {
+			review.Unsatisfied = append(review.Unsatisfied, c.Condition+": "+c.Status+": "+c.Detail)
+		}
+	}
+	h.Review = &review
+	return h, ValidateManualHistoryHandoff(h)
+}
+
+// ObserveManualHistory performs GET-only actual complete service observation.
+// It returns candidate immutable History records without Materialize or any
+// publication authority. Personal execution still requires independent review.
+func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObservation, error) {
+	out := ManualHistoryObservation{Status: "BLOCKED", Service: h.Service, Source: h.Source, OwnerPersonalExecution: "INDEPENDENT_CONFIRMATION_REQUIRED"}
+	if err := ValidateManualHistoryHandoff(h); err != nil {
+		return out, err
+	}
+	results, producerRaw, err := manualHistorySource(root, h.Source, h.Version, h.Service, h.Coordinates)
+	if err != nil {
+		return out, err
+	}
+	for _, a := range h.Artifacts {
+		m := results[a.Platform]
+		if m.Evidence.Artifact == nil || *m.Evidence.Artifact != a || !reflect.DeepEqual(m.Producers, h.Producers[a.Platform]) {
+			return out, fmt.Errorf("preserved producer/asset identity differs")
+		}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
+	defer cancel()
+	out.PlatformMetadata, err = manualObservedSet(ctx, root, h, true)
+	if err != nil {
+		return out, err
+	}
+	prior, err := exactManualPrior(ctx, root, h.Previous.Previous)
+	if err != nil {
+		return out, err
+	}
+	prep := legacyHistoryPreparation{prior: legacyObservation{h.Previous.Previous, prior}, report: h.Previous}
+	// Observe each expected asset with the existing independently authenticated
+	// producer callbacks and platform History observers; never use an upload transport.
+	currentBytes := map[string][]byte{}
+	for _, a := range h.Artifacts {
+		m := results[a.Platform]
+		var b []byte
+		switch h.Service {
+		case boundary.ServiceGitHub:
+			cfg, e := github.LoadConfig(root, github.ConfigPath)
+			if e != nil {
+				return out, e
+			}
+			obs := ghhistory.Observer(root, cfg, historyGitHubReadTransport{root}, func(_ context.Context, p ghhistory.Publication) (github.NativePackageHandoff, github.VerifiedReleasePackage, error) {
+				g := m.Preview.GitHub
+				if g == nil || p.SourceSHA != a.SourceSHA || p.Version != a.Version || p.ArtifactName != a.FileName || p.ArtifactSHA256 != a.SHA256 {
+					return github.NativePackageHandoff{}, github.VerifiedReleasePackage{}, fmt.Errorf("historical producer selector differs")
+				}
+				req := github.NativePackageRequest{Target: g.Target, ArchiveFormat: g.ArchiveFormat, SourceRevision: g.SourceRevision, Version: g.Version}
+				handoff, e := github.ValidateNativePackageOutput(req, g.Candidate, bytes.NewReader(producerRaw[a.Platform]))
+				return handoff, github.VerifiedReleasePackage{Package: g.Candidate, ByteCount: g.Evidence.ByteCount, CompositionPassed: g.Evidence.CompositionPassed, InstallSmoke: g.Evidence.InstallSmoke}, e
+			}, func(_ context.Context, id int64) ([]byte, error) {
+				return readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(id, 10), "-H", "Accept: application/octet-stream")
+			})
+			b, err = obs(ctx, ghhistory.Publication{Platform: "github", Reference: "ptsip-release-" + h.Source, Version: h.Version, SourceSHA: h.Source, ArtifactName: a.FileName, ArtifactSHA256: a.SHA256})
+		case boundary.ServicePyPI:
+			cfg, e := pypi.LoadConfig(root, pypi.ConfigPath)
+			if e != nil {
+				return out, e
+			}
+			obs := pyhistory.Observer(cfg, "ptsip", nil, func(_ context.Context, _, version, sha, name, digest string) (pypi.WheelHandoff, pypi.IndependentlyCheckedWheel, error) {
+				p := m.Preview.PyPI
+				if p == nil || sha != a.SourceSHA || version != a.Version || name != a.FileName || digest != a.SHA256 {
+					return pypi.WheelHandoff{}, pypi.IndependentlyCheckedWheel{}, fmt.Errorf("historical producer selector differs")
+				}
+				req := pypi.WheelProduction{Project: p.Project, Release: p.Release, GitCommit: p.GitCommit, RequestedTag: p.RequestedTag}
+				handoff, e := pypi.ValidateWheelOutput(req, p.Candidate, bytes.NewReader(producerRaw[a.Platform]))
+				return handoff, pypi.IndependentlyCheckedWheel{Wheel: p.Candidate, MeasuredSize: p.Evidence.MeasuredSize, ContentsPassed: p.Evidence.ContentsPassed, InstallResults: p.Evidence.InstallResults}, e
+			})
+			b, err = obs(ctx, "pypi", "ptsip/"+h.Version, h.Version, h.Source, a.FileName, a.SHA256)
+		}
+		if err != nil || int64(len(b)) != a.SizeBytes || Digest(b) != a.SHA256 {
+			return out, fmt.Errorf("actual exact artifact observation failed for %s: %v", a.Platform, err)
+		}
+		out.Artifacts = append(out.Artifacts, a)
+		if a.FileName == h.Previous.Candidate.ArtifactName {
+			currentBytes[a.FileName] = b
+		}
+	}
+	// Recheck full metadata inventory after capturing all bytes.
+	out.PlatformMetadata, err = manualObservedSet(ctx, root, h, true)
+	if err != nil {
+		return out, err
+	}
+	c := h.Previous.Candidate
+	view := newExactHistorySource(root)
+	plan, report, err := spec.Prepare038PublishedHistory(ctx, root, h.Previous.Previous, c, prep.observePrior,
+		func(_ context.Context, platform, reference, version, sha, name, digest string) ([]byte, error) {
+			if (spec.Publication{Platform: platform, Reference: reference, Version: version, SourceSHA: sha, ArtifactName: name, ArtifactSHA256: digest}) != c {
+				return nil, fmt.Errorf("current selector differs")
+			}
+			return currentBytes[name], nil
+		}, view.read, view.list)
+	if err != nil {
+		return out, err
+	}
+	// Compare exported evidence exactly, excluding the internal unexported
+	// HistoryPlan. A stale or altered prepublication comparison is rejected.
+	old, e := json.Marshal(h.Previous)
+	if e != nil {
+		return out, e
+	}
+	now, e := json.Marshal(report)
+	if e != nil || !bytes.Equal(old, now) {
+		return out, fmt.Errorf("preserved prepublication comparison differs")
+	}
+	out.Status = "SERVICE_ASSETS_OBSERVED_HISTORY_CANDIDATE"
+	out.Artifacts = h.Artifacts
+	out.History = report
+	out.Records = plan.Records()
+	return out, nil
 }

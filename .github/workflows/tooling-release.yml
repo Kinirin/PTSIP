@@ -308,6 +308,7 @@ jobs:
           assert decision["publication_authorized"] is False, decision
           assert decision["effective_plan_state"] == "HOLD", decision
           assert decision["automatic_publication"] == "SUSPENDED", decision
+          assert decision["review_route"] == "HELD_PROGRAMMATIC_DIAGNOSTIC", decision
           assert decision["executor_identity_recording"] == "SELF_DECLARED_ROLE_AND_EXISTING_GITHUB_EXECUTION_RECORDS", decision
           assert decision["declaration_grants_authority"] is False, decision
           assert len(decision["conditions"]) == 5, decision
@@ -315,6 +316,7 @@ jobs:
           assert plan["status"] == "SATISFIED", plan
           unsatisfied = {c["condition"]: c["status"] for c in decision["conditions"] if c["status"] != "SATISFIED"}
           assert unsatisfied == {
+              "VALID_EXPLICIT_OWNER_RELEASE_APPROVAL": "UNRESOLVED",
               "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY": "UNRESOLVED",
               "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY": "UNRESOLVED",
               "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED": "UNRESOLVED",

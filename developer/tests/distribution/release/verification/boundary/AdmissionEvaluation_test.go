@@ -94,8 +94,9 @@ func TestAdmissionEvaluationSatisfiesConditionsWithIsolatedFixture(t *testing.T)
 		t.Run(service, func(t *testing.T) {
 			root := evaluationFixture(t)
 			decision := EvaluatePublicationAdmission(root, validEvidence(service))
-			if decision.Status != AdmissionStatusSatisfied {
-				t.Fatalf("fixture evaluation blocked: %+v", decision.Unsatisfied)
+			if decision.Status != AdmissionStatusBlocked || condition(decision, ConditionOwnerApproval).Status != ConditionUnresolved ||
+				condition(decision, ConditionPlanContractAligned).Status != ConditionSatisfied {
+				t.Fatalf("fixture must retain missing current approval: %+v", decision.Unsatisfied)
 			}
 			if decision.PublicationAuthorized || decision.DeclarationGrantsAuthority {
 				t.Fatal("evaluation must never authorize publication or grant authority from the declaration")
@@ -117,8 +118,9 @@ func TestExecutorAuthorityAllowsOwnerAndAgent1SelfDeclaration(t *testing.T) {
 			evidence := validEvidence(ServiceGitHub)
 			evidence.Executor.Role = role
 			d := EvaluatePublicationAdmission(root, evidence)
-			if d.Status != AdmissionStatusSatisfied {
-				t.Fatalf("%s fixture rejected: %+v", role, d.Unsatisfied)
+			if d.Status != AdmissionStatusBlocked || condition(d, ConditionOwnerApproval).Status != ConditionUnresolved ||
+				condition(d, ConditionExecutorAuthority).Status != ConditionSatisfied {
+				t.Fatalf("%s historical structural evidence misclassified: %+v", role, d.Unsatisfied)
 			}
 			c := condition(d, ConditionExecutorAuthority)
 			if !strings.Contains(c.Detail, "self-declared role "+role) || !strings.Contains(c.Detail, "declaration grants no authority") {
@@ -264,12 +266,7 @@ func TestOfficialRepositoryPlanAlignmentSatisfiedButAdmissionBlockedWithoutEvide
 	if plan.Status != ConditionSatisfied {
 		t.Fatalf("aligned official plan condition = %+v", plan)
 	}
-	for _, name := range []string{ConditionOwnerApproval} {
-		if c := condition(decision, name); c.Status != ConditionSatisfied {
-			t.Fatalf("%s on official root = %+v", name, c)
-		}
-	}
-	for _, name := range []string{ConditionExecutorAuthority, ConditionExactIdentity, ConditionMandatoryEvidence} {
+	for _, name := range []string{ConditionOwnerApproval, ConditionExecutorAuthority, ConditionExactIdentity, ConditionMandatoryEvidence} {
 		if c := condition(decision, name); c.Status != ConditionUnresolved {
 			t.Fatalf("%s without runtime evidence = %+v", name, c)
 		}
@@ -323,5 +320,76 @@ func TestAdmissionCoverageCoordinatesAreNeverVerificationClaims(t *testing.T) {
 				t.Fatalf("invalid coverage accepted: %+v", d)
 			}
 		})
+	}
+}
+
+func TestMAN038ManualReviewNeverPromotesCallerAuthority(t *testing.T) {
+	root := evaluationFixture(t)
+	for _, service := range []string{ServiceGitHub, ServicePyPI} {
+		t.Run(service, func(t *testing.T) {
+			e := validEvidence(service)
+			e.Executor.Role = "PROJECT_OWNER"
+			d := EvaluateManualPublicationReview(root, e)
+			if d.ReviewRoute != "OWNER_DIRECT_MANUAL_INDEPENDENT_REVIEW" || d.Status != AdmissionStatusBlocked || d.PublicationAuthorized || d.DeclarationGrantsAuthority || len(d.Conditions) != 5 {
+				t.Fatalf("manual report falsely authorizing: %+v", d)
+			}
+			for _, n := range []string{ConditionOwnerApproval, ConditionExecutorAuthority, ConditionExactIdentity, ConditionMandatoryEvidence} {
+				if c := condition(d, n); c.Status != ConditionUnresolved {
+					t.Fatalf("caller report promoted: %+v", c)
+				}
+			}
+			if condition(d, ConditionPlanContractAligned).Status != ConditionSatisfied {
+				t.Fatalf("plan alignment not established: %+v", d)
+			}
+			e.Executor.Role = "AGENT_1"
+			if c := condition(EvaluateManualPublicationReview(root, e), ConditionExecutorAuthority); c.Status != ConditionUnsatisfied {
+				t.Fatalf("delegated personal publication accepted: %+v", c)
+			}
+			e.Executor.Role = "PROJECT_OWNER"
+			e.OwnerRevoked = true
+			if c := condition(EvaluateManualPublicationReview(root, e), ConditionOwnerApproval); c.Status != ConditionUnsatisfied {
+				t.Fatalf("revocation ignored: %+v", c)
+			}
+			e.OwnerRevoked = false
+			e.Executor.Completed = true
+			if c := condition(EvaluateManualPublicationReview(root, e), ConditionExecutorAuthority); c.Status != ConditionUnsatisfied {
+				t.Fatalf("completed authority reused: %+v", c)
+			}
+			e.Executor.Completed = false
+			e.MainSHA = strings.Repeat("e", 40)
+			if c := condition(EvaluateManualPublicationReview(root, e), ConditionExactIdentity); c.Status != ConditionUnsatisfied {
+				t.Fatalf("source mismatch accepted: %+v", c)
+			}
+			e.MainSHA = e.SourceSHA
+			e.Verification = nil
+			if c := condition(EvaluateManualPublicationReview(root, e), ConditionMandatoryEvidence); c.Status != ConditionUnsatisfied {
+				t.Fatalf("missing mandatory evidence accepted: %+v", c)
+			}
+		})
+	}
+}
+func TestMAN038ManualRoutePolicyAndPlanDriftFailsClosed(t *testing.T) {
+	for _, tc := range []struct{ from, to string }{
+		{"PROJECT_OWNER_ONLY_FOR_ACTUAL_DIRECT_MANUAL_PUBLICATION", "PROJECT_OWNER_OR_AGENT_1"},
+		{"96eafd29cdd06fa72a08566b96ee8d075029f6e9", "0000000000000000000000000000000000000000"},
+		{`"programmatic_publication": {"existing_contract": "PRESERVED", "execution": "HOLD"}`, `"programmatic_publication": {"existing_contract": "PRESERVED", "execution": "ALLOW"}`},
+	} {
+		root := evaluationFixture(t)
+		path := filepath.Join(root, evalPlanPath)
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		changed := strings.Replace(string(raw), tc.from, tc.to, 1)
+		if changed == string(raw) {
+			t.Fatalf("fixture target missing %q", tc.from)
+		}
+		if err = os.WriteFile(path, []byte(changed), 0600); err != nil {
+			t.Fatal(err)
+		}
+		d := EvaluateManualPublicationReview(root, nil)
+		if condition(d, ConditionPlanContractAligned).Status != ConditionUnsatisfied || d.PublicationAuthorized {
+			t.Fatalf("route drift admitted: %+v", d)
+		}
 	}
 }

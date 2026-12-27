@@ -1,6 +1,7 @@
 package boundary
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -8,6 +9,7 @@ import (
 	"reflect"
 
 	authoring "github.com/Kinirin/PTSIP/.ptsip/engine/developer/internal/contract_authoring"
+	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 )
 
 const AdmissionPath = ".ptsip/contracts/release/Platform/Common/admission.json"
@@ -20,17 +22,16 @@ func CheckAdmissionContract(root string) error {
 	if err != nil {
 		return err
 	}
-	f, err := os.Open(path)
+	raw, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
-	defer f.Close()
-	// Option B projection: SRC-0009 temporary_publication_admission_20261220
-	// execution_delegation.executor = PROJECT_OWNER_OR_AGENT_1 with the
-	// enumerated release-scoped roles. Executor identity is SELF_DECLARED and
-	// existing GitHub execution records are reused; independent role
-	// authentication is withdrawn for this release. A declaration grants no
-	// authority and publication_authorized stays false.
+	if _, err = jsondoc.Decode(raw); err != nil {
+		return fmt.Errorf("invalid admission JSON: %w", err)
+	}
+	// MAN-038 adds the direct-manual review boundary while preserving the
+	// historical programmatic projection, which remains HOLD. The existing
+	// workflow role labels are retained for nonpublishing preparation only.
 	expected := map[string]any{
 		"schema_version":            "ptsip-release-admission/v2",
 		"normative_policy_status":   "NOT_ACTIVE_NORMATIVE_POLICY",
@@ -38,7 +39,7 @@ func CheckAdmissionContract(root string) error {
 		"verification_module":       ".ptsip/engine/developer/Distribution/release/",
 		"publication_authorized":    false,
 		"verification_boundary_ref": ".ptsip/contracts/release/Platform/Common/verification-boundary.json",
-		"decision_ref":              "MPD-ARCH-5000#SRC-0009/temporary_publication_admission_20261220",
+		"decision_ref":              manualDecisionRef,
 		"plan":                      "plan-BR16/WU-BR-016/G04/S08",
 		"repository":                "Kinirin/PTSIP",
 		"branch":                    "main",
@@ -62,9 +63,22 @@ func CheckAdmissionContract(root string) error {
 			"permit":                         "IN_MEMORY_EXACT_ARTIFACT_AND_RELEASE_INVOCATION",
 			"caller_reports_grant_authority": false,
 		},
+		"programmatic_publication":   "HOLD",
+		"legacy_executor_projection": "HELD_PROGRAMMATIC_AND_NONPUBLISHING_PREPARATION_ONLY",
+		"direct_manual_publication": map[string]any{
+			"executor":                     "PROJECT_OWNER_ONLY",
+			"mode":                         "DIRECT_MANUAL_PLATFORM_PUBLICATION",
+			"agent_preparation":            "EXISTING_AUTHORIZED_NONPUBLISHING_SCOPE",
+			"personal_execution_evidence":  "INDEPENDENT_CONFIRMATION_REQUIRED",
+			"owner_approval":               "EXPLICIT_CURRENT_AND_APPLICABLE",
+			"signed_activation_and_permit": "NOT_APPLICABLE_TO_DIRECT_MANUAL_ONLY",
+			"publication":                  "HOLD",
+			"automatic_publication":        "SUSPENDED",
+			"future_release_inheritance":   false,
+		},
 		"required_conditions": []any{"VALID_EXPLICIT_OWNER_RELEASE_APPROVAL", "VALID_RELEASE_SPECIFIC_EXECUTOR_AUTHORITY", "GOVERNING_PLAN_AND_EFFECTIVE_ADMISSION_CONTRACT_ALIGNED", "EXACT_RELEASE_TARGET_SOURCE_AND_ARTIFACT_IDENTITY", "ALL_APPLICABLE_MANDATORY_VERIFICATION_AND_EVIDENCE_SATISFIED"},
 	}
-	dec := json.NewDecoder(f)
+	dec := json.NewDecoder(bytes.NewReader(raw))
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
 		return fmt.Errorf("invalid admission object")
 	}

@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -11,6 +13,7 @@ import (
 
 	release "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/controller"
 	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/boundary"
+	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 )
 
 func main() {
@@ -44,6 +47,8 @@ func main() {
 	executorRole := f.String("executor-role", "", "self-declared role in current authenticated release request")
 	dryRun := f.Bool("dry-run", true, "materialize a non-publishing release request only")
 	coverageJSON := f.String("coverage-json", "", "three service-specific producing record coordinates (not verification assertions)")
+	historyHandoff := f.String("history-handoff", "", "preserved prepublication History handoff JSON")
+	historyHandoffSHA := f.String("history-handoff-sha256", "", "independently retained raw SHA-256 of the prepublication handoff")
 	f.Parse(os.Args[2:])
 	// Publication commands are reachable only through the independent CTRL
 	// normative admission gate. No legacy developer policy resolver fallback.
@@ -51,13 +56,16 @@ func main() {
 	var err error
 	exitCode := 0
 	switch command {
-	case "evaluate-admission":
+	case "evaluate-admission", "evaluate-manual-admission":
 		var evidence *boundary.AdmissionEvidence
 		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)
 		if err != nil {
 			break
 		}
 		decision := release.EvaluateAdmission(*root, evidence)
+		if command == "evaluate-manual-admission" {
+			decision = boundary.EvaluateManualPublicationReview(*root, evidence)
+		}
 		value = decision
 		// Non-publishing condition evaluation: never publication authorization.
 		if len(decision.Unsatisfied) > 0 {
@@ -85,6 +93,64 @@ func main() {
 		value, err = release.MaterializeIndependentCandidate(*root, *output, release.IndependentSelection{
 			Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt,
 		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun, coverage...)
+	case "prepare-manual-history":
+		service := ""
+		switch *destination {
+		case "github":
+			service = boundary.ServiceGitHub
+		case "pypi":
+			service = boundary.ServicePyPI
+		default:
+			err = fmt.Errorf("select exactly one manual History service")
+		}
+		if err != nil {
+			break
+		}
+		var coords []boundary.TargetVerificationCoordinate
+		if err = json.Unmarshal([]byte(*coverageJSON), &coords); err != nil {
+			break
+		}
+		var head []byte
+		head, err = release.Run(*root, "git", "rev-parse", "HEAD")
+		if err == nil {
+			value, err = release.PrepareManualHistoryHandoff(*root, strings.TrimSpace(string(head)), *selector, service, coords)
+		}
+	case "observe-manual-history":
+		// Read-only post-publication observation with independently retained
+		// prepublication evidence digest; no History persistence.
+		if *historyHandoff == "" || len(*historyHandoffSHA) != 64 {
+			err = fmt.Errorf("preserved History handoff and independent digest required")
+			break
+		}
+		var file *os.File
+		file, err = os.Open(*historyHandoff)
+		if err != nil {
+			break
+		}
+		var raw []byte
+		raw, err = io.ReadAll(io.LimitReader(file, (16<<20)+1))
+		file.Close()
+		if err != nil || len(raw) > 16<<20 || release.Digest(raw) != *historyHandoffSHA {
+			err = fmt.Errorf("preserved handoff bytes differ or exceed bound")
+			break
+		}
+		if _, err = jsondoc.Decode(raw); err != nil {
+			break
+		}
+		var handoff release.ManualHistoryHandoff
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.DisallowUnknownFields()
+		if err = dec.Decode(&handoff); err != nil {
+			break
+		}
+		value, err = release.ObserveManualHistory(*root, handoff)
+		if err != nil {
+			// Preserve independently observed partial platform facts on failure;
+			// unsuccessful History observation remains nonzero and blocked.
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
 	case "history-readiness":
 		service := ""
 		switch *destination {
