@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/versionsource"
 )
 
@@ -473,10 +474,103 @@ func verifyEngineHandoff(root, syncSHA string) (engineHandoff, error) {
 	}, nil
 }
 
+// currentEngineProof records assurance of an exact current committed source.
+// It is not evidence of a historical synchronization run.
+type currentEngineProof struct {
+	Kind                string `json:"proof_kind"`
+	SourceSHA           string `json:"source_sha"`
+	VersionSourceSHA256 string `json:"version_source_sha256"`
+	SnapshotSHA256      string `json:"snapshot_sha256"`
+	GraphSHA256         string `json:"dependency_graph_sha256"`
+}
+
+const currentEngineProofKind = "CURRENT_SOURCE_ASSURANCE"
+
+// verifyCurrentEngineProof reconstructs mandatory current assurance from the
+// committed source. inspect independently derives the snapshot and verifies
+// each existing owner-bound dependency record before comparing the graph;
+// evidence is reused only when its current identity, version and digest match.
+func verifyCurrentEngineProof(root string) (currentEngineProof, error) {
+	revision, err := buildRevision(root)
+	if err != nil {
+		return currentEngineProof{}, err
+	}
+	source, err := loadGitSource(root)
+	if err != nil {
+		return currentEngineProof{}, err
+	}
+	if source.Revision != revision {
+		return currentEngineProof{}, fmt.Errorf("source HEAD changed during current engine verification")
+	}
+	if _, err := inspect(source); err != nil {
+		return currentEngineProof{}, err
+	}
+	current, err := buildRevision(root)
+	if err != nil {
+		return currentEngineProof{}, err
+	}
+	if current != revision {
+		return currentEngineProof{}, fmt.Errorf("source HEAD changed during current engine verification")
+	}
+	return currentEngineProof{
+		Kind:                currentEngineProofKind,
+		SourceSHA:           revision,
+		VersionSourceSHA256: engineSourceDigest(source.Files["src/VERSION"].Data),
+		SnapshotSHA256:      engineSourceDigest(source.Files[engineSnapshot].Data),
+		GraphSHA256:         engineSourceDigest(source.Files[engineGraph].Data),
+	}, nil
+}
+
 func verifyEngineWheelSource(root, revision string) error {
 	expected := os.Getenv("PTSIP_VERIFIED_ENGINE_SOURCE_SHA")
 	if !revisionPattern.MatchString(expected) || expected != revision {
 		return fmt.Errorf("wheel requires the exact verified engine source SHA from the CI handoff")
+	}
+	// The current proof path is selected by a real independent proof file,
+	// never by an empty historical sync SHA. Reverify current assurance before
+	// consuming it. The actual version-sync route retains its original gate.
+	if filename := os.Getenv("PTSIP_CURRENT_ENGINE_PROOF"); filename != "" {
+		if os.Getenv("PTSIP_ENGINE_VERSION_SYNC_SHA") != "" {
+			return fmt.Errorf("current engine proof and historical sync evidence must be selected separately")
+		}
+		info, err := os.Lstat(filename)
+		if err != nil || !info.Mode().IsRegular() || info.Size() > 8<<20 {
+			return fmt.Errorf("current engine proof must be an accessible bounded regular file")
+		}
+		file, err := os.Open(filename)
+		if err != nil {
+			return err
+		}
+		defer file.Close()
+		raw, err := io.ReadAll(io.LimitReader(file, 8<<20+1))
+		if err != nil || len(raw) > 8<<20 {
+			return fmt.Errorf("cannot read bounded current engine proof")
+		}
+		value, err := jsondoc.Decode(raw)
+		if err != nil {
+			return err
+		}
+		object, ok := value.(map[string]any)
+		if !ok || len(object) != 5 {
+			return fmt.Errorf("invalid current engine proof shape")
+		}
+		for _, key := range []string{"proof_kind", "source_sha", "version_source_sha256", "snapshot_sha256", "dependency_graph_sha256"} {
+			if _, exists := object[key]; !exists {
+				return fmt.Errorf("current engine proof is missing required field %s", key)
+			}
+		}
+		var observed currentEngineProof
+		if err := json.Unmarshal(raw, &observed); err != nil {
+			return err
+		}
+		current, err := verifyCurrentEngineProof(root)
+		if err != nil {
+			return err
+		}
+		if observed != current || current.SourceSHA != expected {
+			return fmt.Errorf("current engine proof differs from verified committed source assurance")
+		}
+		return nil
 	}
 	receipt, err := verifyEngineHandoff(root, os.Getenv("PTSIP_ENGINE_VERSION_SYNC_SHA"))
 	if err != nil {
@@ -514,6 +608,13 @@ func runEngineDerived(command, root, syncSHA string, stdout io.Writer) error {
 			return err
 		}
 		return verifyEngineWheelSource(root, revision)
+	}
+	if command == "verify-current-engine-proof" {
+		receipt, err := verifyCurrentEngineProof(root)
+		if err != nil {
+			return err
+		}
+		return output.Encode(receipt)
 	}
 	if command == "verify-engine-derived" {
 		receipt, err := verifyEngineHandoff(root, syncSHA)

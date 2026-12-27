@@ -1,15 +1,19 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 
 	release "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/controller"
+	"github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/boundary"
+	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 )
 
 func main() {
@@ -36,12 +40,183 @@ func main() {
 	wheel := f.String("wheel", "", "native source-bound wheel")
 	receipt := f.String("receipt", "", "native wheel receipt from installed verification")
 	engineProof := f.String("engine-proof", "", "independent engine source verification receipt")
+	evidencePath := f.String("evidence", "", "admission evidence JSON (evaluate-admission)")
+	previewPath := f.String("preview", "", "Publisher preview spec JSON (preview-publication)")
+	verificationAttempt := f.Int64("verification-attempt", 0, "exact verification workflow attempt")
+	nativeTarget := f.String("native-target", "", "registered native target for independent materialization")
+	executorRole := f.String("executor-role", "", "self-declared role in current authenticated release request")
+	dryRun := f.Bool("dry-run", true, "materialize a non-publishing release request only")
+	coverageJSON := f.String("coverage-json", "", "three service-specific producing record coordinates (not verification assertions)")
+	historyHandoff := f.String("history-handoff", "", "preserved prepublication History handoff JSON")
+	historyHandoffSHA := f.String("history-handoff-sha256", "", "independently retained raw SHA-256 of the prepublication handoff")
 	f.Parse(os.Args[2:])
 	// Publication commands are reachable only through the independent CTRL
 	// normative admission gate. No legacy developer policy resolver fallback.
 	var value any
 	var err error
+	exitCode := 0
 	switch command {
+	case "evaluate-admission", "evaluate-manual-admission":
+		var evidence *boundary.AdmissionEvidence
+		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)
+		if err != nil {
+			break
+		}
+		decision := release.EvaluateAdmission(*root, evidence)
+		if command == "evaluate-manual-admission" {
+			decision = boundary.EvaluateManualPublicationReview(*root, evidence)
+		}
+		value = decision
+		// Non-publishing condition evaluation: never publication authorization.
+		if len(decision.Unsatisfied) > 0 {
+			exitCode = 4
+		}
+	case "materialize-independent":
+		service := ""
+		switch *destination {
+		case "github":
+			service = boundary.ServiceGitHub
+		case "pypi":
+			service = boundary.ServicePyPI
+		default:
+			err = fmt.Errorf("select exactly one service for materialization")
+		}
+		if err != nil {
+			break
+		}
+		var coverage []boundary.TargetVerificationCoordinate
+		if *coverageJSON != "" {
+			if err = json.Unmarshal([]byte(*coverageJSON), &coverage); err != nil {
+				break
+			}
+		}
+		value, err = release.MaterializeIndependentCandidate(*root, *output, release.IndependentSelection{
+			Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt,
+		}, *executorRole, os.Getenv("PTSIP_RELEASE_REQUEST_DESTINATION"), *dryRun, coverage...)
+	case "prepare-manual-history":
+		service := ""
+		switch *destination {
+		case "github":
+			service = boundary.ServiceGitHub
+		case "pypi":
+			service = boundary.ServicePyPI
+		default:
+			err = fmt.Errorf("select exactly one manual History service")
+		}
+		if err != nil {
+			break
+		}
+		var coords []boundary.TargetVerificationCoordinate
+		if err = json.Unmarshal([]byte(*coverageJSON), &coords); err != nil {
+			break
+		}
+		var head []byte
+		head, err = release.Run(*root, "git", "rev-parse", "HEAD")
+		if err == nil {
+			value, err = release.PrepareManualHistoryHandoff(*root, strings.TrimSpace(string(head)), *selector, service, coords)
+		}
+	case "observe-manual-history":
+		// Read-only post-publication observation with independently retained
+		// prepublication evidence digest; no History persistence.
+		if *historyHandoff == "" || len(*historyHandoffSHA) != 64 {
+			err = fmt.Errorf("preserved History handoff and independent digest required")
+			break
+		}
+		var file *os.File
+		file, err = os.Open(*historyHandoff)
+		if err != nil {
+			break
+		}
+		var raw []byte
+		raw, err = io.ReadAll(io.LimitReader(file, (16<<20)+1))
+		file.Close()
+		if err != nil || len(raw) > 16<<20 || release.Digest(raw) != *historyHandoffSHA {
+			err = fmt.Errorf("preserved handoff bytes differ or exceed bound")
+			break
+		}
+		if _, err = jsondoc.Decode(raw); err != nil {
+			break
+		}
+		var handoff release.ManualHistoryHandoff
+		dec := json.NewDecoder(bytes.NewReader(raw))
+		dec.DisallowUnknownFields()
+		if err = dec.Decode(&handoff); err != nil {
+			break
+		}
+		value, err = release.ObserveManualHistory(*root, handoff)
+		if err != nil {
+			// Preserve independently observed partial platform facts on failure;
+			// unsuccessful History observation remains nonzero and blocked.
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
+	case "history-readiness":
+		service := ""
+		switch *destination {
+		case "github":
+			service = boundary.ServiceGitHub
+		case "pypi":
+			service = boundary.ServicePyPI
+		default:
+			err = fmt.Errorf("select exactly one service for historical comparison")
+		}
+		if err != nil {
+			break
+		}
+		var source []byte
+		source, err = release.Run(*root, "git", "rev-parse", "HEAD")
+		if err == nil {
+			value, err = release.AssessIndependentHistoryPreparation(*root, strings.TrimSpace(string(source)), *selector, release.IndependentSelection{Service: service, Platform: *nativeTarget, RunID: *runID, Attempt: *verificationAttempt})
+		}
+	case "preview-independent-presentation":
+		var source []byte
+		source, err = release.Run(*root, "git", "rev-parse", "HEAD")
+		if err == nil {
+			value, err = release.PrepareIndependentPresentation(*root, strings.TrimSpace(string(source)), *selector)
+		}
+	case "publish-independent-service":
+		var result release.IndependentServiceResult
+		result, err = release.ExecuteIndependentService(*root, *output, *destination)
+		value = result
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
+	case "publish-independent":
+		var evidence *boundary.AdmissionEvidence
+		evidence, err = release.ReadAdmissionEvidence(*root, *evidencePath)
+		if err != nil {
+			break
+		}
+		var spec release.PreviewSpec
+		spec, err = release.ReadPreviewSpec(*root, *previewPath)
+		if err != nil {
+			break
+		}
+		var result release.IndependentOperationResult
+		result, err = release.ExecuteIndependentPublication(*root, spec, evidence)
+		value = result
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
+	case "preview-publication":
+		var spec release.PreviewSpec
+		spec, err = release.ReadPreviewSpec(*root, *previewPath)
+		if err != nil {
+			break
+		}
+		var preview release.PublisherPreviewResult
+		preview, err = release.PreviewPublication(*root, spec)
+		value = preview
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			err = nil
+			exitCode = 4
+		}
 	case "sync-version", "check-version":
 		value, err = release.SyncPackageVersion(*root, command == "check-version")
 	case "verify-native-wheel-receipt":
@@ -68,7 +243,7 @@ func main() {
 			}
 			*targets = strings.Join(ids, ",")
 		}
-		value, err = release.PrepareServicePublication(*root, *targets, *optional, *output,*destination)
+		value, err = release.PrepareServicePublication(*root, *targets, *optional, *output, *destination)
 	case "admit", "prepare-shipping", "publish-carrier", "pypi-stage", "pypi-verify", "pypi-check", "record-package":
 		var s release.Selection
 		if command != "admit" && command != "prepare-shipping" {
@@ -109,12 +284,31 @@ func main() {
 			}
 		} else if command == "prepare-shipping" {
 			value, err = release.PrepareShipping(*root, s, *runID, *inputRef, *output)
-		} else if command=="pypi-check"{
- var m release.ShippingManifest
- m,err=release.Shipping(*root,s,*output)
- if err==nil{err=release.AdmitShipping(*root,m)}
- if err==nil{err=release.CheckStagedWheels(*root,*output,m)}
- } else if command == "pypi-stage" || command == "pypi-verify" {
+		} else if command == "pypi-check" {
+			var m release.ShippingManifest
+			m, err = release.Shipping(*root, s, *output)
+			if err == nil {
+				err = release.AdmitShipping(*root, m)
+			}
+			if err == nil {
+				var count int
+				count, err = release.RefreshStagedWheels(*root, *output, m)
+				if err == nil {
+					value = map[string]any{"status": "PASS", "upload_count": count}
+					if outputPath := os.Getenv("GITHUB_OUTPUT"); outputPath != "" {
+						file, openErr := os.OpenFile(outputPath, os.O_WRONLY|os.O_APPEND, 0600)
+						if openErr != nil {
+							err = openErr
+						} else {
+							_, err = fmt.Fprintf(file, "upload_required=%t\n", count > 0)
+							if closeErr := file.Close(); err == nil {
+								err = closeErr
+							}
+						}
+					}
+				}
+			}
+		} else if command == "pypi-stage" || command == "pypi-verify" {
 			err = release.PyPIStage(*root, s, *output, command == "pypi-verify")
 			if err == nil && command == "pypi-stage" {
 				matrix := struct {
@@ -215,4 +409,7 @@ func main() {
 		}
 	}
 	json.NewEncoder(os.Stdout).Encode(value)
+	if exitCode != 0 {
+		os.Exit(exitCode)
+	}
 }

@@ -14,6 +14,7 @@ require (
 )
 
 require (
+	github.com/Kinirin/PTSIP/src/ptsip v0.0.0
 	github.com/dlclark/regexp2 v1.11.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	golang.org/x/text v0.14.0 // indirect
@@ -28,3 +29,5 @@ replace (
 	github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/verification/profile => ../../.ptsip/engine/developer/Distribution/release/verification/profile
 	github.com/Kinirin/PTSIP/src/ptsip/common_contract => ../../src/ptsip/common_contract
 )
+
+replace github.com/Kinirin/PTSIP/src/ptsip => ../../src/ptsip

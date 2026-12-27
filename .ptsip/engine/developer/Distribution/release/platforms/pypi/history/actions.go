@@ -14,35 +14,35 @@ import (
 
 // ActionsSelection is a transient selector, not proof of any service relation.
 type ActionsSelection struct {
-	RunID int64
-	Attempt int
-	JobID int64
+	RunID      int64
+	Attempt    int
+	JobID      int64
 	ArtifactID int64
-	Revision string
-	Version string
-	Filename string
-	Digest string
-	Target pypi.WheelTarget
+	Revision   string
+	Version    string
+	Filename   string
+	Digest     string
+	Target     pypi.WheelTarget
 }
 
 // ActionsInspection reports only run membership and consistency. It does not
 // contain a trusted handoff or imply a verified producing job.
 type ActionsInspection struct {
-	RunID int64
-	ArtifactID int64
+	RunID         int64
+	ArtifactID    int64
 	ArchiveDigest string
-	WheelDigest string
-	MeasuredSize int64
+	WheelDigest   string
+	MeasuredSize  int64
 }
 
 // ActionsSupplier uses the existing service query and configured PyPI query.
 // Neither the selectors nor the transport fixtures confer evidence authority.
 type ActionsSupplier struct {
-	config pypi.Config
-	project string
-	actions *github.Client
-	published *query.Client
-	storage http.RoundTripper
+	config     pypi.Config
+	project    string
+	actions    *github.Client
+	published  *query.Client
+	storage    http.RoundTripper
 	selections []ActionsSelection
 }
 
@@ -112,9 +112,9 @@ func (s *ActionsSupplier) acquire(ctx context.Context, sel ActionsSelection) (gi
 	// The Wheel job depends on current-engine-proof and both fresh
 	// derivations. Do not gate PyPI on the unrelated GitHub ZIP result.
 	requiredProof := map[string]int{
-		"Current engine source / engine-snapshot": 0,
+		"Current engine source / engine-snapshot":         0,
 		"Current engine source / engine-dependency-graph": 0,
-		"Verify exact committed engine source": 0,
+		"Verify exact committed engine source":            0,
 	}
 	jobMatches, nameMatches, jobTotal := 0, 0, -1
 	for page := 1; ; page++ {
@@ -231,7 +231,7 @@ func (s *ActionsSupplier) Inspect(ctx context.Context, sel ActionsSelection) (Ac
 	if err != nil {
 		return ActionsInspection{}, err
 	}
-	handoff, _, err := checkReports(s.config, s.project, sel.Version, sel.Revision, sel.Filename, sel.Digest, sel.Target, raw, body)
+	handoff, _, err := CheckReports(s.config, s.project, sel.Version, sel.Revision, sel.Filename, sel.Digest, sel.Target, raw, body)
 	if err != nil {
 		return ActionsInspection{}, err
 	}

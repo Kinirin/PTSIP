@@ -10,8 +10,8 @@ import (
 )
 
 // TestWheelWorkflowProofDependency protects the actual committed executor
-// wiring. A separate dispatch with missing engine_verification_run is needed
-// to observe GitHub Actions' runtime failure propagation.
+// wiring. Current proof generation is independent of the historical Sync Run;
+// both current derivations remain mandatory for Wheel consumption.
 func TestWheelWorkflowProofDependency(t *testing.T) {
 	raw, err := exec.CommandContext(t.Context(), "git", "show", "HEAD:.github/workflows/tooling-test.yml").Output()
 	if err != nil {
@@ -24,9 +24,10 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 		Run  string            `yaml:"run"`
 	}
 	type job struct {
-		Needs yaml.Node `yaml:"needs"`
-		If    string    `yaml:"if"`
-		Steps []step    `yaml:"steps"`
+		Needs  yaml.Node `yaml:"needs"`
+		If     string    `yaml:"if"`
+		RunsOn string    `yaml:"runs-on"`
+		Steps  []step    `yaml:"steps"`
 	}
 	var workflow struct {
 		Jobs map[string]job `yaml:"jobs"`
@@ -63,29 +64,40 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 	const proofName = "current-engine-source-verification"
 	const mode = "github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-build-release-contracts'"
 	const wheelIf = "${{ success() && " + mode + " }}"
-	const zipIf = "${{ " + mode + " }}"
+	const zipIf = "${{ github.event_name == 'workflow_dispatch' && (inputs.mode == 'developer-build-release-contracts' || (inputs.mode == 'developer-native-amd64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena')) }}"
 	proof := get("current-engine-proof")
 	if !slices.Equal(dependencies(proof), []string{"current-engine-derivation"}) || proof.If != "" {
 		t.Fatal("proof must depend on successful independent derivations")
 	}
 	published := false
+	currentAssurance := false
 	for _, s := range proof.Steps {
+		if strings.Contains(s.Run, "verify-current-engine-proof") {
+			currentAssurance = strings.Contains(s.Run, "cmp src/ptsip/engines/contracts/engines_registries/derived-snapshot.json") &&
+				strings.Contains(s.Run, "cmp src/ptsip/engines/contracts/dependency-graph.json") &&
+				strings.Contains(s.Run, "check-version") &&
+				strings.Contains(s.Run, "CURRENT_SOURCE_ASSURANCE")
+		}
+		if strings.Contains(s.Run, "gh run download") || strings.Contains(s.Run, "prior-engine-run") ||
+			strings.Contains(s.Run, "-sync-sha") || s.Env["ENGINE_VERIFICATION_RUN"] != "" {
+			t.Fatal("current proof must not require a historic sync run")
+		}
 		if strings.HasPrefix(s.Uses, "actions/upload-artifact@") && s.With["name"] == proofName &&
 			s.With["path"] == "${{ runner.temp }}/engine-source-verification.json" && s.With["if-no-files-found"] == "error" {
 			published = true
 		}
 	}
-	if !published {
-		t.Fatal("proof job must upload the exact-source receipt or fail")
+	if !published || !currentAssurance {
+		t.Fatal("proof job must independently verify current snapshot, graph, version and upload exact-source receipt or fail")
 	}
 
-	for _, name := range []string{"developer-windows-wheel-install", "developer-linux-wheel-install"} {
+	for _, name := range []string{"developer-windows-wheel-install", "developer-linux-wheel-install", "developer-linux-arm64-wheel-install"} {
 		t.Run(name, func(t *testing.T) {
 			j := get(name)
 			if !slices.Equal(dependencies(j), []string{"current-engine-proof"}) || j.If != wheelIf {
 				t.Fatal("Wheel must execute only after successful proof; no failure/always bypass")
 			}
-			var checkedOut, downloaded, consumed bool
+			var checkedOut, downloaded, consumed, armNative, armUpload bool
 			for _, s := range j.Steps {
 				if strings.HasPrefix(s.Uses, "actions/checkout@") && s.With["ref"] == "${{ github.sha }}" && s.With["fetch-depth"] == "0" {
 					checkedOut = true
@@ -96,9 +108,30 @@ func TestWheelWorkflowProofDependency(t *testing.T) {
 				if downloaded && name == "developer-windows-wheel-install" && s.Env["PTSIP_ENGINE_SOURCE_PROOF"] == "${{ runner.temp }}/wheel-engine-proof/engine-source-verification.json" && strings.Contains(s.Run, "go -C developer/tests/build test") {
 					consumed = true
 				}
-				if downloaded && name == "developer-linux-wheel-install" && strings.Contains(s.Run, "--volume \"$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro\"") && strings.Contains(s.Run, "--env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json") && strings.Contains(s.Run, "go -C developer/tests/build test") {
+				if downloaded && (name == "developer-linux-wheel-install" || name == "developer-linux-arm64-wheel-install") && strings.Contains(s.Run, "--volume \"$RUNNER_TEMP/wheel-engine-proof:/engine-proof:ro\"") && strings.Contains(s.Run, "--env PTSIP_ENGINE_SOURCE_PROOF=/engine-proof/engine-source-verification.json") && strings.Contains(s.Run, "go -C developer/tests/build test") {
 					consumed = true
 				}
+				if name == "developer-linux-arm64-wheel-install" {
+					if strings.Contains(s.Run, `test "$RUNNER_ARCH" = ARM64`) &&
+						strings.Contains(s.Run, `test "$(uname -m)" = aarch64`) &&
+						strings.Contains(s.Run, `--platform linux/arm64`) &&
+						strings.Contains(s.Run, `test "$(go env GOHOSTOS)/$(go env GOHOSTARCH)" = linux/arm64`) &&
+						strings.Contains(s.Run, `test "$(go env GOOS)/$(go env GOARCH)" = linux/arm64`) &&
+						strings.Contains(s.Run, `test "$(git rev-parse HEAD)" = "$PTSIP_NATIVE_BUILD_REVISION"`) &&
+						strings.Contains(s.Run, `PTSIP_NATIVE_BUILD_WHEEL_TAG=manylinux_2_34_aarch64`) &&
+						strings.Contains(s.Run, `auditwheel==6.8.1`) &&
+						strings.Contains(s.Run, `--- PASS: TestPyPINativeBuildAndInstall (`) {
+						armNative = true
+					}
+					if strings.HasPrefix(s.Uses, "actions/upload-artifact@") &&
+						s.With["name"] == "wheel-verification-linux-arm64-attempt-${{ github.run_attempt }}" &&
+						s.With["path"] == "${{ runner.temp }}/wheel-evidence/*.json" && s.With["if-no-files-found"] == "error" {
+						armUpload = true
+					}
+				}
+			}
+			if name == "developer-linux-arm64-wheel-install" && (j.RunsOn != "ubuntu-24.04-arm" || !armNative || !armUpload) {
+				t.Fatal("ARM64 Wheel must verify a real matching native runner, exact source, audit, installation, and per-attempt evidence")
 			}
 			if !checkedOut || !downloaded || !consumed {
 				t.Fatalf("exact checkout, same-run receipt and native test handoff required: %t %t %t", checkedOut, downloaded, consumed)
@@ -151,7 +184,7 @@ func TestGitHubLinuxARM64WorkflowIsolation(t *testing.T) {
 		t.Fatal(err)
 	}
 	const mode = "developer-linux-arm64-github-zip"
-	const condition = "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' }}"
+	const condition = "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-github-zip' && (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' || github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena' || github.ref == 'refs/heads/main') }}"
 	j, ok := workflow.Jobs[mode]
 	if !ok || j.If != condition || j.Needs.Kind != 0 || j.RunsOn != "ubuntu-24.04-arm" ||
 		len(j.Permissions) != 1 || j.Permissions["contents"] != "read" {
@@ -159,6 +192,24 @@ func TestGitHubLinuxARM64WorkflowIsolation(t *testing.T) {
 	}
 	if input := workflow.On.Dispatch.Inputs["github_zip_source_sha"]; input.Type != "string" || input.Default != "" {
 		t.Fatal("ARM64 ZIP requires its own explicit source SHA input")
+	}
+	const preflight = "developer-linux-arm64-preflight"
+	const preflightCondition = "${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'developer-linux-arm64-preflight' && (github.ref == 'refs/heads/work/ptsip-0.3.8-wheel-proof' || github.ref == 'refs/heads/work/ptsip-0.3.8-br16-athena') }}"
+	pf, ok := workflow.Jobs[preflight]
+	if !ok || pf.If != preflightCondition || pf.Needs.Kind != 0 || pf.RunsOn != "ubuntu-24.04-arm" ||
+		len(pf.Permissions) != 1 || pf.Permissions["contents"] != "read" || len(pf.Steps) == 0 {
+		t.Fatal("ARM64 preflight requires an isolated manual native runner with read-only repository access")
+	}
+	if input := workflow.On.Dispatch.Inputs["preflight_source_sha"]; input.Type != "string" || input.Default != "" {
+		t.Fatal("ARM64 preflight requires its own explicit source SHA input")
+	}
+	if !strings.Contains(workflow.Jobs["mode-selection"].If, " && inputs.mode != '"+preflight+"'") {
+		t.Fatal("ARM64 preflight must not enter legacy registered release selection")
+	}
+	pfGuard := pf.Steps[0]
+	if pfGuard.Uses != "" || pfGuard.If != "" || pfGuard.Shell != "bash" ||
+		pfGuard.Env["REQUESTED_MODE"] != "${{ inputs.mode }}" || pfGuard.Env["EXPECTED_SHA"] != "${{ inputs.preflight_source_sha }}" {
+		t.Fatal("preflight guard must bind input and revision before execution")
 	}
 	if !strings.Contains(workflow.Jobs["mode-selection"].If, " && inputs.mode != '"+mode+"'") {
 		t.Fatal("ARM64 ZIP must not enter legacy registered release selection")
@@ -171,7 +222,10 @@ func TestGitHubLinuxARM64WorkflowIsolation(t *testing.T) {
 		t.Fatal("route and source inputs must be bound through environment variables")
 	}
 	const routePrefix = `set -euo pipefail
-test "$GITHUB_REF" = 'refs/heads/work/ptsip-0.3.8-wheel-proof'
+case "$GITHUB_REF" in
+  'refs/heads/work/ptsip-0.3.8-wheel-proof'|'refs/heads/work/ptsip-0.3.8-br16-athena'|'refs/heads/main') ;;
+  *) exit 1 ;;
+esac
 test "$REQUESTED_MODE" = 'developer-linux-arm64-github-zip'
 [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]]
 test "$EXPECTED_SHA" = "$GITHUB_SHA"
@@ -179,21 +233,36 @@ test "$EXPECTED_SHA" = "$GITHUB_SHA"
 	if !strings.HasPrefix(guard.Run, routePrefix) {
 		t.Fatal("case-sensitive route and exact-SHA guards must precede native checks")
 	}
+	pfPrefix := strings.ReplaceAll(strings.ReplaceAll(strings.ReplaceAll(routePrefix, mode, preflight), "set -euo pipefail", "set -euxo pipefail"), "|'refs/heads/main'", "")
+	if !strings.HasPrefix(pfGuard.Run, pfPrefix) || !strings.Contains(pfGuard.Run, `test "$RUNNER_ARCH" = ARM64`) ||
+		!strings.Contains(pfGuard.Run, `test "$(uname -m)" = aarch64`) {
+		t.Fatal("preflight must use equivalent case-sensitive ref, mode, SHA, and native guards")
+	}
 	// Execute the actual committed guard prefix, without native host or Product execution.
 	bash, err := exec.LookPath("bash")
 	if err != nil {
 		t.Fatal("Bash is required for executable route verification: ", err)
 	}
 	const ref = "refs/heads/work/ptsip-0.3.8-wheel-proof"
+	const athenaRef = "refs/heads/work/ptsip-0.3.8-br16-athena"
 	sha := strings.Repeat("a", 40)
 	for _, tc := range []struct {
 		name, ref, mode, expected, actual string
 		want                              bool
 	}{
 		{"exact", ref, mode, sha, sha, true},
+		{"athena_exact", athenaRef, mode, sha, sha, true},
+		{"athena_ref_case", strings.ToUpper(athenaRef), mode, sha, sha, false},
+		{"athena_wrong_sha", athenaRef, mode, sha, strings.Repeat("b", 40), false},
+		{"athena_tag", "refs/tags/work/ptsip-0.3.8-br16-athena", mode, sha, sha, false},
+		{"athena_suffix", athenaRef + "-other", mode, sha, sha, false},
 		{"ref_case", strings.ToUpper(ref), mode, sha, sha, false},
 		{"mode_case", ref, strings.ToUpper(mode), sha, sha, false},
-		{"other_ref", "refs/heads/main", mode, sha, sha, false},
+		{"main_exact", "refs/heads/main", mode, sha, sha, true},
+		{"main_wrong_sha", "refs/heads/main", mode, sha, strings.Repeat("b", 40), false},
+		{"main_tag", "refs/tags/main", mode, sha, sha, false},
+		{"main_ref_case", "refs/heads/MAIN", mode, sha, sha, false},
+		{"other_ref", "refs/heads/unapproved", mode, sha, sha, false},
 		{"tag", "refs/tags/work/ptsip-0.3.8-wheel-proof", mode, sha, sha, false},
 		{"other_mode", ref, "developer-build-release-contracts", sha, sha, false},
 		{"empty_mode", ref, "", sha, sha, false},

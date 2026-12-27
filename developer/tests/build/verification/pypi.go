@@ -20,7 +20,10 @@ import (
 	wheelbuild "github.com/Kinirin/PTSIP/developer/build/pypi"
 )
 
-var manyLinuxX8664 = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_x86_64$`)
+var (
+	manyLinuxX8664   = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_x86_64$`)
+	manyLinuxAArch64 = regexp.MustCompile(`^manylinux_[1-9][0-9]*_(0|[1-9][0-9]*)_aarch64$`)
+)
 
 // PyPI independently verifies the Wheel format, RECORD, source inputs, and
 // the native ABI claim in a selected manylinux tag.
@@ -42,6 +45,10 @@ func PyPI(ctx context.Context, artifact string, requested platform.WheelVerifica
 		platformTag = "win_amd64"
 	case build.Target{OS: "linux", Architecture: "amd64"}:
 		if manyLinuxX8664.MatchString(candidate.Compatibility.PlatformTag) {
+			platformTag = candidate.Compatibility.PlatformTag
+		}
+	case build.Target{OS: "linux", Architecture: "arm64"}:
+		if manyLinuxAArch64.MatchString(candidate.Compatibility.PlatformTag) {
 			platformTag = candidate.Compatibility.PlatformTag
 		}
 	}
