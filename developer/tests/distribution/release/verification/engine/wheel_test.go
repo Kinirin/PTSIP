@@ -144,6 +144,9 @@ func TestNativeComponentArtifactForEveryDeclaredPlatform(t *testing.T) {
 			scripts := 0
 			var record []byte
 			for _, file := range archive.File {
+				if file.Flags&0x08 != 0 {
+					t.Fatalf("wheel member %s sets ZIP data descriptor flag: %#04x", file.Name, file.Flags)
+				}
 				names[file.Name] = true
 				if strings.Contains(file.Name, "/scripts/") {
 					scripts++

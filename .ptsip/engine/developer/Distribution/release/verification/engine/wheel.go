@@ -3,12 +3,15 @@ package enginewheel
 import (
 	"archive/zip"
 	"bytes"
+	"compress/flate"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"hash/crc32"
 	"os"
 	"os/exec"
 	"path"
@@ -18,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/versionsource"
 )
@@ -94,6 +98,57 @@ func document(root, ref string, value any) error {
 	return json.Unmarshal(b, value)
 }
 func digest(b []byte) string { sum := sha256.Sum256(b); return hex.EncodeToString(sum[:]) }
+
+// writeEngineWheelEntry records one member without a ZIP data descriptor.
+// archive/zip's Writer.CreateHeader streams entries and always sets flag bit 3
+// (0x08), which PyPI rejects; CreateRaw receives the already compressed bytes
+// and writes the CRC and sizes into the local header when that bit is clear.
+func writeEngineWheelEntry(archive *zip.Writer, header *zip.FileHeader, data []byte) error {
+	var compressed bytes.Buffer
+	deflater, err := flate.NewWriter(&compressed, 5)
+	if err != nil {
+		return err
+	}
+	if _, err = deflater.Write(data); err != nil {
+		deflater.Close()
+		return err
+	}
+	if err = deflater.Close(); err != nil {
+		return err
+	}
+	header.Method = zip.Deflate
+	header.Flags &^= 0x08
+	for _, r := range header.Name {
+		if r < 0x20 || r > 0x7d || r == '\\' {
+			if utf8.ValidString(header.Name) {
+				header.Flags |= 0x800
+			}
+			break
+		}
+	}
+	header.CRC32 = crc32.ChecksumIEEE(data)
+	header.CompressedSize64 = uint64(compressed.Len())
+	header.UncompressedSize64 = uint64(len(data))
+	header.CreatorVersion = header.CreatorVersion&0xff00 | 20
+	header.ReaderVersion = 20
+	if !header.Modified.IsZero() {
+		// Match CreateHeader's extended timestamp extra field so timestamps
+		// survive in both the local and central headers.
+		var extra [9]byte
+		binary.LittleEndian.PutUint16(extra[0:2], 0x5455)
+		binary.LittleEndian.PutUint16(extra[2:4], 5)
+		extra[4] = 1
+		binary.LittleEndian.PutUint32(extra[5:9], uint32(header.Modified.Unix()))
+		header.Extra = append(header.Extra, extra[:]...)
+	}
+	writer, err := archive.CreateRaw(header)
+	if err != nil {
+		return err
+	}
+	_, err = writer.Write(compressed.Bytes())
+	return err
+}
+
 func has(values []string, value string) bool {
 	for _, item := range values {
 		if item == value {
@@ -298,11 +353,7 @@ func Build(root string, opts Options) (Result, error) {
 			mode = 0755
 		}
 		header.SetMode(mode)
-		w, e := zw.CreateHeader(header)
-		if e != nil {
-			return Result{}, e
-		}
-		if _, e = w.Write(members[name]); e != nil {
+		if e := writeEngineWheelEntry(zw, header, members[name]); e != nil {
 			return Result{}, e
 		}
 	}
