@@ -3,13 +3,16 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"compress/flate"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net/mail"
 	"os"
@@ -20,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/versionsource"
@@ -308,11 +312,7 @@ func writeWheel(destination, recordPath string, files wheelContents) error {
 		header := &zip.FileHeader{Name: name, Method: zip.Deflate}
 		header.SetModTime(time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC))
 		header.SetMode(member.mode)
-		writer, err := archive.CreateHeader(header)
-		if err == nil {
-			_, err = writer.Write(member.data)
-		}
-		if err != nil {
+		if err := writeWheelEntry(archive, header, member.data); err != nil {
 			return errors.Join(err, archive.Close(), file.Close())
 		}
 	}
@@ -320,4 +320,54 @@ func writeWheel(destination, recordPath string, files wheelContents) error {
 		return err
 	}
 	return os.Rename(file.Name(), destination)
+}
+
+// writeWheelEntry records one member without a ZIP data descriptor. PyPI
+// rejects archives whose entries set flag bit 3 (0x08), so the payload is
+// compressed first and written through CreateRaw with the CRC and sizes in the
+// local header.
+func writeWheelEntry(archive *zip.Writer, header *zip.FileHeader, data []byte) error {
+	var compressed bytes.Buffer
+	deflater, err := flate.NewWriter(&compressed, 5)
+	if err != nil {
+		return err
+	}
+	if _, err = deflater.Write(data); err != nil {
+		deflater.Close()
+		return err
+	}
+	if err = deflater.Close(); err != nil {
+		return err
+	}
+	header.Method = zip.Deflate
+	header.Flags &^= 0x08
+	for _, r := range header.Name {
+		if r < 0x20 || r > 0x7d || r == '\\' {
+			if utf8.ValidString(header.Name) {
+				header.Flags |= 0x800
+			}
+			break
+		}
+	}
+	header.CRC32 = crc32.ChecksumIEEE(data)
+	header.CompressedSize64 = uint64(compressed.Len())
+	header.UncompressedSize64 = uint64(len(data))
+	header.CreatorVersion = header.CreatorVersion&0xff00 | 20
+	header.ReaderVersion = 20
+	if !header.Modified.IsZero() {
+		// Match CreateHeader's extended timestamp extra field so timestamps
+		// survive in both the local and central headers.
+		var extra [9]byte
+		binary.LittleEndian.PutUint16(extra[0:2], 0x5455)
+		binary.LittleEndian.PutUint16(extra[2:4], 5)
+		extra[4] = 1
+		binary.LittleEndian.PutUint32(extra[5:9], uint32(header.Modified.Unix()))
+		header.Extra = append(header.Extra, extra[:]...)
+	}
+	writer, err := archive.CreateRaw(header)
+	if err != nil {
+		return err
+	}
+	_, err = writer.Write(compressed.Bytes())
+	return err
 }
