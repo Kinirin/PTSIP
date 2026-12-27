@@ -56,6 +56,9 @@ for retired in (
     "migration/__init__.py", "migration/analysis", "migration/execution", "migration/planning", "migration/proposal",
 ):
     assert not root.joinpath(retired).exists(), f"retired Python path is present: {retired}"
+assert not root.joinpath("support/policy").exists(), "Support Feature Policy sources must not be installed"
+assert root.joinpath("support/schemas").is_dir(), "Support Feature Policy schema projection is missing"
+assert root.joinpath("support/registries").is_dir(), "Support Feature Policy registry projection is missing"
 index = json.loads(root.joinpath("engines/index.json").read_bytes())
 operation = "discovery.profile.contract"
 matches = [entry for entry in index["official_engine_entries"]
@@ -194,15 +197,28 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 	const plan = "urn:ptsip:contract:plan:public-structure"
 	const version = "SCH.1.00"
 	checks := []struct {
-		name, urn, want string
-		instance        map[string]any
+		name, urn, want, problem string
+		instance                 map[string]any
 	}{
 		{
 			name: "Policy schema and user version", urn: policy, want: "VALID",
 			instance: map[string]any{"Policy_Identity": map[string]any{"SchemaVersion": version, "Version": "v1.2.3"}},
 		},
 		{
-			name: "Plan with exact rule reference", urn: plan, want: "VALID",
+			name: "Plan structure without policy references", urn: plan, want: "VALID",
+			instance: map[string]any{
+				"SchemaVersion": version,
+				"work_unit":     []any{map[string]any{"id": "WU-AB-001", "task_id": []any{}}},
+				"Plan_lifecycle": map[string]any{
+					"status": "Draft.Proposed", "Creation_date": "2026-11-26T09:00:00+09:00", "completion_date": nil,
+				},
+			},
+		},
+		{
+			// 1.0.0 distributions do not ship the Support Feature Policy
+			// catalog. Installed rule references fail closed as UNRESOLVED.
+			name: "Plan with policy reference without distributed catalog", urn: plan, want: "UNRESOLVED",
+			problem: "SUPPORT_POLICY_CATALOG_NOT_DISTRIBUTED",
 			instance: map[string]any{
 				"SchemaVersion": version,
 				"work_unit":     []any{map[string]any{"id": "WU-AB-001", "task_id": []any{}}},
@@ -211,10 +227,6 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 				},
 				"policy_refs": []string{"SFP-CNTR-0009#SFP-CNTR-0009/R-02"},
 			},
-		},
-		{
-			name: "Plan with a rule outside the owning policy", urn: plan, want: "UNRESOLVED",
-			instance: map[string]any{"SchemaVersion": version, "policy_refs": []string{"SFP-CNTR-0001#SFP-CNTR-0009/R-02"}},
 		},
 	}
 	for _, check := range checks {
@@ -229,7 +241,10 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 			return err
 		}
 		var response struct {
-			Status   string `json:"status"`
+			Status              string `json:"status"`
+			ReferenceResolution struct {
+				Problem string `json:"problem"`
+			} `json:"reference_resolution"`
 			Contract struct {
 				Version string `json:"version"`
 			} `json:"contract"`
@@ -239,6 +254,9 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 		}
 		if response.Status != check.want || response.Contract.Version != version {
 			return fmt.Errorf("installed %s expected %s at %s: %s", check.name, check.want, version, output)
+		}
+		if check.problem != "" && !strings.Contains(response.ReferenceResolution.Problem, check.problem) {
+			return fmt.Errorf("installed %s missing problem %q: %s", check.name, check.problem, output)
 		}
 	}
 	return nil

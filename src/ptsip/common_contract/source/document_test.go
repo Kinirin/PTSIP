@@ -59,6 +59,22 @@ policies:
 	}
 }
 
+func TestInstalledPlanPolicyReferenceWithoutDistributedCatalog(t *testing.T) {
+	product := t.TempDir()
+	reference := Document{"policy_refs": []any{"SFP-CNTR-0009#SFP-CNTR-0009/R-02"}}
+	err := CheckPlanPolicyReferences(product, false, reference)
+	if err == nil || !strings.Contains(err.Error(), "SUPPORT_POLICY_CATALOG_NOT_DISTRIBUTED") {
+		t.Fatalf("installed catalog absence did not fail closed: %v", err)
+	}
+	if err.Index != 0 || err.Reference != "SFP-CNTR-0009#SFP-CNTR-0009/R-02" {
+		t.Fatalf("unexpected reference attribution: %#v", err)
+	}
+	malformed := Document{"policy_refs": []any{"SFP-CNTR-0009"}}
+	if err := CheckPlanPolicyReferences(product, false, malformed); err == nil || !strings.Contains(err.Error(), "expected Policy_ID#Rule_ID") {
+		t.Fatalf("malformed reference was not rejected before catalog lookup: %v", err)
+	}
+}
+
 func TestCanonicalSourceGolden(t *testing.T) {
 	raw, err := os.ReadFile("../testdata/canonical_source.json")
 	if err != nil {

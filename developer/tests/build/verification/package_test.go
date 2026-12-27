@@ -1,6 +1,7 @@
 package verification
 
 import (
+	"archive/zip"
 	"bytes"
 	"debug/elf"
 	"debug/pe"
@@ -143,6 +144,65 @@ func TestGitHubArchiveComposition(t *testing.T) {
 	if err := verify(t, extra, source.Revision, ""); err == nil {
 		t.Fatal("accepted a developer resource")
 	}
+	policyExtra := maps.Clone(members)
+	policyExtra[strings.TrimSuffix(name, ".zip")+"/ptsip/support/policy/index.yaml"] = build.Member{Data: []byte("policies: []\n")}
+	if err := verify(t, policyExtra, source.Revision, ""); err == nil {
+		t.Fatal("accepted a Support Feature Policy source")
+	}
+}
+
+// PTSIP 1.0.0 excludes the Support Feature Policy sources from distribution.
+// The GitHub ZIP and PyPI Wheel built from exact source must contain zero
+// ptsip/support/policy/ entries.
+func TestBuiltArchivesExcludeSupportPolicySources(t *testing.T) {
+	source, native := fixture(t)
+	project, err := pypibuild.ProjectMetadata(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	version := source.Versions.DistributionVersion()
+	count := func(path string) (int, error) {
+		archive, err := zip.OpenReader(path)
+		if err != nil {
+			return 0, err
+		}
+		defer archive.Close()
+		found := 0
+		for _, entry := range archive.File {
+			if strings.Contains(entry.Name, "ptsip/support/policy/") || strings.HasSuffix(entry.Name, "ptsip/support/policy") {
+				found++
+			}
+		}
+		return found, nil
+	}
+	t.Run("zip", func(t *testing.T) {
+		target := github.NativeTarget{OS: "windows", Architecture: "amd64"}
+		name, members, err := githubbuild.Layout(source.Revision, version, target, native)
+		if err != nil {
+			t.Fatal(err)
+		}
+		artifact, _, err := build.SaveZIP(t.TempDir(), name, members)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if found, err := count(artifact); err != nil || found != 0 {
+			t.Fatalf("GitHub ZIP has %d ptsip/support/policy entries: %v", found, err)
+		}
+	})
+	t.Run("wheel", func(t *testing.T) {
+		target := pypi.WheelTarget{PythonTag: "py3", ABITag: "none", PlatformTag: "win_amd64", NativeTarget: pypi.NativeTarget{OS: "windows", Architecture: "amd64"}}
+		name, members, err := pypibuild.Layout(project, version, target, native)
+		if err != nil {
+			t.Fatal(err)
+		}
+		artifact, _, err := build.SaveZIP(t.TempDir(), name, members)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if found, err := count(artifact); err != nil || found != 0 {
+			t.Fatalf("PyPI Wheel has %d ptsip/support/policy entries: %v", found, err)
+		}
+	})
 }
 
 func TestPyPIWheelComposition(t *testing.T) {
