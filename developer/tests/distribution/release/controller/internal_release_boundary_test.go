@@ -25,7 +25,7 @@ func TestReleasePrivateBoundarySuites(t *testing.T) {
 		{"Distribution/release/internal/operationalgrant", "grant_test.go", []string{"TestOperationalEligibilityIsNotAuthority", "TestOperationalEligibilityRejectsIncompleteConditionSetAndMismatchedBinding", "TestPermitExactBinding", "TestPermitCannotBeSerialized", "TestIsolatedConditionalGrantConstruction"}},
 		{"Distribution/release/platforms/github/history", "observe_test.go", []string{"TestReadNativeHistoryResource"}},
 		{"Distribution/release/verification/boundary", "OperationalPublication_test.go", []string{"TestOperationalPublicationRejectsUnactivatedCanonicalPlan"}},
-		{"Distribution/release/controller", "manual_history_transport_test.go", []string{"TestMAN038HistoryTransportRejectsMutationAndForeignEndpoints", "TestMAN038HistoryTransportPreservesPaginationAndRejectsBadResponse"}},
+		{"Distribution/release/controller", "manual_history_transport_test.go", []string{"TestMAN038HistoryTransportRejectsMutationAndForeignEndpoints", "TestMAN038HistoryTransportPreservesPaginationAndRejectsBadResponse", "TestMAN038ManualHistoryIntegratedPositive"}},
 	} {
 		t.Run(suite.pkg, func(t *testing.T) {
 			location := filepath.Join(module, filepath.FromSlash(suite.pkg), suite.file)

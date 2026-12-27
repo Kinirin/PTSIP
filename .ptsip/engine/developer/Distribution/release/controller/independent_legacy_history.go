@@ -59,9 +59,9 @@ type legacyObservation struct {
 
 // Read actual prior GitHub package release independently of PyPI. A Wheel
 // from that release is historical input only; no native ZIP is invented.
-func observePriorGitHub(root string) (legacyObservation, error) {
+func observePriorGitHub(readGH func(int64, ...string) ([]byte, error)) (legacyObservation, error) {
 	var out legacyObservation
-	raw, err := readRuntimeGH(root, 32<<20, "repos/Kinirin/PTSIP/releases?per_page=100&page=1")
+	raw, err := readGH(32<<20, "repos/Kinirin/PTSIP/releases?per_page=100&page=1")
 	if err != nil {
 		return out, err
 	}
@@ -123,7 +123,7 @@ func observePriorGitHub(root string) (legacyObservation, error) {
 	if !artifactSourcePattern.MatchString(revision) {
 		return out, fmt.Errorf("prior GitHub tag revision invalid")
 	}
-	tagRaw, err := readRuntimeGH(root, 1<<20, "repos/Kinirin/PTSIP/git/ref/tags/"+chosen.Tag)
+	tagRaw, err := readGH(1<<20, "repos/Kinirin/PTSIP/git/ref/tags/"+chosen.Tag)
 	if err != nil {
 		return out, err
 	}
@@ -133,7 +133,7 @@ func observePriorGitHub(root string) (legacyObservation, error) {
 	if err = json.Unmarshal(tagRaw, &tag); err != nil || tag.Object.Type != "commit" || tag.Object.SHA != revision {
 		return out, fmt.Errorf("prior source tag mismatch")
 	}
-	b, err := readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(asset.ID, 10), "-H", "Accept: application/octet-stream")
+	b, err := readGH(runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(asset.ID, 10), "-H", "Accept: application/octet-stream")
 	if err != nil || int64(len(b)) != asset.Size || "sha256:"+Digest(b) != asset.Digest {
 		return out, fmt.Errorf("prior published GitHub Wheel bytes mismatch")
 	}
@@ -144,7 +144,7 @@ func observePriorGitHub(root string) (legacyObservation, error) {
 // Select the newest actually available 0.3.8 prerelease on the PyPI project,
 // not the GitHub release's version. The existing query owner checks actual
 // file bytes, exact size and provider digest via its production read route.
-func observePriorPyPI(ctx context.Context, root string) (legacyObservation, error) {
+func observePriorPyPI(ctx context.Context, root string, transport http.RoundTripper) (legacyObservation, error) {
 	var out legacyObservation
 	cfg, err := pypi.LoadConfig(root, pypi.ConfigPath)
 	if err != nil {
@@ -153,7 +153,7 @@ func observePriorPyPI(ctx context.Context, root string) (legacyObservation, erro
 	if cfg.QueryInput().APIBaseURL != "https://pypi.org" {
 		return out, fmt.Errorf("production PyPI query required")
 	}
-	client := http.Client{Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := http.Client{Transport: transport, Timeout: 20 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://pypi.org/pypi/ptsip/json", nil)
 	if err != nil {
 		return out, err
@@ -209,7 +209,7 @@ func observePriorPyPI(ctx context.Context, root string) (legacyObservation, erro
 	if version == "" || chosen == nil || chosen.Digests.SHA256 == nil {
 		return out, fmt.Errorf("newest prior actual PyPI Wheel unavailable")
 	}
-	q, err := pyquery.New(cfg.QueryInput(), nil)
+	q, err := pyquery.New(cfg.QueryInput(), transport)
 	if err != nil {
 		return out, err
 	}
@@ -345,6 +345,9 @@ func newExactHistorySource(root string) *exactHistorySource {
 	return &exactHistorySource{root: root, trees: map[string]map[string]string{}, cache: map[string][]byte{}}
 }
 func prepareIndependentLegacyHistory(root, service, revision, version, filename, digest string, current []byte) (legacyHistoryPreparation, error) {
+	return prepareIndependentLegacyHistoryWithReads(root, service, revision, version, filename, digest, current, actualManualHistoryReads(root))
+}
+func prepareIndependentLegacyHistoryWithReads(root, service, revision, version, filename, digest string, current []byte, reads manualHistoryReads) (legacyHistoryPreparation, error) {
 	var out legacyHistoryPreparation
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
@@ -354,11 +357,11 @@ func prepareIndependentLegacyHistory(root, service, revision, version, filename,
 	case boundary.ServiceGitHub:
 		platform = "github"
 		reference = "ptsip-release-" + revision
-		out.prior, err = observePriorGitHub(root)
+		out.prior, err = observePriorGitHub(reads.githubRaw)
 	case boundary.ServicePyPI:
 		platform = "pypi"
 		reference = "ptsip/" + version
-		out.prior, err = observePriorPyPI(ctx, root)
+		out.prior, err = observePriorPyPI(ctx, root, reads.pypiTransport)
 	default:
 		return out, fmt.Errorf("independent legacy History service not registered")
 	}
@@ -463,6 +466,31 @@ func AssessIndependentHistoryPreparation(root, revision, version string, sel Ind
 	a := m.Evidence.Artifact
 	p, err := prepareIndependentLegacyHistory(root, sel.Service, revision, version, a.FileName, a.SHA256, raw)
 	return p.report, err
+}
+
+// manualHistoryReads contains only provider reads, never an acceptance,
+// publication, or History-plan callback. Production entrypoints construct
+// it internally with fixed authenticated/read-only provider routes. Tests
+// can replace only transport data in the same package-private execution path.
+type manualHistoryReads struct {
+	api                            ReleaseAPI
+	jobLog, archive                func(int64) ([]byte, error)
+	githubRaw                      func(int64, ...string) ([]byte, error)
+	githubTransport, pypiTransport http.RoundTripper
+}
+
+func actualManualHistoryReads(root string) manualHistoryReads {
+	return manualHistoryReads{
+		api: GitHubReleaseAPI,
+		jobLog: func(id int64) ([]byte, error) {
+			return readRuntimeGH(root, 32<<20, "--allow-escape-sequences", fmt.Sprintf("%s/jobs/%d/logs", provenanceRepo, id))
+		},
+		archive: func(id int64) ([]byte, error) {
+			return readRuntimeGH(root, runtimeArchiveLimit, fmt.Sprintf("%s/artifacts/%d/zip", provenanceRepo, id))
+		},
+		githubRaw:       func(limit int64, args ...string) ([]byte, error) { return readRuntimeGH(root, limit, args...) },
+		githubTransport: historyGitHubReadTransport{root},
+	}
 }
 
 // historyGitHubReadTransport uses the existing authenticated gh read route
@@ -597,7 +625,7 @@ func ValidateManualHistoryHandoff(h ManualHistoryHandoff) error {
 	return validateCoverageCoordinates(h.Coordinates, first.Platform, first.WorkflowRunID, first.WorkflowRunAttempt)
 }
 
-func manualHistorySource(root, revision, version, service string, coords []boundary.TargetVerificationCoordinate) (map[string]IndependentMaterialization, map[string][]byte, error) {
+func manualHistorySource(root, revision, version, service string, coords []boundary.TargetVerificationCoordinate, reads manualHistoryReads) (map[string]IndependentMaterialization, map[string][]byte, error) {
 	if !artifactSourcePattern.MatchString(revision) || len(coords) != len(approvedReleaseTargets) {
 		return nil, nil, fmt.Errorf("exact source and all three coordinates required")
 	}
@@ -621,13 +649,13 @@ func manualHistorySource(root, revision, version, service string, coords []bound
 		return nil, nil, fmt.Errorf("clean tracked checkout required")
 	}
 	var main struct{ Object struct{ SHA string } }
-	if err := GitHubReleaseAPI("GET", "repos/Kinirin/PTSIP/git/ref/heads/main", nil, &main); err != nil || main.Object.SHA != revision {
+	if err := reads.api("GET", "repos/Kinirin/PTSIP/git/ref/heads/main", nil, &main); err != nil || main.Object.SHA != revision {
 		return nil, nil, fmt.Errorf("exact current integrated main required")
 	}
 	results := map[string]IndependentMaterialization{}
 	raw := map[string][]byte{}
 	for _, c := range coords {
-		m, b, e := IndependentHistoryProducer(root, revision, version, IndependentSelection{Service: service, Platform: c.Platform, RunID: c.WorkflowRunID, Attempt: c.WorkflowRunAttempt})
+		m, b, e := ObserveIndependentCandidate(root, revision, version, IndependentSelection{Service: service, Platform: c.Platform, RunID: c.WorkflowRunID, Attempt: c.WorkflowRunAttempt}, reads.api, reads.jobLog, reads.archive)
 		if e != nil {
 			return nil, nil, e
 		}
@@ -664,7 +692,7 @@ func CompareManualAssetSet(expected []boundary.ArtifactIdentity, observed []boun
 	return nil
 }
 
-func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff, complete bool) ([]boundary.ArtifactIdentity, error) {
+func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff, complete bool, reads manualHistoryReads) ([]boundary.ArtifactIdentity, error) {
 	var observed []boundary.ArtifactIdentity
 	switch h.Service {
 	case boundary.ServiceGitHub:
@@ -672,7 +700,7 @@ func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff,
 		if err != nil {
 			return observed, err
 		}
-		q, err := ghquery.New(cfg.QueryInput(), historyGitHubReadTransport{root})
+		q, err := ghquery.New(cfg.QueryInput(), reads.githubTransport)
 		if err != nil {
 			return observed, err
 		}
@@ -711,7 +739,7 @@ func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff,
 									if a.Size <= 0 || a.Size > runtimeMemberLimit {
 										return observed, fmt.Errorf("prepublication GitHub asset size invalid")
 									}
-									b, e := readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(a.ID, 10), "-H", "Accept: application/octet-stream")
+									b, e := reads.githubRaw(runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(a.ID, 10), "-H", "Accept: application/octet-stream")
 									if e != nil || int64(len(b)) != a.Size || "sha256:"+Digest(b) != *a.Digest {
 										return observed, fmt.Errorf("prepublication asset byte identity differs")
 									}
@@ -758,7 +786,7 @@ func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff,
 		if cfg.QueryInput().APIBaseURL != "https://pypi.org" {
 			return observed, fmt.Errorf("production PyPI query required")
 		}
-		q, err := pyquery.New(cfg.QueryInput(), nil)
+		q, err := pyquery.New(cfg.QueryInput(), reads.pypiTransport)
 		if err != nil {
 			return observed, err
 		}
@@ -796,14 +824,14 @@ func manualObservedSet(ctx context.Context, root string, h ManualHistoryHandoff,
 
 // exactManualPrior re-observes the preserved prior coordinate, never a
 // newly selected latest release. The original comparison is reproduced below.
-func exactManualPrior(ctx context.Context, root string, prior spec.Publication) ([]byte, error) {
+func exactManualPrior(ctx context.Context, root string, prior spec.Publication, reads manualHistoryReads) ([]byte, error) {
 	switch prior.Platform {
 	case "github":
 		cfg, e := github.LoadConfig(root, github.ConfigPath)
 		if e != nil {
 			return nil, e
 		}
-		q, e := ghquery.New(cfg.QueryInput(), historyGitHubReadTransport{root})
+		q, e := ghquery.New(cfg.QueryInput(), reads.githubTransport)
 		if e != nil {
 			return nil, e
 		}
@@ -839,7 +867,7 @@ func exactManualPrior(ctx context.Context, root string, prior spec.Publication) 
 		if found.ID <= 0 || found.State != "uploaded" || found.Digest == nil || *found.Digest != "sha256:"+prior.ArtifactSHA256 || found.Size <= 0 || found.Size > runtimeMemberLimit {
 			return nil, fmt.Errorf("previous asset identity differs")
 		}
-		b, e := readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(found.ID, 10), "-H", "Accept: application/octet-stream")
+		b, e := reads.githubRaw(runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(found.ID, 10), "-H", "Accept: application/octet-stream")
 		if e != nil || int64(len(b)) != found.Size || Digest(b) != prior.ArtifactSHA256 {
 			return nil, fmt.Errorf("previous asset bytes differ")
 		}
@@ -849,7 +877,7 @@ func exactManualPrior(ctx context.Context, root string, prior spec.Publication) 
 		if e != nil {
 			return nil, e
 		}
-		q, e := pyquery.New(cfg.QueryInput(), nil)
+		q, e := pyquery.New(cfg.QueryInput(), reads.pypiTransport)
 		if e != nil {
 			return nil, e
 		}
@@ -863,8 +891,11 @@ func exactManualPrior(ctx context.Context, root string, prior spec.Publication) 
 }
 
 func PrepareManualHistoryHandoff(root, revision, version, service string, coords []boundary.TargetVerificationCoordinate) (ManualHistoryHandoff, error) {
+	return prepareManualHistoryHandoff(root, revision, version, service, coords, actualManualHistoryReads(root))
+}
+func prepareManualHistoryHandoff(root, revision, version, service string, coords []boundary.TargetVerificationCoordinate, reads manualHistoryReads) (ManualHistoryHandoff, error) {
 	h := ManualHistoryHandoff{Service: service, Source: revision, Version: version, Coordinates: coords, Producers: map[string][]ProducingArtifact{}}
-	results, raw, err := manualHistorySource(root, revision, version, service, coords)
+	results, raw, err := manualHistorySource(root, revision, version, service, coords, reads)
 	if err != nil {
 		return h, err
 	}
@@ -874,14 +905,14 @@ func PrepareManualHistoryHandoff(root, revision, version, service string, coords
 		h.Producers[target] = m.Producers
 	}
 	a := results["linux-amd64"].Evidence.Artifact
-	prep, err := prepareIndependentLegacyHistory(root, service, revision, version, a.FileName, a.SHA256, raw["linux-amd64"])
+	prep, err := prepareIndependentLegacyHistoryWithReads(root, service, revision, version, a.FileName, a.SHA256, raw["linux-amd64"], reads)
 	if err != nil {
 		return h, err
 	}
 	h.Previous = prep.report
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
-	h.ObservedAssets, err = manualObservedSet(ctx, root, h, false)
+	h.ObservedAssets, err = manualObservedSet(ctx, root, h, false, reads)
 	if err != nil {
 		return h, err
 	}
@@ -916,11 +947,14 @@ func PrepareManualHistoryHandoff(root, revision, version, service string, coords
 // It returns candidate immutable History records without Materialize or any
 // publication authority. Personal execution still requires independent review.
 func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObservation, error) {
+	return observeManualHistory(root, h, actualManualHistoryReads(root))
+}
+func observeManualHistory(root string, h ManualHistoryHandoff, reads manualHistoryReads) (ManualHistoryObservation, error) {
 	out := ManualHistoryObservation{Status: "BLOCKED", Service: h.Service, Source: h.Source, OwnerPersonalExecution: "INDEPENDENT_CONFIRMATION_REQUIRED"}
 	if err := ValidateManualHistoryHandoff(h); err != nil {
 		return out, err
 	}
-	results, producerRaw, err := manualHistorySource(root, h.Source, h.Version, h.Service, h.Coordinates)
+	results, producerRaw, err := manualHistorySource(root, h.Source, h.Version, h.Service, h.Coordinates, reads)
 	if err != nil {
 		return out, err
 	}
@@ -932,11 +966,11 @@ func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObs
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Minute)
 	defer cancel()
-	out.PlatformMetadata, err = manualObservedSet(ctx, root, h, true)
+	out.PlatformMetadata, err = manualObservedSet(ctx, root, h, true, reads)
 	if err != nil {
 		return out, err
 	}
-	prior, err := exactManualPrior(ctx, root, h.Previous.Previous)
+	prior, err := exactManualPrior(ctx, root, h.Previous.Previous, reads)
 	if err != nil {
 		return out, err
 	}
@@ -953,7 +987,7 @@ func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObs
 			if e != nil {
 				return out, e
 			}
-			obs := ghhistory.Observer(root, cfg, historyGitHubReadTransport{root}, func(_ context.Context, p ghhistory.Publication) (github.NativePackageHandoff, github.VerifiedReleasePackage, error) {
+			obs := ghhistory.Observer(root, cfg, reads.githubTransport, func(_ context.Context, p ghhistory.Publication) (github.NativePackageHandoff, github.VerifiedReleasePackage, error) {
 				g := m.Preview.GitHub
 				if g == nil || p.SourceSHA != a.SourceSHA || p.Version != a.Version || p.ArtifactName != a.FileName || p.ArtifactSHA256 != a.SHA256 {
 					return github.NativePackageHandoff{}, github.VerifiedReleasePackage{}, fmt.Errorf("historical producer selector differs")
@@ -962,7 +996,7 @@ func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObs
 				handoff, e := github.ValidateNativePackageOutput(req, g.Candidate, bytes.NewReader(producerRaw[a.Platform]))
 				return handoff, github.VerifiedReleasePackage{Package: g.Candidate, ByteCount: g.Evidence.ByteCount, CompositionPassed: g.Evidence.CompositionPassed, InstallSmoke: g.Evidence.InstallSmoke}, e
 			}, func(_ context.Context, id int64) ([]byte, error) {
-				return readRuntimeGH(root, runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(id, 10), "-H", "Accept: application/octet-stream")
+				return reads.githubRaw(runtimeMemberLimit, "repos/Kinirin/PTSIP/releases/assets/"+strconv.FormatInt(id, 10), "-H", "Accept: application/octet-stream")
 			})
 			b, err = obs(ctx, ghhistory.Publication{Platform: "github", Reference: "ptsip-release-" + h.Source, Version: h.Version, SourceSHA: h.Source, ArtifactName: a.FileName, ArtifactSHA256: a.SHA256})
 		case boundary.ServicePyPI:
@@ -970,7 +1004,7 @@ func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObs
 			if e != nil {
 				return out, e
 			}
-			obs := pyhistory.Observer(cfg, "ptsip", nil, func(_ context.Context, _, version, sha, name, digest string) (pypi.WheelHandoff, pypi.IndependentlyCheckedWheel, error) {
+			obs := pyhistory.Observer(cfg, "ptsip", reads.pypiTransport, func(_ context.Context, _, version, sha, name, digest string) (pypi.WheelHandoff, pypi.IndependentlyCheckedWheel, error) {
 				p := m.Preview.PyPI
 				if p == nil || sha != a.SourceSHA || version != a.Version || name != a.FileName || digest != a.SHA256 {
 					return pypi.WheelHandoff{}, pypi.IndependentlyCheckedWheel{}, fmt.Errorf("historical producer selector differs")
@@ -990,7 +1024,7 @@ func ObserveManualHistory(root string, h ManualHistoryHandoff) (ManualHistoryObs
 		}
 	}
 	// Recheck full metadata inventory after capturing all bytes.
-	out.PlatformMetadata, err = manualObservedSet(ctx, root, h, true)
+	out.PlatformMetadata, err = manualObservedSet(ctx, root, h, true, reads)
 	if err != nil {
 		return out, err
 	}
