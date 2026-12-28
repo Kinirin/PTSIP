@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -63,7 +62,7 @@ func stageWheelAssets(root string, files wheelContents) error {
 	if err := files.setCanonical(candidate, candidateBytes); err != nil {
 		return err
 	}
-	return stageSupportPolicy(root, files)
+	return nil
 }
 
 func readAsset(root, relative string) ([]byte, error) {
@@ -378,40 +377,6 @@ func stageStorageSchemas(root string, files wheelContents) error {
 		if err := files.setCanonical(strings.TrimPrefix(name, "src/"), file.Data); err != nil {
 			return err
 		}
-	}
-	return nil
-}
-
-// stageSupportPolicy projects the Support Feature Policy schemas and
-// registries into the wheel. The Support Feature Policy documents themselves
-// (ptsip/support/policy/) are not distributed with PTSIP 1.0.0.
-func stageSupportPolicy(root string, files wheelContents) error {
-	const policy = "src/policy/"
-	staged := 0
-	for _, directory := range []string{"schemas", "registries"} {
-		start := filepath.Join(root, filepath.FromSlash(policy), directory)
-		err := filepath.WalkDir(start, func(file string, entry fs.DirEntry, err error) error {
-			if err != nil || entry.IsDir() {
-				return err
-			}
-			relative, err := filepath.Rel(filepath.Join(root, filepath.FromSlash(policy)), file)
-			if err != nil {
-				return err
-			}
-			relative = filepath.ToSlash(relative)
-			raw, err := readAsset(root, policy+relative)
-			if err != nil {
-				return err
-			}
-			staged++
-			return files.setCanonical("ptsip/support/"+relative, raw)
-		})
-		if err != nil {
-			return err
-		}
-	}
-	if staged == 0 {
-		return fmt.Errorf("canonical Support Policy projection contains no schema or registry records")
 	}
 	return nil
 }

@@ -371,8 +371,8 @@ func prebuildProblems(source gitSource, contract buildContract) []string {
 		}
 	}
 	for _, name := range contract.Prebuild.RequiredFiles {
-		if !strings.HasPrefix(name, contract.Source.ProductPrefix) && !strings.HasPrefix(name, "src/build/") && !strings.HasPrefix(name, "src/policy/") {
-			problems = append(problems, "wheel input outside the product and canonical projection roots: "+name)
+		if !strings.HasPrefix(name, contract.Source.ProductPrefix) && !strings.HasPrefix(name, "src/build/") {
+			problems = append(problems, "wheel input outside the product and build roots: "+name)
 		} else if _, err := source.read(name); err != nil {
 			problems = append(problems, err.Error())
 		}

@@ -32,7 +32,6 @@ func TestVerifierReadsRegisteredContractAtExactSource(t *testing.T) {
 		releaseIndex:                raw,
 		"pyproject.toml":            []byte("[build-system]\nbackend-path = [\"src/build\"]\n"),
 		"src/build/ptsip_pep517.py": []byte("# product build helper\n"),
-		"src/policy/index.yaml":     []byte("policies: []\n"),
 	} {
 		file := filepath.Join(root, filepath.FromSlash(name))
 		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
@@ -58,11 +57,16 @@ func TestVerifierReadsRegisteredContractAtExactSource(t *testing.T) {
 		t.Fatalf("exact release contract selection failed: %s %s %v", name, observed, err)
 	}
 	if problems := prebuildProblems(source, contract); len(problems) != 0 {
-		t.Fatalf("registered inputs outside package staging were not recognized: %v", problems)
+		t.Fatalf("registered product build inputs were not recognized: %v", problems)
 	}
-	contract.Prebuild.RequiredFiles = append(contract.Prebuild.RequiredFiles, ".ptsip/contracts/compile-sealed-rbac/candidate-index.json")
-	if problems := prebuildProblems(source, contract); len(problems) != 1 || !strings.Contains(problems[0], "outside the product and canonical projection roots") {
-		t.Fatalf("unowned source input was not rejected: %v", problems)
+	contract.Prebuild.RequiredFiles = append(contract.Prebuild.RequiredFiles,
+		".ptsip/contracts/compile-sealed-rbac/candidate-index.json",
+		"src/policy/index.yaml",
+	)
+	if problems := prebuildProblems(source, contract); len(problems) != 2 ||
+		!strings.Contains(problems[0], "outside the product and build roots") ||
+		!strings.Contains(problems[1], "outside the product and build roots") {
+		t.Fatalf("unowned or retired supply input was not rejected: %v", problems)
 	}
 }
 

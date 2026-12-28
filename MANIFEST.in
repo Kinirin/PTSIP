@@ -2,7 +2,6 @@ prune src/tests
 prune src/ptsip/migration
 recursive-exclude src/ptsip *.py
 include src/VERSION
-recursive-include src/policy *.yaml *.json
 include src/ptsip/schemas/config.json
 recursive-include src/ptsip/schemas/storage/profile *.schema.json
 recursive-include src/ptsip/schemas/history/profile *.schema.json

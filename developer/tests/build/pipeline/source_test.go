@@ -21,6 +21,9 @@ func TestExactSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer source.Close()
+	if _, err := source.Read("src/policy/index.yaml"); err == nil || !strings.Contains(err.Error(), "invalid committed product input") {
+		t.Fatalf("retired policy supply input was accepted: %v", err)
+	}
 	if source.Versions.PackageVersion == "" || source.Versions.ToolVersion == "" {
 		t.Fatal("canonical versions are empty")
 	}

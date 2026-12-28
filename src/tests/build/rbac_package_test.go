@@ -43,7 +43,7 @@ func TestGoStagesRegisteredRBACWithoutDeveloperContracts(t *testing.T) {
 	if err := json.Unmarshal(configBytes, &catalog); err != nil {
 		t.Fatal(err)
 	}
-	expected := map[string]string{}
+	expected := map[string]string{"ptsip/schemas/config.json": sha(configBytes)}
 	for _, group := range []string{"profile", "Responsibility-Authority"} {
 		for _, binding := range catalog.Storage[group] {
 			relative := schemaRoot + binding["path"]
@@ -53,12 +53,6 @@ func TestGoStagesRegisteredRBACWithoutDeveloperContracts(t *testing.T) {
 	expected["ptsip/VERSION"] = sha(copyAsset("src/VERSION"))
 	const candidate = "ptsip/schemas/history/profile/ptsip-profile-pp-2.00.schema.json"
 	expected[candidate] = sha(copyAsset("src/" + candidate))
-	stage("src/policy/index.yaml", []byte("schema_version: fixture\n"))
-	stage("src/policy/ARCH/SFP-fixture.yaml", []byte("schema_version: fixture\n"))
-	stage("src/policy/schemas/schema.json", []byte("{}"))
-	stage("src/policy/registries/registry.json", []byte("{}"))
-	expected["ptsip/support/schemas/schema.json"] = sha([]byte("{}"))
-	expected["ptsip/support/registries/registry.json"] = sha([]byte("{}"))
 
 	executable := filepath.Join(t.TempDir(), "ptsip-build")
 	if runtime.GOOS == "windows" {
@@ -71,24 +65,34 @@ func TestGoStagesRegisteredRBACWithoutDeveloperContracts(t *testing.T) {
 	runAssets := func() ([]byte, error) {
 		return exec.Command(executable, "assets", "-root", fixture).CombinedOutput()
 	}
-	output, err := runAssets()
-	if err != nil {
-		t.Fatalf("stage registration from product files: %v\n%s", err, output)
-	}
-	var got map[string]string
-	if err := json.Unmarshal(output, &got); err != nil {
-		t.Fatal(err)
-	}
-	for name, digest := range expected {
-		if got[name] != digest {
-			t.Errorf("staged bytes differ for %s", name)
+	checkAssets := func() {
+		t.Helper()
+		output, err := runAssets()
+		if err != nil {
+			t.Fatalf("stage registration from product files: %v\n%s", err, output)
 		}
-	}
-	for _, excluded := range []string{"ptsip/support/policy/index.yaml", "ptsip/support/policy/ARCH/SFP-fixture.yaml"} {
-		if _, exists := got[excluded]; exists {
-			t.Errorf("Support Feature Policy source was staged into the Wheel: %s", excluded)
+		var got map[string]string
+		if err := json.Unmarshal(output, &got); err != nil {
+			t.Fatal(err)
 		}
+		for name, digest := range expected {
+			if got[name] != digest {
+				t.Errorf("staged bytes differ for %s", name)
+			}
+		}
+		if len(got) != len(expected) {
+			t.Errorf("staged asset count = %d, want %d", len(got), len(expected))
+		}
+		assertNoRetiredSupportAssets(t, got)
 	}
+	// The official assets must stage even without any retired supply directories.
+	checkAssets()
+	// Existing legacy source files must not be supplied to the Wheel.
+	stage("src/policy/index.yaml", []byte("schema_version: fixture\n"))
+	stage("src/policy/ARCH/SFP-fixture.yaml", []byte("schema_version: fixture\n"))
+	stage("src/policy/schemas/schema.json", []byte("{}"))
+	stage("src/policy/registries/registry.json", []byte("{}"))
+	checkAssets()
 	for _, test := range []struct {
 		key, field, value, problem string
 	}{
@@ -109,9 +113,7 @@ func TestGoStagesRegisteredRBACWithoutDeveloperContracts(t *testing.T) {
 	}
 }
 
-// PTSIP 1.0.0 excludes the Support Feature Policy sources from the wheel.
-// The PEP 517 Wheel assembler stages product assets through the Go builder,
-// which must keep the schema and registry projections but no policy documents.
+// PTSIP 1.0.0 must not stage the retired Support Feature supply or policy documents.
 func TestGoWheelAssetsExcludeSupportPolicyCatalog(t *testing.T) {
 	root := buildRepositoryRoot(t)
 	executable := filepath.Join(t.TempDir(), "ptsip-build")
@@ -130,40 +132,16 @@ func TestGoWheelAssetsExcludeSupportPolicyCatalog(t *testing.T) {
 	if err := json.Unmarshal(output, &staged); err != nil {
 		t.Fatal(err)
 	}
-	projected := 0
+	assertNoRetiredSupportAssets(t, staged)
+}
+
+func assertNoRetiredSupportAssets(t *testing.T, staged map[string]string) {
+	t.Helper()
 	for name := range staged {
-		if name == "ptsip/support/policy" || strings.HasPrefix(name, "ptsip/support/policy/") {
-			t.Errorf("Support Feature Policy source was staged into the Wheel: %s", name)
-		}
-		if strings.HasPrefix(name, "ptsip/support/schemas/") || strings.HasPrefix(name, "ptsip/support/registries/") {
-			projected++
-		}
-	}
-	for _, name := range []string{
-		"ptsip/support/schemas/ptsip-support-feature-policy.schema.json",
-		"ptsip/support/schemas/ptsip-support-feature-policy-index.schema.json",
-		"ptsip/support/registries/ptsip-support-authority-role-registry.yaml",
-		"ptsip/support/registries/ptsip-support-authority-schema-registry.yaml",
-	} {
-		if staged[name] == "" {
-			t.Errorf("retained Support Feature projection is missing: %s", name)
-		}
-	}
-	expected := 0
-	for _, directory := range []string{"schemas", "registries"} {
-		if err := filepath.WalkDir(filepath.Join(root, "src", "policy", directory), func(_ string, entry os.DirEntry, err error) error {
-			if err != nil {
-				return err
+		for _, root := range []string{"ptsip/support/policy", "ptsip/support/schemas", "ptsip/support/registries"} {
+			if name == root || strings.HasPrefix(name, root+"/") {
+				t.Errorf("retired Support Feature resource staged into the Wheel: %s", name)
 			}
-			if !entry.IsDir() {
-				expected++
-			}
-			return nil
-		}); err != nil {
-			t.Fatal(err)
 		}
-	}
-	if projected != expected || expected == 0 {
-		t.Fatalf("staged Support Feature projection count = %d, want %d", projected, expected)
 	}
 }
