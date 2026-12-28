@@ -20,6 +20,8 @@ func (e *PlanPolicyReferenceError) Error() string {
 
 // CheckPlanPolicyReferences resolves the structurally validated references
 // against the registered Support Feature catalog. Checkout mode is explicit.
+// Installed 1.0.0 distributions do not ship the Support Feature Policy
+// catalog, so references there remain unresolved instead of passing.
 func CheckPlanPolicyReferences(productRoot string, checkout bool, instance any) *PlanPolicyReferenceError {
 	refs := Array(Object(instance)["policy_refs"])
 	if len(refs) == 0 {
@@ -37,7 +39,15 @@ func CheckPlanPolicyReferences(productRoot string, checkout bool, instance any) 
 	if checkout {
 		policyRoot = filepath.Join(filepath.Dir(productRoot), "policy")
 	}
-	index, indexErr := resource(policyRoot, "index.yaml")
+	var index Document
+	var indexErr error
+	if _, err := os.Lstat(filepath.Join(policyRoot, "index.yaml")); !checkout && os.IsNotExist(err) {
+		// PTSIP 1.0.0 distributions exclude the Support Feature Policy sources.
+		// An installed plan citing a rule has no catalog to resolve it against.
+		indexErr = errors.New("SUPPORT_POLICY_CATALOG_NOT_DISTRIBUTED")
+	} else {
+		index, indexErr = resource(policyRoot, "index.yaml")
+	}
 	if indexErr == nil && (index["schema_version"] != "ptsip-support-feature-policy-index/v1" ||
 		index["policy_class"] != "PTSIP_SUPPORT_FEATURE" || Array(index["policies"]) == nil) {
 		indexErr = errors.New("invalid registered Support Feature catalog")

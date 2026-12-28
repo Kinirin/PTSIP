@@ -436,9 +436,6 @@ func (s *Source) Resources(selection Composition) (Members, error) {
 	if err := s.engineResources(required); err != nil {
 		return nil, err
 	}
-	if err := s.supportResources(files); err != nil {
-		return nil, err
-	}
 	for _, ref := range selection.Resources {
 		if ref.Pointer != "" {
 			raw, err := s.Read(ref.Path)
@@ -465,8 +462,6 @@ func (s *Source) Resources(selection Composition) (Members, error) {
 			sourcePath := "src/" + member
 			if member == "ptsip/VERSION" {
 				sourcePath = versionsource.Path
-			} else if strings.HasPrefix(member, "ptsip/support/policy/") {
-				sourcePath = "src/policy/" + strings.TrimPrefix(member, "ptsip/support/policy/")
 			}
 			if sourcePath == ref || strings.HasPrefix(sourcePath, strings.TrimSuffix(ref, "/")+"/") {
 				return nil, fmt.Errorf("exclusion removes supplied required product resource %s", ref)
@@ -653,58 +648,6 @@ func (s *Source) engineFederationResources(index engineIndex, add func(string, s
 		return err
 	}
 	return add(federation.Execution, "")
-}
-
-func (s *Source) supportResources(files Members) error {
-	raw, err := s.Read("src/policy/index.yaml")
-	if err != nil {
-		return err
-	}
-	index, err := source.Decode(raw)
-	if err != nil {
-		return err
-	}
-	if index["schema_version"] != "ptsip-support-feature-policy-index/v1" || index["policy_class"] != "PTSIP_SUPPORT_FEATURE" {
-		return errors.New("invalid Support Policy catalog")
-	}
-	files["ptsip/support/policy/index.yaml"] = Member{Data: raw}
-	seen := map[string]bool{}
-	for _, raw := range source.Array(index["policies"]) {
-		row := source.Object(raw)
-		ref := source.String(row["path"])
-		id := source.String(row["id"])
-		if !safePath(ref) || id == "" || path.Base(ref) != id+".yaml" || seen[ref] {
-			return fmt.Errorf("ambiguous or invalid Support Policy path %q", ref)
-		}
-		seen[ref] = true
-		raw, err := s.Read("src/policy/" + ref)
-		if err != nil {
-			return err
-		}
-		doc, err := source.Decode(raw)
-		if err != nil {
-			return fmt.Errorf("%s: %w", ref, err)
-		}
-		if source.String(source.Identity(doc)["id"]) != id {
-			return fmt.Errorf("Support Policy identity differs from catalog: %s", ref)
-		}
-		projection, err := source.ProjectSupport(doc, ref)
-		if err != nil {
-			return fmt.Errorf("Support Policy %s: %w", ref, err)
-		}
-		if projection != nil {
-			raw, err = json.MarshalIndent(projection, "", "  ")
-			if err != nil {
-				return err
-			}
-			raw = append(raw, '\n')
-		}
-		files["ptsip/support/policy/"+ref] = Member{Data: raw}
-	}
-	if len(seen) == 0 {
-		return errors.New("Support Policy catalog did not select any sources")
-	}
-	return nil
 }
 
 func (s *Source) LicenseResources() (Members, error) {

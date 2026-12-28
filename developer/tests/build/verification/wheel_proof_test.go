@@ -62,7 +62,7 @@ func TestPyPIWheelProofRejectsBeforeNativeBuild(t *testing.T) {
 	// The required-resource exclusion is a tripwire at the start of Native:
 	// if the proof gate is removed or placed after Native, the error will
 	// identify this exclusion instead of the expected proof rejection.
-	const excluded = "src/policy/index.yaml"
+	const excluded = "src/ptsip/schemas/config.json"
 	const nativeError = "exclusion removes supplied required product resource " + excluded
 	if _, err := source.Resources(build.Composition{Excludes: []string{excluded}}); err == nil || !strings.Contains(err.Error(), nativeError) {
 		t.Fatalf("native entry tripwire is not valid: %v", err)
