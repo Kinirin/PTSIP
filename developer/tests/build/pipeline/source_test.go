@@ -34,6 +34,8 @@ func TestExactSource(t *testing.T) {
 		"ptsip/VERSION",
 		"ptsip/schemas/config.json",
 		"ptsip/engines/index.json",
+		"ptsip/engines/validation/profile-transitions.json",
+		"ptsip/engines/contracts/engines_registries/derived-snapshot.json",
 		"ptsip/engines/contracts/engines_registries/official-static.json",
 		"ptsip/engines/contracts/engines_registries/official-execution.json",
 		"ptsip/engines/discovery/transport.json",

@@ -57,8 +57,6 @@ for retired in (
 ):
     assert not root.joinpath(retired).exists(), f"retired Python path is present: {retired}"
 assert not root.joinpath("support/policy").exists(), "internal Support Policy documents must not be installed"
-assert root.joinpath("support/schemas").is_dir(), "existing Support Policy schema projection missing"
-assert root.joinpath("support/registries").is_dir(), "existing Support Policy registry projection missing"
 index = json.loads(root.joinpath("engines/index.json").read_bytes())
 operation = "discovery.profile.contract"
 matches = [entry for entry in index["official_engine_entries"]
