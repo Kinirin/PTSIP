@@ -423,6 +423,10 @@ func (s *Source) Resources(selection Composition) (Members, error) {
 		// Discovery selects, and Validation independently reads, this exact
 		// owner-local table to determine supported installed Profile operations.
 		productPrefix + "engines/discovery/profile-support.json",
+		// Preserve the two committed engine resources required by the existing
+		// independent artifact verifier; neither is a release-contract input.
+		productPrefix + "engines/validation/profile-transitions.json",
+		productPrefix + "engines/contracts/engines_registries/derived-snapshot.json",
 		productPrefix + "common_contract/registry/manifest.json",
 		productPrefix + "common_contract/cmd/ptsip-common-contract/protocol.json",
 	} {

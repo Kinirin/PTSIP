@@ -73,7 +73,7 @@ type producerBoundary struct {
 
 func ReadContract(root string) (Contract, error) {
 	var contract Contract
-	data, err := boundary.ReadSourceComposition(root)
+	data, err := boundary.ReadActiveSourceComposition(root)
 	if err != nil {
 		return contract, err
 	}

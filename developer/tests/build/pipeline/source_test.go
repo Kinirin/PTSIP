@@ -1,6 +1,7 @@
 package pipeline_test
 
 import (
+	"bytes"
 	"os/exec"
 	"strings"
 	"testing"
@@ -45,6 +46,20 @@ func TestExactSource(t *testing.T) {
 	} {
 		if len(members[name].Data) == 0 {
 			t.Errorf("missing committed product input %s", name)
+		}
+	}
+	// The existing independent verifier requires these exact committed
+	// resources. They must not depend on a release build-composition contract.
+	for _, name := range []string{
+		"ptsip/engines/validation/profile-transitions.json",
+		"ptsip/engines/contracts/engines_registries/derived-snapshot.json",
+	} {
+		raw, err := source.Read("src/" + name)
+		if err != nil || len(raw) == 0 || !bytes.Equal(members[name].Data, raw) {
+			t.Fatalf("registered engine resource not supplied byte-for-byte: %s (%v)", name, err)
+		}
+		if _, err := source.Resources(build.Composition{Excludes: []string{"src/" + name}}); err == nil {
+			t.Fatalf("required engine resource can be excluded: %s", name)
 		}
 	}
 	for name := range members {

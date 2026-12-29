@@ -104,7 +104,12 @@ func (s *Source) Native(ctx context.Context, target Target, composition Composit
 		}
 		if build.name == "ptsip-common-contract" {
 			product.Files["ptsip/common_contract/"+name] = Member{Data: binary, Executable: true}
-			origin, err := jsonBytes(map[string]any{"source_revision": s.Revision, "registry_sha256": digest(files["ptsip/common_contract/registry/manifest.json"].Data)})
+			origin, err := jsonBytes(map[string]any{
+				"format":          "ptsip-common-contract-wheel-origin/v1",
+				"source_revision": s.Revision, "source_sha": s.Revision,
+				"binary": name, "binary_sha256": digest(binary),
+				"registry_sha256": digest(files["ptsip/common_contract/registry/manifest.json"].Data),
+			})
 			if err != nil {
 				return product, err
 			}

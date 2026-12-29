@@ -128,7 +128,7 @@ func RequireOperationalPublication(root string, permit operationalgrant.Permit, 
 }
 
 func Run(root string) (any, int) {
-	report := map[string]any{"status": "FAIL", "contract_ref": Path, "scope": "RELEASE_VERIFICATION_CONTRACT_STRUCTURE", "publication_authorized": false, "release_verification": "NOT_ASSERTED", "publication_admission": "UNVERIFIED"}
+	report := map[string]any{"status": "FAIL", "contract_ref": Path, "scope": "RELEASE_VERIFICATION_CONTRACT_STRUCTURE", "composition_scope": "ACTIVE_RELEASE_PROJECTION", "publication_authorized": false, "release_verification": "NOT_ASSERTED", "publication_admission": "UNVERIFIED"}
 	if err := CheckOperation(root, "RELEASE_STRUCTURE_CHECK"); err != nil {
 		report["problem"] = err.Error()
 		return report, 2
@@ -141,7 +141,7 @@ func Run(root string) (any, int) {
 		report["problem"] = err.Error()
 		return report, 2
 	}
-	if _, err := ReadSourceComposition(root); err != nil {
+	if _, err := ReadActiveSourceComposition(root); err != nil {
 		report["problem"] = err.Error()
 		return report, 2
 	}

@@ -16,57 +16,45 @@ import (
 	"testing"
 )
 
-func TestVerifierReadsRegisteredContractAtExactSource(t *testing.T) {
+func TestVerifierUsesCommittedFrontendWithoutRetiredReleaseIndex(t *testing.T) {
 	root := t.TempDir()
-	checkout := buildRepositoryRoot(t)
-	raw, err := os.ReadFile(filepath.Join(checkout, filepath.FromSlash(releaseIndex)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var index map[string]json.RawMessage
-	if err := decode(raw, &index); err != nil {
-		t.Fatal(err)
-	}
-	expected := sha(index["build_verification"])
-	for name, data := range map[string][]byte{
-		releaseIndex:                raw,
-		"pyproject.toml":            []byte("[build-system]\nbackend-path = [\"src/build\"]\n"),
-		"src/build/ptsip_pep517.py": []byte("# product build helper\n"),
-	} {
+	write := func(name, data string) {
+		t.Helper()
 		file := filepath.Join(root, filepath.FromSlash(name))
 		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(file, data, 0o644); err != nil {
+		if err := os.WriteFile(file, []byte(data), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
+	const metadata = "pyproject.toml"
+	write(metadata, "[build-system]\nbackend-path = [\"src/build\"]\nbuild-backend = \"ptsip_pep517\"\n")
+	write("src/build/ptsip_pep517.py", "# current backend\n")
 	distributionGit(t, root, "init", "--template=")
 	distributionGit(t, root, "config", "core.autocrlf", "false")
 	distributionGit(t, root, "add", "--", ".")
-	distributionGit(t, root, "commit", "-m", "register fixture verifier")
-	if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(releaseIndex)), []byte("{}\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	distributionGit(t, root, "commit", "-m", "registered frontend without retired release index")
+	// The working-copy edit is not an exact-source input.
+	write(metadata, "[build-system]\nbackend-path = [\".ptsip/engine\"]\nbuild-backend = \"unregistered\"\n")
 	source, err := openSource(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	contract, name, observed, err := loadContract(source)
-	if err != nil || name != buildVerificationReference || observed != expected || contract.Root != "src/tests/build" {
-		t.Fatalf("exact release contract selection failed: %s %s %v", name, observed, err)
+	if problems := prebuildProblems(source); len(problems) != 0 {
+		t.Fatalf("exact committed frontend rejected without historical build contract: %v", problems)
 	}
-	if problems := prebuildProblems(source, contract); len(problems) != 0 {
-		t.Fatalf("registered product build inputs were not recognized: %v", problems)
-	}
-	contract.Prebuild.RequiredFiles = append(contract.Prebuild.RequiredFiles,
-		".ptsip/contracts/compile-sealed-rbac/candidate-index.json",
-		"src/policy/index.yaml",
-	)
-	if problems := prebuildProblems(source, contract); len(problems) != 2 ||
-		!strings.Contains(problems[0], "outside the product and build roots") ||
-		!strings.Contains(problems[1], "outside the product and build roots") {
-		t.Fatalf("unowned or retired supply input was not rejected: %v", problems)
+	for _, backend := range []string{".ptsip/engine", "developer/policy/registries"} {
+		write(metadata, "[build-system]\nbackend-path = [\""+backend+"\"]\nbuild-backend = \"unregistered\"\n")
+		distributionGit(t, root, "add", "--", ".")
+		distributionGit(t, root, "commit", "-m", "invalid backend fixture")
+		source, err := openSource(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if problems := prebuildProblems(source); len(problems) == 0 || !strings.Contains(problems[0], "outside the product and build roots") {
+			t.Fatalf("retired or unowned backend accepted: %v", problems)
+		}
 	}
 }
 
@@ -138,7 +126,7 @@ func TestBuildArtifactVerification(t *testing.T) {
 	assets := registeredAssets{productPrefix: "src/ptsip/", digests: map[string]string{"src/ptsip/schemas/config.json": sha([]byte(registration)), exactFile: sha(exact)},
 		exactDigestPaths: map[string]bool{exactFile: true},
 		engines:          map[string]engineEntry{"validation": {Kind: "VALIDATION", ID: "registered-validation", Version: "1.0.0"}}, commonRegistryDigest: strings.Repeat("b", 64)}
-	var rules buildContract
+	var rules verificationInputs
 	rules.SDist.SourceDescriptor = "ptsip-build-source.json"
 	rules.SDist.ExcludedPrefixes = []string{".ptsip/contracts/compile-sealed-rbac/", "src/ptsip/compile_sealed_rbac/"}
 	rules.Wheel.EngineOriginSuffix = ".dist-info/ptsip-engines.json"

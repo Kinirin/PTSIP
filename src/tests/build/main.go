@@ -69,18 +69,14 @@ func verify(root, artifact, python, wheelhouse, receipt string, result *report) 
 		return err
 	}
 	result.SourceSHA = source.revision
-	contract, relative, hash, err := loadContract(source)
-	if err != nil {
-		return err
-	}
-	result.Contract, result.ContractSHA256 = relative, hash
-	assets, err := loadAssets(source, contract.Source)
+	inputs := registeredInputs()
+	assets, err := loadAssets(source, inputs.Source)
 	if err != nil {
 		return err
 	}
 	result.AssetCount = len(assets.digests)
 	if result.Stage == "prebuild" {
-		result.Problems = prebuildProblems(source, contract)
+		result.Problems = prebuildProblems(source)
 		if len(result.Problems) != 0 {
 			result.Status = "BLOCKED"
 			return nil
@@ -104,15 +100,15 @@ func verify(root, artifact, python, wheelhouse, receipt string, result *report) 
 			return err
 		}
 		if result.Stage == "sdist" {
-			if err := verifySDist(file, source.revision, contract.SDist, assets); err != nil {
+			if err := verifySDist(file, source.revision, inputs.SDist, assets); err != nil {
 				return err
 			}
 		} else {
-			if err := verifyWheel(file, info.Size(), source.revision, contract, assets, &wheel); err != nil {
+			if err := verifyWheel(file, info.Size(), source.revision, inputs, assets, &wheel); err != nil {
 				return err
 			}
 			if result.Stage == "installed" {
-				if err := verifyInstalled(file, artifact, python, wheelhouse, contract, assets, result.ArtifactSHA256); err != nil {
+				if err := verifyInstalled(file, artifact, python, wheelhouse, inputs, assets, result.ArtifactSHA256); err != nil {
 					return err
 				}
 			}

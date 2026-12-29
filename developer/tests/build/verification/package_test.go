@@ -90,7 +90,11 @@ func fixtureWithNativeIdentity(t *testing.T, program build.Member, suffix, tripl
 	if err != nil {
 		t.Fatal(err)
 	}
-	common, err := json.Marshal(map[string]string{"source_revision": source.Revision, "registry_sha256": hash(resources["ptsip/common_contract/registry/manifest.json"].Data)})
+	common, err := json.Marshal(map[string]string{
+		"format": "ptsip-common-contract-wheel-origin/v1", "source_revision": source.Revision, "source_sha": source.Revision,
+		"binary": "ptsip-common-contract" + suffix, "binary_sha256": hash(program.Data),
+		"registry_sha256": hash(resources["ptsip/common_contract/registry/manifest.json"].Data),
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,6 +257,41 @@ func TestPyPIWheelComposition(t *testing.T) {
 	}
 	if err := verify(t, altered, version, ""); err == nil {
 		t.Fatal("accepted invalid RECORD integrity")
+	}
+	for _, field := range []string{"format", "source_revision", "source_sha", "binary", "binary_sha256", "registry_sha256"} {
+		for _, missing := range []bool{true, false} {
+			scenario := field + "_mismatch"
+			if missing {
+				scenario = field + "_missing"
+			}
+			t.Run(scenario, func(t *testing.T) {
+				wrong := native
+				wrong.Files = maps.Clone(native.Files)
+				key := "ptsip/common_contract/origin.json"
+				var origin map[string]string
+				if err := json.Unmarshal(wrong.Files[key].Data, &origin); err != nil {
+					t.Fatal(err)
+				}
+				if missing {
+					delete(origin, field)
+				} else {
+					origin[field] = "incorrect"
+				}
+				data, err := json.Marshal(origin)
+				if err != nil {
+					t.Fatal(err)
+				}
+				wrong.Files[key] = build.Member{Data: data}
+				_, regenerated, err := pypibuild.Layout(project, version, target, wrong)
+				if err != nil {
+					t.Fatal(err)
+				}
+				err = verify(t, regenerated, version, "")
+				if err == nil || !strings.Contains(err.Error(), "Common Contract origin differs") {
+					t.Fatalf("expected independent binary origin rejection, got %v", err)
+				}
+			})
+		}
 	}
 }
 

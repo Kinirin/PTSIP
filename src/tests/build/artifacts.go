@@ -146,7 +146,7 @@ type verifiedWheel struct {
 	digests  map[string]string
 }
 
-func verifyWheel(file io.ReaderAt, size int64, revision string, contract buildContract, assets registeredAssets, evidence *verifiedWheel) error {
+func verifyWheel(file io.ReaderAt, size int64, revision string, contract verificationInputs, assets registeredAssets, evidence *verifiedWheel) error {
 	archive, err := zip.NewReader(file, size)
 	if err != nil {
 		return err

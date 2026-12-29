@@ -173,12 +173,18 @@ func verifyProduct(archive files, input packageInputs) (map[string]bool, error) 
 		}
 	}
 	commonDir := input.ProjectRoot + "ptsip/common_contract/"
-	if _, err := verifyExecutable(commonDir + "ptsip-common-contract" + ext); err != nil {
+	commonName := "ptsip-common-contract" + ext
+	commonBinary, err := verifyExecutable(commonDir + commonName)
+	if err != nil {
 		return nil, err
 	}
 	var origin struct {
-		Revision string `json:"source_revision"`
-		Registry string `json:"registry_sha256"`
+		Format    string `json:"format"`
+		Revision  string `json:"source_revision"`
+		SourceSHA string `json:"source_sha"`
+		Binary    string `json:"binary"`
+		BinarySHA string `json:"binary_sha256"`
+		Registry  string `json:"registry_sha256"`
 	}
 	originName := commonDir + "origin.json"
 	raw, err := archive.read(originName)
@@ -188,8 +194,11 @@ func verifyProduct(archive files, input packageInputs) (map[string]bool, error) 
 	if err := json.Unmarshal(raw, &origin); err != nil {
 		return nil, err
 	}
-	if origin.Revision != input.Source.Revision || origin.Registry != hash(resources["ptsip/common_contract/registry/manifest.json"].Data) {
-		return nil, fmt.Errorf("Common Contract origin differs from committed inputs")
+	if origin.Format != "ptsip-common-contract-wheel-origin/v1" ||
+		origin.Revision != input.Source.Revision || origin.SourceSHA != input.Source.Revision ||
+		origin.Registry != hash(resources["ptsip/common_contract/registry/manifest.json"].Data) ||
+		origin.Binary != commonName || origin.BinarySHA != hash(commonBinary) {
+		return nil, fmt.Errorf("Common Contract origin differs from committed inputs or packaged executable")
 	}
 	set[originName] = true
 	raw, err = archive.read(input.EngineMetadata)

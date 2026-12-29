@@ -13,13 +13,10 @@ import (
 	"strings"
 
 	"github.com/Kinirin/PTSIP/src/ptsip/common_contract/jsondoc"
+	"github.com/pelletier/go-toml/v2"
 )
 
-const (
-	releaseRoot                = ".ptsip/contracts/release/"
-	releaseIndex               = releaseRoot + "index.json"
-	buildVerificationReference = releaseIndex + "#build_verification"
-)
+const productSourceRoot = "src/ptsip/"
 
 type sourceRules struct {
 	ProductPrefix          string   `json:"product_prefix"`
@@ -43,23 +40,62 @@ type wheelRules struct {
 	ExcludedPrefixes     []string `json:"excluded_prefixes"`
 }
 
-type buildContract struct {
-	Version               string      `json:"schema_version"`
-	Root                  string      `json:"verifier_root"`
-	SourceBinding         string      `json:"source_binding"`
-	PublicationAuthorized *bool       `json:"publication_authorized"`
-	Source                sourceRules `json:"source"`
-	Prebuild              struct {
-		Frontend      string   `json:"frontend"`
-		RequiredFiles []string `json:"required_product_inputs"`
-	} `json:"prebuild"`
-	SDist        sdistRules `json:"sdist"`
-	Wheel        wheelRules `json:"wheel"`
-	Installation struct {
-		Environment string `json:"environment"`
-		Package     string `json:"smoke_package"`
-		Activation  *bool  `json:"runtime_activation_authorized"`
-	} `json:"installation"`
+// verificationInputs are implementation parameters for the existing
+// nonpublishing artifact verifier, not a release contract or policy source.
+type verificationInputs struct {
+	Source       sourceRules
+	SDist        sdistRules
+	Wheel        wheelRules
+	Installation struct{ Package string }
+}
+
+// registeredInputs selects only the existing official product owners and the
+// existing artifact protocol. No release index or build projection is read.
+// Source identity is enforced by gitSource.read; publication is never enabled
+// by the verification entry point. The current packaging interface is unchanged.
+func registeredInputs() verificationInputs {
+	var inputs verificationInputs
+	inputs.Source = sourceRules{
+		ProductPrefix: productSourceRoot,
+		SchemaConfig:  productSourceRoot + "schemas/config.json",
+		SchemaGroups:  []string{"profile", "Responsibility-Authority"},
+		EngineIndex:   productSourceRoot + "engines/index.json",
+		EnginePins:    productSourceRoot + "engines/contracts/engines_registries/derived-snapshot.json",
+		EngineRuntimeResources: []string{
+			productSourceRoot + "engines/discovery/profile-support.json",
+			productSourceRoot + "engines/validation/profile-transitions.json",
+		},
+		CommonRegistry: productSourceRoot + "common_contract/registry/manifest.json",
+	}
+	// Keep the existing retired-resource exclusions and exact artifact checks.
+	// These are implementation invariants, not a replacement release contract.
+	inputs.SDist = sdistRules{SourceDescriptor: "ptsip-build-source.json", ExcludedPrefixes: []string{
+		".ptsip/contracts/compile-sealed-rbac/",
+		".ptsip/contracts/release/",
+		productSourceRoot + "compile_sealed_rbac/",
+		productSourceRoot + "schemas/storage/profile/history/",
+		productSourceRoot + "specdata/compile-sealed-rbac/",
+		productSourceRoot + "specdata/ptsip-profile-pp-1.01.schema.json",
+		productSourceRoot + "specdata/ptsip-profile-pp-1.02.schema.json",
+		productSourceRoot + "specdata/ptsip-profile-pp-2.00.candidate.schema.json",
+		productSourceRoot + "specdata/ptsip-profile-pp-2.00.schema.json",
+	}}
+	inputs.Wheel = wheelRules{
+		EngineOriginSuffix:   ".dist-info/ptsip-engines.json",
+		CommonContractOrigin: "ptsip/common_contract/origin.json",
+		GoEntrypoint:         "ptsip-go",
+		ExcludedPrefixes: []string{
+			"ptsip/compile_sealed_rbac/",
+			"ptsip/schemas/storage/profile/history/",
+			"ptsip/specdata/compile-sealed-rbac/",
+			"ptsip/specdata/ptsip-profile-pp-1.01.schema.json",
+			"ptsip/specdata/ptsip-profile-pp-1.02.schema.json",
+			"ptsip/specdata/ptsip-profile-pp-2.00.candidate.schema.json",
+			"ptsip/specdata/ptsip-profile-pp-2.00.schema.json",
+		},
+	}
+	inputs.Installation.Package = "ptsip"
+	return inputs
 }
 
 type gitSource struct {
@@ -144,32 +180,6 @@ func digestReader(reader io.Reader) (string, error) {
 		return "", err
 	}
 	return hex.EncodeToString(digest.Sum(nil)), nil
-}
-
-func loadContract(source gitSource) (buildContract, string, string, error) {
-	var index struct {
-		Version string          `json:"schema_version"`
-		Build   json.RawMessage `json:"build_verification"`
-	}
-	var contract buildContract
-	if _, err := source.decode(releaseIndex, &index); err != nil {
-		return contract, "", "", err
-	}
-	if index.Version != "ptsip-release-contract-index/v2" || len(index.Build) == 0 {
-		return contract, "", "", fmt.Errorf("registered build verification contract is missing from %s", releaseIndex)
-	}
-	if err := decode(index.Build, &contract); err != nil {
-		return contract, "", "", fmt.Errorf("invalid owner contract %s: %w", buildVerificationReference, err)
-	}
-	if contract.Version != "ptsip-build-verification/v1" || contract.Root != "src/tests/build" || contract.SourceBinding != "EXACT_GIT_HEAD" ||
-		contract.PublicationAuthorized == nil || *contract.PublicationAuthorized || contract.Installation.Activation == nil || *contract.Installation.Activation ||
-		contract.Installation.Environment != "TEMPORARY_VENV" || contract.Installation.Package != "ptsip" || !safePath(contract.Source.ProductPrefix+"schema") ||
-		!strings.HasSuffix(contract.Source.ProductPrefix, "/") || len(contract.Source.SchemaGroups) == 0 || !safePath(contract.Prebuild.Frontend) ||
-		!safePath(contract.SDist.SourceDescriptor) || !safePath(contract.Wheel.CommonContractOrigin) || path.Base(contract.Wheel.GoEntrypoint) != contract.Wheel.GoEntrypoint ||
-		!safePath(contract.Wheel.GoEntrypoint) || !strings.HasPrefix(contract.Wheel.EngineOriginSuffix, ".dist-info/") {
-		return contract, "", "", fmt.Errorf("invalid or unsafe build-verification owner contract %s", buildVerificationReference)
-	}
-	return contract, buildVerificationReference, sha(index.Build), nil
 }
 
 type engineEntry struct {
@@ -357,25 +367,41 @@ func (assets *registeredAssets) loadCommonAssets(source gitSource, registry stri
 	return nil
 }
 
-func prebuildProblems(source gitSource, contract buildContract) []string {
-	var problems []string
-	metadata, err := source.read(contract.Prebuild.Frontend)
+// prebuildProblems observes the exact committed frontend rather than requiring
+// a legacy index-selected file. The existing frontend remains supported while
+// D02 (build interface) is held; only a safe product/build-local module may be
+// selected, and no code is executed here.
+func prebuildProblems(source gitSource) []string {
+	metadata, err := source.read("pyproject.toml")
 	if err != nil {
-		problems = append(problems, err.Error())
-	} else if _, section, ok := strings.Cut(string(metadata), "[build-system]"); !ok {
-		problems = append(problems, "wheel frontend lacks a build-system declaration")
-	} else {
-		section, _, _ = strings.Cut(section, "\n[")
-		if strings.Contains(section, ".ptsip/") {
-			problems = append(problems, "wheel frontend still loads a developer-private build backend")
+		return []string{err.Error()}
+	}
+	var frontend struct {
+		BuildSystem struct {
+			Backend string   `toml:"build-backend"`
+			Paths   []string `toml:"backend-path"`
+		} `toml:"build-system"`
+	}
+	if err := toml.Unmarshal(metadata, &frontend); err != nil {
+		return []string{"invalid Wheel frontend declaration: " + err.Error()}
+	}
+	backend := frontend.BuildSystem.Backend
+	parts := strings.Split(backend, ".")
+	if backend == "" || len(frontend.BuildSystem.Paths) != 1 {
+		return []string{"Wheel frontend requires one local backend declaration"}
+	}
+	for _, part := range parts {
+		if !safePath(part) || strings.ContainsAny(part, "/. ") {
+			return []string{"unsafe Wheel frontend backend"}
 		}
 	}
-	for _, name := range contract.Prebuild.RequiredFiles {
-		if !strings.HasPrefix(name, contract.Source.ProductPrefix) && !strings.HasPrefix(name, "src/build/") {
-			problems = append(problems, "wheel input outside the product and build roots: "+name)
-		} else if _, err := source.read(name); err != nil {
-			problems = append(problems, err.Error())
-		}
+	root := frontend.BuildSystem.Paths[0]
+	if !safePath(root) || (root != "src/build" && !strings.HasPrefix(root, productSourceRoot)) {
+		return []string{"wheel input outside the product and build roots: " + root}
 	}
-	return problems
+	member := path.Join(root, strings.Join(parts, "/")+".py")
+	if _, err := source.read(member); err != nil {
+		return []string{err.Error()}
+	}
+	return nil
 }

@@ -123,9 +123,56 @@ func TestSourceCompositionRejectsAmbiguousOrRetiredAuthority(t *testing.T) {
 				t.Fatal(err)
 			}
 			if _, err := ReadSourceComposition(root); err == nil {
-				t.Fatal("invalid source composition was admitted")
+				t.Fatal("invalid full source composition was admitted")
+			}
+			if _, err := ReadActiveSourceComposition(root); err == nil {
+				t.Fatal("invalid active source composition was admitted")
 			}
 		})
+	}
+}
+
+func TestActiveSourceCompositionDoesNotConsumeRetiredBuildMembers(t *testing.T) {
+	root := fixture(t)
+	for _, file := range []string{releaseIndexPath, CompositionPath} {
+		name := filepath.Join(root, file)
+		raw, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var document map[string]any
+		if err := json.Unmarshal(raw, &document); err != nil {
+			t.Fatal(err)
+		}
+		if file == releaseIndexPath {
+			delete(document, "build_verification")
+		} else {
+			delete(document, "build_projection")
+			delete(document["verification_gates"].(map[string]any), "build_verification")
+		}
+		raw, err = json.Marshal(document)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, raw, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := ReadSourceComposition(root); err == nil {
+		t.Fatal("historical full-document validation accepted missing historical fields")
+	}
+	raw, err := ReadActiveSourceComposition(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "build_projection") || strings.Contains(string(raw), "build_verification") {
+		t.Fatal("retired members leaked into active projection")
+	}
+	if report, code := Run(root); code != 0 {
+		t.Fatalf("active structural routing depends on retired build members: %v", report)
+	}
+	if err := RequirePublication(root); err == nil {
+		t.Fatal("active structure authorized publication")
 	}
 }
 

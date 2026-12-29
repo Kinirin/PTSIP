@@ -84,7 +84,7 @@ assert profile["output"]["version"] == request["profile"], "installed Profile ro
 sys.stdout.buffer.write(str(common_path.with_name(common["binary"])).encode("utf-8"))
 `
 
-func verifyInstalled(file io.ReadSeeker, artifact, python, wheelhouse string, contract buildContract, assets registeredAssets, digest string) error {
+func verifyInstalled(file io.ReadSeeker, artifact, python, wheelhouse string, contract verificationInputs, assets registeredAssets, digest string) error {
 	if !filepath.IsAbs(python) {
 		return fmt.Errorf("isolated verification requires an absolute Python interpreter path")
 	}
