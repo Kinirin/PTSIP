@@ -7,6 +7,16 @@ prune src/policy
 recursive-include src/policy/schemas *.yaml *.json
 recursive-include src/policy/registries *.yaml *.json
 include src/ptsip/schemas/config.json
+# Exact registered Common Contract policy/plan schema resources.
+include src/ptsip/schemas/plan/plan-identity.schema.json
+include src/ptsip/schemas/plan/plan-lifecycle.schema.json
+include src/ptsip/schemas/plan/plan-unit.schema.json
+include src/ptsip/schemas/plan/public-structure-plan.schema.json
+include src/ptsip/schemas/policy/content/PTSIP_policy_content.schema.json
+include src/ptsip/schemas/policy/identity/PTSIP_policy_identity.schema.json
+include src/ptsip/schemas/policy/lifecycle/PTSIP_policy_lifecycle.schema.json
+include src/ptsip/schemas/policy/public-structure-policy.schema.json
+include src/ptsip/schemas/policy/rules/PTSIP_policy_rules.schema.json
 recursive-include src/ptsip/schemas/storage/profile *.schema.json
 recursive-include src/ptsip/schemas/history/profile *.schema.json
 recursive-include src/ptsip/schemas/storage/rbac *.schema.json
