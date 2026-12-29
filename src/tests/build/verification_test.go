@@ -150,6 +150,14 @@ func TestBuildArtifactVerification(t *testing.T) {
 		t.Fatalf("sdist with normalized common-contract bytes was accepted: %v", err)
 	}
 	source["ptsip-source/"+exactFile] = exact
+	for _, name := range []string{"src/policy/index.yaml", "src/policy/ARCH/SFP-fixture.yaml", "src/policy/schemas/retired.json", "src/policy/registries/retired.json", "src/ptsip/support/policy/index.yaml", "src/ptsip/support/schemas/retired.json", "src/ptsip/support/registries/retired.json"} {
+		member := "ptsip-source/" + name
+		source[member] = []byte("{}")
+		if err := verifySDist(bytes.NewReader(tarFixture(t, source)), revision, rules.SDist, assets); err == nil {
+			t.Fatalf("sdist contains internal policy source: %s", name)
+		}
+		delete(source, member)
+	}
 	source["ptsip-source/.ptsip/contracts/compile-sealed-rbac/candidate-index.json"] = []byte("{}")
 	if err := verifySDist(bytes.NewReader(tarFixture(t, source)), revision, rules.SDist, assets); err == nil {
 		t.Fatal("sdist contains a developer candidate index")
@@ -199,6 +207,13 @@ func TestBuildArtifactVerification(t *testing.T) {
 		t.Fatalf("wheel with normalized common-contract bytes was accepted: %v", err)
 	}
 	payload["ptsip/schemas/plan/plan.schema.json"] = exact
+	for _, name := range []string{"ptsip/support/policy/index.yaml", "ptsip/support/schemas/retired.json", "ptsip/support/registries/retired.json"} {
+		payload[name] = []byte("{}")
+		if err := check(zipFixture(t, payload, record, "")); err == nil || !strings.Contains(err.Error(), "excluded wheel member") {
+			t.Fatalf("wheel accepted retired support asset %s: %v", name, err)
+		}
+		delete(payload, name)
+	}
 	payload["ptsip/compile_sealed_rbac/pp.3.00.contract.json"] = []byte("{}")
 	if err := check(zipFixture(t, payload, record, "")); err == nil || !strings.Contains(err.Error(), "excluded wheel member") {
 		t.Fatalf("wheel with retired RBAC assets was accepted: %v", err)

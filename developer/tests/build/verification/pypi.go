@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/csv"
 	"fmt"
+	"io"
 	"net/mail"
 	"os"
 	"path/filepath"
@@ -80,6 +81,10 @@ func PyPI(ctx context.Context, artifact string, requested platform.WheelVerifica
 			if len(values) != 1 || values[0] != value {
 				return fmt.Errorf("Wheel metadata differs in %s", key)
 			}
+		}
+		description, err := io.ReadAll(msg.Body)
+		if err != nil || !slices.Equal(msg.Header["Description-Content-Type"], []string{"text/markdown"}) || !bytes.Equal(description, []byte(info.Readme)) {
+			return fmt.Errorf("Wheel project description differs from exact committed README")
 		}
 		if !slices.Equal(msg.Header["Requires-Dist"], info.Dependencies) {
 			return fmt.Errorf("Wheel dependency metadata differs")

@@ -14,6 +14,11 @@ import (
 )
 
 func retiredProductMember(name string) bool {
+	for _, root := range []string{"ptsip/support/policy", "ptsip/support/schemas", "ptsip/support/registries"} {
+		if name == root || strings.HasPrefix(name, root+"/") {
+			return true
+		}
+	}
 	if strings.HasPrefix(name, "ptsip/") && strings.HasSuffix(name, ".py") {
 		return true
 	}

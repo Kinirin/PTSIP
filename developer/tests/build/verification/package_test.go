@@ -242,6 +242,15 @@ func TestPyPIWheelComposition(t *testing.T) {
 	if err := verify(t, members, version, ""); err != nil {
 		t.Fatal(err)
 	}
+	wrongReadme := project
+	wrongReadme.Readme += "\nincorrect injected description\n"
+	_, wrongMembers, err := pypibuild.Layout(wrongReadme, version, target, native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := verify(t, wrongMembers, version, ""); err == nil || !strings.Contains(err.Error(), "Wheel project description differs") {
+		t.Fatalf("accepted mismatched README despite valid RECORD and outer digest: %v", err)
+	}
 	if err := verify(t, members, "0.0.0", ""); err == nil {
 		t.Fatal("accepted a wrong version")
 	}

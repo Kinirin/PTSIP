@@ -228,6 +228,11 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 				"policy_refs": []string{"SFP-CNTR-0009#SFP-CNTR-0009/R-02"},
 			},
 		},
+		{
+			name: "Plan with a rule outside the owning policy and without distributed catalog", urn: plan, want: "UNRESOLVED",
+			problem:  "SUPPORT_POLICY_CATALOG_NOT_DISTRIBUTED",
+			instance: map[string]any{"SchemaVersion": version, "policy_refs": []string{"SFP-CNTR-0001#SFP-CNTR-0009/R-02"}},
+		},
 	}
 	for _, check := range checks {
 		request, err := json.Marshal(map[string]any{
