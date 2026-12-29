@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	contract "github.com/Kinirin/PTSIP/.ptsip/engine/developer/Distribution/release/platforms/pypi"
 	"github.com/Kinirin/PTSIP/developer/build"
@@ -43,6 +44,8 @@ type Metadata struct {
 	Name           string   `toml:"name"`
 	RequiresPython string   `toml:"requires-python"`
 	Description    string   `toml:"description"`
+	ReadmePath     string   `toml:"readme"`
+	Readme         string   `toml:"-"`
 	License        string   `toml:"license"`
 	Dependencies   []string `toml:"dependencies"`
 }
@@ -57,8 +60,21 @@ func ProjectMetadata(source *build.Source) (Metadata, error) {
 	if err != nil {
 		return doc.Project, err
 	}
-	err = toml.Unmarshal(raw, &doc)
-	return doc.Project, err
+	if err = toml.Unmarshal(raw, &doc); err != nil {
+		return doc.Project, err
+	}
+	if doc.Project.ReadmePath != "README.md" {
+		return doc.Project, fmt.Errorf("expected registered README.md project description")
+	}
+	readme, err := source.Read(doc.Project.ReadmePath)
+	if err != nil {
+		return doc.Project, err
+	}
+	if len(bytes.TrimSpace(readme)) == 0 || !utf8.Valid(readme) {
+		return doc.Project, fmt.Errorf("committed README must be nonempty UTF-8")
+	}
+	doc.Project.Readme = string(readme)
+	return doc.Project, nil
 }
 
 func Build(ctx context.Context, source *build.Source, settings contract.BuildInput, target contract.WheelTarget, out string) (Output, error) {
@@ -180,7 +196,7 @@ func Layout(metadata Metadata, version string, target contract.WheelTarget, nati
 		return nil
 	}
 	for _, pair := range [][2]string{{"Metadata-Version", "2.4"}, {"Name", metadata.Name}, {"Version", version},
-		{"Requires-Python", metadata.RequiresPython}, {"Summary", metadata.Description}, {"License-Expression", metadata.License}} {
+		{"Requires-Python", metadata.RequiresPython}, {"Summary", metadata.Description}, {"License-Expression", metadata.License}, {"Description-Content-Type", "text/markdown"}} {
 		if err := header(pair[0], pair[1]); err != nil {
 			return "", nil, err
 		}
@@ -197,6 +213,10 @@ func Layout(metadata Metadata, version string, target contract.WheelTarget, nati
 		members[distInfo+"licenses/"+file] = native.License[file]
 	}
 	headers.WriteByte('\n')
+	if metadata.ReadmePath != "README.md" || strings.TrimSpace(metadata.Readme) == "" || !utf8.ValidString(metadata.Readme) {
+		return "", nil, fmt.Errorf("missing registered README project description")
+	}
+	headers.WriteString(metadata.Readme)
 	members[distInfo+"METADATA"] = build.Member{Data: []byte(headers.String())}
 	members[distInfo+"WHEEL"] = build.Member{Data: []byte("Wheel-Version: 1.0\nGenerator: ptsip-build\nRoot-Is-Purelib: false\nTag: " + tags + "\n")}
 	members[distInfo+"ptsip-engines.json"] = build.Member{Data: native.EngineOrigins}

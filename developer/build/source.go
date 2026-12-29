@@ -60,7 +60,7 @@ func OpenSource(ctx context.Context, repository, sha string) (*Source, error) {
 	}
 	s := &Source{root: root, Revision: sha, repository: repository}
 	cmd := exec.CommandContext(ctx, "git", "-C", repository, "-c", "core.autocrlf=false", "archive", "--format=tar", sha,
-		"src/VERSION", "src/ptsip", "src/policy", "pyproject.toml", "License-Authority")
+		"src/VERSION", "src/ptsip", "src/policy", "pyproject.toml", "README.md", "License-Authority")
 	stream, err := cmd.StdoutPipe()
 	if err != nil {
 		s.Close()
@@ -284,7 +284,7 @@ func extract(root, revision string, stream io.Reader) error {
 }
 
 func sourceMember(name string) bool {
-	for _, root := range []string{"src", "src/VERSION", "src/ptsip", "src/policy", "pyproject.toml", "License-Authority"} {
+	for _, root := range []string{"src", "src/VERSION", "src/ptsip", "src/policy", "pyproject.toml", "README.md", "License-Authority"} {
 		if name == root || (root != "src" && strings.HasPrefix(name, root+"/")) {
 			return true
 		}
