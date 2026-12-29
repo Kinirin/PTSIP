@@ -67,6 +67,12 @@ func TestCurrentBoundaryNeedsNoRetiredRoots(t *testing.T) {
 	if _, code := Run(root); code != 0 {
 		t.Fatal("current structure rejected")
 	}
+	if err := os.Remove(filepath.Join(root, historicalCompositionPath)); err != nil {
+		t.Fatal(err)
+	}
+	if _, code := Run(root); code != 0 {
+		t.Fatal("current structure requires historical composition evidence")
+	}
 	for _, op := range []string{"RELEASE_STRUCTURE_CHECK", "ENGINE_LOCAL_VERIFICATION", "SOURCE_BOUND_TEST_EVIDENCE"} {
 		if err := CheckOperation(root, op); err != nil {
 			t.Fatal(err)

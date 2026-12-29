@@ -172,11 +172,8 @@ func checkPlatforms(root string) error {
 		}
 		allowedFiles[route.Validation] = true
 	}
-	// The old file remains evidence until its retirement conditions are met.
-	// No active platform route can select it.
-	if _, err := authoring.LocalFile(root, historicalCompositionPath); err != nil {
-		return err
-	}
+	// Historical composition evidence may remain, but is not an active input.
+	// No active platform route can select it or require its presence.
 	allowedFiles[historicalCompositionPath] = true
 	return filepath.WalkDir(filepath.Join(root, filepath.FromSlash(platformRoot)), func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
