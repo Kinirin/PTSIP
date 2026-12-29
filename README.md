@@ -17,7 +17,7 @@ Package 0.3.9 is a corrective maintenance release of the 0.3.8 product generatio
 <!-- ptsip:declared-versions:start -->
 ### Current source declarations
 
-These are source declarations; publication evidence is recorded separately.
+These are source declarations; publication evidence is recorded separately above.
 
 | Component | Declared version |
 | --- | --- |
