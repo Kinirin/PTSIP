@@ -2,7 +2,10 @@ prune src/tests
 prune src/ptsip/migration
 recursive-exclude src/ptsip *.py
 include src/VERSION
-recursive-include src/policy *.yaml *.json
+# Preserve support schemas/registries, not internal policy documents.
+prune src/policy
+recursive-include src/policy/schemas *.yaml *.json
+recursive-include src/policy/registries *.yaml *.json
 include src/ptsip/schemas/config.json
 recursive-include src/ptsip/schemas/storage/profile *.schema.json
 recursive-include src/ptsip/schemas/history/profile *.schema.json

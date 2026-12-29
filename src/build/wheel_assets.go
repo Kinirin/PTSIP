@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -16,6 +15,9 @@ import (
 )
 
 func retiredProductMember(name string) bool {
+	if name == "ptsip/support/policy" || strings.HasPrefix(name, "ptsip/support/policy/") {
+		return true
+	}
 	if strings.HasPrefix(name, "ptsip/") && strings.HasSuffix(name, ".py") {
 		return true
 	}
@@ -383,17 +385,13 @@ func stageStorageSchemas(root string, files wheelContents) error {
 	return nil
 }
 
+// stageSupportPolicy projects the Support Feature Policy schemas and
+// registries into the wheel. The Support Feature Policy documents themselves
+// (ptsip/support/policy/) are excluded from distributions beginning with 0.3.9.
 func stageSupportPolicy(root string, files wheelContents) error {
 	const policy = "src/policy/"
-	index, err := readAsset(root, policy+"index.yaml")
-	if err != nil {
-		return err
-	}
-	if err := files.setCanonical("ptsip/support/policy/index.yaml", index); err != nil {
-		return err
-	}
-	records := 0
-	for _, directory := range []string{"schemas", "registries", "."} {
+	staged := 0
+	for _, directory := range []string{"schemas", "registries"} {
 		start := filepath.Join(root, filepath.FromSlash(policy), directory)
 		err := filepath.WalkDir(start, func(file string, entry fs.DirEntry, err error) error {
 			if err != nil || entry.IsDir() {
@@ -404,37 +402,19 @@ func stageSupportPolicy(root string, files wheelContents) error {
 				return err
 			}
 			relative = filepath.ToSlash(relative)
-			if directory == "." && !(strings.HasPrefix(entry.Name(), "SFP-") && strings.HasSuffix(entry.Name(), ".yaml")) {
-				return nil
-			}
 			raw, err := readAsset(root, policy+relative)
 			if err != nil {
 				return err
 			}
-			if directory != "." {
-				return files.setCanonical("ptsip/support/"+relative, raw)
-			}
-			records++
-			doc, err := source.Decode(bytes.TrimPrefix(raw, []byte{0xef, 0xbb, 0xbf}))
-			if err == nil {
-				var projected source.Document
-				projected, err = source.ProjectSupport(doc, relative)
-				if err == nil && projected != nil {
-					raw, err = json.MarshalIndent(projected, "", "  ")
-					raw = append(raw, '\n')
-				}
-			}
-			if err != nil {
-				return fmt.Errorf("Support Policy source %s: %w", relative, err)
-			}
-			return files.setCanonical("ptsip/support/policy/"+relative, raw)
+			staged++
+			return files.setCanonical("ptsip/support/"+relative, raw)
 		})
 		if err != nil {
 			return err
 		}
 	}
-	if records == 0 {
-		return fmt.Errorf("canonical Support Policy source contains no SFP records")
+	if staged == 0 {
+		return fmt.Errorf("canonical Support Policy projection contains no schema or registry records")
 	}
 	return nil
 }

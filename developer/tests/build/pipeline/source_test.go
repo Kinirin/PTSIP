@@ -33,7 +33,6 @@ func TestExactSource(t *testing.T) {
 	for _, name := range []string{
 		"ptsip/VERSION",
 		"ptsip/schemas/config.json",
-		"ptsip/support/policy/index.yaml",
 		"ptsip/engines/index.json",
 		"ptsip/engines/contracts/engines_registries/official-static.json",
 		"ptsip/engines/contracts/engines_registries/official-execution.json",
@@ -45,9 +44,14 @@ func TestExactSource(t *testing.T) {
 			t.Errorf("missing committed product input %s", name)
 		}
 	}
+	for name := range members {
+		if name == "ptsip/support/policy" || strings.HasPrefix(name, "ptsip/support/policy/") {
+			t.Errorf("Support Feature Policy source must not be staged: %s", name)
+		}
+	}
 	t.Logf("verified %d committed resource members for %s", len(members), source.Revision)
-	if _, err := source.Resources(build.Composition{Excludes: []string{"src/policy/index.yaml"}}); err == nil {
-		t.Fatal("the policy index is an installed resource and cannot be excluded")
+	if _, err := source.Resources(build.Composition{Excludes: []string{"src/ptsip/schemas/config.json"}}); err == nil {
+		t.Fatal("the registered schema config is an installed resource and cannot be excluded")
 	}
 }
 

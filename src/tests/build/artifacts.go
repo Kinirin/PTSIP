@@ -84,7 +84,10 @@ func verifySDist(file io.Reader, revision string, rules sdistRules, assets regis
 			return errors.New("sdist has more than one source root")
 		}
 		root = prefix
-		if excluded(member, rules.ExcludedPrefixes) {
+		if excluded(member, rules.ExcludedPrefixes) ||
+			(strings.HasPrefix(member, "src/policy/") &&
+				member != "src/policy/schemas" && member != "src/policy/registries" &&
+				!strings.HasPrefix(member, "src/policy/schemas/") && !strings.HasPrefix(member, "src/policy/registries/")) {
 			return fmt.Errorf("excluded entry in sdist: %s", name)
 		}
 		if member == "setup.py" || retiredPythonMember(strings.TrimPrefix(member, "src/")) {
@@ -201,6 +204,9 @@ func verifyWheel(file io.ReaderAt, size int64, revision string, contract buildCo
 }
 
 func retiredPythonMember(name string) bool {
+	if name == "ptsip/support/policy" || strings.HasPrefix(name, "ptsip/support/policy/") {
+		return true
+	}
 	return (strings.HasPrefix(name, "ptsip/") && strings.HasSuffix(name, ".py")) ||
 		strings.HasPrefix(name, "ptsip/migration/") || name == "ptsip/migration"
 }

@@ -56,6 +56,9 @@ for retired in (
     "migration/__init__.py", "migration/analysis", "migration/execution", "migration/planning", "migration/proposal",
 ):
     assert not root.joinpath(retired).exists(), f"retired Python path is present: {retired}"
+assert not root.joinpath("support/policy").exists(), "internal Support Policy documents must not be installed"
+assert root.joinpath("support/schemas").is_dir(), "existing Support Policy schema projection missing"
+assert root.joinpath("support/registries").is_dir(), "existing Support Policy registry projection missing"
 index = json.loads(root.joinpath("engines/index.json").read_bytes())
 operation = "discovery.profile.contract"
 matches = [entry for entry in index["official_engine_entries"]
@@ -195,6 +198,7 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 	const version = "SCH.1.00"
 	checks := []struct {
 		name, urn, want string
+		missingCatalog  bool
 		instance        map[string]any
 	}{
 		{
@@ -202,15 +206,18 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 			instance: map[string]any{"Policy_Identity": map[string]any{"SchemaVersion": version, "Version": "v1.2.3"}},
 		},
 		{
-			name: "Plan with exact rule reference", urn: plan, want: "VALID",
+			name: "Plan structure without internal policy references", urn: plan, want: "VALID",
 			instance: map[string]any{
 				"SchemaVersion": version,
 				"work_unit":     []any{map[string]any{"id": "WU-AB-001", "task_id": []any{}}},
 				"Plan_lifecycle": map[string]any{
 					"status": "Draft.Proposed", "Creation_date": "2026-11-26T09:00:00+09:00", "completion_date": nil,
 				},
-				"policy_refs": []string{"SFP-CNTR-0009#SFP-CNTR-0009/R-02"},
 			},
+		},
+		{
+			name: "Plan with otherwise valid internal reference but no distributed catalog", urn: plan, want: "UNRESOLVED", missingCatalog: true,
+			instance: map[string]any{"SchemaVersion": version, "policy_refs": []string{"SFP-CNTR-0009#SFP-CNTR-0009/R-02"}},
 		},
 		{
 			name: "Plan with a rule outside the owning policy", urn: plan, want: "UNRESOLVED",
@@ -229,7 +236,10 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 			return err
 		}
 		var response struct {
-			Status   string `json:"status"`
+			Status              string `json:"status"`
+			ReferenceResolution struct {
+				Problem string `json:"problem"`
+			} `json:"reference_resolution"`
 			Contract struct {
 				Version string `json:"version"`
 			} `json:"contract"`
@@ -239,6 +249,9 @@ func verifyInstalledPolicyAndPlan(binary string, run func(string, []byte, ...str
 		}
 		if response.Status != check.want || response.Contract.Version != version {
 			return fmt.Errorf("installed %s expected %s at %s: %s", check.name, check.want, version, output)
+		}
+		if check.missingCatalog && (!strings.Contains(response.ReferenceResolution.Problem, "policy_refs[0]") || !strings.Contains(response.ReferenceResolution.Problem, "index.yaml")) {
+			return fmt.Errorf("installed %s must report the absent catalog: %s", check.name, output)
 		}
 	}
 	return nil
