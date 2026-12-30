@@ -609,23 +609,6 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0042
-  - id: SFP-INFO-0001#/authority_semantics/semantic_unit_5c98cc640d27
-    identity_scheme: SOURCE_COORDINATE
-    kind: SEMANTIC_UNIT
-    source_ref: SRC-0043
-    contract_bindings:
-      RA:
-        state: UNRESOLVED
-        basis_refs:
-        - SRC-0043
-      RAC:
-        state: UNRESOLVED
-        basis_refs:
-        - SRC-0043
-      AEC:
-        state: UNRESOLVED
-        basis_refs:
-        - SRC-0043
   - id: SFP-INFO-0001#/authority_semantics/semantic_unit_2213ab2d5906
     identity_scheme: SOURCE_COORDINATE
     kind: SEMANTIC_UNIT
@@ -1577,11 +1560,6 @@ Policy_Content:
   - id: SRC-0042
     source_pointer: /authority_semantics/semantic_unit_510f2eefdd32
     value: EVIDENCE_ONLY
-  - id: SRC-0043
-    source_pointer: /authority_semantics/semantic_unit_5c98cc640d27
-    value:
-    - schemas/ptsip-normalized-evidence.schema.json
-    - src/ptsip/specdata/ptsip-normalized-evidence.schema.json
   - id: SRC-0044
     source_pointer: /authority_semantics/semantic_unit_2213ab2d5906
     value: false

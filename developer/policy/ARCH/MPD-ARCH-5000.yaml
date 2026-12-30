@@ -236,8 +236,6 @@ Policy_Content:
             decision_key: "release_build_responsibility_20261202.workflow"
         build:
           responsibility_root: "developer/build/"
-          legacy_root: "src/build/"
-          legacy_root_disposition: "RELOCATE_THEN_REMOVE"
           role: "DEVELOPER_BUILD_AND_PACKAGE_CREATION"
           distribution_platform_selection: false
           product_runtime_responsibility: false
@@ -497,7 +495,6 @@ Policy_Content:
         legacy_reuse_or_compatibility_requirement: "NONE_FOR_NEW_BUILD_TESTS; NO_MANDATORY_LEGACY_IMPLEMENTATION_REUSE"
         legacy_code_external_consumer_check: "MINIMUM_REQUIRED_FOR_VERIFIED_REPLACEMENT_AND_RETIREMENT"
         build_owner: "developer/build/"
-        legacy_build_owner: "src/build/"
         prior_artifact_reuse:
           current_0_3_8_transition: "NOT_REQUIRED_NO_DEPENDENCY_ON_LEGACY_REGISTRY_REUSE"
           future_eligibility: "PRESERVE_EFFECTIVE_SFP_CNTR_0005_VERIFIED_REUSE_CONDITIONS"
@@ -530,8 +527,6 @@ Policy_Content:
           scope: "PTSIP_REPOSITORY_DEVELOPER_BUILD_TOOL_TESTS_ONLY"
           build_root: "developer/build/"
           test_root: "developer/tests/build/"
-          legacy_test_root: "src/tests/build/"
-          legacy_disposition: "RETAIN_PENDING_REPLACEMENT_THEN_REMOVE"
           legacy_coding_agent_tool_use: "PROHIBITED_IMMEDIATE"
           legacy_source_read: "NON_EXECUTING_RETIREMENT_OR_DEPENDENCY_ANALYSIS_ONLY"
           legacy_code_reuse_required: false
