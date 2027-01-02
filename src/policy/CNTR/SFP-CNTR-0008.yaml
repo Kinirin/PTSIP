@@ -100,6 +100,32 @@ Policy_Content:
         incompatibility: REPORT_UNRESOLVED
         automatic_engine_version_rollback: NOT_AUTHORIZED
         fixed_markdown_across_versions: NOT_REQUIRED
+      bootstrap_followup_decision_source: USER_EXPLICIT_CHAT_BOOT_01_THROUGH_08
+      managed_declaration_contract:
+        target_scope_ref: SFP-ARCH-0005
+        information_contract_ref: SFP-INFO-0009
+        declaration_version: CURRENT_INSTALLED_PTSIP_PACKAGE_VERSION
+        independent_declaration_version_or_compatibility_map: NOT_REQUIRED
+        automatic_synchronization:
+          dedicated_installer: INSTALL_OR_UPDATE_COMPLETION
+          standard_pip: FIRST_INVOCATION_IN_ESTABLISHED_WORKSPACE_AFTER_INSTALL_OR_UPDATE
+          synchronized_declaration: NO_CHANGE
+        missing_document: CREATE_WITH_OFFICIAL_DECLARATION
+        missing_declaration_in_existing_document: APPEND_OFFICIAL_DECLARATION
+        existing_declaration: REPLACE_ONLY_PTSIP_MANAGED_REGION
+        user_original_preservation: REFER_TO_SFP_INFO_0009
+        activation_registration_and_execution_authority: EXISTING_APPLICABLE_CONDITIONS_PRESERVED
+      adoption_support:
+        scope:
+        - OFFICIAL_POLICY_AND_CONTRACT_ACCESS
+        - EXISTING_POLICY_STRUCTURE_AND_SEMANTIC_ANALYSIS_SUPPORT
+        - PTSIP_CONTRACT_COMPATIBILITY_CHECK_SUPPORT
+        - EXISTING_VALIDATOR_INTEGRATION_SUPPORT
+        - POLICY_ADOPTION_AND_TRANSFORMATION_SUPPORT
+        execution: EXISTING_OWNER_DEFINED_ENGINE_AND_COMMON_CONTRACT_FUNCTIONS
+        user_policy_ownership_and_decision_authority: PRESERVED
+        automatic_policy_approval_or_unauthorized_mutation: FORBIDDEN
+        ongoing_management: EXISTING_PRODUCT_FUNCTIONS
       unresolved:
         governance_namespace: UNDECIDED
         contract_storage_namespace: UNDECIDED

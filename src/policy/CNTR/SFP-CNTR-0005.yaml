@@ -99,6 +99,91 @@ Policy_Rules:
         state: "UNRESOLVED"
         basis_refs:
           - "SRC-0013"
+  - id: SFP-CNTR-0005#/authority_semantics/product_capability_discovery_and_bootstrap_20261231
+    identity_scheme: SOURCE_COORDINATE
+    kind: SEMANTIC_UNIT
+    source_ref: SRC-0014
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0014
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0014
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0014
+  - id: SFP-CNTR-0005#/authority_semantics/official_semantic_information_consumption_20261231
+    identity_scheme: SOURCE_COORDINATE
+    kind: SEMANTIC_UNIT
+    source_ref: SRC-0015
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0015
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0015
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0015
+  - id: SFP-CNTR-0005#/authority_semantics/independent_execution_result_contracts_20261231
+    identity_scheme: SOURCE_COORDINATE
+    kind: SEMANTIC_UNIT
+    source_ref: SRC-0016
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0016
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0016
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0016
+  - id: SFP-CNTR-0005#/authority_semantics/contract_based_execution_composition_and_request_reuse_20261231
+    identity_scheme: SOURCE_COORDINATE
+    kind: SEMANTIC_UNIT
+    source_ref: SRC-0017
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0017
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0017
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0017
+  - id: SFP-CNTR-0005#/authority_semantics/official_external_integration_contract_supply_20261231
+    identity_scheme: SOURCE_COORDINATE
+    kind: SEMANTIC_UNIT
+    source_ref: SRC-0018
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0018
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0018
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0018
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -242,6 +327,12 @@ Policy_Content:
         engine_minimum_external_interoperability: CONTRACT_DRIVEN_ENGINE_IDENTITY_ENTRY_BINDING_VERSION_DEPENDENCY_AND_COMPATIBILITY
         engine_external_interoperability_upper_scope: STATIC_DECLARATION_PLUS_CONDITIONAL_EXECUTION_BINDING
         engine_interoperability_compatibility_evidence_responsibility: B_PROVIDER_CONSUMER_ENGINE_SHARED_EVIDENCE_PRODUCTION_AND_LINKAGE
+        d09_pc02_external_compatibility_boundary:
+          decision_source: USER_EXPLICIT_CHAT_2026_12_31
+          provider_own_contract_binding_and_evidence_verification: PRESERVED
+          external_caller_environment_compatibility_judgment_and_verification: CALLER
+          official_compatibility_information_supply: REQUIRED
+          existing_provider_consumer_engine_evidence_obligations: PRESERVED
         engine_static_interoperability_information_scope: B_CORE_INTEROPERABILITY_INFORMATION_WITH_EXTERNAL_DETAIL_REFERENCES
         engine_static_interoperability_required_core_dimensions:
         - ENGINE_IDENTITY_AND_ORIGIN
@@ -798,6 +889,14 @@ Policy_Content:
           registry_status: VERIFIED_CURRENT_ELIGIBILITY_NOT_RUNTIME_EXECUTION_AUTHORIZATION
           state_plane: SEPARATE_PERSISTED_OR_COMPUTED_NONAUTHORITATIVE_DERIVED_STATE
           cached_execution_and_verification_state: MUST_NOT_BE_TREATED_AS_CONTRACT_OR_PERMISSIONS_AUTHORITY
+          d09_pc04_request_reuse_record_boundary:
+            decision_source: USER_EXPLICIT_CHAT_2026_12_31
+            scope: NEW_INTERFACE_TEMPORARY_EXECUTION_RESULT_REUSE
+            reuse: VALID_WITHIN_LOGICAL_REQUEST_ONLY
+            existing_record_retention_recovery_ownership_and_evidence_obligations: PRESERVED
+            existing_specific_authorized_evidence_reuse: PRESERVED
+            new_persistent_reuse_store: NOT_REQUIRED
+            request_end_or_memory_expiry: NEW_REQUEST_NO_AUTOMATIC_PRIOR_RESULT_REUSE
           reuse: ONLY_WHEN_CURRENT_SOURCE_NORMATIVE_CONTRACT_DEPENDENCIES_AND_REQUIRED_EVIDENCE_MACHINE_VERIFIED
           failure_or_unknown_staleness: INELIGIBLE_FOR_REUSE_AND_FAIL_CLOSED_WHEN_REUSE_REQUIRED
           binding_change: PRESERVE_IMMEDIATE_AFFECTED_SCOPE_REEVALUATION_AND_CURRENT_ELIGIBILITY_PROOF
@@ -849,6 +948,13 @@ Policy_Content:
         resource_exhaustion_separated_result_contract_direction:
           decision: B_SEPARATE_ATTEMPT_RESULT_AND_WORK_EFFECT_EVIDENCE_CONTRACTS
           operation_attempt_result: INDEPENDENT_CONTRACT_WITH_ATTEMPT_ID_STATUS_AND_RESOURCE_EXHAUSTION_CAUSE
+          d09_pc05_selected_result_semantic_boundary:
+            decision_source: USER_EXPLICIT_CHAT_2026_12_31
+            selection: CALLER_SELECTED_OWNER_DEFINED_RESULT_UNITS
+            execution_scope: UNCHANGED_BY_OUTPUT_SELECTION
+            mandatory_semantics: PRESERVE_APPLICABLE_STATUS_CONDITIONS_FAILURE_UNCERTAINTY_AND_EFFECT_DISTINCTIONS
+            omission: MUST_NOT_MISREPRESENT_RESULT_OR_REMOVE_MANDATORY_CONTRACT_OBLIGATIONS
+            existing_attempt_stop_and_effect_evidence_contracts: PRESERVED
           work_effect_evidence: INDEPENDENT_CONTRACT_WITH_EXPLICIT_OBSERVED_UNKNOWN_OR_UNVERIFIED_EFFECT_STATUS
           relationship: MACHINE_RESOLVABLE_VERSIONED_ATTEMPT_ID_AND_EVIDENCE_REFERENCE
           outcome_rule: RESOURCE_EXHAUSTION_IS_ATTEMPT_FAILURE_NOT_PROOF_OF_ZERO_SIDE_EFFECTS
@@ -2189,6 +2295,118 @@ Policy_Content:
         - "SFP-RECORD-0001#SUP_NATIVE_PROFILE_DURABLE_MUTATION_OWNERSHIP_EVIDENCE"
         - "SFP-CNTR-0001#SUP_OPERATION_REQUEST_RESULT_OBLIGATIONS"
         - "SFP-CNTR-0001#SUP_CAPABILITY_AVAILABILITY_AND_COMPATIBILITY"
+  - id: SRC-0014
+    source_pointer: /authority_semantics/product_capability_discovery_and_bootstrap_20261231
+    value:
+      decision_source: USER_EXPLICIT_CHAT_2026_12_30_31
+      decision_id: D09-B
+      model: HIERARCHICAL_DIRECT_COMPOSITE_DISCOVERY
+      discovery_domains: [ENGINE, COMMON_CONTRACT]
+      tool: UNIFIED_ENTRY_AND_ROUTING_NOT_SEPARATE_DOMAIN
+      schema_resources: OFFICIAL_RESOURCES_NOT_SEPARATE_DISCOVERY_DOMAIN
+      product_capability_discovery: DISTINCT_FROM_REPOSITORY_DISCOVERY
+      discovery_modes: [HIERARCHICAL, DIRECT, COMPOSITE]
+      catalog_source: SINGLE_OFFICIAL_REGISTRATION_SOURCE
+      default_information: BASIC_MACHINE_CONTRACT
+      detail_expansion: SELECTIVE_CALLER_REQUESTED
+      initial_guidance: HELP_COMMAND_AND_OFFICIAL_SKILL_SUPPLY
+      official_guidance_source_owner: PTSIP
+      external_delivery: DELEGATED_TO_EXTERNAL_MCP_OR_PLUGIN_WHEN_USED
+      caller_onboarding: SHORT_ENTRY_GUIDANCE_WITH_OFFICIAL_HELP_AND_CONTRACT_ACCESS
+      user_configuration_mutation: EXPLICIT_USER_REQUEST_AND_APPROVAL_ONLY_EXCEPT_APPROVED_BOOTSTRAP_DECLARATION_MANAGEMENT
+      installation_automatic_skill_or_configuration_mutation: FORBIDDEN_EXCEPT_APPROVED_BOOTSTRAP_DECLARATION_MANAGEMENT
+      existing_user_files_and_settings: PRESERVE_OUTSIDE_APPROVED_BOOTSTRAP_DECLARATION_SCOPE
+      bootstrap_scope_ref: SFP-ARCH-0005
+      bootstrap_management_contract_ref: SFP-CNTR-0008
+      bootstrap_information_ref: SFP-INFO-0009
+      bootstrap_adoption_support: ACCESS_TO_EXISTING_OWNER_DEFINED_PRODUCT_FUNCTIONS
+      bootstrap_followup_decision_source: USER_EXPLICIT_CHAT_BOOT_01_THROUGH_08
+      external_platform_adapters_and_mcp_server_implementation: OUT_OF_SCOPE
+      implementation_authorized: false
+  - id: SRC-0015
+    source_pointer: /authority_semantics/official_semantic_information_consumption_20261231
+    value:
+      decision_source: USER_EXPLICIT_CHAT_2026_12_30_31
+      decision_id: D09-C
+      primary_return: OFFICIAL_MACHINE_INTERPRETED_SEMANTIC_CONTRACT
+      semantic_interpretation: DETERMINISTIC_REGISTERED_CONTRACT_NOT_AI_INFERENCE
+      raw_source_access: PRESERVED_EXPLICIT_REQUEST_PARTIAL_OR_FULL
+      optional_semantic_details: CALLER_REQUESTED
+      unsupported_or_unresolved_information: EXPLICIT_STATUS_NO_AUTOMATIC_FULL_SOURCE_FALLBACK
+      initial_stage: FIXED_OFFICIAL_SEMANTIC_CONTRACTS
+      incremental_target: CONTRACT_BASED_SEMANTIC_COMPOSITION
+      independent_semantic_unit_and_dependency_definition: INCREMENTAL_BY_CONTRACT_DOMAIN
+      transition: PRESERVE_EXISTING_EXTERNAL_CALL_INTERFACE_WHERE_COMPATIBLE
+      changed_semantics: EXPLICIT_VERSION_AND_COMPATIBILITY_MANAGEMENT
+      official_raw_and_semantic_authority: DISTINCT_PRESERVED
+      implementation_authorized: false
+  - id: SRC-0016
+    source_pointer: /authority_semantics/independent_execution_result_contracts_20261231
+    value:
+      decision_source: USER_EXPLICIT_CHAT_2026_12_30_31
+      decision_id: D09-D
+      model: NAMESPACE_SEPARATED_INDEPENDENT_RESULT_CONTRACTS
+      product_base_contract: ABSTRACT_NAMESPACE_IDENTIFICATION_AND_DELIVERY_ONLY
+      engine_result: ENGINE_OWNED_INDEPENDENT_SEMANTIC_CONTRACT
+      common_contract_result: COMMON_CONTRACT_OWNED_INDEPENDENT_SEMANTIC_CONTRACT
+      product_base_contract_inclusion_of_engine_internal_result_schema: FORBIDDEN
+      engine_result_semantic_authority: RESPECTIVE_ENGINE
+      selected_return_units: CALLER_SELECTED_OWNER_DEFINED
+      result_composition_and_accuracy: RESPECTIVE_FUNCTION_OWNER
+      namespace_routing: PRODUCT_INTERFACE
+      output_selection: DOES_NOT_REDUCE_EXECUTION_SCOPE_OR_MANDATORY_OBLIGATIONS
+      status_failure_uncertainty_and_effect_distinctions: PRESERVE_APPLICABLE_MANDATORY_SEMANTICS
+      independent_attempt_stop_and_effect_evidence_contracts: PRESERVED
+      implementation_authorized: false
+  - id: SRC-0017
+    source_pointer: /authority_semantics/contract_based_execution_composition_and_request_reuse_20261231
+    value:
+      decision_source: USER_EXPLICIT_CHAT_2026_12_30_31
+      decision_id: D09-E
+      initial_design_target: CONTRACT_BASED_EXECUTION_COMPOSITION
+      independent_function_invocation: PRESERVED
+      dependencies: DECLARED_BY_RESPECTIVE_FUNCTION_OWNER
+      dependency_target_contract: OWNED_BY_RESPECTIVE_TARGET_OWNER
+      execution_composition: MACHINE_RESOLVE_DECLARED_DEPENDENCIES
+      separate_cross_relationship_management_contract: NOT_REQUIRED
+      independent_result_contracts: PRESERVED
+      intermediate_output: ONLY_WHEN_REQUESTED_OR_REQUIRED_BY_RESULT_CONTRACT
+      reuse_scope: VALID_WITHIN_LOGICAL_REQUEST_ONLY
+      cross_request_automatic_result_reuse: FORBIDDEN
+      request_end_or_memory_expiry: NEW_REQUEST
+      persistent_reuse_store_and_separate_evidence_validation_system: NOT_REQUIRED
+      existing_authorized_evidence_retention_recovery_and_reuse: PRESERVED
+      request_modes: [SINGLE_CALL, LOGICAL_REQUEST]
+      mode_selection: CALLER_REQUEST_CONTEXT_AND_VALID_INFORMATION_NOT_CHAT_SESSION_ALONE
+      no_valid_or_uncertain_context: SINGLE_CALL_CURRENT_OFFICIAL_INFORMATION
+      valid_context: LOGICAL_REQUEST_SELECTIVE_CURRENT_INFORMATION
+      freshness_response: REQUEST_DRIVEN_CONDITIONAL
+      caller_no_prior_information: CURRENT_REQUESTED_OFFICIAL_INFORMATION
+      caller_prior_information_unchanged: UNCHANGED_STATUS
+      caller_prior_information_changed: CHANGED_INFORMATION
+      withdrawn_or_replaced_information: LIFECYCLE_STATUS_AND_APPLICABLE_REPLACEMENT_INFORMATION
+      continuous_subscription_or_agent_memory_monitoring: OUT_OF_SCOPE
+      existing_execution_authority_and_permission_gates: PRESERVED
+      implementation_authorized: false
+  - id: SRC-0018
+    source_pointer: /authority_semantics/official_external_integration_contract_supply_20261231
+    value:
+      decision_source: USER_EXPLICIT_CHAT_2026_12_30_31
+      decision_id: D09-F
+      model: OFFICIAL_CONTRACT_BASED_INTEGRATION_INFORMATION_SUPPLY
+      official_integration_contract: REQUIRED_MACHINE_CONSUMABLE
+      official_engine_and_common_contracts: CANONICAL_FUNCTION_AND_SEMANTIC_SOURCES
+      integration_contract: INDEPENDENT_REPRESENTATION_NOT_DUPLICATE_NORMATIVE_FUNCTION_SOURCE
+      help_and_capability_discovery: INTEGRATION_CONTRACT_ACCESS_INFORMATION_REQUIRED
+      integration_information: CONTRACT_IDENTITY_VERSION_SUPPORT_AND_DECLARED_COMPATIBILITY
+      external_environment_compatibility_interpretation_verification_and_decision: CALLER
+      ptsip_own_contract_binding_integrity_and_existing_compatibility_verification: PRESERVED
+      unsupported_or_retired_contract: EXPLICIT_SUPPORT_STATUS
+      historical_contract_execution_compatibility: NOT_AUTOMATICALLY_REQUIRED
+      conditional_freshness_response: REQUEST_DRIVEN_REUSE_EXISTING_CONTRACT
+      external_platform_adapters_and_mcp_server_development_or_operation: OUT_OF_SCOPE
+      external_tool_environment_connection_and_configuration: EXTERNAL_TOOL_RESPONSIBILITY
+      implementation_authorized: false
   source_document:
     path: src/policy/CNTR/SFP-CNTR-0005.yaml
     sha256: 7bb53453d180db649b2d45379695b1c8273a09081f434b25cd20c3ab880b2678

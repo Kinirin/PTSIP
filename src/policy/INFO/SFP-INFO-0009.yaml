@@ -79,9 +79,23 @@ Policy_Content:
         authority_role: ROUTING_ONLY
       projection:
         path: AGENTS.md
-        format: NATURAL_MARKDOWN
+        format: STANDARD_JSON_DECLARATION_IN_MARKDOWN
+        managed_declaration_maximum_lines: 2
+        generation_owner: PTSIP
+        target_scope_ref: SFP-ARCH-0005
+        required_information_roles:
+        - PACKAGE_IDENTITY
+        - CURRENT_PACKAGE_VERSION
+        - SHORT_PRODUCT_ROLE_DESCRIPTION
+        - OFFICIAL_HELP_COMMAND
+        - DIRECT_OFFICIAL_MACHINE_CONTRACT_ACCESS_INFORMATION
         role: NON_NORMATIVE_AGENT_ENTRY
         allowed_information_roles:
+        - PACKAGE_IDENTITY
+        - CURRENT_PACKAGE_VERSION
+        - SHORT_PRODUCT_ROLE_DESCRIPTION
+        - OFFICIAL_HELP_COMMAND
+        - DIRECT_OFFICIAL_MACHINE_CONTRACT_ACCESS_INFORMATION
         - ENTRYPOINT
         - AUTHORITY_LOCATOR
         - COMMAND
@@ -96,15 +110,23 @@ Policy_Content:
         normative_authority_from_markdown: FORBIDDEN
         old_level1_agent_taxonomy_as_input: FORBIDDEN
       equivalence:
-        different_agents_may_choose_distinct_markdown: true
-        contract_conformance_not_exact_text_equivalence: true
+        different_agents_may_choose_distinct_markdown: false
+        managed_declaration_conformance: CURRENT_OFFICIAL_PTSIP_DECLARATION
         changed_machine_contract_may_change_projection: true
         prior_markdown_as_correctness_baseline: FORBIDDEN
+      bootstrap_followup_decision_source: USER_EXPLICIT_CHAT_BOOT_01_THROUGH_08
+      original_content_preservation:
+        scope: ALL_USER_BYTES_OUTSIDE_PTSIP_MANAGED_DECLARATION
+        whitespace_line_endings_and_encoding: PRESERVE
+        whole_document_reconstruction: FORBIDDEN
+        original_content_equality: DIRECT_BEFORE_AFTER_CHECK
+        additional_persistent_change_assurance_system: NOT_REQUIRED
+        management_contract_ref: SFP-CNTR-0008
       unresolved:
         governance_namespace: UNDECIDED
         contract_location_beyond_routing_index: UNDECIDED
         projection_structure_and_selection_algorithm: UNDECIDED
-        existing_document_merge_or_replacement_behavior: UNDECIDED
+        exact_existing_document_update_algorithm: UNDECIDED
   - id: SRC-0009
     source_pointer: /relations
     value:

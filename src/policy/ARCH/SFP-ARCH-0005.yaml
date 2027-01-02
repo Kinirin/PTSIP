@@ -88,12 +88,29 @@ Policy_Content:
       legacy_agent_instruction_contract_inheritance: FORBIDDEN
       normative_management_boundary:
         contract_authority_owner: BOOTSTRAP_INTEGRATED_ENGINE
+        d09_pc03_interface_supply_boundary:
+          decision_source: USER_EXPLICIT_CHAT_2026_12_31
+          help_and_skill_supply: PRODUCT_INTERFACE_PRESENTATION_AND_ACCESS
+          bootstrap_management_owner: EXISTING_BOOTSTRAP_INTEGRATED_ENGINE
+          supply_does_not_transfer_bootstrap_contract_management: true
+          existing_activation_and_registration_conditions: PRESERVED
         agent_specific_parallel_bootstrap_authority: FORBIDDEN
         mandatory_cross_engine_bootstrap_decision_chain: FORBIDDEN
         internal_design: UNDECIDED
         external_engine_interoperability: SEPARATE_DECISION
+      bootstrap_followup_decision_source: USER_EXPLICIT_CHAT_BOOT_01_THROUGH_08
+      direct_management:
+        owner: BOOTSTRAP_INTEGRATED_ENGINE
+        target: EXTERNALLY_ESTABLISHED_WORKSPACE_ROOT_AGENTS_MD_ONLY
+        workspace_root_resolution: EXTERNAL_EXECUTION_ENVIRONMENT
+        nested_project_discovery_and_management: OUT_OF_SCOPE
+        declaration_generation_and_update: PTSIP_DETERMINISTIC_NO_AGENT_REWRITING
+        management_contract_ref: SFP-CNTR-0008
+        information_contract_ref: SFP-INFO-0009
+        adoption_support: EXISTING_OWNER_DEFINED_FUNCTIONS_WITHOUT_OWNERSHIP_TRANSFER
+        separate_continuous_integration_management: NOT_REQUIRED
       accepted_variability:
-        coding_agent_output_expression: CONTRACT_BOUNDED_VARIATION_ALLOWED
+        coding_agent_output_expression: NOT_APPLICABLE_TO_PTSIP_MANAGED_BOOTSTRAP_DECLARATION
         current_contract_change_may_change_markdown: true
         historical_markdown_equality_as_correctness_gate: FORBIDDEN
       bootstrap_surface:
@@ -102,21 +119,16 @@ Policy_Content:
         normative_source: MACHINE_CONTRACT
         generation_direction: MACHINE_CONTRACT_TO_AGENTS_MD
         markdown_to_machine_authority_extraction: FORBIDDEN
-        representation: NATURAL_MARKDOWN
+        representation: REFER_TO_SFP_INFO_0009_MANAGED_DECLARATION
         single_machine_entry: REQUIRED
         routing_index: .ptsip/index.json
-        permitted_content:
-        - ENTRYPOINT
-        - AUTHORITY_LOCATOR
-        - COMMAND
-        - BOUNDED_SCOPE
-        - FAIL_CLOSED_CONDITION
+        permitted_content_ref: SFP-INFO-0009
         prohibited_content:
         - HISTORICAL_STATE
         - VERSION_SPECIFIC_REASONING
         - DUPLICATED_NORMATIVE_SEMANTICS
         conformance_basis: CURRENT_APPLICABLE_MACHINE_CONTRACT
-        byte_identical_output_across_agents: NOT_REQUIRED
+        agent_generated_declaration_variation: FORBIDDEN
       unresolved:
         governance_namespace: UNDECIDED
         contract_storage_namespace: UNDECIDED

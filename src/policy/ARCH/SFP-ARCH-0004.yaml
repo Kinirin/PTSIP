@@ -124,6 +124,23 @@ Policy_Rules:
         state: UNRESOLVED
         basis_refs:
         - SRC-0013
+  - id: SFP-ARCH-0004#/authority_semantics/product_interface_responsibility_20261231
+    identity_scheme: SOURCE_COORDINATE
+    kind: SEMANTIC_UNIT
+    source_ref: SRC-0015
+    contract_bindings:
+      RA:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0015
+      RAC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0015
+      AEC:
+        state: UNRESOLVED
+        basis_refs:
+        - SRC-0015
 Policy_Evaluation:
   source_refs: []
   state: UNRESOLVED
@@ -473,6 +490,12 @@ Policy_Content:
           replacement_rule: RUST_PROJECTION_ENGINE_CANONICAL_OUTPUT_SCHEMA_FORMAT_AND_TRANSFORMATION_NORMATIVE_OWNER
           context_owner: SOURCE_CONTENT_SEMANTICS_AND_CONSTRAINTS
           projection_owner: OUTPUT_SCHEMA_FORMAT_AND_TRANSFORMATION_RULES
+          d09_pc06_semantic_information_boundary:
+            decision_source: USER_EXPLICIT_CHAT_2026_12_31
+            common_contract: COMMON_CONTRACT_RESOLUTION_AND_OWNED_SEMANTIC_PROCESSING_ONLY
+            projection: PRESERVE_EXISTING_CANONICAL_OUTPUT_FORMAT_AND_TRANSFORMATION_OWNERSHIP
+            context: PRESERVE_SOURCE_SEMANTIC_OWNERSHIP
+            interface_supply_does_not_transfer_semantic_authority: true
           legacy_format_parity_requirement_after_authorized_cutover: NOT_AUTOMATICALLY_MANDATORY
           legacy_public_api_contract_change: ELIGIBLE_ONLY_BY_SEPARATELY_AUTHORIZED_VERSIONED_CONTRACT_TRANSITION_AND_MACHINE_VERIFIED_CUTOVER
           previous_active_public_api_before_cutover: PRESERVED
@@ -1379,6 +1402,20 @@ Policy_Content:
         scope: PRESERVED_CONSUMER_PROJECT_OWNERSHIP
       - policy: SFP-CNTR-0005
         scope: ENGINE_EXTERNAL_INTEROPERABILITY_MACHINE_CONTRACT_AUTHORITY
+  - id: SRC-0015
+    source_pointer: /authority_semantics/product_interface_responsibility_20261231
+    value:
+      decision_source: USER_EXPLICIT_CHAT_2026_12_31
+      decision_id: D09-A
+      model: RESPONSIBILITY_SEPARATED_INTEGRATED_CONSUMPTION_AND_INVOCATION
+      public_entry: UNIFIED_PRODUCT_INTERFACE
+      functional_domains: [ENGINE, COMMON_CONTRACT]
+      routing_is_not_third_functional_domain: true
+      engine_selection: EXPLICIT_CALLER_SELECTION_WITH_REGISTERED_BINDINGS_AND_EXISTING_AUTHORITY
+      semantic_and_execution_ownership: RESPECTIVE_FUNCTION_OWNER
+      internal_implementation_sharing: EXISTING_RESTRICTIONS_PRESERVED
+      external_mcp_server_and_platform_adapter_development: OUT_OF_SCOPE
+      implementation_authorized: false
   source_document:
     path: src/policy/ARCH/SFP-ARCH-0004.yaml
     sha256: a424408587d2886131850dd93c59ed766b86ad1110175b6fb466976d0c35599c

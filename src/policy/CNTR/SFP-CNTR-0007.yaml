@@ -170,6 +170,13 @@ Policy_Content:
         command_discovery_must_not_guess_paths_or_names: true
         missing_binding: FAIL_CLOSED
         runtime_orchestration_owned_by_ptsip: false
+        d09_pc01_scope_clarification:
+          decision_source: USER_EXPLICIT_CHAT_2026_12_31
+          scope: REGISTERED_EXTERNAL_CLI_EXTENSION
+          external_environment_and_lifecycle_orchestration: NOT_OWNED_BY_PTSIP
+          internal_registered_ptsip_capability_composition: PRESERVE_SFP_CNTR_0005_CONTRACT_CHECKED_COMPOSITION
+          external_invocation: EXISTING_REGISTERED_BINDING_AND_AUTHORITY_ONLY
+          no_new_external_runtime_management: true
         execution_must_not_infer_new_normative_authority: true
       future_interoperability:
         direction: REGISTERED_COMMON_EXTENSION_ENGINE_INTERFACE
