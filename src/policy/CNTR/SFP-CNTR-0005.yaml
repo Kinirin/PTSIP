@@ -2313,9 +2313,14 @@ Policy_Content:
       official_guidance_source_owner: PTSIP
       external_delivery: DELEGATED_TO_EXTERNAL_MCP_OR_PLUGIN_WHEN_USED
       caller_onboarding: SHORT_ENTRY_GUIDANCE_WITH_OFFICIAL_HELP_AND_CONTRACT_ACCESS
-      user_configuration_mutation: EXPLICIT_USER_REQUEST_AND_APPROVAL_ONLY_EXCEPT_APPROVED_BOOTSTRAP_DECLARATION_MANAGEMENT
-      installation_automatic_skill_or_configuration_mutation: FORBIDDEN_EXCEPT_APPROVED_BOOTSTRAP_DECLARATION_MANAGEMENT
-      existing_user_files_and_settings: PRESERVE_OUTSIDE_APPROVED_BOOTSTRAP_DECLARATION_SCOPE
+      user_configuration_mutation: EXPLICIT_USER_REQUEST_AND_APPROVAL_ONLY_EXCEPT_APPROVED_PTSIP_MANAGED_RESOURCES
+      installation_automatic_skill_or_configuration_mutation: FORBIDDEN_EXCEPT_APPROVED_PTSIP_MANAGED_RESOURCES
+      approved_automatic_management_exceptions:
+      - PTSIP_BOOTSTRAP_DECLARATION_IN_ESTABLISHED_WORKSPACE_ROOT
+      - INDEPENDENT_PTSIP_OFFICIAL_SKILL_WITH_VERIFIED_OWNERSHIP_AND_APPLICABLE_MANAGEMENT_CONDITIONS
+      existing_user_files_and_settings: PRESERVE_OUTSIDE_APPROVED_PTSIP_MANAGED_SCOPE
+      official_skill_interface: SUPPLY_AND_ACCESS_TO_BOOTSTRAP_OWNER_MANAGEMENT_FUNCTIONS
+      skill_followup_decision_source: USER_EXPLICIT_CHAT_SKILL_01_THROUGH_07
       bootstrap_scope_ref: SFP-ARCH-0005
       bootstrap_management_contract_ref: SFP-CNTR-0008
       bootstrap_information_ref: SFP-INFO-0009
@@ -2405,7 +2410,8 @@ Policy_Content:
       historical_contract_execution_compatibility: NOT_AUTOMATICALLY_REQUIRED
       conditional_freshness_response: REQUEST_DRIVEN_REUSE_EXISTING_CONTRACT
       external_platform_adapters_and_mcp_server_development_or_operation: OUT_OF_SCOPE
-      external_tool_environment_connection_and_configuration: EXTERNAL_TOOL_RESPONSIBILITY
+      external_tool_environment_connection_and_configuration: EXTERNAL_TOOL_RESPONSIBILITY_EXCEPT_APPROVED_OFFICIAL_SKILL_PLACEMENT_AND_USE_INTEGRATION
+      official_skill_integration_boundary_ref: SFP-ARCH-0005
       implementation_authorized: false
   source_document:
     path: src/policy/CNTR/SFP-CNTR-0005.yaml

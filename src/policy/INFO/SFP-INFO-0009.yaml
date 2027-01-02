@@ -115,6 +115,24 @@ Policy_Content:
         changed_machine_contract_may_change_projection: true
         prior_markdown_as_correctness_baseline: FORBIDDEN
       bootstrap_followup_decision_source: USER_EXPLICIT_CHAT_BOOT_01_THROUGH_08
+      official_skill_information:
+        decision_source: USER_EXPLICIT_CHAT_SKILL_01_THROUGH_07
+        role: NON_NORMATIVE_PRODUCT_USAGE_GUIDANCE
+        supply_owner: PTSIP
+        ownership_declaration: REQUIRED
+        version_information: CURRENT_PACKAGE_VERSION
+        presentation: SUPPORTED_AGENT_ENVIRONMENT_FORMAT
+        information_model: MACHINE_CONTRACT_LINKED_GUIDANCE
+        information_roles:
+        - PRODUCT_ROLE_AND_USAGE_GUIDANCE
+        - OFFICIAL_FUNCTION_AND_CONTRACT_ACCESS
+        - OFFICIAL_CONTRACT_CONSUMPTION_PROCEDURE
+        - CONTEXTUAL_FUNCTION_USAGE_GUIDANCE
+        authoritative_function_definitions_inputs_outputs_and_conditions: RESPECTIVE_OFFICIAL_MACHINE_CONTRACTS
+        duplicated_normative_authority: FORBIDDEN
+        agent_contextual_judgment_and_user_decision_authority: PRESERVED
+        agents_md_two_line_limit: NOT_APPLICABLE_TO_SKILL
+        management_contract_ref: SFP-CNTR-0008
       original_content_preservation:
         scope: ALL_USER_BYTES_OUTSIDE_PTSIP_MANAGED_DECLARATION
         whitespace_line_endings_and_encoding: PRESERVE

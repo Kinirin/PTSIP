@@ -115,6 +115,31 @@ Policy_Content:
         existing_declaration: REPLACE_ONLY_PTSIP_MANAGED_REGION
         user_original_preservation: REFER_TO_SFP_INFO_0009
         activation_registration_and_execution_authority: EXISTING_APPLICABLE_CONDITIONS_PRESERVED
+      official_skill_management_contract:
+        decision_source: USER_EXPLICIT_CHAT_SKILL_01_THROUGH_07
+        target_scope_ref: SFP-ARCH-0005
+        information_contract_ref: SFP-INFO-0009
+        version_source: CURRENT_INSTALLED_PTSIP_PACKAGE_VERSION
+        independent_skill_version_and_compatibility_map: NOT_REQUIRED
+        engine_and_machine_contract_independent_versions: PRESERVED
+        automatic_execution: REUSE_MANAGED_DECLARATION_AUTOMATIC_SYNCHRONIZATION_TIMING
+        environment_identification: DURING_BOOTSTRAP_EXECUTION
+        independent_background_monitoring: NOT_REQUIRED
+        ownership_identification: OFFICIAL_PTSIP_OWNERSHIP_DECLARATION
+        path_or_name_alone_as_ownership_basis: FORBIDDEN
+        unverified_ownership: HOLD_AUTOMATIC_MUTATION
+        user_authored_and_third_party_skill_mutation: FORBIDDEN
+        lifecycle_basis: CURRENT_INSTALLED_PACKAGE_OFFICIAL_SKILL_COMPOSITION
+        missing_official_skill: CREATE_WITHOUT_OVERWRITING_UNOWNED_RESOURCES
+        outdated_official_skill: SYNCHRONIZE
+        synchronized_valid_official_skill: NO_CHANGE
+        replaced_official_skill: REPLACE_WITHIN_VERIFIED_MANAGED_SCOPE
+        retired_official_skill: REMOVE_ONLY_WITH_VERIFIED_OWNERSHIP_AND_APPLICABLE_REMOVAL_CONDITIONS
+        absence_from_package_alone_as_removal_basis: FORBIDDEN
+        package_downgrade: SYNCHRONIZE_TO_INSTALLED_PACKAGE_COMPOSITION
+        independent_skill_history_and_lifecycle_store: NOT_REQUIRED
+        user_created_skill_adoption_or_transformation: NOT_SUPPORTED
+        activation_registration_and_execution_authority: EXISTING_APPLICABLE_CONDITIONS_PRESERVED
       adoption_support:
         scope:
         - OFFICIAL_POLICY_AND_CONTRACT_ACCESS
